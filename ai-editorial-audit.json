@@ -1,23 +1,16 @@
 {
-  "generated_at": "2026-11-28T05:18:55.497868+00:00",
+  "generated_at": "2026-11-28T14:45:23.288766+00:00",
   "version": "3.0",
-  "candidates": 525,
-  "new_ai_calls": 8,
+  "candidates": 527,
+  "new_ai_calls": 5,
   "conflicting_identity_ids": [
-    "group:775"
+    "group:775",
+    "group:777"
   ],
   "decisions": {
-    "post:972": {
-      "decision": "REVIEW",
-      "reason": "Inconsistent approval: The post reports a concrete, contemporary migration-related event: a level 2 emergency declared in the Canary Islands specifically due to a mass arrival of migrants by sea, supporting the BORDER_CROSSING event type."
-    },
     "post:973": {
       "decision": "EXCLUDE",
       "reason": "The post does not report a concrete, contemporary migration-related event. It presents a speculative narrative about refugee children reaching adulthood and links this to violence without evidence of a specific migration event or recent border crossing."
-    },
-    "post:974": {
-      "decision": "REVIEW",
-      "reason": "The record claims over 2100 migrants arriving in 24 hours could be an operational migration event, but the event date is not explicitly stated and the source is a social media post without external verification. Further corroboration from verified external sources is needed to confirm the exact timing and scale of the arrival."
     },
     "post:975": {
       "decision": "REVIEW",
@@ -87,9 +80,13 @@
       "decision": "REVIEW",
       "reason": "The event claims detention related to human trafficking involving illegal migrants, which is potentially migration-specific. However, the report lacks concrete details such as date of the incident, location specifics, or corroboration. The future publication date (2026) also suggests possible misinformation or error. Further verification needed."
     },
-    "signal:1519": {
-      "decision": "PUBLISH",
-      "reason": "This is a concrete migration-related early warning signal reporting on ongoing systemic forced labor, sexual exploitation, enslavement, and ransom of migrants in Libya, based on a February 2026 UNSMIL-OHCHR report. The event type FACILITATION_EARLY_WARNING is appropriate as it warns about trafficking and forced labor affecting migrants. Although no"
+    "post:992": {
+      "decision": "REVIEW",
+      "reason": "The post reports an arrest related to a migrant smuggling network leader, which is migration-related. However, the main event mentioned involves an alleged attempt to murder his sister, and there is no direct, concrete information about ongoing smuggling activity or operations at the time of the post. The information pertains to a law enforcement a"
+    },
+    "post:993": {
+      "decision": "EXCLUDE",
+      "reason": "The post expresses a political opinion about refugees and welfare but does not report a concrete, contemporary migration-related event such as a border crossing or other operational migration activity."
     },
     "signal:1522": {
       "decision": "EXCLUDE",
@@ -123,17 +120,17 @@
       "decision": "PUBLISH",
       "reason": "The post reports a concrete and contemporary migration-related early warning event involving a boat carrying about 100 migrants near the Canary Islands, with casualties and rescues. The event type ROUTE_EARLY_WARNING is appropriate given the description of a migrant route incident and rescue operation. This is a valid migration-specific signal."
     },
+    "signal:1530": {
+      "decision": "EXCLUDE",
+      "reason": "The content concerns a political allegation and a criminal investigation request unrelated to migration-specific enforcement actions or early warnings about migration routes or policies. There is no concrete, contemporary migration-specific event reported here."
+    },
+    "signal:1531": {
+      "decision": "EXCLUDE",
+      "reason": "No concrete, contemporary migration-specific event or action is reported. The record is a general political opinion about legal frameworks and party reform efforts without specific migration event or policy action."
+    },
     "group:693": {
       "decision": "EXCLUDE",
       "reason": "The event_type is incorrectly labeled as DEPORTATION, but the content describes migrant arrivals, not deportations. The event concerns migrant arrivals to El Hierro and Tenerife, which indicates an influx event. However, the event_type must be relevant and correct for publication. Without a proper event type such as ARRIVAL or INFLUX, we cannot pub"
-    },
-    "group:768": {
-      "decision": "REVIEW",
-      "reason": "The event reports approximately 32,000 migrants expelled by Algeria to Niger since January 2026, indicating a migration-specific event related to deportations. However, the source is unspecified and no independent verification is provided. The event date is current, but corroboration is lacking."
-    },
-    "group:769": {
-      "decision": "EXCLUDE",
-      "reason": "The post is a question regarding refugees and Medicaid payments, without reporting a concrete migration event or specific border crossing incident."
     },
     "group:770": {
       "decision": "REVIEW",
@@ -162,6 +159,14 @@
     "group:776": {
       "decision": "PUBLISH",
       "reason": "The post reports a concrete, contemporary migration event involving the rescue of around 184 migrants in two Coast Guard operations off southern Crete. The event type 'RESCUE_OPERATION' is appropriate and matches the content. Although the event date is not explicitly given, the COVID-19-era context and presence of Frontex drones provide sufficient "
+    },
+    "group:777": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
+    },
+    "group:778": {
+      "decision": "EXCLUDE",
+      "reason": "This is a general political commentary or social narrative, not a report of a concrete migration event or specific action."
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -2098,6 +2103,10 @@
     "signal:1518": {
       "decision": "REVIEW",
       "reason": "The report alleges abuse by border police against migrants at the Turkish-Bulgarian border, which is consistent with a route-specific early warning signal. However, the claim is severe and lacks corroboration or precise location details to confirm the event as a current migration-specific operational event or verified early warning."
+    },
+    "signal:1519": {
+      "decision": "PUBLISH",
+      "reason": "This is a concrete migration-related early warning signal reporting on ongoing systemic forced labor, sexual exploitation, enslavement, and ransom of migrants in Libya, based on a February 2026 UNSMIL-OHCHR report. The event type FACILITATION_EARLY_WARNING is appropriate as it warns about trafficking and forced labor affecting migrants. Although no"
     },
     "signal:1520": {
       "decision": "REVIEW",
