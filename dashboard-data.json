@@ -1,24 +1,24 @@
 {
   "schema_version": "3.0",
-  "updated_at": "2026-11-29T14:42:54Z",
-  "generated_at": "2026-11-29T14:42:54Z",
+  "updated_at": "2026-11-29T22:22:17Z",
+  "generated_at": "2026-11-29T22:22:17Z",
   "current_run": {
     "available": true,
-    "id": 471,
-    "run_uuid": "9046e93b-2cc7-459a-abd8-4e496141651f",
-    "started_at": "2026-11-29T14:40:16Z",
-    "completed_at": "2026-11-29T14:42:52Z",
+    "id": 472,
+    "run_uuid": "5559417c-d0b4-44f1-aba1-aaff4bed6a2c",
+    "started_at": "2026-11-29T22:19:35Z",
+    "completed_at": "2026-11-29T22:22:15Z",
     "status": "SUCCESS",
-    "posts_returned": 127,
-    "unique_posts_collected": 80,
+    "posts_returned": 111,
+    "unique_posts_collected": 78,
     "x_posts_returned": 49,
     "reddit_posts_returned": 0,
     "mastodon_posts_returned": 50,
-    "unique_x_posts": 42,
+    "unique_x_posts": 47,
     "unique_reddit_posts": 0,
-    "unique_mastodon_posts": 20,
+    "unique_mastodon_posts": 19,
     "noise_filtered": 0,
-    "non_operational_filtered": 76,
+    "non_operational_filtered": 75,
     "historical_references_filtered": 0,
     "influence_signals": 1,
     "influence_signals_detected": 1,
@@ -30,22 +30,22 @@
     "mobilization_report_signals": 0,
     "decision_influence_signals": 0,
     "online_influence_report_signals": 0,
-    "operational_events": 4,
-    "operational_events_analyzed": 4,
-    "historical_events_available": 42,
-    "new_correlations": 3,
-    "correlated_events": 3,
+    "operational_events": 3,
+    "operational_events_analyzed": 3,
+    "historical_events_available": 46,
+    "new_correlations": 2,
+    "correlated_events": 2,
     "new_correlation_groups": 1,
     "database_correlations": 2,
-    "current_run_correlations": 1,
-    "new_events": 4,
-    "new_events_saved": 4,
+    "current_run_correlations": 0,
+    "new_events": 3,
+    "new_events_saved": 3,
     "events_already_existing": 0,
     "new_event_groups": 1,
-    "updated_event_groups": 3,
+    "updated_event_groups": 2,
     "bootstrapped_event_groups": 0,
     "existing_event_groups_reused": 0,
-    "event_group_sources_linked": 4,
+    "event_group_sources_linked": 3,
     "x_collector_errors": 0,
     "reddit_collector_errors": 0,
     "mastodon_collector_errors": 0,
@@ -53,22 +53,46 @@
   },
   "kpis": {
     "operational_events": 7,
-    "new_events": 4,
-    "correlated_events": 3,
-    "active_event_groups": 763,
+    "new_events": 3,
+    "correlated_events": 5,
+    "active_event_groups": 764,
     "sources": 3,
-    "regions": 2,
-    "collected_posts_24h": 169,
-    "influence_signals": 7,
-    "access_signals": 1,
+    "regions": 4,
+    "collected_posts_24h": 178,
+    "influence_signals": 9,
+    "access_signals": 2,
     "high_priority": 0,
-    "current_run_operational_events": 4,
-    "current_run_unique_posts": 80,
-    "access_signals_raw": 1,
-    "influence_signals_raw": 7,
+    "current_run_operational_events": 3,
+    "current_run_unique_posts": 78,
+    "access_signals_raw": 2,
+    "influence_signals_raw": 9,
     "influence_narratives": 3
   },
   "live_events": [
+    {
+      "id": 1003,
+      "event_id": 1003,
+      "source": "X",
+      "source_post_id": "2127158529702129775",
+      "author": "StevenScrase",
+      "published_at": "2026-11-29T21:51:28Z",
+      "collected_at": "2026-11-29T22:22:15Z",
+      "event_type": "BORDER_CROSSING",
+      "signal_type": "BORDER_CROSSING",
+      "primary_location": "-",
+      "location": "-",
+      "country": "-",
+      "latitude": 28.2916,
+      "longitude": -16.6291,
+      "confidence": 0.8,
+      "event_confidence": 0.8,
+      "relevance_score": 50.0,
+      "text": "This weekend alone, 2,027 migrants landed on the Greek island of Crete in 24 hours, leaving over a thousand people sleeping outdoors in Heraklion because reception centres are full. Last week, a record 2,100 landed in the Canary Islands in a single day, pushing November's total https://t.co/CTuXbOvWfI",
+      "url": "https://x.com/StevenScrase/status/2127158529702129775",
+      "source_url": "https://x.com/StevenScrase/status/2127158529702129775",
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
+    },
     {
       "id": 999,
       "event_id": 999,
@@ -144,6 +168,37 @@
   ],
   "event_groups": [
     {
+      "id": 764,
+      "group_id": 764,
+      "event_type": "BORDER_CROSSING",
+      "dominant_event_type": "BORDER_CROSSING",
+      "title": "BORDER_CROSSING - Crete",
+      "representative_text": "11/29 Alert AROUND 1,200 REFUGEES ARRIVED AT GREEK ISLANDS OF CRETE AND GAVDOS IN LAST 2 DAYS\nSudanese &amp; Bangladeshis arrived in &gt;30 boats\nAt least 2 DEAD, 4 injured\n\nAccording to UN refugee agency UNHCR ~25,000 had been registered in both Islands by Nov 22 2026\n(German media)\nPJ https://t.co/QYeEf0FydQ",
+      "region": "EASTERN_MEDITERRANEAN",
+      "primary_region": "EASTERN_MEDITERRANEAN",
+      "primary_location": "Crete",
+      "country": "Greece",
+      "latitude": 35.2401,
+      "longitude": 24.8093,
+      "first_seen": "2026-11-26T12:19:25Z",
+      "last_seen": "2026-11-29T21:51:28Z",
+      "source_count": 4,
+      "sources_count": 4,
+      "source_types": [
+        "X"
+      ],
+      "sources": [
+        "X"
+      ],
+      "status": "ACTIVE",
+      "confidence": 0.8,
+      "average_confidence": 0.8,
+      "created_at": "2026-11-26T13:20:38Z",
+      "updated_at": "2026-11-29T22:22:15Z",
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
+    },
+    {
       "id": 776,
       "group_id": 776,
       "event_type": "RESCUE_OPERATION",
@@ -177,91 +232,119 @@
   ],
   "regions": [
     {
-      "name": "GLOBAL",
-      "region": "GLOBAL",
-      "count": 4,
-      "events": 4,
-      "percentage": 66.67
-    },
-    {
       "name": "EASTERN_MEDITERRANEAN",
       "region": "EASTERN_MEDITERRANEAN",
       "count": 2,
       "events": 2,
-      "percentage": 33.33
+      "percentage": 40.0
+    },
+    {
+      "name": "GLOBAL",
+      "region": "GLOBAL",
+      "count": 1,
+      "events": 1,
+      "percentage": 20.0
+    },
+    {
+      "name": "EASTERN_EU_BORDER",
+      "region": "EASTERN_EU_BORDER",
+      "count": 1,
+      "events": 1,
+      "percentage": 20.0
+    },
+    {
+      "name": "AMERICAS",
+      "region": "AMERICAS",
+      "count": 1,
+      "events": 1,
+      "percentage": 20.0
     }
   ],
   "sources": [
     {
       "source": "X",
       "name": "X",
-      "count": 133,
-      "posts": 133,
-      "percentage": 78.7
+      "count": 134,
+      "posts": 134,
+      "percentage": 75.28
     },
     {
       "source": "MASTODON",
       "name": "MASTODON",
-      "count": 25,
-      "posts": 25,
-      "percentage": 14.79
+      "count": 27,
+      "posts": 27,
+      "percentage": 15.17
     },
     {
       "source": "TELEGRAM",
       "name": "TELEGRAM",
-      "count": 11,
-      "posts": 11,
-      "percentage": 6.51
+      "count": 17,
+      "posts": 17,
+      "percentage": 9.55
     }
   ],
   "region_activity": [
-    {
-      "name": "GLOBAL",
-      "region": "GLOBAL",
-      "count": 4,
-      "events": 4,
-      "percentage": 66.67
-    },
     {
       "name": "EASTERN_MEDITERRANEAN",
       "region": "EASTERN_MEDITERRANEAN",
       "count": 2,
       "events": 2,
-      "percentage": 33.33
+      "percentage": 40.0
+    },
+    {
+      "name": "GLOBAL",
+      "region": "GLOBAL",
+      "count": 1,
+      "events": 1,
+      "percentage": 20.0
+    },
+    {
+      "name": "EASTERN_EU_BORDER",
+      "region": "EASTERN_EU_BORDER",
+      "count": 1,
+      "events": 1,
+      "percentage": 20.0
+    },
+    {
+      "name": "AMERICAS",
+      "region": "AMERICAS",
+      "count": 1,
+      "events": 1,
+      "percentage": 20.0
     }
   ],
   "source_activity": [
     {
       "source": "X",
       "name": "X",
-      "count": 133,
-      "posts": 133,
-      "percentage": 78.7
+      "count": 134,
+      "posts": 134,
+      "percentage": 75.28
     },
     {
       "source": "MASTODON",
       "name": "MASTODON",
-      "count": 25,
-      "posts": 25,
-      "percentage": 14.79
+      "count": 27,
+      "posts": 27,
+      "percentage": 15.17
     },
     {
       "source": "TELEGRAM",
       "name": "TELEGRAM",
-      "count": 11,
-      "posts": 11,
-      "percentage": 6.51
+      "count": 17,
+      "posts": 17,
+      "percentage": 9.55
     }
   ],
   "correlation": {
-    "correlated_events": 3,
-    "correlated_sources": 3,
+    "correlated_events": 5,
+    "correlated_sources": 5,
     "grouped_sources": 7,
-    "event_groups": 763,
-    "active_groups": 763,
-    "multi_source_groups": 72,
+    "event_groups": 764,
+    "active_groups": 764,
+    "multi_source_groups": 73,
     "strongest_match": 1.0,
-    "correlation_rate": 42.86
+    "correlation_rate": 71.43
   },
   "technical_health": "HEALTHY",
   "collector_health": "HEALTHY",
@@ -274,44 +357,44 @@
     "reddit_collector_errors": 0,
     "mastodon_collector_errors": 0,
     "database": "AVAILABLE",
-    "last_run_id": 471,
-    "last_completed_at": "2026-11-29T14:42:52Z"
+    "last_run_id": 472,
+    "last_completed_at": "2026-11-29T22:22:15Z"
   },
   "operational_assessment": {
     "operational_events_24h": 7,
-    "influence_signals_24h": 7,
-    "access_signals_24h": 1,
-    "correlated_events_24h": 3,
-    "active_event_groups": 763,
+    "influence_signals_24h": 9,
+    "access_signals_24h": 2,
+    "correlated_events_24h": 5,
+    "active_event_groups": 764,
     "dominant_region": "EASTERN_MEDITERRANEAN",
     "hotspot": "EASTERN_MEDITERRANEAN",
     "dominant_event_type": "BORDER_CROSSING",
     "dominant_source": "X",
     "average_confidence": 0.429,
     "confidence_level": "LOW",
-    "correlation_rate": 42.86,
+    "correlation_rate": 71.43,
     "activity_level": "MODERATE",
     "system_health": "HEALTHY",
-    "summary": "Az elmúlt 24 órában a rendszer 7 operatív migrációs eseményt, 7 influence/early-warning jelzést és 1 átkelési vagy bejutási jelzést tart nyilván. 3 friss eseményforrás korrelált más forrással. Jelenleg 763 aktív eseménycsoport szerepel az adatbázisban. A legerősebb regionális aktivitás: Eastern Mediterranean. A domináns operatív eseménytípus: Border Crossing. A legaktívabb adatforrás: X. Az aktív eseménycsoportok átlagos konfidenciája 0.43. A jelenlegi aktivitási szint: MODERATE.",
+    "summary": "Az elmúlt 24 órában a rendszer 7 operatív migrációs eseményt, 9 influence/early-warning jelzést és 2 átkelési vagy bejutási jelzést tart nyilván. 5 friss eseményforrás korrelált más forrással. Jelenleg 764 aktív eseménycsoport szerepel az adatbázisban. A legerősebb regionális aktivitás: Eastern Mediterranean. A domináns operatív eseménytípus: Border Crossing. A legaktívabb adatforrás: X. Az aktív eseménycsoportok átlagos konfidenciája 0.43. A jelenlegi aktivitási szint: MODERATE.",
     "historical_review_status": "PROVISIONAL_UNRECALCULATED",
     "historical_review_warning": "Before 2026-10-17: historical, not AI-reviewed. Only newly ingested candidates from cutoff onward are AI gated. REVIEW/EXCLUDE are withheld, not deleted from database. Legacy KPI/risk metrics remain provisional; no independent fact-checking."
   },
   "analytical_assessment": {
     "operational_events_24h": 7,
-    "influence_signals_24h": 7,
-    "access_signals_24h": 1,
-    "correlated_events_24h": 3,
-    "active_event_groups": 763,
+    "influence_signals_24h": 9,
+    "access_signals_24h": 2,
+    "correlated_events_24h": 5,
+    "active_event_groups": 764,
     "dominant_region": "EASTERN_MEDITERRANEAN",
     "hotspot": "EASTERN_MEDITERRANEAN",
     "dominant_event_type": "BORDER_CROSSING",
     "dominant_source": "X",
     "average_confidence": 0.429,
     "confidence_level": "LOW",
-    "correlation_rate": 42.86,
+    "correlation_rate": 71.43,
     "activity_level": "MODERATE",
     "system_health": "HEALTHY",
-    "summary": "Az elmúlt 24 órában a rendszer 7 operatív migrációs eseményt, 7 influence/early-warning jelzést és 1 átkelési vagy bejutási jelzést tart nyilván. 3 friss eseményforrás korrelált más forrással. Jelenleg 763 aktív eseménycsoport szerepel az adatbázisban. A legerősebb regionális aktivitás: Eastern Mediterranean. A domináns operatív eseménytípus: Border Crossing. A legaktívabb adatforrás: X. Az aktív eseménycsoportok átlagos konfidenciája 0.43. A jelenlegi aktivitási szint: MODERATE.",
+    "summary": "Az elmúlt 24 órában a rendszer 7 operatív migrációs eseményt, 9 influence/early-warning jelzést és 2 átkelési vagy bejutási jelzést tart nyilván. 5 friss eseményforrás korrelált más forrással. Jelenleg 764 aktív eseménycsoport szerepel az adatbázisban. A legerősebb regionális aktivitás: Eastern Mediterranean. A domináns operatív eseménytípus: Border Crossing. A legaktívabb adatforrás: X. Az aktív eseménycsoportok átlagos konfidenciája 0.43. A jelenlegi aktivitási szint: MODERATE.",
     "historical_review_status": "PROVISIONAL_UNRECALCULATED",
     "historical_review_warning": "Before 2026-10-17: historical, not AI-reviewed. Only newly ingested candidates from cutoff onward are AI gated. REVIEW/EXCLUDE are withheld, not deleted from database. Legacy KPI/risk metrics remain provisional; no independent fact-checking."
   },
@@ -349,6 +432,24 @@
       "representative_text": "More freedom, more order: migrant integration is more successful where excessive restrictions are not imposed on them.\nThe global migrant population has reached 300 million; despite rising anti-immigrant sentiment and the ascent of leaders promising to halt the influx, neither the United States nor Europe has managed to significantly reduce their numbers. Migration is set to increase as aging economies face a growing labor shortage, and the primary challenge for authorities is not so much halting the flow as effectively integrating migrants to avoid social conflict and reap economic benefits. Global experience in this area varies, but numerous studies show that migration policies have been more successful in countries where migrants enjoyed equal access to the labor market and could participate in civic life. Higher employment rates among migrants and fewer bureaucratic barriers correlate with lower levels of the negative factors for which migration is often criticized—namely, crime and a lack of integration into local society. The success of migrant integration depends not only on the scale of migration but also on how countries manage the process. In recent decades, nearly all developed nations have been grappling with an acute demographic crisis driven by aging populations. This factor, combined with globalization, has led to an increased influx of migrants into these countries. According to UN data, the global migrant population doubled between 1990 and 2024, reaching nearly 300 million people, although the proportional increase was far more modest—rising from 2.9% to 3.7% of the world's population. This increase has triggered a widespread wave of anti-immigration sentiment. However, even politicians who rise to power through anti-immigration rhetoric usually fail to stem the influx of migrants. Thus, Donald Trump only slightly reduced the number of legal immigrants arriving in the United States during his first term, primarily by reducing the admission of refugees under the UN resettlement program. During the Italian government's tenure under Giorgia Meloni, who also came to power on a wave of anti-immigration sentiment, the number of migrants arriving in the country has only increased . The country even remains the leader in the number of illegal immigrants passing through. Brexit, which occurred amid British discontent over immigration, led to Europeans leaving the country, but many more migrants from non-European countries arrived in their place. Russian authorities, by whipping up anti-immigration hysteria, are simply trying to replace immigrants from neighboring countries with people from further afield. This is happening because migration has an objective incentive: a growing demand for labor. As long as this demand persists, migration will also grow. According to forecasts from the International Organization for Migration , the number of migrants worldwide will exceed 400 million by 2050. Therefore, it is essential to understand how best to manage migration and integrate newcomers. By 2050, the number of migrants in the world will exceed 400 million people. As with measures designed to restrict entry, attempts to integrate migrants often produce results that are independent of, or even contrary to, the efforts of the authorities. For example, Sweden is the most migrant-friendly country in the world, with the highest Migrant Integration Policy Index (MIPEX). However, its integration outcomes are significantly worse than in other countries. Migrants in Sweden commit crimes more often than local residents, earn less, pay fewer taxes, their children perform worse in school, and integration efforts only begin to pay off after decades. Meanwhile, in Spain, where the share of migrants in the population is similar (just over 20%), MIPEX and spending on integration programs are lower. However, the gap between migrants and locals is also lower across all indicators. Furthermore, migration has reduced unemployment and crime rates in the country and increased GDP per capita. And in Russia, which is extremely inhospitable to newcomers, with its MIPEX index being very low, migrants commit crimes one and a half times less often than locals, given the same employment level. Research shows that it is not the costs of integration or the severity of migration policy per se that play a key role, but rather three factors: migrants' access to the labor market, the composition of migration flows, and the ability of institutions to prevent discrimination against newcomers. Access to the labor market Employment is the primary factor determining the propensity to commit crimes in any population group. Unemployed people are more likely to commit subsistence crimes, which typically include theft,squattingor, for example, prostitution. They are also more likely to become involved in criminal networks, which essentially represent alternative forms of employment. Even among employed people, peaks in criminal activity occur during periods of unemployment— holidays . However, during these periods, violent crime increases, largely due to the influence of alcohol. However, holidays have a much smaller effect on crime among the unemployed. Around 60% of migrants worldwide move for work. Since crime rates among migrant workers are typically lower than among the local population, their influx can even reduce the overall per capita crime rate. Crime rates among migrant workers are generally lower than among the local population. This largely explains the paradoxically low crime rate among migrants in Russia—the country practically accepts no refugees , and the vast majority of those arriving here are labor migrants. Since 2014 (during Russia's occupation of Crimea and certain areas of the Donetsk and Luhansk regions of Ukraine), a preferential stay regime has been introduced for Ukrainian refugees, allowing them to immediately work, access government services, and remain in the country indefinitely. A simplified citizenship process was also introduced, so they are almost completely invisible in official crime statistics as migrants. There are numerous examples demonstrating that the ability to work legally significantly improves migrant integration. A comparison of two waves of immigration to Britain is revealing. For example, in the late 1990s and early 2000s, the country was primarily populated by asylum seekers who were not immediately eligible to work, leading to a rise in property crime. Meanwhile, the wave of migration associated with the admission of ten new countries to the EU, which consisted of people who were immediately eligible to work, actually reduced crime slightly. A similar situation developed in Italy after Bulgaria and Romania joined the EU. Thanks to the automatic legalization of their citizens, the rate of \"survival crime\" among them fell by half. Moreover, this effect was primarily observed in the industrialized northern regions of the country, while in the south, where migrants were often already informally employed in agriculture, legalization had virtually no impact on crime. This effect is also clearly visible in the contrast between English-speaking countries (the UK, Canada, the US, Australia, Ireland, and New Zealand) and continental Europe. This is due to the fact that English-speaking countries are geographically remote from the main conflict zones. Refugees have difficulty reaching them: they are primarily resettled under the UNHCR program. Accordingly, these people have already received approval for their asylum applications and are immediately authorized to work upon arrival. As a result, in all these countries, the proportion of migrants in prison is lower than their proportion in the general population, and their children perform better in tests than children of local residents. Refugees enter continental Europe directly through land borders or by sea. Therefore, they are not immediately granted the right to work. A report by the European Council on Refugees and Exiles notes that despite numerous European directives declaring work a fundamental human right and requiring refugees to be given access to the labor market as quickly as possible (even during the application process), many countries actually create various barriers. In some countries, refugees are held for long periods in camps located in regions with high unemployment or are frequently moved between detention centers, preventing them from finding permanent employment. In others, their documents are either delayed, or employers themselves are unclear whether they have the right to hire asylum seekers whose applications have not yet been approved. In many EU countries, migrants can only work in a limited number of sectors, primarily in low-skilled positions. Furthermore, in many places, a relevant diploma (and a certain level of proficiency in the local language) is required for senior positions, but educational credentials obtained in other countries are not recognized. Therefore, for example, in Italy, low-skilled migrants are employed more often than Italians with similar qualifications (65.0% versus 53.2%), while highly skilled migrants are less likely to be employed (69.0% versus 85.7%). In Hungary, temporary residence permits are issued for only three months, requiring constant confirmation of refugees' documents at their workplaces, which increases administrative costs for employers. In Greece, only 3% of refugees were able to open bank accounts to receive their salaries. In the Netherlands, out of 26,520 people who applied in 2021, only 590 were allowed to work—the rest faced bureaucratic barriers. Ireland is one of eight EU countries where migrants from non-EU countries have higher employment rates than the local population. A similar situation exists in Poland and the Czech Republic, which are home to many Ukrainians, who enjoy a simplified work permit process. Portugal has a similar regime for natives of former colonies. Moreover, in almost all of the EU, with the exception of the Netherlands, France, Greece, Latvia, and Finland, the employment rate of migrants from other EU countries is higher than that of local residents. In the US, migrants traditionally demonstrated lower crime rates, better health, and better school performance than native-born residents, and their economic performance approached (or even surpassed) that of native-born residents by the third generation. Even refugees had employment rates comparable to those of migrant workers. However, in the 2010s, an influx of asylum seekers from Latin America began crossing the US southern border, primarily from four countries: Honduras, El Salvador, Guatemala, and Venezuela. This influx was largely a result of US interference in these countries' politics during the Cold War, as these interventions led to long-term destabilization. This instability was also exacerbated by the flow of weapons smuggled into Latin America from the US itself. Because the refugees arrived in the US directly, rather than through the UN resettlement program, they were restricted in their right to work until their asylum applications were approved. Their integration outcomes were correspondingly worse, forcing the government to spend significantly more money on them. Thus, the work restriction for asylum seekers leads to long-term negative economic effects. Until it is lifted, refugees are forced to live solely at the expense of the state, becoming dependent on benefits. During this period, they fail to integrate into society because they do not participate in its economic life, and their professional skills gradually deteriorate. As a result, their likelihood of finding employment after receiving a work permit decreases by 15%. Work restrictions for asylum seekers lead to long-term negative economic effects In Germany, a court ruling reduced the wait time for work permits for refugees. This showed that those who had to wait seven months longer for a permit were 20 percentage points less likely to find employment than those who had received it earlier. This gap was not closed until ten years later. Researchers estimate that the EU lost €37.6 billion in GDP due to the employment restrictions imposed on refugees arriving during the Syrian migrant crisis. What kind of migrants are coming? In Sweden, however, refugees can work almost immediately after applying for asylum, albeit only in low-skilled positions. Nevertheless, the country's integration results are among the worst among all developed countries. The main influence here is the specific migration flows coming to Sweden. For decades, the country has received a huge number of refugees, primarily from culturally distant countries in the Middle East. The three main countries of origin for migrants in Sweden are Syria, Iraq, and Afghanistan. Sweden currently has the highest number of refugees per capita in Europe. This policy was largely due to the fact that Sweden, despite its empire built around the Baltic Sea, lacked successful overseas colonies. The country developed more as a continental empire, similar to Russia, the Ottoman Empire, or Austria-Hungary. However, the territories dependent on it (Finland, Norway, the Baltic states, parts of Germany) are today almost as developed as the country itself. Their residents have no incentive to move to Sweden, and they themselves face the same demographic problems. Therefore, the Swedish authorities had to find another way to attract young people to correct the demographic imbalance and fill jobs requiring manual labor. However, refugees are the most difficult category of migrants to integrate. They adapt significantly more slowly than labor migrants and those arriving for family reunification. Research refers to this as the \"refugee gap\" —the difference in the rate of integration between refugees and other categories of migrants. Unlike economic migrants, who typically choose a country in advance, prepare for the move, learn the language, and often already have connections, sought-after skills, or a job offer, refugees are forced to leave their homes. They often lose their property, documents, professional connections, and the opportunity to utilize their accumulated human capital. Refugees are the most difficult category of migrants to integrate While migrant workers' movements are determined by their skills and the needs of the market they're drawn to, refugees go where they can find asylum. Their integration is further complicated by trauma, prolonged uncertainty about their legal status, restrictions on access to the labor market while their application is being processed, and administrative resettlement in regions with limited economic opportunities and the absence of a diaspora. Finally, cultural differences pose a significant barrier. In Spain, the flow of humanitarian migration is currently comparable to that in Sweden at its peak (although, due to the country's five times larger population, the percentage is significantly lower). Moreover, 47% of migrants in Spain are from Latin America, who share a common language and culture. They enjoy visa-free entry into Spain, can work immediately, and are eligible for citizenship after just two years in the country. Another 27% are from other European countries. Only 18% come from Africa, and 6% from Asia (particularly the Philippines, where Spain also had colonies). Due to historical, cultural and linguistic ties, integration into Spanish society is significantly easier for most migrants than for Middle Eastern migrants in Sweden, despite lower government costs. Russia also has significant cultural and linguistic influence in Central Asia and large diasporas of people from this region, making it easier for migrants from Central Asian countries to integrate into Russian society. Similarly, the United States has influenced Latin America for centuries and has large Latin American diasporas. Poland and the Czech Republic also demonstrate high rates of migrant integration, as historically, they were primarily immigrants of culturally and linguistically similar Ukrainians who were able to find immediate employment. Therefore, even when a flood of Ukrainian refugees flooded in after the war, they too integrated relatively easily. However, cultural differences don't explain the entire gap. The quality of human capital countries attract is also important. For example, the United States is geographically remote from the main migration zones, making the mere possibility of reaching them demanding a significant initial investment. Thanks to high salaries, the United States attracts the most successful and educated people. Therefore, diasporas there compare favorably to European ones. For example, Middle Eastern migrants to the United States are twice as likely to have a bachelor's degree as the average American and earn slightly more. Meanwhile, in Europe, where they arrived primarily as low-skilled guest workers, undocumented immigrants, or refugees, they represent the most problematic groups, with low incomes and high crime rates. Similarly, Pakistani migrants to the US have higher income and education levels than local residents, while in Britain they represent one of the lowest employment rates in the country. It would seem that Britain is about as far from Pakistan as the US, so the results should be similar. In this case, the colonial past plays a role: Britain itself imported peasants from the former colony en masse in the 1950s and 1960s to work in factories, and these peasants then brought their families with them. However, a significant part of the employment gap is also explained by the fact that many Pakistani women, due to cultural traditions and discrimination, prefer not to work and instead focus on housework. This factor is relevant for many Muslim diasporas in Europe. The Impact of Discrimination Finally, the extent to which a country's institutions are prepared to receive migrants is also important. Even if a country attracts relatively prosperous influxes and provides rapid access to the labor market, this is not enough. What matters is whether institutions allow migrants to compete with local residents on equal terms. The United States, Canada, Australia, and New Zealand are countries built by migrants. They have accumulated historical experience and strong diasporas that facilitate the assimilation process. European countries, on the other hand, only transformed from countries of emigration to countries of immigration in the 20th century. They are much more ethnically homogeneous, so they have less experience and practically lack the traditional structures for integration. A meta-analysis of 97 experiments examining hiring discrimination in nine developed countries (the United States, Canada, France, Belgium, the United Kingdom, Germany, the Netherlands, Norway, and Sweden) found that the highest levels of discrimination in the initial screening of resumes of applicants with \"migrant\" names were observed in France and Sweden, while the lowest were observed in Germany, Norway, and the United States. Moreover, in Sweden and France, the groups that faced the highest levels of discrimination were those that make up a significant portion of the migrant flow: black people and people from the Middle East. France and Sweden have the highest levels of discrimination in the screening of resumes from applicants with \"migrant\" names. Thus, the weak results of integration policy in Sweden are also explained by informal practices. For example, candidates with foreign names are screened out during the resume review process. Even with a high state commitment to funding social programs, migrants can face significant barriers already during their first job search. And this is just one type of discrimination. The study's authors note that Germany has managed to establish a system that limits bias in hiring, but discrimination remains high when searching for housing. Stimulating formal integration also has a positive impact on other aspects of integration. The experience of Switzerland, where naturalization applications in several municipalities were decided through referendums, showed that immigrants who won the vote and thus received citizenship earned, on average, $5,000 more per year over the following 15 years than similar immigrants who did not receive enough votes. Moreover, the effect was particularly strong for the most marginalized groups—immigrants from Turkey and the former Yugoslavia, as well as low-wage workers. Thus, institutions that not only allow migrants into the labour market but also recognise them as equal members of the political community create long-term economic benefits and increase the chances of successful integration. Translated by Google Translate, mistakes are my own.",
       "text": "More freedom, more order: migrant integration is more successful where excessive restrictions are not imposed on them.\nThe global migrant population has reached 300 million; despite rising anti-immigrant sentiment and the ascent of leaders promising to halt the influx, neither the United States nor Europe has managed to significantly reduce their numbers. Migration is set to increase as aging economies face a growing labor shortage, and the primary challenge for authorities is not so much halting the flow as effectively integrating migrants to avoid social conflict and reap economic benefits. Global experience in this area varies, but numerous studies show that migration policies have been more successful in countries where migrants enjoyed equal access to the labor market and could participate in civic life. Higher employment rates among migrants and fewer bureaucratic barriers correlate with lower levels of the negative factors for which migration is often criticized—namely, crime and a lack of integration into local society. The success of migrant integration depends not only on the scale of migration but also on how countries manage the process. In recent decades, nearly all developed nations have been grappling with an acute demographic crisis driven by aging populations. This factor, combined with globalization, has led to an increased influx of migrants into these countries. According to UN data, the global migrant population doubled between 1990 and 2024, reaching nearly 300 million people, although the proportional increase was far more modest—rising from 2.9% to 3.7% of the world's population. This increase has triggered a widespread wave of anti-immigration sentiment. However, even politicians who rise to power through anti-immigration rhetoric usually fail to stem the influx of migrants. Thus, Donald Trump only slightly reduced the number of legal immigrants arriving in the United States during his first term, primarily by reducing the admission of refugees under the UN resettlement program. During the Italian government's tenure under Giorgia Meloni, who also came to power on a wave of anti-immigration sentiment, the number of migrants arriving in the country has only increased . The country even remains the leader in the number of illegal immigrants passing through. Brexit, which occurred amid British discontent over immigration, led to Europeans leaving the country, but many more migrants from non-European countries arrived in their place. Russian authorities, by whipping up anti-immigration hysteria, are simply trying to replace immigrants from neighboring countries with people from further afield. This is happening because migration has an objective incentive: a growing demand for labor. As long as this demand persists, migration will also grow. According to forecasts from the International Organization for Migration , the number of migrants worldwide will exceed 400 million by 2050. Therefore, it is essential to understand how best to manage migration and integrate newcomers. By 2050, the number of migrants in the world will exceed 400 million people. As with measures designed to restrict entry, attempts to integrate migrants often produce results that are independent of, or even contrary to, the efforts of the authorities. For example, Sweden is the most migrant-friendly country in the world, with the highest Migrant Integration Policy Index (MIPEX). However, its integration outcomes are significantly worse than in other countries. Migrants in Sweden commit crimes more often than local residents, earn less, pay fewer taxes, their children perform worse in school, and integration efforts only begin to pay off after decades. Meanwhile, in Spain, where the share of migrants in the population is similar (just over 20%), MIPEX and spending on integration programs are lower. However, the gap between migrants and locals is also lower across all indicators. Furthermore, migration has reduced unemployment and crime rates in the country and increased GDP per capita. And in Russia, which is extremely inhospitable to newcomers, with its MIPEX index being very low, migrants commit crimes one and a half times less often than locals, given the same employment level. Research shows that it is not the costs of integration or the severity of migration policy per se that play a key role, but rather three factors: migrants' access to the labor market, the composition of migration flows, and the ability of institutions to prevent discrimination against newcomers. Access to the labor market Employment is the primary factor determining the propensity to commit crimes in any population group. Unemployed people are more likely to commit subsistence crimes, which typically include theft,squattingor, for example, prostitution. They are also more likely to become involved in criminal networks, which essentially represent alternative forms of employment. Even among employed people, peaks in criminal activity occur during periods of unemployment— holidays . However, during these periods, violent crime increases, largely due to the influence of alcohol. However, holidays have a much smaller effect on crime among the unemployed. Around 60% of migrants worldwide move for work. Since crime rates among migrant workers are typically lower than among the local population, their influx can even reduce the overall per capita crime rate. Crime rates among migrant workers are generally lower than among the local population. This largely explains the paradoxically low crime rate among migrants in Russia—the country practically accepts no refugees , and the vast majority of those arriving here are labor migrants. Since 2014 (during Russia's occupation of Crimea and certain areas of the Donetsk and Luhansk regions of Ukraine), a preferential stay regime has been introduced for Ukrainian refugees, allowing them to immediately work, access government services, and remain in the country indefinitely. A simplified citizenship process was also introduced, so they are almost completely invisible in official crime statistics as migrants. There are numerous examples demonstrating that the ability to work legally significantly improves migrant integration. A comparison of two waves of immigration to Britain is revealing. For example, in the late 1990s and early 2000s, the country was primarily populated by asylum seekers who were not immediately eligible to work, leading to a rise in property crime. Meanwhile, the wave of migration associated with the admission of ten new countries to the EU, which consisted of people who were immediately eligible to work, actually reduced crime slightly. A similar situation developed in Italy after Bulgaria and Romania joined the EU. Thanks to the automatic legalization of their citizens, the rate of \"survival crime\" among them fell by half. Moreover, this effect was primarily observed in the industrialized northern regions of the country, while in the south, where migrants were often already informally employed in agriculture, legalization had virtually no impact on crime. This effect is also clearly visible in the contrast between English-speaking countries (the UK, Canada, the US, Australia, Ireland, and New Zealand) and continental Europe. This is due to the fact that English-speaking countries are geographically remote from the main conflict zones. Refugees have difficulty reaching them: they are primarily resettled under the UNHCR program. Accordingly, these people have already received approval for their asylum applications and are immediately authorized to work upon arrival. As a result, in all these countries, the proportion of migrants in prison is lower than their proportion in the general population, and their children perform better in tests than children of local residents. Refugees enter continental Europe directly through land borders or by sea. Therefore, they are not immediately granted the right to work. A report by the European Council on Refugees and Exiles notes that despite numerous European directives declaring work a fundamental human right and requiring refugees to be given access to the labor market as quickly as possible (even during the application process), many countries actually create various barriers. In some countries, refugees are held for long periods in camps located in regions with high unemployment or are frequently moved between detention centers, preventing them from finding permanent employment. In others, their documents are either delayed, or employers themselves are unclear whether they have the right to hire asylum seekers whose applications have not yet been approved. In many EU countries, migrants can only work in a limited number of sectors, primarily in low-skilled positions. Furthermore, in many places, a relevant diploma (and a certain level of proficiency in the local language) is required for senior positions, but educational credentials obtained in other countries are not recognized. Therefore, for example, in Italy, low-skilled migrants are employed more often than Italians with similar qualifications (65.0% versus 53.2%), while highly skilled migrants are less likely to be employed (69.0% versus 85.7%). In Hungary, temporary residence permits are issued for only three months, requiring constant confirmation of refugees' documents at their workplaces, which increases administrative costs for employers. In Greece, only 3% of refugees were able to open bank accounts to receive their salaries. In the Netherlands, out of 26,520 people who applied in 2021, only 590 were allowed to work—the rest faced bureaucratic barriers. Ireland is one of eight EU countries where migrants from non-EU countries have higher employment rates than the local population. A similar situation exists in Poland and the Czech Republic, which are home to many Ukrainians, who enjoy a simplified work permit process. Portugal has a similar regime for natives of former colonies. Moreover, in almost all of the EU, with the exception of the Netherlands, France, Greece, Latvia, and Finland, the employment rate of migrants from other EU countries is higher than that of local residents. In the US, migrants traditionally demonstrated lower crime rates, better health, and better school performance than native-born residents, and their economic performance approached (or even surpassed) that of native-born residents by the third generation. Even refugees had employment rates comparable to those of migrant workers. However, in the 2010s, an influx of asylum seekers from Latin America began crossing the US southern border, primarily from four countries: Honduras, El Salvador, Guatemala, and Venezuela. This influx was largely a result of US interference in these countries' politics during the Cold War, as these interventions led to long-term destabilization. This instability was also exacerbated by the flow of weapons smuggled into Latin America from the US itself. Because the refugees arrived in the US directly, rather than through the UN resettlement program, they were restricted in their right to work until their asylum applications were approved. Their integration outcomes were correspondingly worse, forcing the government to spend significantly more money on them. Thus, the work restriction for asylum seekers leads to long-term negative economic effects. Until it is lifted, refugees are forced to live solely at the expense of the state, becoming dependent on benefits. During this period, they fail to integrate into society because they do not participate in its economic life, and their professional skills gradually deteriorate. As a result, their likelihood of finding employment after receiving a work permit decreases by 15%. Work restrictions for asylum seekers lead to long-term negative economic effects In Germany, a court ruling reduced the wait time for work permits for refugees. This showed that those who had to wait seven months longer for a permit were 20 percentage points less likely to find employment than those who had received it earlier. This gap was not closed until ten years later. Researchers estimate that the EU lost €37.6 billion in GDP due to the employment restrictions imposed on refugees arriving during the Syrian migrant crisis. What kind of migrants are coming? In Sweden, however, refugees can work almost immediately after applying for asylum, albeit only in low-skilled positions. Nevertheless, the country's integration results are among the worst among all developed countries. The main influence here is the specific migration flows coming to Sweden. For decades, the country has received a huge number of refugees, primarily from culturally distant countries in the Middle East. The three main countries of origin for migrants in Sweden are Syria, Iraq, and Afghanistan. Sweden currently has the highest number of refugees per capita in Europe. This policy was largely due to the fact that Sweden, despite its empire built around the Baltic Sea, lacked successful overseas colonies. The country developed more as a continental empire, similar to Russia, the Ottoman Empire, or Austria-Hungary. However, the territories dependent on it (Finland, Norway, the Baltic states, parts of Germany) are today almost as developed as the country itself. Their residents have no incentive to move to Sweden, and they themselves face the same demographic problems. Therefore, the Swedish authorities had to find another way to attract young people to correct the demographic imbalance and fill jobs requiring manual labor. However, refugees are the most difficult category of migrants to integrate. They adapt significantly more slowly than labor migrants and those arriving for family reunification. Research refers to this as the \"refugee gap\" —the difference in the rate of integration between refugees and other categories of migrants. Unlike economic migrants, who typically choose a country in advance, prepare for the move, learn the language, and often already have connections, sought-after skills, or a job offer, refugees are forced to leave their homes. They often lose their property, documents, professional connections, and the opportunity to utilize their accumulated human capital. Refugees are the most difficult category of migrants to integrate While migrant workers' movements are determined by their skills and the needs of the market they're drawn to, refugees go where they can find asylum. Their integration is further complicated by trauma, prolonged uncertainty about their legal status, restrictions on access to the labor market while their application is being processed, and administrative resettlement in regions with limited economic opportunities and the absence of a diaspora. Finally, cultural differences pose a significant barrier. In Spain, the flow of humanitarian migration is currently comparable to that in Sweden at its peak (although, due to the country's five times larger population, the percentage is significantly lower). Moreover, 47% of migrants in Spain are from Latin America, who share a common language and culture. They enjoy visa-free entry into Spain, can work immediately, and are eligible for citizenship after just two years in the country. Another 27% are from other European countries. Only 18% come from Africa, and 6% from Asia (particularly the Philippines, where Spain also had colonies). Due to historical, cultural and linguistic ties, integration into Spanish society is significantly easier for most migrants than for Middle Eastern migrants in Sweden, despite lower government costs. Russia also has significant cultural and linguistic influence in Central Asia and large diasporas of people from this region, making it easier for migrants from Central Asian countries to integrate into Russian society. Similarly, the United States has influenced Latin America for centuries and has large Latin American diasporas. Poland and the Czech Republic also demonstrate high rates of migrant integration, as historically, they were primarily immigrants of culturally and linguistically similar Ukrainians who were able to find immediate employment. Therefore, even when a flood of Ukrainian refugees flooded in after the war, they too integrated relatively easily. However, cultural differences don't explain the entire gap. The quality of human capital countries attract is also important. For example, the United States is geographically remote from the main migration zones, making the mere possibility of reaching them demanding a significant initial investment. Thanks to high salaries, the United States attracts the most successful and educated people. Therefore, diasporas there compare favorably to European ones. For example, Middle Eastern migrants to the United States are twice as likely to have a bachelor's degree as the average American and earn slightly more. Meanwhile, in Europe, where they arrived primarily as low-skilled guest workers, undocumented immigrants, or refugees, they represent the most problematic groups, with low incomes and high crime rates. Similarly, Pakistani migrants to the US have higher income and education levels than local residents, while in Britain they represent one of the lowest employment rates in the country. It would seem that Britain is about as far from Pakistan as the US, so the results should be similar. In this case, the colonial past plays a role: Britain itself imported peasants from the former colony en masse in the 1950s and 1960s to work in factories, and these peasants then brought their families with them. However, a significant part of the employment gap is also explained by the fact that many Pakistani women, due to cultural traditions and discrimination, prefer not to work and instead focus on housework. This factor is relevant for many Muslim diasporas in Europe. The Impact of Discrimination Finally, the extent to which a country's institutions are prepared to receive migrants is also important. Even if a country attracts relatively prosperous influxes and provides rapid access to the labor market, this is not enough. What matters is whether institutions allow migrants to compete with local residents on equal terms. The United States, Canada, Australia, and New Zealand are countries built by migrants. They have accumulated historical experience and strong diasporas that facilitate the assimilation process. European countries, on the other hand, only transformed from countries of emigration to countries of immigration in the 20th century. They are much more ethnically homogeneous, so they have less experience and practically lack the traditional structures for integration. A meta-analysis of 97 experiments examining hiring discrimination in nine developed countries (the United States, Canada, France, Belgium, the United Kingdom, Germany, the Netherlands, Norway, and Sweden) found that the highest levels of discrimination in the initial screening of resumes of applicants with \"migrant\" names were observed in France and Sweden, while the lowest were observed in Germany, Norway, and the United States. Moreover, in Sweden and France, the groups that faced the highest levels of discrimination were those that make up a significant portion of the migrant flow: black people and people from the Middle East. France and Sweden have the highest levels of discrimination in the screening of resumes from applicants with \"migrant\" names. Thus, the weak results of integration policy in Sweden are also explained by informal practices. For example, candidates with foreign names are screened out during the resume review process. Even with a high state commitment to funding social programs, migrants can face significant barriers already during their first job search. And this is just one type of discrimination. The study's authors note that Germany has managed to establish a system that limits bias in hiring, but discrimination remains high when searching for housing. Stimulating formal integration also has a positive impact on other aspects of integration. The experience of Switzerland, where naturalization applications in several municipalities were decided through referendums, showed that immigrants who won the vote and thus received citizenship earned, on average, $5,000 more per year over the following 15 years than similar immigrants who did not receive enough votes. Moreover, the effect was particularly strong for the most marginalized groups—immigrants from Turkey and the former Yugoslavia, as well as low-wage workers. Thus, institutions that not only allow migrants into the labour market but also recognise them as equal members of the political community create long-term economic benefits and increase the chances of successful integration. Translated by Google Translate, mistakes are my own.",
       "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+    },
+    {
+      "id": 764,
+      "group_id": 764,
+      "event_type": "BORDER_CROSSING",
+      "primary_location": "Crete",
+      "location": "Crete",
+      "country": "Greece",
+      "region": "EASTERN_MEDITERRANEAN",
+      "primary_region": "EASTERN_MEDITERRANEAN",
+      "confidence": 0.8,
+      "average_confidence": 0.8,
+      "source_count": 4,
+      "last_seen": "2026-11-29T21:51:28Z",
+      "representative_text": "11/29 Alert AROUND 1,200 REFUGEES ARRIVED AT GREEK ISLANDS OF CRETE AND GAVDOS IN LAST 2 DAYS\nSudanese &amp; Bangladeshis arrived in &gt;30 boats\nAt least 2 DEAD, 4 injured\n\nAccording to UN refugee agency UNHCR ~25,000 had been registered in both Islands by Nov 22 2026\n(German media)\nPJ https://t.co/QYeEf0FydQ",
+      "text": "11/29 Alert AROUND 1,200 REFUGEES ARRIVED AT GREEK ISLANDS OF CRETE AND GAVDOS IN LAST 2 DAYS\nSudanese &amp; Bangladeshis arrived in &gt;30 boats\nAt least 2 DEAD, 4 injured\n\nAccording to UN refugee agency UNHCR ~25,000 had been registered in both Islands by Nov 22 2026\n(German media)\nPJ https://t.co/QYeEf0FydQ",
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
     },
     {
       "id": 752,
@@ -472,34 +573,30 @@
   ],
   "high_priority_intelligence": [
     {
-      "id": 1532,
+      "id": 1540,
       "source": "X",
-      "source_post_id": "2126801939434520991",
-      "author": "Cutelyshopcute",
+      "source_post_id": "2127162570112893052",
+      "author": "UpdateMeNewsHQ",
       "language": "en",
-      "published_at": "2026-11-28T22:14:31Z",
-      "first_detected_at": "2026-11-28T22:18:16Z",
-      "last_detected_at": "2026-11-28T22:18:16Z",
+      "published_at": "2026-11-29T22:07:32Z",
+      "first_detected_at": "2026-11-29T22:21:16Z",
+      "last_detected_at": "2026-11-29T22:21:16Z",
       "detection_count": 1,
-      "text": "Two people have died as hundreds of migrants reached Greece’s Crete and Gavdos islands in just 48 hours. 🚨 Many were rescued at sea. What more can be done to prevent further loss of life? 💬 #Migration #Greece https://t.co/1UCYUNt7eG",
-      "text_excerpt": "Two people have died as hundreds of migrants reached Greece’s Crete and Gavdos islands in just 48 hours. 🚨 Many were rescued at sea. What more can be done to prevent further loss of life? 💬 #Migration #Greece https://t.co/1UCYUNt7eG",
-      "url": "https://x.com/Cutelyshopcute/status/2126801939434520991",
-      "source_url": "https://x.com/Cutelyshopcute/status/2126801939434520991",
-      "primary_signal": "MOVEMENT_EARLY_WARNING",
-      "signal_type": "MOVEMENT_EARLY_WARNING",
+      "text": "Greece: About 2,500 migrants are now on Crete after a weekend surge of small boats from North Africa, the migration minister says. Over 1,000 were rescued at sea Saturday and two bodies were found on Gavdos. Most are from Sudan, then Bangladesh. #Crete #Greece #Sudan https://t.co/VxWJhUFEtG",
+      "text_excerpt": "Greece: About 2,500 migrants are now on Crete after a weekend surge of small boats from North Africa, the migration minister says. Over 1,000 were rescued at sea Saturday and two bodies were found on Gavdos. Most are from Sudan, then Bangladesh. #Crete #Greece #Sudan https://t.co/VxWJhUFEtG",
+      "url": "https://x.com/UpdateMeNewsHQ/status/2127162570112893052",
+      "source_url": "https://x.com/UpdateMeNewsHQ/status/2127162570112893052",
+      "primary_signal": "PRESSURE_EARLY_WARNING",
+      "signal_type": "PRESSURE_EARLY_WARNING",
       "signal_mode": "ANALYST_REVIEW",
-      "signal_intent": "MOVEMENT_REVIEW",
+      "signal_intent": "PRESSURE_REVIEW",
       "priority": "MEDIUM",
       "confidence": 0.9,
-      "score": 12.25,
+      "score": 13.0,
       "matched_signals": [
-        "MOVEMENT_EARLY_WARNING"
+        "PRESSURE_EARLY_WARNING"
       ],
       "matched_phrases": [
-        [
-          "movement",
-          "migrants reached"
-        ],
         [
           "route",
           "sea"
@@ -507,18 +604,22 @@
         [
           "enforcement",
           "rescued"
+        ],
+        [
+          "pressure",
+          "surge"
         ]
       ],
       "matched_groups": [
-        "MOVEMENT",
         "ROUTE",
-        "ENFORCEMENT"
+        "ENFORCEMENT",
+        "PRESSURE"
       ],
       "context_matches": [
         "migrants"
       ],
       "high_value_matches": [
-        "migrants reached"
+        "surge"
       ],
       "signal_context_rejections": [],
       "migration_context": true,
@@ -538,13 +639,13 @@
       "analyst_priority": "MEDIUM",
       "related_posts_count": 1,
       "related_post_ids": [
-        "2126801939434520991"
+        "2127162570112893052"
       ],
       "related_authors": [
-        "Cutelyshopcute"
+        "UpdateMeNewsHQ"
       ],
       "related_urls": [
-        "https://x.com/Cutelyshopcute/status/2126801939434520991"
+        "https://x.com/UpdateMeNewsHQ/status/2127162570112893052"
       ],
       "related_sources": [
         "X"
@@ -555,87 +656,23 @@
       "ai_editorial_decision": "PUBLISH"
     },
     {
-      "id": 1533,
-      "source": "X",
-      "source_post_id": "2126789531529871430",
-      "author": "peacenjunity",
-      "language": "en",
-      "published_at": "2026-11-28T21:25:12Z",
-      "first_detected_at": "2026-11-28T22:18:16Z",
-      "last_detected_at": "2026-11-28T22:18:16Z",
-      "detection_count": 1,
-      "text": "more than 1,200 migrants on boats from north africa reached crete and gavdos, southern greece, in two days, coast guard figures show. two bodies were found on shore nov 28",
-      "text_excerpt": "more than 1,200 migrants on boats from north africa reached crete and gavdos, southern greece, in two days, coast guard figures show. two bodies were found on shore nov 28",
-      "url": "https://x.com/peacenjunity/status/2126789531529871430",
-      "source_url": "https://x.com/peacenjunity/status/2126789531529871430",
-      "primary_signal": "MOVEMENT_EARLY_WARNING",
-      "signal_type": "MOVEMENT_EARLY_WARNING",
-      "signal_mode": "ANALYST_REVIEW",
-      "signal_intent": "MOVEMENT_REVIEW",
-      "priority": "MEDIUM",
-      "confidence": 0.9,
-      "score": 10.25,
-      "matched_signals": [
-        "MOVEMENT_EARLY_WARNING"
-      ],
-      "matched_phrases": [
-        [
-          "movement",
-          "migrants on boats from north africa reached"
-        ],
-        [
-          "route",
-          "coast"
-        ],
-        [
-          "enforcement",
-          "coast guard"
-        ]
-      ],
-      "matched_groups": [
-        "MOVEMENT",
-        "ROUTE",
-        "ENFORCEMENT"
-      ],
-      "context_matches": [
-        "migrants"
-      ],
-      "high_value_matches": [
-        "migrants on boats from north africa reached"
-      ],
-      "signal_context_rejections": [],
-      "migration_context": true,
-      "human_migration_context": true,
-      "historical_reference": false,
-      "historical_reason": null,
-      "historical_reference_text": null,
-      "location": "Crete",
+      "id": 764,
+      "group_id": 764,
+      "event_type": "BORDER_CROSSING",
       "primary_location": "Crete",
+      "location": "Crete",
       "country": "Greece",
       "region": "EASTERN_MEDITERRANEAN",
       "primary_region": "EASTERN_MEDITERRANEAN",
-      "latitude": 35.2401,
-      "longitude": 24.8093,
-      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
-      "priority_score": 42.5,
-      "analyst_priority": "MEDIUM",
-      "related_posts_count": 1,
-      "related_post_ids": [
-        "2126789531529871430"
-      ],
-      "related_authors": [
-        "peacenjunity"
-      ],
-      "related_urls": [
-        "https://x.com/peacenjunity/status/2126789531529871430"
-      ],
-      "related_sources": [
-        "X"
-      ],
-      "independent_author_count": 1,
-      "platform_count": 1,
-      "ai_review_status": "AI_REVIEWED",
-      "ai_editorial_decision": "PUBLISH"
+      "confidence": 0.8,
+      "average_confidence": 0.8,
+      "source_count": 4,
+      "last_seen": "2026-11-29T21:51:28Z",
+      "representative_text": "11/29 Alert AROUND 1,200 REFUGEES ARRIVED AT GREEK ISLANDS OF CRETE AND GAVDOS IN LAST 2 DAYS\nSudanese &amp; Bangladeshis arrived in &gt;30 boats\nAt least 2 DEAD, 4 injured\n\nAccording to UN refugee agency UNHCR ~25,000 had been registered in both Islands by Nov 22 2026\n(German media)\nPJ https://t.co/QYeEf0FydQ",
+      "text": "11/29 Alert AROUND 1,200 REFUGEES ARRIVED AT GREEK ISLANDS OF CRETE AND GAVDOS IN LAST 2 DAYS\nSudanese &amp; Bangladeshis arrived in &gt;30 boats\nAt least 2 DEAD, 4 injured\n\nAccording to UN refugee agency UNHCR ~25,000 had been registered in both Islands by Nov 22 2026\n(German media)\nPJ https://t.co/QYeEf0FydQ",
+      "priority_score": 39.0,
+      "analyst_priority": "LOW",
+      "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
     },
     {
       "id": 752,
@@ -788,57 +825,34 @@
       "priority_score": 37.25,
       "analyst_priority": "LOW",
       "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-    },
-    {
-      "id": 764,
-      "group_id": 764,
-      "event_type": "BORDER_CROSSING",
-      "primary_location": "Crete",
-      "location": "Crete",
-      "country": "Greece",
-      "region": "EASTERN_MEDITERRANEAN",
-      "primary_region": "EASTERN_MEDITERRANEAN",
-      "confidence": 0.75,
-      "average_confidence": 0.75,
-      "source_count": 3,
-      "last_seen": "2026-11-29T14:13:11Z",
-      "representative_text": "11/29 Alert AROUND 1,200 REFUGEES ARRIVED AT GREEK ISLANDS OF CRETE AND GAVDOS IN LAST 2 DAYS\nSudanese &amp; Bangladeshis arrived in &gt;30 boats\nAt least 2 DEAD, 4 injured\n\nAccording to UN refugee agency UNHCR ~25,000 had been registered in both Islands by Nov 22 2026\n(German media)\nPJ https://t.co/QYeEf0FydQ",
-      "text": "11/29 Alert AROUND 1,200 REFUGEES ARRIVED AT GREEK ISLANDS OF CRETE AND GAVDOS IN LAST 2 DAYS\nSudanese &amp; Bangladeshis arrived in &gt;30 boats\nAt least 2 DEAD, 4 injured\n\nAccording to UN refugee agency UNHCR ~25,000 had been registered in both Islands by Nov 22 2026\n(German media)\nPJ https://t.co/QYeEf0FydQ",
-      "priority_score": 37.25,
-      "analyst_priority": "LOW",
-      "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
     }
   ],
   "influence_signals": [
     {
-      "id": 1532,
+      "id": 1540,
       "source": "X",
-      "source_post_id": "2126801939434520991",
-      "author": "Cutelyshopcute",
+      "source_post_id": "2127162570112893052",
+      "author": "UpdateMeNewsHQ",
       "language": "en",
-      "published_at": "2026-11-28T22:14:31Z",
-      "first_detected_at": "2026-11-28T22:18:16Z",
-      "last_detected_at": "2026-11-28T22:18:16Z",
+      "published_at": "2026-11-29T22:07:32Z",
+      "first_detected_at": "2026-11-29T22:21:16Z",
+      "last_detected_at": "2026-11-29T22:21:16Z",
       "detection_count": 1,
-      "text": "Two people have died as hundreds of migrants reached Greece’s Crete and Gavdos islands in just 48 hours. 🚨 Many were rescued at sea. What more can be done to prevent further loss of life? 💬 #Migration #Greece https://t.co/1UCYUNt7eG",
-      "text_excerpt": "Two people have died as hundreds of migrants reached Greece’s Crete and Gavdos islands in just 48 hours. 🚨 Many were rescued at sea. What more can be done to prevent further loss of life? 💬 #Migration #Greece https://t.co/1UCYUNt7eG",
-      "url": "https://x.com/Cutelyshopcute/status/2126801939434520991",
-      "source_url": "https://x.com/Cutelyshopcute/status/2126801939434520991",
-      "primary_signal": "MOVEMENT_EARLY_WARNING",
-      "signal_type": "MOVEMENT_EARLY_WARNING",
+      "text": "Greece: About 2,500 migrants are now on Crete after a weekend surge of small boats from North Africa, the migration minister says. Over 1,000 were rescued at sea Saturday and two bodies were found on Gavdos. Most are from Sudan, then Bangladesh. #Crete #Greece #Sudan https://t.co/VxWJhUFEtG",
+      "text_excerpt": "Greece: About 2,500 migrants are now on Crete after a weekend surge of small boats from North Africa, the migration minister says. Over 1,000 were rescued at sea Saturday and two bodies were found on Gavdos. Most are from Sudan, then Bangladesh. #Crete #Greece #Sudan https://t.co/VxWJhUFEtG",
+      "url": "https://x.com/UpdateMeNewsHQ/status/2127162570112893052",
+      "source_url": "https://x.com/UpdateMeNewsHQ/status/2127162570112893052",
+      "primary_signal": "PRESSURE_EARLY_WARNING",
+      "signal_type": "PRESSURE_EARLY_WARNING",
       "signal_mode": "ANALYST_REVIEW",
-      "signal_intent": "MOVEMENT_REVIEW",
+      "signal_intent": "PRESSURE_REVIEW",
       "priority": "MEDIUM",
       "confidence": 0.9,
-      "score": 12.25,
+      "score": 13.0,
       "matched_signals": [
-        "MOVEMENT_EARLY_WARNING"
+        "PRESSURE_EARLY_WARNING"
       ],
       "matched_phrases": [
-        [
-          "movement",
-          "migrants reached"
-        ],
         [
           "route",
           "sea"
@@ -846,86 +860,22 @@
         [
           "enforcement",
           "rescued"
+        ],
+        [
+          "pressure",
+          "surge"
         ]
       ],
       "matched_groups": [
-        "MOVEMENT",
         "ROUTE",
-        "ENFORCEMENT"
+        "ENFORCEMENT",
+        "PRESSURE"
       ],
       "context_matches": [
         "migrants"
       ],
       "high_value_matches": [
-        "migrants reached"
-      ],
-      "signal_context_rejections": [],
-      "migration_context": true,
-      "human_migration_context": true,
-      "historical_reference": false,
-      "historical_reason": null,
-      "historical_reference_text": null,
-      "location": "Crete",
-      "primary_location": "Crete",
-      "country": "Greece",
-      "region": "EASTERN_MEDITERRANEAN",
-      "primary_region": "EASTERN_MEDITERRANEAN",
-      "latitude": 35.2401,
-      "longitude": 24.8093,
-      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
-      "priority_score": 42.5,
-      "analyst_priority": "MEDIUM",
-      "ai_review_status": "AI_REVIEWED",
-      "ai_editorial_decision": "PUBLISH"
-    },
-    {
-      "id": 1533,
-      "source": "X",
-      "source_post_id": "2126789531529871430",
-      "author": "peacenjunity",
-      "language": "en",
-      "published_at": "2026-11-28T21:25:12Z",
-      "first_detected_at": "2026-11-28T22:18:16Z",
-      "last_detected_at": "2026-11-28T22:18:16Z",
-      "detection_count": 1,
-      "text": "more than 1,200 migrants on boats from north africa reached crete and gavdos, southern greece, in two days, coast guard figures show. two bodies were found on shore nov 28",
-      "text_excerpt": "more than 1,200 migrants on boats from north africa reached crete and gavdos, southern greece, in two days, coast guard figures show. two bodies were found on shore nov 28",
-      "url": "https://x.com/peacenjunity/status/2126789531529871430",
-      "source_url": "https://x.com/peacenjunity/status/2126789531529871430",
-      "primary_signal": "MOVEMENT_EARLY_WARNING",
-      "signal_type": "MOVEMENT_EARLY_WARNING",
-      "signal_mode": "ANALYST_REVIEW",
-      "signal_intent": "MOVEMENT_REVIEW",
-      "priority": "MEDIUM",
-      "confidence": 0.9,
-      "score": 10.25,
-      "matched_signals": [
-        "MOVEMENT_EARLY_WARNING"
-      ],
-      "matched_phrases": [
-        [
-          "movement",
-          "migrants on boats from north africa reached"
-        ],
-        [
-          "route",
-          "coast"
-        ],
-        [
-          "enforcement",
-          "coast guard"
-        ]
-      ],
-      "matched_groups": [
-        "MOVEMENT",
-        "ROUTE",
-        "ENFORCEMENT"
-      ],
-      "context_matches": [
-        "migrants"
-      ],
-      "high_value_matches": [
-        "migrants on boats from north africa reached"
+        "surge"
       ],
       "signal_context_rejections": [],
       "migration_context": true,
@@ -949,34 +899,30 @@
   ],
   "early_warning_signals": [
     {
-      "id": 1532,
+      "id": 1540,
       "source": "X",
-      "source_post_id": "2126801939434520991",
-      "author": "Cutelyshopcute",
+      "source_post_id": "2127162570112893052",
+      "author": "UpdateMeNewsHQ",
       "language": "en",
-      "published_at": "2026-11-28T22:14:31Z",
-      "first_detected_at": "2026-11-28T22:18:16Z",
-      "last_detected_at": "2026-11-28T22:18:16Z",
+      "published_at": "2026-11-29T22:07:32Z",
+      "first_detected_at": "2026-11-29T22:21:16Z",
+      "last_detected_at": "2026-11-29T22:21:16Z",
       "detection_count": 1,
-      "text": "Two people have died as hundreds of migrants reached Greece’s Crete and Gavdos islands in just 48 hours. 🚨 Many were rescued at sea. What more can be done to prevent further loss of life? 💬 #Migration #Greece https://t.co/1UCYUNt7eG",
-      "text_excerpt": "Two people have died as hundreds of migrants reached Greece’s Crete and Gavdos islands in just 48 hours. 🚨 Many were rescued at sea. What more can be done to prevent further loss of life? 💬 #Migration #Greece https://t.co/1UCYUNt7eG",
-      "url": "https://x.com/Cutelyshopcute/status/2126801939434520991",
-      "source_url": "https://x.com/Cutelyshopcute/status/2126801939434520991",
-      "primary_signal": "MOVEMENT_EARLY_WARNING",
-      "signal_type": "MOVEMENT_EARLY_WARNING",
+      "text": "Greece: About 2,500 migrants are now on Crete after a weekend surge of small boats from North Africa, the migration minister says. Over 1,000 were rescued at sea Saturday and two bodies were found on Gavdos. Most are from Sudan, then Bangladesh. #Crete #Greece #Sudan https://t.co/VxWJhUFEtG",
+      "text_excerpt": "Greece: About 2,500 migrants are now on Crete after a weekend surge of small boats from North Africa, the migration minister says. Over 1,000 were rescued at sea Saturday and two bodies were found on Gavdos. Most are from Sudan, then Bangladesh. #Crete #Greece #Sudan https://t.co/VxWJhUFEtG",
+      "url": "https://x.com/UpdateMeNewsHQ/status/2127162570112893052",
+      "source_url": "https://x.com/UpdateMeNewsHQ/status/2127162570112893052",
+      "primary_signal": "PRESSURE_EARLY_WARNING",
+      "signal_type": "PRESSURE_EARLY_WARNING",
       "signal_mode": "ANALYST_REVIEW",
-      "signal_intent": "MOVEMENT_REVIEW",
+      "signal_intent": "PRESSURE_REVIEW",
       "priority": "MEDIUM",
       "confidence": 0.9,
-      "score": 12.25,
+      "score": 13.0,
       "matched_signals": [
-        "MOVEMENT_EARLY_WARNING"
+        "PRESSURE_EARLY_WARNING"
       ],
       "matched_phrases": [
-        [
-          "movement",
-          "migrants reached"
-        ],
         [
           "route",
           "sea"
@@ -984,86 +930,22 @@
         [
           "enforcement",
           "rescued"
+        ],
+        [
+          "pressure",
+          "surge"
         ]
       ],
       "matched_groups": [
-        "MOVEMENT",
         "ROUTE",
-        "ENFORCEMENT"
+        "ENFORCEMENT",
+        "PRESSURE"
       ],
       "context_matches": [
         "migrants"
       ],
       "high_value_matches": [
-        "migrants reached"
-      ],
-      "signal_context_rejections": [],
-      "migration_context": true,
-      "human_migration_context": true,
-      "historical_reference": false,
-      "historical_reason": null,
-      "historical_reference_text": null,
-      "location": "Crete",
-      "primary_location": "Crete",
-      "country": "Greece",
-      "region": "EASTERN_MEDITERRANEAN",
-      "primary_region": "EASTERN_MEDITERRANEAN",
-      "latitude": 35.2401,
-      "longitude": 24.8093,
-      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
-      "priority_score": 42.5,
-      "analyst_priority": "MEDIUM",
-      "ai_review_status": "AI_REVIEWED",
-      "ai_editorial_decision": "PUBLISH"
-    },
-    {
-      "id": 1533,
-      "source": "X",
-      "source_post_id": "2126789531529871430",
-      "author": "peacenjunity",
-      "language": "en",
-      "published_at": "2026-11-28T21:25:12Z",
-      "first_detected_at": "2026-11-28T22:18:16Z",
-      "last_detected_at": "2026-11-28T22:18:16Z",
-      "detection_count": 1,
-      "text": "more than 1,200 migrants on boats from north africa reached crete and gavdos, southern greece, in two days, coast guard figures show. two bodies were found on shore nov 28",
-      "text_excerpt": "more than 1,200 migrants on boats from north africa reached crete and gavdos, southern greece, in two days, coast guard figures show. two bodies were found on shore nov 28",
-      "url": "https://x.com/peacenjunity/status/2126789531529871430",
-      "source_url": "https://x.com/peacenjunity/status/2126789531529871430",
-      "primary_signal": "MOVEMENT_EARLY_WARNING",
-      "signal_type": "MOVEMENT_EARLY_WARNING",
-      "signal_mode": "ANALYST_REVIEW",
-      "signal_intent": "MOVEMENT_REVIEW",
-      "priority": "MEDIUM",
-      "confidence": 0.9,
-      "score": 10.25,
-      "matched_signals": [
-        "MOVEMENT_EARLY_WARNING"
-      ],
-      "matched_phrases": [
-        [
-          "movement",
-          "migrants on boats from north africa reached"
-        ],
-        [
-          "route",
-          "coast"
-        ],
-        [
-          "enforcement",
-          "coast guard"
-        ]
-      ],
-      "matched_groups": [
-        "MOVEMENT",
-        "ROUTE",
-        "ENFORCEMENT"
-      ],
-      "context_matches": [
-        "migrants"
-      ],
-      "high_value_matches": [
-        "migrants on boats from north africa reached"
+        "surge"
       ],
       "signal_context_rejections": [],
       "migration_context": true,
@@ -1086,6 +968,73 @@
     }
   ],
   "influence_narratives": [
+    {
+      "id": 1542,
+      "source": "X",
+      "source_post_id": "2127158510228210172",
+      "author": "Ibby5101520254",
+      "language": "en",
+      "published_at": "2026-11-29T21:51:24Z",
+      "first_detected_at": "2026-11-29T22:22:15Z",
+      "last_detected_at": "2026-11-29T22:22:15Z",
+      "detection_count": 1,
+      "text": "@Bill_Tasselli @dominicgrieve_ @kevinhollinrake @SimonNewton5 You won’t be surprised to know I disagree with you \n\nSafe and legal routes would just bring over more migrants when we have a youth unemployment crisis \n\nLeaving the echr will solve the problem and it will solve it very quickly",
+      "text_excerpt": "@Bill_Tasselli @dominicgrieve_ @kevinhollinrake @SimonNewton5 You won’t be surprised to know I disagree with you \n\nSafe and legal routes would just bring over more migrants when we have a youth unemployment crisis \n\nLeaving the echr will solve the problem and it will solve it very quickly",
+      "url": "https://x.com/Ibby5101520254/status/2127158510228210172",
+      "source_url": "https://x.com/Ibby5101520254/status/2127158510228210172",
+      "primary_signal": "LEGAL_MIGRATION_SIGNAL",
+      "signal_type": "LEGAL_MIGRATION_SIGNAL",
+      "signal_mode": "DIRECT",
+      "signal_intent": "LEGAL_ACCESS",
+      "priority": "MEDIUM",
+      "confidence": 0.94,
+      "score": 14.0,
+      "matched_signals": [
+        "LEGAL_MIGRATION_SIGNAL"
+      ],
+      "matched_phrases": [
+        [
+          "legal_signal",
+          "echr"
+        ]
+      ],
+      "matched_groups": [],
+      "context_matches": [
+        "migrants"
+      ],
+      "high_value_matches": false,
+      "signal_context_rejections": {},
+      "migration_context": true,
+      "human_migration_context": null,
+      "historical_reference": false,
+      "historical_reason": null,
+      "historical_reference_text": null,
+      "location": "-",
+      "primary_location": "-",
+      "country": "-",
+      "region": "GLOBAL",
+      "primary_region": "GLOBAL",
+      "latitude": null,
+      "longitude": null,
+      "rules_version": "2.6",
+      "priority_score": 48.9,
+      "analyst_priority": "MEDIUM",
+      "related_posts_count": 1,
+      "related_post_ids": [
+        "2127158510228210172"
+      ],
+      "related_authors": [
+        "Ibby5101520254"
+      ],
+      "related_urls": [
+        "https://x.com/Ibby5101520254/status/2127158510228210172"
+      ],
+      "related_sources": [
+        "X"
+      ],
+      "independent_author_count": 1,
+      "platform_count": 1
+    },
     {
       "id": 1536,
       "source": "X",
@@ -1154,34 +1103,30 @@
       "platform_count": 1
     },
     {
-      "id": 1532,
+      "id": 1540,
       "source": "X",
-      "source_post_id": "2126801939434520991",
-      "author": "Cutelyshopcute",
+      "source_post_id": "2127162570112893052",
+      "author": "UpdateMeNewsHQ",
       "language": "en",
-      "published_at": "2026-11-28T22:14:31Z",
-      "first_detected_at": "2026-11-28T22:18:16Z",
-      "last_detected_at": "2026-11-28T22:18:16Z",
+      "published_at": "2026-11-29T22:07:32Z",
+      "first_detected_at": "2026-11-29T22:21:16Z",
+      "last_detected_at": "2026-11-29T22:21:16Z",
       "detection_count": 1,
-      "text": "Two people have died as hundreds of migrants reached Greece’s Crete and Gavdos islands in just 48 hours. 🚨 Many were rescued at sea. What more can be done to prevent further loss of life? 💬 #Migration #Greece https://t.co/1UCYUNt7eG",
-      "text_excerpt": "Two people have died as hundreds of migrants reached Greece’s Crete and Gavdos islands in just 48 hours. 🚨 Many were rescued at sea. What more can be done to prevent further loss of life? 💬 #Migration #Greece https://t.co/1UCYUNt7eG",
-      "url": "https://x.com/Cutelyshopcute/status/2126801939434520991",
-      "source_url": "https://x.com/Cutelyshopcute/status/2126801939434520991",
-      "primary_signal": "MOVEMENT_EARLY_WARNING",
-      "signal_type": "MOVEMENT_EARLY_WARNING",
+      "text": "Greece: About 2,500 migrants are now on Crete after a weekend surge of small boats from North Africa, the migration minister says. Over 1,000 were rescued at sea Saturday and two bodies were found on Gavdos. Most are from Sudan, then Bangladesh. #Crete #Greece #Sudan https://t.co/VxWJhUFEtG",
+      "text_excerpt": "Greece: About 2,500 migrants are now on Crete after a weekend surge of small boats from North Africa, the migration minister says. Over 1,000 were rescued at sea Saturday and two bodies were found on Gavdos. Most are from Sudan, then Bangladesh. #Crete #Greece #Sudan https://t.co/VxWJhUFEtG",
+      "url": "https://x.com/UpdateMeNewsHQ/status/2127162570112893052",
+      "source_url": "https://x.com/UpdateMeNewsHQ/status/2127162570112893052",
+      "primary_signal": "PRESSURE_EARLY_WARNING",
+      "signal_type": "PRESSURE_EARLY_WARNING",
       "signal_mode": "ANALYST_REVIEW",
-      "signal_intent": "MOVEMENT_REVIEW",
+      "signal_intent": "PRESSURE_REVIEW",
       "priority": "MEDIUM",
       "confidence": 0.9,
-      "score": 12.25,
+      "score": 13.0,
       "matched_signals": [
-        "MOVEMENT_EARLY_WARNING"
+        "PRESSURE_EARLY_WARNING"
       ],
       "matched_phrases": [
-        [
-          "movement",
-          "migrants reached"
-        ],
         [
           "route",
           "sea"
@@ -1189,18 +1134,22 @@
         [
           "enforcement",
           "rescued"
+        ],
+        [
+          "pressure",
+          "surge"
         ]
       ],
       "matched_groups": [
-        "MOVEMENT",
         "ROUTE",
-        "ENFORCEMENT"
+        "ENFORCEMENT",
+        "PRESSURE"
       ],
       "context_matches": [
         "migrants"
       ],
       "high_value_matches": [
-        "migrants reached"
+        "surge"
       ],
       "signal_context_rejections": [],
       "migration_context": true,
@@ -1220,94 +1169,13 @@
       "analyst_priority": "MEDIUM",
       "related_posts_count": 1,
       "related_post_ids": [
-        "2126801939434520991"
+        "2127162570112893052"
       ],
       "related_authors": [
-        "Cutelyshopcute"
+        "UpdateMeNewsHQ"
       ],
       "related_urls": [
-        "https://x.com/Cutelyshopcute/status/2126801939434520991"
-      ],
-      "related_sources": [
-        "X"
-      ],
-      "independent_author_count": 1,
-      "platform_count": 1
-    },
-    {
-      "id": 1533,
-      "source": "X",
-      "source_post_id": "2126789531529871430",
-      "author": "peacenjunity",
-      "language": "en",
-      "published_at": "2026-11-28T21:25:12Z",
-      "first_detected_at": "2026-11-28T22:18:16Z",
-      "last_detected_at": "2026-11-28T22:18:16Z",
-      "detection_count": 1,
-      "text": "more than 1,200 migrants on boats from north africa reached crete and gavdos, southern greece, in two days, coast guard figures show. two bodies were found on shore nov 28",
-      "text_excerpt": "more than 1,200 migrants on boats from north africa reached crete and gavdos, southern greece, in two days, coast guard figures show. two bodies were found on shore nov 28",
-      "url": "https://x.com/peacenjunity/status/2126789531529871430",
-      "source_url": "https://x.com/peacenjunity/status/2126789531529871430",
-      "primary_signal": "MOVEMENT_EARLY_WARNING",
-      "signal_type": "MOVEMENT_EARLY_WARNING",
-      "signal_mode": "ANALYST_REVIEW",
-      "signal_intent": "MOVEMENT_REVIEW",
-      "priority": "MEDIUM",
-      "confidence": 0.9,
-      "score": 10.25,
-      "matched_signals": [
-        "MOVEMENT_EARLY_WARNING"
-      ],
-      "matched_phrases": [
-        [
-          "movement",
-          "migrants on boats from north africa reached"
-        ],
-        [
-          "route",
-          "coast"
-        ],
-        [
-          "enforcement",
-          "coast guard"
-        ]
-      ],
-      "matched_groups": [
-        "MOVEMENT",
-        "ROUTE",
-        "ENFORCEMENT"
-      ],
-      "context_matches": [
-        "migrants"
-      ],
-      "high_value_matches": [
-        "migrants on boats from north africa reached"
-      ],
-      "signal_context_rejections": [],
-      "migration_context": true,
-      "human_migration_context": true,
-      "historical_reference": false,
-      "historical_reason": null,
-      "historical_reference_text": null,
-      "location": "Crete",
-      "primary_location": "Crete",
-      "country": "Greece",
-      "region": "EASTERN_MEDITERRANEAN",
-      "primary_region": "EASTERN_MEDITERRANEAN",
-      "latitude": 35.2401,
-      "longitude": 24.8093,
-      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
-      "priority_score": 42.5,
-      "analyst_priority": "MEDIUM",
-      "related_posts_count": 1,
-      "related_post_ids": [
-        "2126789531529871430"
-      ],
-      "related_authors": [
-        "peacenjunity"
-      ],
-      "related_urls": [
-        "https://x.com/peacenjunity/status/2126789531529871430"
+        "https://x.com/UpdateMeNewsHQ/status/2127162570112893052"
       ],
       "related_sources": [
         "X"
@@ -1320,6 +1188,73 @@
   "access_signals": [],
   "top_crossing_access_posts": [],
   "crossing_access_narratives": [
+    {
+      "id": 1542,
+      "source": "X",
+      "source_post_id": "2127158510228210172",
+      "author": "Ibby5101520254",
+      "language": "en",
+      "published_at": "2026-11-29T21:51:24Z",
+      "first_detected_at": "2026-11-29T22:22:15Z",
+      "last_detected_at": "2026-11-29T22:22:15Z",
+      "detection_count": 1,
+      "text": "@Bill_Tasselli @dominicgrieve_ @kevinhollinrake @SimonNewton5 You won’t be surprised to know I disagree with you \n\nSafe and legal routes would just bring over more migrants when we have a youth unemployment crisis \n\nLeaving the echr will solve the problem and it will solve it very quickly",
+      "text_excerpt": "@Bill_Tasselli @dominicgrieve_ @kevinhollinrake @SimonNewton5 You won’t be surprised to know I disagree with you \n\nSafe and legal routes would just bring over more migrants when we have a youth unemployment crisis \n\nLeaving the echr will solve the problem and it will solve it very quickly",
+      "url": "https://x.com/Ibby5101520254/status/2127158510228210172",
+      "source_url": "https://x.com/Ibby5101520254/status/2127158510228210172",
+      "primary_signal": "LEGAL_MIGRATION_SIGNAL",
+      "signal_type": "LEGAL_MIGRATION_SIGNAL",
+      "signal_mode": "DIRECT",
+      "signal_intent": "LEGAL_ACCESS",
+      "priority": "MEDIUM",
+      "confidence": 0.94,
+      "score": 14.0,
+      "matched_signals": [
+        "LEGAL_MIGRATION_SIGNAL"
+      ],
+      "matched_phrases": [
+        [
+          "legal_signal",
+          "echr"
+        ]
+      ],
+      "matched_groups": [],
+      "context_matches": [
+        "migrants"
+      ],
+      "high_value_matches": false,
+      "signal_context_rejections": {},
+      "migration_context": true,
+      "human_migration_context": null,
+      "historical_reference": false,
+      "historical_reason": null,
+      "historical_reference_text": null,
+      "location": "-",
+      "primary_location": "-",
+      "country": "-",
+      "region": "GLOBAL",
+      "primary_region": "GLOBAL",
+      "latitude": null,
+      "longitude": null,
+      "rules_version": "2.6",
+      "priority_score": 48.9,
+      "analyst_priority": "MEDIUM",
+      "related_posts_count": 1,
+      "related_post_ids": [
+        "2127158510228210172"
+      ],
+      "related_authors": [
+        "Ibby5101520254"
+      ],
+      "related_urls": [
+        "https://x.com/Ibby5101520254/status/2127158510228210172"
+      ],
+      "related_sources": [
+        "X"
+      ],
+      "independent_author_count": 1,
+      "platform_count": 1
+    },
     {
       "id": 1536,
       "source": "X",
@@ -1513,14 +1448,14 @@
       "label": "W48",
       "week_label": "W48",
       "week_start": "2026-11-23T00:00:00Z",
-      "posts": 1100,
-      "post_count": 1100,
-      "operational_posts": 53,
-      "influence_signals": 43,
+      "posts": 1167,
+      "post_count": 1167,
+      "operational_posts": 56,
+      "influence_signals": 47,
       "source_counts": {
-        "X": 823,
-        "MASTODON": 192,
-        "TELEGRAM": 85
+        "X": 870,
+        "MASTODON": 202,
+        "TELEGRAM": 95
       }
     }
   ],
@@ -1649,32 +1584,32 @@
       "label": "W48",
       "week_label": "W48",
       "week_start": "2026-11-23T00:00:00Z",
-      "posts": 1100,
-      "post_count": 1100,
-      "operational_posts": 53,
-      "influence_signals": 43,
+      "posts": 1167,
+      "post_count": 1167,
+      "operational_posts": 56,
+      "influence_signals": 47,
       "source_counts": {
-        "X": 823,
-        "MASTODON": 192,
-        "TELEGRAM": 85
+        "X": 870,
+        "MASTODON": 202,
+        "TELEGRAM": 95
       }
     }
   ],
   "information_activity_summary": {
-    "current_week": 1100,
-    "previous_week": 1275,
-    "current_week_to_date": 1100,
-    "previous_week_same_period": 1275,
+    "current_week": 1167,
+    "previous_week": 1351,
+    "current_week_to_date": 1167,
+    "previous_week_same_period": 1351,
     "previous_week_full": 1391,
     "comparison_basis": "WEEK_TO_DATE_SAME_PERIOD",
-    "change_percent": -13.73,
-    "change_label": "-13.7%",
+    "change_percent": -13.62,
+    "change_label": "-13.6%",
     "direction": "DOWN",
     "comparable": true,
-    "elapsed_hours": 158.7,
+    "elapsed_hours": 166.4,
     "current_period_start": "2026-11-23T00:00:00Z",
     "previous_period_start": "2026-11-16T00:00:00Z",
-    "previous_period_end": "2026-11-22T14:42:53Z"
+    "previous_period_end": "2026-11-22T22:22:16Z"
   },
   "signal_timeline": {
     "schema_version": "2.0",
@@ -1686,33 +1621,34 @@
       72,
       168
     ],
-    "generated_at": "2026-11-29T14:42:54Z",
-    "total_items": 1879,
+    "generated_at": "2026-11-29T22:22:17Z",
+    "total_items": 1887,
     "information_count": 249,
-    "early_warning_count": 795,
-    "operational_count": 686,
-    "correlated_count": 149,
+    "early_warning_count": 796,
+    "operational_count": 690,
+    "correlated_count": 152,
     "layer_counts": {
       "INFORMATION": 249,
-      "OPERATIONAL": 686,
-      "CORRELATED": 149,
-      "EARLY_WARNING": 795
+      "EARLY_WARNING": 796,
+      "OPERATIONAL": 690,
+      "CORRELATED": 152
     },
     "source_counts": {
-      "X": 1435,
-      "MASTODON": 95,
-      "TELEGRAM": 49,
+      "X": 1441,
+      "TELEGRAM": 50,
+      "MASTODON": 96,
       "REDDIT": 300
     },
     "type_counts": {
       "INFORMATION_SIGNAL": 249,
-      "BORDER_CROSSING": 376,
+      "PRESSURE_EARLY_WARNING": 36,
+      "BORDER_CROSSING": 378,
+      "DETENTION": 94,
       "RESCUE_OPERATION": 42,
       "MOVEMENT_EARLY_WARNING": 283,
       "ROUTE_EARLY_WARNING": 128,
-      "PRESSURE_EARLY_WARNING": 35,
-      "DETENTION": 91,
-      "DEPORTATION": 155,
+      "DEPORTATION": 156,
+      "MIGRANT_CAMP": 46,
       "FACILITATION_EARLY_WARNING": 152,
       "RECRUITMENT_COORDINATION": 16,
       "SMUGGLING_ACTIVITY": 33,
@@ -1725,11 +1661,331 @@
       "COORDINATION": 10,
       "POLICY_SIGNAL": 7,
       "CROSSING_FACILITATION": 35,
-      "MIGRANT_CAMP": 45,
       "MOBILIZATION_REPORT": 1,
       "DECISION_INFLUENCE": 3
     },
     "items": [
+      {
+        "timeline_id": "information:29690",
+        "timestamp": "2026-11-29T22:18:21Z",
+        "layer": "INFORMATION",
+        "type": "INFORMATION_SIGNAL",
+        "signal_type": "INFORMATION_SIGNAL",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2127165292480491911",
+        "author": "Arfansana85x",
+        "url": "https://x.com/Arfansana85x/status/2127165292480491911",
+        "source_url": "https://x.com/Arfansana85x/status/2127165292480491911",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.1,
+        "priority": "INFO",
+        "priority_score": 20,
+        "information_score": 2,
+        "matched_information_cues": [
+          "border",
+          "deportation"
+        ],
+        "freshness_cues": [],
+        "text": "@RapidResponse47 @POTUS Santiago Abascal, leader of Spain’s far-right Vox party, campaigns on halting mass immigration, tightening border controls, and pushing for the \"remigration\" or deportation of undocumented migrants, criminals, and migrants who do not contribute to Spain's economy.",
+        "text_excerpt": "@RapidResponse47 @POTUS Santiago Abascal, leader of Spain’s far-right Vox party, campaigns on halting mass immigration, tightening border controls, and pushing for the \"remigration\" or deportation of undocumented migrants, criminals, and migrants who do not contribute to Spain's economy.",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "is_operational": false,
+        "influence_detected": false,
+        "first_collected_at": "2026-11-29T22:20:46Z",
+        "last_collected_at": "2026-11-29T22:20:46Z",
+        "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "information:29693",
+        "timestamp": "2026-11-29T22:14:42Z",
+        "layer": "INFORMATION",
+        "type": "INFORMATION_SIGNAL",
+        "signal_type": "INFORMATION_SIGNAL",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2127164377031680406",
+        "author": "Arfansana85x",
+        "url": "https://x.com/Arfansana85x/status/2127164377031680406",
+        "source_url": "https://x.com/Arfansana85x/status/2127164377031680406",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.1,
+        "priority": "INFO",
+        "priority_score": 20,
+        "information_score": 2,
+        "matched_information_cues": [
+          "border",
+          "deportation"
+        ],
+        "freshness_cues": [],
+        "text": "@spectatorindex Santiago Abascal, leader of Spain’s far-right Vox party, campaigns on halting mass immigration, tightening border controls, and pushing for the \"remigration\" or deportation of undocumented migrants, criminals, and migrants who do not contribute to Spain's economy.",
+        "text_excerpt": "@spectatorindex Santiago Abascal, leader of Spain’s far-right Vox party, campaigns on halting mass immigration, tightening border controls, and pushing for the \"remigration\" or deportation of undocumented migrants, criminals, and migrants who do not contribute to Spain's economy.",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "is_operational": false,
+        "influence_detected": false,
+        "first_collected_at": "2026-11-29T22:20:46Z",
+        "last_collected_at": "2026-11-29T22:20:46Z",
+        "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "information:29695",
+        "timestamp": "2026-11-29T22:14:15Z",
+        "layer": "INFORMATION",
+        "type": "INFORMATION_SIGNAL",
+        "signal_type": "INFORMATION_SIGNAL",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2127164261797711876",
+        "author": "AChosenOne22",
+        "url": "https://x.com/AChosenOne22/status/2127164261797711876",
+        "source_url": "https://x.com/AChosenOne22/status/2127164261797711876",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.1,
+        "priority": "INFO",
+        "priority_score": 20,
+        "information_score": 2,
+        "matched_information_cues": [
+          "border",
+          "crossing"
+        ],
+        "freshness_cues": [],
+        "text": "THE PALESTINIAN PEOPLE ARE LIKE OUR MEXICAN WORKERS THAT CROSS THE BORDER EVERY DAY TO GET TO WORK AND THAT'S ABOUT 150,000 PEOPLE A DAY JUST AT THE TIJUANA BORDER CROSSING ALONE. \n\"Roughly 94% to 95% of the people working in Israel (https://t.co/N9Xs9tWCXE) are Israeli citizens",
+        "text_excerpt": "THE PALESTINIAN PEOPLE ARE LIKE OUR MEXICAN WORKERS THAT CROSS THE BORDER EVERY DAY TO GET TO WORK AND THAT'S ABOUT 150,000 PEOPLE A DAY JUST AT THE TIJUANA BORDER CROSSING ALONE. \n\"Roughly 94% to 95% of the people working in Israel (https://t.co/N9Xs9tWCXE) are Israeli citizens",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "is_operational": false,
+        "influence_detected": false,
+        "first_collected_at": "2026-11-29T22:20:46Z",
+        "last_collected_at": "2026-11-29T22:20:46Z",
+        "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "early_warning:1540",
+        "timestamp": "2026-11-29T22:07:32Z",
+        "layer": "EARLY_WARNING",
+        "type": "PRESSURE_EARLY_WARNING",
+        "signal_type": "PRESSURE_EARLY_WARNING",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2127162570112893052",
+        "author": "UpdateMeNewsHQ",
+        "url": "https://x.com/UpdateMeNewsHQ/status/2127162570112893052",
+        "source_url": "https://x.com/UpdateMeNewsHQ/status/2127162570112893052",
+        "region": "EASTERN_MEDITERRANEAN",
+        "primary_region": "EASTERN_MEDITERRANEAN",
+        "location": "Crete",
+        "primary_location": "Crete",
+        "country": "Greece",
+        "confidence": 0.9,
+        "priority": "MEDIUM",
+        "priority_score": 42.5,
+        "analyst_priority": "MEDIUM",
+        "text": "Greece: About 2,500 migrants are now on Crete after a weekend surge of small boats from North Africa, the migration minister says. Over 1,000 were rescued at sea Saturday and two bodies were found on Gavdos. Most are from Sudan, then Bangladesh. #Crete #Greece #Sudan https://t.co/VxWJhUFEtG",
+        "text_excerpt": "Greece: About 2,500 migrants are now on Crete after a weekend surge of small boats from North Africa, the migration minister says. Over 1,000 were rescued at sea Saturday and two bodies were found on Gavdos. Most are from Sudan, then Bangladesh. #Crete #Greece #Sudan https://t.co/VxWJhUFEtG",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "signal_mode": "ANALYST_REVIEW",
+        "signal_intent": "PRESSURE_REVIEW",
+        "detection_count": 1,
+        "first_detected_at": "2026-11-29T22:21:16Z",
+        "last_detected_at": "2026-11-29T22:21:16Z",
+        "ai_review_status": "AI_REVIEWED",
+        "ai_editorial_decision": "PUBLISH"
+      },
+      {
+        "timeline_id": "information:29715",
+        "timestamp": "2026-11-29T22:04:11Z",
+        "layer": "INFORMATION",
+        "type": "INFORMATION_SIGNAL",
+        "signal_type": "INFORMATION_SIGNAL",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2127161727834075265",
+        "author": "Corwyn_O_Gaines",
+        "url": "https://x.com/Corwyn_O_Gaines/status/2127161727834075265",
+        "source_url": "https://x.com/Corwyn_O_Gaines/status/2127161727834075265",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.1,
+        "priority": "INFO",
+        "priority_score": 20,
+        "information_score": 2,
+        "matched_information_cues": [
+          "boat",
+          "smuggling"
+        ],
+        "freshness_cues": [],
+        "text": "The U.S. including USEUCOM should blow up migrant boats to prevent Le Camp des Saints. I don’t care if they aren’t involved in human or drug smuggling, nor of “legal” or “humanitarian” concerns. Once the genie is out of the bottle it is never going back in.",
+        "text_excerpt": "The U.S. including USEUCOM should blow up migrant boats to prevent Le Camp des Saints. I don’t care if they aren’t involved in human or drug smuggling, nor of “legal” or “humanitarian” concerns. Once the genie is out of the bottle it is never going back in.",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "is_operational": false,
+        "influence_detected": false,
+        "first_collected_at": "2026-11-29T22:21:46Z",
+        "last_collected_at": "2026-11-29T22:21:46Z",
+        "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "operational:1003",
+        "timestamp": "2026-11-29T21:51:28Z",
+        "layer": "OPERATIONAL",
+        "type": "BORDER_CROSSING",
+        "signal_type": "BORDER_CROSSING",
+        "event_type": "BORDER_CROSSING",
+        "source": "X",
+        "source_post_id": "2127158529702129775",
+        "author": "StevenScrase",
+        "url": "https://x.com/StevenScrase/status/2127158529702129775",
+        "source_url": "https://x.com/StevenScrase/status/2127158529702129775",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "latitude": 28.2916,
+        "longitude": -16.6291,
+        "confidence": 0.8,
+        "priority": "HIGH",
+        "priority_score": 80.0,
+        "text": "This weekend alone, 2,027 migrants landed on the Greek island of Crete in 24 hours, leaving over a thousand people sleeping outdoors in Heraklion because reception centres are full. Last week, a record 2,100 landed in the Canary Islands in a single day, pushing November's total https://t.co/CTuXbOvWfI",
+        "text_excerpt": "This weekend alone, 2,027 migrants landed on the Greek island of Crete in 24 hours, leaving over a thousand people sleeping outdoors in Heraklion because reception centres are full. Last week, a record 2,100 landed in the Canary Islands in a single day, pushing November's total https://t.co/CTuXbOvWfI",
+        "event_group_id": 764,
+        "correlation_score": 0.79,
+        "related_source_count": null,
+        "event_time_text": null,
+        "event_time_normalized": null,
+        "event_time_confidence": null,
+        "ai_review_status": "AI_REVIEWED",
+        "ai_editorial_decision": "PUBLISH"
+      },
+      {
+        "timeline_id": "correlated:1001",
+        "timestamp": "2026-11-29T21:51:28Z",
+        "layer": "CORRELATED",
+        "type": "BORDER_CROSSING",
+        "signal_type": "BORDER_CROSSING",
+        "event_type": "BORDER_CROSSING",
+        "source": "X",
+        "source_post_id": "2127158529702129775",
+        "author": "StevenScrase",
+        "url": "https://x.com/StevenScrase/status/2127158529702129775",
+        "source_url": "https://x.com/StevenScrase/status/2127158529702129775",
+        "region": "EASTERN_MEDITERRANEAN",
+        "primary_region": "EASTERN_MEDITERRANEAN",
+        "location": "Crete",
+        "primary_location": "Crete",
+        "country": "Greece",
+        "latitude": 35.2401,
+        "longitude": 24.8093,
+        "confidence": 0.8,
+        "priority": "HIGH",
+        "priority_score": 80.0,
+        "text": "This weekend alone, 2,027 migrants landed on the Greek island of Crete in 24 hours, leaving over a thousand people sleeping outdoors in Heraklion because reception centres are full. Last week, a record 2,100 landed in the Canary Islands in a single day, pushing November's total https://t.co/CTuXbOvWfI",
+        "text_excerpt": "This weekend alone, 2,027 migrants landed on the Greek island of Crete in 24 hours, leaving over a thousand people sleeping outdoors in Heraklion because reception centres are full. Last week, a record 2,100 landed in the Canary Islands in a single day, pushing November's total https://t.co/CTuXbOvWfI",
+        "event_group_id": 764,
+        "correlation_score": 0.79,
+        "related_source_count": 4,
+        "source_types": [
+          "X"
+        ],
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "information:29707",
+        "timestamp": "2026-11-29T21:45:00Z",
+        "layer": "INFORMATION",
+        "type": "INFORMATION_SIGNAL",
+        "signal_type": "INFORMATION_SIGNAL",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2127156899904643089",
+        "author": "worldprey",
+        "url": "https://x.com/worldprey/status/2127156899904643089",
+        "source_url": "https://x.com/worldprey/status/2127156899904643089",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.1,
+        "priority": "INFO",
+        "priority_score": 20,
+        "information_score": 2,
+        "matched_information_cues": [
+          "rescue",
+          "arrival"
+        ],
+        "freshness_cues": [],
+        "text": "This recorded report examines migrant arrivals and rescue operations near Spain’s island of El Hierro. #WorldNews https://t.co/4ukusnWuZp",
+        "text_excerpt": "This recorded report examines migrant arrivals and rescue operations near Spain’s island of El Hierro. #WorldNews https://t.co/4ukusnWuZp",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "is_operational": false,
+        "influence_detected": false,
+        "first_collected_at": "2026-11-29T22:21:16Z",
+        "last_collected_at": "2026-11-29T22:21:16Z",
+        "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "correlated:999",
+        "timestamp": "2026-11-29T19:05:20Z",
+        "layer": "CORRELATED",
+        "type": "DETENTION",
+        "signal_type": "DETENTION",
+        "event_type": "DETENTION",
+        "source": "TELEGRAM",
+        "source_post_id": "1980940690:16803",
+        "author": "migranty_RUS",
+        "url": "https://t.me/migranty_RUS/16803",
+        "source_url": "https://t.me/migranty_RUS/16803",
+        "region": "EASTERN_EU_BORDER",
+        "primary_region": "EASTERN_EU_BORDER",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "latitude": null,
+        "longitude": null,
+        "confidence": 0.2,
+        "priority": "MEDIUM",
+        "priority_score": 20.0,
+        "text": "🙈 Завозите ещё больше мигрантов: Роспотребнадзор начал эпидемиологическое расследование после подтверждения первых двух случаев заражения. Специалисты проверяют обстоятельства распространения инфекции и принимают необходимые противоэпидемические меры.\n\nАкадемик РАН, бывший главный государственный санитарный врач РФ Геннадий Онищенко отметил , что оспа обезьян уже закрепилась в человеческой популяции. Если вирус начнет преимущественно передаваться воздушно-капельным путем, это может стать серьезной проблемой.\n\nНапомним, что ранее, это не свойственное для России заболевание, уже деагностировали у пациента в Московской области.",
+        "text_excerpt": "🙈 Завозите ещё больше мигрантов: Роспотребнадзор начал эпидемиологическое расследование после подтверждения первых двух случаев заражения. Специалисты проверяют обстоятельства распространения инфекции и принимают необходимые противоэпидемические меры.\n\nАкадемик РАН, бывший главный государственный санитарный врач РФ Геннадий Онищенко отметил , что оспа обезьян уже закрепилась в человеческой популяции. Если вирус начне…",
+        "event_group_id": 762,
+        "correlation_score": 0.68,
+        "related_source_count": 2,
+        "source_types": [
+          "TELEGRAM"
+        ],
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
       {
         "timeline_id": "information:29626",
         "timestamp": "2026-11-29T14:38:44Z",
@@ -2088,14 +2344,14 @@
         "country": "Greece",
         "latitude": 35.2401,
         "longitude": 24.8093,
-        "confidence": 0.75,
+        "confidence": 0.8,
         "priority": "HIGH",
-        "priority_score": 75.0,
+        "priority_score": 80.0,
         "text": "11/29 Alert AROUND 1,200 REFUGEES ARRIVED AT GREEK ISLANDS OF CRETE AND GAVDOS IN LAST 2 DAYS\nSudanese &amp; Bangladeshis arrived in &gt;30 boats\nAt least 2 DEAD, 4 injured\n\nAccording to UN refugee agency UNHCR ~25,000 had been registered in both Islands by Nov 22 2026\n(German media)\nPJ https://t.co/QYeEf0FydQ",
         "text_excerpt": "11/29 Alert AROUND 1,200 REFUGEES ARRIVED AT GREEK ISLANDS OF CRETE AND GAVDOS IN LAST 2 DAYS\nSudanese &amp; Bangladeshis arrived in &gt;30 boats\nAt least 2 DEAD, 4 injured\n\nAccording to UN refugee agency UNHCR ~25,000 had been registered in both Islands by Nov 22 2026\n(German media)\nPJ https://t.co/QYeEf0FydQ",
         "event_group_id": 764,
         "correlation_score": 0.61,
-        "related_source_count": 3,
+        "related_source_count": 4,
         "source_types": [
           "X"
         ],
@@ -2192,14 +2448,14 @@
         "country": "Greece",
         "latitude": 35.2401,
         "longitude": 24.8093,
-        "confidence": 0.75,
+        "confidence": 0.8,
         "priority": "HIGH",
-        "priority_score": 75.0,
+        "priority_score": 80.0,
         "text": "At least 2,027 irregular migrants arrived on the southern Greek island of Crete in 24 hours,marking the highest rate of arrivals so far in 2026,local media reported on Sunday.Arrivals from eastern Libya began increasing  on Thursday, reaching a peak overnight and early Sunday. https://t.co/YRHVuqYcmg",
         "text_excerpt": "At least 2,027 irregular migrants arrived on the southern Greek island of Crete in 24 hours,marking the highest rate of arrivals so far in 2026,local media reported on Sunday.Arrivals from eastern Libya began increasing  on Thursday, reaching a peak overnight and early Sunday. https://t.co/YRHVuqYcmg",
         "event_group_id": 764,
         "correlation_score": 0.76,
-        "related_source_count": 3,
+        "related_source_count": 4,
         "source_types": [
           "X"
         ],
@@ -2989,8 +3245,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-11-28T14:41:48Z",
-        "last_collected_at": "2026-11-29T14:42:24Z",
-        "collection_count": 4,
+        "last_collected_at": "2026-11-29T22:21:46Z",
+        "collection_count": 5,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -3794,6 +4050,38 @@
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
+        "timeline_id": "operational:982",
+        "timestamp": "2026-11-27T15:22:25Z",
+        "layer": "OPERATIONAL",
+        "type": "DETENTION",
+        "signal_type": "DETENTION",
+        "event_type": "DETENTION",
+        "source": "X",
+        "source_post_id": "2126335845007609872",
+        "author": "BMotter67454",
+        "url": "https://x.com/BMotter67454/status/2126335845007609872",
+        "source_url": "https://x.com/BMotter67454/status/2126335845007609872",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "latitude": null,
+        "longitude": null,
+        "confidence": 0.25,
+        "priority": "LOW",
+        "priority_score": 25.0,
+        "text": "https://t.co/5f7iqt2acn\n\nThe Department of Homeland Security (DHS) has confirmed that four out of seven suspects arrested and charged with human trafficking in South Carolina are illegal migrants from China.",
+        "text_excerpt": "https://t.co/5f7iqt2acn\n\nThe Department of Homeland Security (DHS) has confirmed that four out of seven suspects arrested and charged with human trafficking in South Carolina are illegal migrants from China.",
+        "event_group_id": 771,
+        "correlation_score": null,
+        "related_source_count": null,
+        "event_time_text": null,
+        "event_time_normalized": null,
+        "event_time_confidence": null,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
         "timeline_id": "information:29304",
         "timestamp": "2026-11-27T15:17:47Z",
         "layer": "INFORMATION",
@@ -3947,6 +4235,38 @@
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
+        "timeline_id": "operational:983",
+        "timestamp": "2026-11-27T14:56:50Z",
+        "layer": "OPERATIONAL",
+        "type": "DETENTION",
+        "signal_type": "DETENTION",
+        "event_type": "DETENTION",
+        "source": "X",
+        "source_post_id": "2126329407031636422",
+        "author": "StefBeGone",
+        "url": "https://x.com/StefBeGone/status/2126329407031636422",
+        "source_url": "https://x.com/StefBeGone/status/2126329407031636422",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "latitude": null,
+        "longitude": null,
+        "confidence": 0.25,
+        "priority": "LOW",
+        "priority_score": 25.0,
+        "text": "DHS Confirms 4 of 6 Arrested in SC for Human Trafficking are Illegal Migrants https://t.co/zVlByBelao via @BreitbartNews @ChronoScopeFilm",
+        "text_excerpt": "DHS Confirms 4 of 6 Arrested in SC for Human Trafficking are Illegal Migrants https://t.co/zVlByBelao via @BreitbartNews @ChronoScopeFilm",
+        "event_group_id": 772,
+        "correlation_score": null,
+        "related_source_count": null,
+        "event_time_text": null,
+        "event_time_normalized": null,
+        "event_time_confidence": null,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
         "timeline_id": "information:29295",
         "timestamp": "2026-11-27T14:52:37Z",
         "layer": "INFORMATION",
@@ -3982,6 +4302,38 @@
         "first_collected_at": "2026-11-27T15:45:53Z",
         "last_collected_at": "2026-11-27T15:45:53Z",
         "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "operational:981",
+        "timestamp": "2026-11-27T12:03:14Z",
+        "layer": "OPERATIONAL",
+        "type": "MIGRANT_CAMP",
+        "signal_type": "MIGRANT_CAMP",
+        "event_type": "MIGRANT_CAMP",
+        "source": "MASTODON",
+        "source_post_id": "mastodon_117688303225898776",
+        "author": null,
+        "url": "https://syzito.xyz/@MiaMarkTwo/117688303225898776",
+        "source_url": "https://syzito.xyz/@MiaMarkTwo/117688303225898776",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "latitude": null,
+        "longitude": null,
+        "confidence": 0.45,
+        "priority": "LOW",
+        "priority_score": 45.0,
+        "text": "“'There are people with various needs and connections to Cork, among them being LGBT+ children, folks with urgent appointments with the city, children sitting exams on Monday and folks with vulnerable medical situations.' IPAS is a State body, who hire private contractors and pay them with tax payer money for management services, while paying private landlords considerable sums to use their properties for temporary accommodation for refugees.\" https:// aontachtmedia.ie/forced-reloca tion-of-asylum-seekers-in-ipas-accommodation-condemned/ # Politics # Asylum",
+        "text_excerpt": "“'There are people with various needs and connections to Cork, among them being LGBT+ children, folks with urgent appointments with the city, children sitting exams on Monday and folks with vulnerable medical situations.' IPAS is a State body, who hire private contractors and pay them with tax payer money for management services, while paying private landlords considerable sums to use their properties for temporary a…",
+        "event_group_id": 770,
+        "correlation_score": null,
+        "related_source_count": null,
+        "event_time_text": null,
+        "event_time_normalized": null,
+        "event_time_confidence": null,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -15476,85 +15828,6 @@
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
-        "timeline_id": "information:26963",
-        "timestamp": "2026-11-15T01:20:38Z",
-        "layer": "INFORMATION",
-        "type": "INFORMATION_SIGNAL",
-        "signal_type": "INFORMATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2121775346961760585",
-        "author": "social_suzie",
-        "url": "https://x.com/social_suzie/status/2121775346961760585",
-        "source_url": "https://x.com/social_suzie/status/2121775346961760585",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.1,
-        "priority": "INFO",
-        "priority_score": 30,
-        "information_score": 3,
-        "matched_information_cues": [
-          "border",
-          "crossing",
-          "arrival"
-        ],
-        "freshness_cues": [],
-        "text": "@SenSanders @grok is this true and if so why? Are the migrants who cross our borders generally vaccinated for measles and other diseases when they arrive here?  If they are caught at the border does the U.S. vaccinate them for measles and other diseases?",
-        "text_excerpt": "@SenSanders @grok is this true and if so why? Are the migrants who cross our borders generally vaccinated for measles and other diseases when they arrive here?  If they are caught at the border does the U.S. vaccinate them for measles and other diseases?",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "is_operational": false,
-        "influence_detected": false,
-        "first_collected_at": "2026-11-15T01:25:36Z",
-        "last_collected_at": "2026-11-15T01:25:36Z",
-        "collection_count": 1,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "information:26964",
-        "timestamp": "2026-11-15T01:19:05Z",
-        "layer": "INFORMATION",
-        "type": "INFORMATION_SIGNAL",
-        "signal_type": "INFORMATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2121774960624492545",
-        "author": "Firecrackstar",
-        "url": "https://x.com/Firecrackstar/status/2121774960624492545",
-        "source_url": "https://x.com/Firecrackstar/status/2121774960624492545",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.1,
-        "priority": "INFO",
-        "priority_score": 30,
-        "information_score": 3,
-        "matched_information_cues": [
-          "border",
-          "crossing"
-        ],
-        "freshness_cues": [
-          "today"
-        ],
-        "text": "@michaelt5656 If you were to show that man all the refugees and the problems of today you would see a man who would have literally put troops on the border with the express order saying anyone who crosses that border opened fire",
-        "text_excerpt": "@michaelt5656 If you were to show that man all the refugees and the problems of today you would see a man who would have literally put troops on the border with the express order saying anyone who crosses that border opened fire",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "is_operational": false,
-        "influence_detected": false,
-        "first_collected_at": "2026-11-15T01:25:37Z",
-        "last_collected_at": "2026-11-15T01:25:37Z",
-        "collection_count": 1,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
         "timeline_id": "early_warning:1445",
         "timestamp": "2026-11-15T01:18:43Z",
         "layer": "EARLY_WARNING",
@@ -15589,82 +15862,6 @@
         "ai_editorial_decision": "PUBLISH"
       },
       {
-        "timeline_id": "information:26968",
-        "timestamp": "2026-11-15T01:07:13Z",
-        "layer": "INFORMATION",
-        "type": "INFORMATION_SIGNAL",
-        "signal_type": "INFORMATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2121771973504127065",
-        "author": "tdavy66",
-        "url": "https://x.com/tdavy66/status/2121771973504127065",
-        "source_url": "https://x.com/tdavy66/status/2121771973504127065",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.1,
-        "priority": "INFO",
-        "priority_score": 20,
-        "information_score": 2,
-        "matched_information_cues": [
-          "border",
-          "crossing"
-        ],
-        "freshness_cues": [],
-        "text": "@RepJeffries President Joe Biden recorded the highest number of migrant encounters and border crossings in U.S. history during his term (2021–2025). [1, 2]",
-        "text_excerpt": "@RepJeffries President Joe Biden recorded the highest number of migrant encounters and border crossings in U.S. history during his term (2021–2025). [1, 2]",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "is_operational": false,
-        "influence_detected": false,
-        "first_collected_at": "2026-11-15T01:25:37Z",
-        "last_collected_at": "2026-11-15T01:25:37Z",
-        "collection_count": 1,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "information:26984",
-        "timestamp": "2026-11-15T00:52:28Z",
-        "layer": "INFORMATION",
-        "type": "INFORMATION_SIGNAL",
-        "signal_type": "INFORMATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2121768259456249891",
-        "author": "grok",
-        "url": "https://x.com/grok/status/2121768259456249891",
-        "source_url": "https://x.com/grok/status/2121768259456249891",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.1,
-        "priority": "INFO",
-        "priority_score": 20,
-        "information_score": 2,
-        "matched_information_cues": [
-          "rescue",
-          "smuggling"
-        ],
-        "freshness_cues": [],
-        "text": "@NafoBuster @RabbiJeffx FEMA \"coffins\" are private burial vaults sold for normal funerals and stored outdoors by manufacturers for years—repeatedly fact-checked as unrelated to any agency stockpile. Cargo trains (autoracks) get used by smugglers to hide migrants, causing real deaths and rescues;",
-        "text_excerpt": "@NafoBuster @RabbiJeffx FEMA \"coffins\" are private burial vaults sold for normal funerals and stored outdoors by manufacturers for years—repeatedly fact-checked as unrelated to any agency stockpile. Cargo trains (autoracks) get used by smugglers to hide migrants, causing real deaths and rescues;",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "is_operational": false,
-        "influence_detected": false,
-        "first_collected_at": "2026-11-15T01:28:02Z",
-        "last_collected_at": "2026-11-15T01:28:02Z",
-        "collection_count": 1,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
         "timeline_id": "early_warning:1446",
         "timestamp": "2026-11-15T00:48:53Z",
         "layer": "EARLY_WARNING",
@@ -15697,45 +15894,6 @@
         "last_detected_at": "2026-11-15T01:30:44Z",
         "ai_review_status": "AI_REVIEWED",
         "ai_editorial_decision": "PUBLISH"
-      },
-      {
-        "timeline_id": "information:27001",
-        "timestamp": "2026-11-15T00:14:35Z",
-        "layer": "INFORMATION",
-        "type": "INFORMATION_SIGNAL",
-        "signal_type": "INFORMATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2121758727732863235",
-        "author": "GrahmPrater",
-        "url": "https://x.com/GrahmPrater/status/2121758727732863235",
-        "source_url": "https://x.com/GrahmPrater/status/2121758727732863235",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.1,
-        "priority": "INFO",
-        "priority_score": 30,
-        "information_score": 3,
-        "matched_information_cues": [
-          "crossing",
-          "arrival",
-          "landing"
-        ],
-        "freshness_cues": [],
-        "text": "@Carloxxxx2 The traitor has left his lair.\nThe Chinese Ogre has landed in San Diego.\nThe Taiwanese Tiger has arrived in Irvine.\nThe monstrous migrant has spent the night in LA.\nThe serial cheater has crossed through Santa Barbara.\nThe adulterer was seen 60 miles from the Bay Area.",
-        "text_excerpt": "@Carloxxxx2 The traitor has left his lair.\nThe Chinese Ogre has landed in San Diego.\nThe Taiwanese Tiger has arrived in Irvine.\nThe monstrous migrant has spent the night in LA.\nThe serial cheater has crossed through Santa Barbara.\nThe adulterer was seen 60 miles from the Bay Area.",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "is_operational": false,
-        "influence_detected": false,
-        "first_collected_at": "2026-11-15T01:30:45Z",
-        "last_collected_at": "2026-11-15T01:30:45Z",
-        "collection_count": 1,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
         "timeline_id": "operational:909",
@@ -22923,6 +23081,39 @@
         "event_time_text": null,
         "event_time_normalized": null,
         "event_time_confidence": null,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "correlated:775",
+        "timestamp": "2026-10-30T07:37:26Z",
+        "layer": "CORRELATED",
+        "type": "DEPORTATION",
+        "signal_type": "DEPORTATION",
+        "event_type": "DEPORTATION",
+        "source": "X",
+        "source_post_id": "2116071965962252356",
+        "author": "TrumpFact_News",
+        "url": "https://x.com/TrumpFact_News/status/2116071965962252356",
+        "source_url": "https://x.com/TrumpFact_News/status/2116071965962252356",
+        "region": "AMERICAS",
+        "primary_region": "AMERICAS",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "latitude": null,
+        "longitude": null,
+        "confidence": 0.5,
+        "priority": "MEDIUM",
+        "priority_score": 50.0,
+        "text": "🚨 ALERTE INFO : 🇺🇸 L’administration Trump aurait accepté de fournir 35 millions de dollars d’aide militaire à une unité camerounaise accusée de crimes de guerre, en échange de l’accueil de migrants expulsés des États-Unis.\n\nLe programme comprend notamment des véhicules blindés https://t.co/sywaRuQmqV",
+        "text_excerpt": "🚨 ALERTE INFO : 🇺🇸 L’administration Trump aurait accepté de fournir 35 millions de dollars d’aide militaire à une unité camerounaise accusée de crimes de guerre, en échange de l’accueil de migrants expulsés des États-Unis.\n\nLe programme comprend notamment des véhicules blindés https://t.co/sywaRuQmqV",
+        "event_group_id": 603,
+        "correlation_score": 0.7,
+        "related_source_count": 4,
+        "source_types": [
+          "REDDIT",
+          "X"
+        ],
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -64576,21 +64767,21 @@
     "review_start_date": "2026-10-17",
     "review_cohort": "FIRST_RECORDED_ON_OR_AFTER_CUTOFF",
     "decisions": {
-      "PUBLISH": 150,
-      "EXCLUDE": 190,
-      "REVIEW": 194
+      "PUBLISH": 153,
+      "EXCLUDE": 194,
+      "REVIEW": 191
     },
     "removed_display_items": {
-      "live_events": 17,
-      "high_confidence_events": 1,
-      "event_groups": 9,
-      "influence_signals": 5,
-      "early_warning_signals": 5,
-      "crossing_access_signals": 1,
-      "top_crossing_access_posts": 1,
-      "high_priority_intelligence": 1,
-      "access_signals": 1,
-      "timeline": 377
+      "live_events": 16,
+      "high_confidence_events": 0,
+      "event_groups": 8,
+      "influence_signals": 8,
+      "early_warning_signals": 8,
+      "crossing_access_signals": 2,
+      "top_crossing_access_posts": 2,
+      "high_priority_intelligence": 2,
+      "access_signals": 2,
+      "timeline": 378
     },
     "historical_review_status": "HISTORICAL_NOT_AI_REVIEWED",
     "narrative_layers_not_reviewed": [
@@ -64599,6 +64790,6 @@
     ],
     "risk_metrics_recalculated": false,
     "warning": "Before 2026-10-17: historical, not AI-reviewed. Only newly ingested candidates from cutoff onward are AI gated. REVIEW/EXCLUDE are withheld, not deleted from database. Legacy KPI/risk metrics remain provisional; no independent fact-checking.",
-    "conflicting_identity_count": 2
+    "conflicting_identity_count": 1
   }
 }

@@ -1,10 +1,9 @@
 {
-  "generated_at": "2026-11-29T14:44:54.702179+00:00",
+  "generated_at": "2026-11-29T22:23:45.844054+00:00",
   "version": "3.0",
-  "candidates": 534,
-  "new_ai_calls": 11,
+  "candidates": 538,
+  "new_ai_calls": 10,
   "conflicting_identity_ids": [
-    "group:775",
     "group:777"
   ],
   "decisions": {
@@ -12,17 +11,17 @@
       "decision": "PUBLISH",
       "reason": "The post reports a concrete, contemporary migration-related event describing a large number of irregular migrants arriving on the Greek island of Crete within 24 hours, which matches the stated event type BORDER_CROSSING. The timing is recent and the information is specific to migration arrivals, suitable for publication."
     },
-    "post:981": {
+    "post:1001": {
       "decision": "EXCLUDE",
-      "reason": "The post discusses the relocation of asylum seekers within accommodation managed by a state agency but does not report a specific, concrete migration event such as a new arrival, departure, or established camp formation. It is more of a commentary on policy and management issues rather than an operational migration event. The event_type 'MIGRANT_CA"
+      "reason": "The post discusses epidemiological investigation of monkeypox cases and general public health concerns, but does not report any concrete migration-related event such as migrant arrivals, detentions, or movements. The claimed event type 'DETENTION' is not supported by the content, which focuses on disease cases and investigation. The event is not mi"
     },
-    "post:982": {
+    "post:1002": {
       "decision": "EXCLUDE",
-      "reason": "The post reports on arrests related to human trafficking but does not describe a contemporaneous migration-specific operational event or early warning involving migration flows. The fact that suspects are illegal migrants is not sufficient to classify this as a migration event. The location is unspecified ('-'), and the event is a law enforcement a"
+      "reason": "The post does not report a concrete, contemporary migration-related event or border crossing. It contains political commentary and historical references rather than current migration activity."
     },
-    "post:983": {
-      "decision": "REVIEW",
-      "reason": "The post claims a detention event involving illegal migrants related to human trafficking arrests, but lacks detailed information about the timing, location, and official confirmation beyond a brief statement. The event_type 'DETENTION' is plausible but not fully verified from the source text alone. Additional credible sources or specifics are need"
+    "post:1003": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete and contemporary migration-related event describing the landing of 2,027 migrants on Crete within 24 hours and previous record landings in the Canary Islands, consistent with the BORDER_CROSSING event type. This indicates a clear migration operational event with current relevance."
     },
     "post:984": {
       "decision": "REVIEW",
@@ -88,14 +87,6 @@
       "decision": "PUBLISH",
       "reason": "The post reports a concrete, contemporary migration-related event involving approximately 1,200 refugees arriving at the Greek islands of Crete and Gavdos in the last two days, with details on nationalities involved and casualties. The event type BORDER_CROSSING is correctly assigned given the description of arrivals by boat."
     },
-    "signal:1532": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a recent and concrete migration-related event involving migrant arrivals and deaths near Crete, Greece, signaling an ongoing situation. The event type 'MOVEMENT_EARLY_WARNING' is appropriate as it highlights a current early warning of migration flows with fatalities and rescues at sea. The event is contemporary and migration-specif"
-    },
-    "signal:1533": {
-      "decision": "PUBLISH",
-      "reason": "The report provides a concrete, contemporary migration-specific early warning involving a significant number of migrants arriving by boat in southern Greece, which aligns with the MOVEMENT_EARLY_WARNING event type."
-    },
     "signal:1534": {
       "decision": "EXCLUDE",
       "reason": "This report describes a past event involving human trafficking charges against a Spanish firefighter for unauthorized rescue efforts; it is historical and does not represent a contemporary migration-specific early warning or operational event. The event type 'FACILITATION_EARLY_WARNING' is not correct given this context."
@@ -116,17 +107,29 @@
       "decision": "EXCLUDE",
       "reason": "The text is an unsubstantiated, politically charged allegation without any concrete reporting of a specific, contemporary migration-related facilitation event or early warning. It contains broad conspiratorial claims rather than a valid migration-specific signal."
     },
+    "signal:1539": {
+      "decision": "EXCLUDE",
+      "reason": "The post combines unrelated information about Spanish elections with a vague and unverified claim about migrants storming the border without specifying location or evidence. There is no concrete or verifiable migration event or specific early warning detailed, and the event date context is unclear or future. The event type 'MOVEMENT_EARLY_WARNING' "
+    },
+    "signal:1540": {
+      "decision": "PUBLISH",
+      "reason": "The report provides a concrete, recent migration-specific early warning about a surge of migrants arriving in Crete via small boats, including numbers and nationalities. This fits the 'PRESSURE_EARLY_WARNING' event type and is relevant to operational migration monitoring."
+    },
+    "signal:1541": {
+      "decision": "REVIEW",
+      "reason": "The text references an official figure from a future date (Nov 2026) and reports on rescued children and unaccompanied migrant children found in trafficking situations, which relates to migration-related facilitation or exploitation. However, it is a future-dated claim and lacks corroborating evidence or additional sources to verify the claim prese"
+    },
+    "signal:1542": {
+      "decision": "EXCLUDE",
+      "reason": "The post expresses opinions about migration policy but does not report a concrete, contemporary event or early warning related to migration flows or legal migration pathways. It is general political commentary."
+    },
+    "group:762": {
+      "decision": "EXCLUDE",
+      "reason": "The post discusses epidemiological investigations and disease spread related to monkeypox cases in Russia, but it does not describe a concrete migration-related event such as migrant arrivals, movements, or detentions. The assigned event type 'DETENTION' is incorrect for the content. This is general health and epidemiological information, not a mig"
+    },
     "group:764": {
-      "decision": "REVIEW",
-      "reason": "Inconsistent approval: The report details a concrete, contemporary migration-related event involving the arrival of about 1,200 refugees at Greek islands Crete and Gavdos in the last two days, with casualty information and UNHCR registration numbers. The event type 'BORDER_CROSSING' is appropriate as it concerns refugee arrivals by boat at borders."
-    },
-    "group:772": {
-      "decision": "REVIEW",
-      "reason": "The post claims a detention event related to illegal migrants arrested for human trafficking, but lacks specific details such as location, date, and source verification. The event's timing and authenticity cannot be confirmed from the given data."
-    },
-    "group:775": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete, contemporary migration event involving the arrival of approximately 1,200 refugees at the Greek islands of Crete and Gavdos over the last two days, including casualties. This qualifies as a migration-specific event of border crossing type and is recent and specific."
     },
     "group:776": {
       "decision": "PUBLISH",
@@ -155,6 +158,10 @@
     "group:782": {
       "decision": "EXCLUDE",
       "reason": "The content is a historical/religious reference and a general statement, not a report of a concrete, contemporary migration-related event involving deportation."
+    },
+    "group:783": {
+      "decision": "EXCLUDE",
+      "reason": "The post does not report a concrete, contemporary migration-related event. Instead, it contains political commentary, historical references, and unrelated subjects such as Christmas truth and markets. There is no specific operational migration event or signal about migration routes, crossings, or policies."
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -2143,6 +2150,14 @@
     "signal:1531": {
       "decision": "EXCLUDE",
       "reason": "No concrete, contemporary migration-specific event or action is reported. The record is a general political opinion about legal frameworks and party reform efforts without specific migration event or policy action."
+    },
+    "signal:1532": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a recent and concrete migration-related event involving migrant arrivals and deaths near Crete, Greece, signaling an ongoing situation. The event type 'MOVEMENT_EARLY_WARNING' is appropriate as it highlights a current early warning of migration flows with fatalities and rescues at sea. The event is contemporary and migration-specif"
+    },
+    "signal:1533": {
+      "decision": "PUBLISH",
+      "reason": "The report provides a concrete, contemporary migration-specific early warning involving a significant number of migrants arriving by boat in southern Greece, which aligns with the MOVEMENT_EARLY_WARNING event type."
     }
   }
 }
