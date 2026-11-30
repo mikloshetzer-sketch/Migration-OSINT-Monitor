@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-29T22:23:45.844054+00:00",
+  "generated_at": "2026-11-30T04:53:42.694642+00:00",
   "version": "3.0",
   "candidates": 538,
-  "new_ai_calls": 10,
+  "new_ai_calls": 0,
   "conflicting_identity_ids": [
     "group:777"
   ],
@@ -86,10 +86,6 @@
     "post:999": {
       "decision": "PUBLISH",
       "reason": "The post reports a concrete, contemporary migration-related event involving approximately 1,200 refugees arriving at the Greek islands of Crete and Gavdos in the last two days, with details on nationalities involved and casualties. The event type BORDER_CROSSING is correctly assigned given the description of arrivals by boat."
-    },
-    "signal:1534": {
-      "decision": "EXCLUDE",
-      "reason": "This report describes a past event involving human trafficking charges against a Spanish firefighter for unauthorized rescue efforts; it is historical and does not represent a contemporary migration-specific early warning or operational event. The event type 'FACILITATION_EARLY_WARNING' is not correct given this context."
     },
     "signal:1535": {
       "decision": "REVIEW",
@@ -2158,6 +2154,10 @@
     "signal:1533": {
       "decision": "PUBLISH",
       "reason": "The report provides a concrete, contemporary migration-specific early warning involving a significant number of migrants arriving by boat in southern Greece, which aligns with the MOVEMENT_EARLY_WARNING event type."
+    },
+    "signal:1534": {
+      "decision": "EXCLUDE",
+      "reason": "This report describes a past event involving human trafficking charges against a Spanish firefighter for unauthorized rescue efforts; it is historical and does not represent a contemporary migration-specific early warning or operational event. The event type 'FACILITATION_EARLY_WARNING' is not correct given this context."
     }
   }
 }

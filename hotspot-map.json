@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2026-11-29T22:23:46.202948+00:00",
+  "generated_at": "2026-11-30T04:53:43.056457+00:00",
   "source": "dashboard-data.json / signal_timeline.items",
   "date_basis": "UTC source publication date; dashboard uses browser local dates",
   "selection": "daily dominant hotspot, matching matrixResolvedHotspot",
@@ -1023,7 +1023,7 @@
         "longitude": -16.6291,
         "precision": "configured_location"
       },
-      "total_timeline_items": 36
+      "total_timeline_items": 27
     },
     {
       "date": "2026-11-16",
@@ -1225,6 +1225,17 @@
         "precision": "configured_location"
       },
       "total_timeline_items": 30
+    },
+    {
+      "date": "2026-11-30",
+      "region": "Unresolved / Global",
+      "location": null,
+      "records": 5,
+      "sources": {
+        "X": 5
+      },
+      "marker": null,
+      "total_timeline_items": 5
     }
   ],
   "seven_day_windows": [
@@ -5887,11 +5898,63 @@
         }
       ],
       "unresolved_records": 4
+    },
+    {
+      "start_date": "2026-11-24",
+      "end_date": "2026-11-30",
+      "hotspots": [
+        {
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": null,
+          "records": 6,
+          "active_days": 4,
+          "dates": [
+            "2026-11-24",
+            "2026-11-25",
+            "2026-11-26",
+            "2026-11-27"
+          ],
+          "marker": {
+            "latitude": 36.0,
+            "longitude": -4.0,
+            "precision": "illustrative_region"
+          }
+        },
+        {
+          "region": "EASTERN_MEDITERRANEAN",
+          "location": "Crete",
+          "records": 5,
+          "active_days": 1,
+          "dates": [
+            "2026-11-29"
+          ],
+          "marker": {
+            "latitude": 35.2401,
+            "longitude": 24.8093,
+            "precision": "configured_location"
+          }
+        },
+        {
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Canary Islands",
+          "records": 4,
+          "active_days": 1,
+          "dates": [
+            "2026-11-28"
+          ],
+          "marker": {
+            "latitude": 28.2916,
+            "longitude": -16.6291,
+            "precision": "configured_location"
+          }
+        }
+      ],
+      "unresolved_records": 5
     }
   ],
   "latest_window": {
-    "start_date": "2026-11-23",
-    "end_date": "2026-11-29",
+    "start_date": "2026-11-24",
+    "end_date": "2026-11-30",
     "hotspots": [
       {
         "region": "WESTERN_MEDITERRANEAN",
@@ -5939,10 +6002,10 @@
         }
       }
     ],
-    "unresolved_records": 4
+    "unresolved_records": 5
   },
   "summary": {
-    "days_with_data": 89,
-    "available_windows": 89
+    "days_with_data": 90,
+    "available_windows": 90
   }
 }
