@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-30T17:52:41.653900+00:00",
+  "generated_at": "2026-12-01T08:04:20.441117+00:00",
   "version": "3.0",
-  "candidates": 543,
-  "new_ai_calls": 13,
+  "candidates": 544,
+  "new_ai_calls": 4,
   "conflicting_identity_ids": [],
   "decisions": {
     "post:1000": {
@@ -37,13 +37,13 @@
       "decision": "EXCLUDE",
       "reason": "The post contains vague, discriminatory statements and does not describe a concrete, contemporary migration-related event such as a specific border crossing. The event_type label 'BORDER_CROSSING' is not supported by the text."
     },
-    "post:986": {
-      "decision": "REVIEW",
-      "reason": "The post claims DHS confirmed arrests related to human trafficking involving illegal migrants, but lacks sufficient detail or verification about the migration-related event and the timing."
+    "post:1008": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete, contemporary migration-related event involving over 500 migrants crossing the Mediterranean from Libya to Greek islands in a short time frame, which aligns with the BORDER_CROSSING event type. This event is migration-specific and timely, suitable for publication."
     },
-    "post:987": {
-      "decision": "REVIEW",
-      "reason": "The post reports arrests related to human trafficking and mentions illegal migrants, but lacks detail confirming a specific migration-related event or detention directly linked to a migration operation. 'Illegal migrants' is mentioned, but the event details and location are vague, and the source is not corroborated. More information is needed to ve"
+    "post:1009": {
+      "decision": "EXCLUDE",
+      "reason": "The reported event date is in the future relative to the knowledge cutoff date (2026-12-01 is beyond current knowledge). Current assessment cannot verify the event's actuality or timing. The location is vague and does not specify a concrete border crossing event timing within known context. Without verification or contemporaneity, cannot publish."
     },
     "post:990": {
       "decision": "REVIEW",
@@ -85,22 +85,6 @@
       "decision": "PUBLISH",
       "reason": "The post reports a concrete, contemporary migration-related event involving approximately 1,200 refugees arriving at the Greek islands of Crete and Gavdos in the last two days, with details on nationalities involved and casualties. The event type BORDER_CROSSING is correctly assigned given the description of arrivals by boat."
     },
-    "signal:1539": {
-      "decision": "EXCLUDE",
-      "reason": "The post combines unrelated information about Spanish elections with a vague and unverified claim about migrants storming the border without specifying location or evidence. There is no concrete or verifiable migration event or specific early warning detailed, and the event date context is unclear or future. The event type 'MOVEMENT_EARLY_WARNING' "
-    },
-    "signal:1540": {
-      "decision": "PUBLISH",
-      "reason": "The report provides a concrete, recent migration-specific early warning about a surge of migrants arriving in Crete via small boats, including numbers and nationalities. This fits the 'PRESSURE_EARLY_WARNING' event type and is relevant to operational migration monitoring."
-    },
-    "signal:1541": {
-      "decision": "REVIEW",
-      "reason": "The text references an official figure from a future date (Nov 2026) and reports on rescued children and unaccompanied migrant children found in trafficking situations, which relates to migration-related facilitation or exploitation. However, it is a future-dated claim and lacks corroborating evidence or additional sources to verify the claim prese"
-    },
-    "signal:1542": {
-      "decision": "EXCLUDE",
-      "reason": "The post expresses opinions about migration policy but does not report a concrete, contemporary event or early warning related to migration flows or legal migration pathways. It is general political commentary."
-    },
     "signal:1543": {
       "decision": "PUBLISH",
       "reason": "The record describes a concrete and recent migration-specific early warning about an influx of migrants to Crete, citing numbers, impact on reception centres, and official attributions related to border control. The event type 'MOVEMENT_EARLY_WARNING' matches the described content."
@@ -121,13 +105,17 @@
       "decision": "EXCLUDE",
       "reason": "The post expresses a political opinion about border policies and legal agreements but does not report a concrete, contemporary migration-specific event or early warning. There is no specific policy action, route/access signal, or migration operation described."
     },
+    "signal:1548": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a specific, contemporary migration-related event involving interception of overcrowded boats by Greek Coast Guard and Frontex near Crete. This fits the category of a migration-specific early warning or signal due to the arrival pattern and local capacity issues."
+    },
     "group:762": {
       "decision": "EXCLUDE",
       "reason": "The post discusses epidemiological investigations and disease spread related to monkeypox cases in Russia, but it does not describe a concrete migration-related event such as migrant arrivals, movements, or detentions. The assigned event type 'DETENTION' is incorrect for the content. This is general health and epidemiological information, not a mig"
     },
     "group:764": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a specific, contemporary migration event involving approximately 1,200 refugees arriving at Greek islands Crete and Gavdos over the last two days, including casualties. This aligns with the BORDER_CROSSING event type and is migration-specific and current."
+      "decision": "REVIEW",
+      "reason": "Inconsistent approval: The report clearly states a recent and concrete migration event involving the arrival of approximately 1,200 refugees on the Greek islands of Crete and Gavdos within the last two days, with specific nationalities and casualty figures mentioned. This aligns with the event type BORDER_CROSSING and provides timely migration-spec"
     },
     "group:768": {
       "decision": "REVIEW",
@@ -2176,6 +2164,22 @@
     "signal:1538": {
       "decision": "EXCLUDE",
       "reason": "The text is an unsubstantiated, politically charged allegation without any concrete reporting of a specific, contemporary migration-related facilitation event or early warning. It contains broad conspiratorial claims rather than a valid migration-specific signal."
+    },
+    "signal:1539": {
+      "decision": "EXCLUDE",
+      "reason": "The post combines unrelated information about Spanish elections with a vague and unverified claim about migrants storming the border without specifying location or evidence. There is no concrete or verifiable migration event or specific early warning detailed, and the event date context is unclear or future. The event type 'MOVEMENT_EARLY_WARNING' "
+    },
+    "signal:1540": {
+      "decision": "PUBLISH",
+      "reason": "The report provides a concrete, recent migration-specific early warning about a surge of migrants arriving in Crete via small boats, including numbers and nationalities. This fits the 'PRESSURE_EARLY_WARNING' event type and is relevant to operational migration monitoring."
+    },
+    "signal:1541": {
+      "decision": "REVIEW",
+      "reason": "The text references an official figure from a future date (Nov 2026) and reports on rescued children and unaccompanied migrant children found in trafficking situations, which relates to migration-related facilitation or exploitation. However, it is a future-dated claim and lacks corroborating evidence or additional sources to verify the claim prese"
+    },
+    "signal:1542": {
+      "decision": "EXCLUDE",
+      "reason": "The post expresses opinions about migration policy but does not report a concrete, contemporary event or early warning related to migration flows or legal migration pathways. It is general political commentary."
     }
   }
 }
