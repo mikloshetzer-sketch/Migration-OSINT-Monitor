@@ -1,17 +1,14 @@
 {
-  "generated_at": "2026-12-04T06:33:00.127821+00:00",
+  "generated_at": "2026-12-04T16:37:25.439379+00:00",
   "version": "3.0",
-  "candidates": 555,
-  "new_ai_calls": 8,
+  "candidates": 560,
+  "new_ai_calls": 10,
   "conflicting_identity_ids": [
     "group:788",
-    "group:790"
+    "group:790",
+    "group:793"
   ],
   "decisions": {
-    "post:1000": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a concrete, contemporary migration-related event describing a large number of irregular migrants arriving on the Greek island of Crete within 24 hours, which matches the stated event type BORDER_CROSSING. The timing is recent and the information is specific to migration arrivals, suitable for publication."
-    },
     "post:1001": {
       "decision": "EXCLUDE",
       "reason": "The post discusses epidemiological investigation of monkeypox cases and general public health concerns, but does not report any concrete migration-related event such as migrant arrivals, detentions, or movements. The claimed event type 'DETENTION' is not supported by the content, which focuses on disease cases and investigation. The event is not mi"
@@ -72,13 +69,17 @@
       "decision": "EXCLUDE",
       "reason": "The content is a commentary on policy or legal interpretation, not a concrete, contemporary migration event or crossing."
     },
-    "post:994": {
-      "decision": "EXCLUDE",
-      "reason": "The record does not report a concrete, contemporary migration-related event; it is a general statement about data tracking challenges and does not provide an operational migration event or specific border measure."
+    "post:1016": {
+      "decision": "REVIEW",
+      "reason": "The event date appears to be in the future relative to the current knowledge cutoff (2024-06), making verification or confirmation impossible at this time."
     },
-    "post:997": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a concrete and contemporary migration-related event: a rescue operation of about 1,700 migrants by Greece's coast guard near Crete. The event type 'RESCUE_OPERATION' is correctly assigned and supported by the text."
+    "post:1017": {
+      "decision": "EXCLUDE",
+      "reason": "The post presents a sensational, unverified claim about exploited migrant labor and deportation but does not report a concrete, contemporary migration-related event or deportation action. It is a general narrative rather than an event."
+    },
+    "post:1018": {
+      "decision": "EXCLUDE",
+      "reason": "The post discusses financial assistance programs for refugees and asylees but does not report a concrete, contemporary migration-related event such as a border crossing or new arrivals. The event_type 'BORDER_CROSSING' is not supported by the content."
     },
     "post:998": {
       "decision": "EXCLUDE",
@@ -96,21 +97,29 @@
       "decision": "PUBLISH",
       "reason": "The signal provides a migration-specific early warning about border smuggling-related migrant fatalities and cartel-related violence, which is a concrete and contemporary migration-related issue consistent with the FACILITATION_EARLY_WARNING event type."
     },
+    "signal:1560": {
+      "decision": "EXCLUDE",
+      "reason": "The input is a query or commentary without a concrete, contemporary migration-specific event or early warning. It does not report a migration event or early warning, but asks questions about historical figures and control of locations. No operational migration event or signal is described."
+    },
+    "signal:1561": {
+      "decision": "PUBLISH",
+      "reason": "This is a contemporaneous report of a migration-related incident involving a child migrant dying after an incident in the English Channel, fitting the migration operational event category. The event type 'ROUTE_EARLY_WARNING' is appropriate as it signals a hazardous migration route incident. Although the source is social media, the incident is conc"
+    },
+    "signal:1562": {
+      "decision": "EXCLUDE",
+      "reason": "The text is a general political commentary and opinion on immigration trends, not a report of a specific migration-related event or concrete early warning. The content does not provide verifiable information about migration routes or specific early warnings relevant for publication."
+    },
+    "signal:1563": {
+      "decision": "REVIEW",
+      "reason": "The post discusses the setting of a benchmark penalty for slashing a dinghy used to transport illegal migrants, which relates to enforcement and illegal migration facilitation. However, the message is brief, lacks specific details such as location or authority involved, and the event's timing is unclear (published in 2026, a future date). It is amb"
+    },
+    "signal:1564": {
+      "decision": "REVIEW",
+      "reason": "The report details a migrant smuggling enforcement update indicating arrests and criminal networks, which is a concrete contemporary event related to migration. However, the assigned event type 'MOBILIZATION_COORDINATION' does not accurately reflect the nature of the event; it is more of an enforcement or crackdown report rather than a coordination"
+    },
     "group:764": {
       "decision": "REVIEW",
       "reason": "Inconsistent approval: The report clearly states a recent and concrete migration event involving the arrival of approximately 1,200 refugees on the Greek islands of Crete and Gavdos within the last two days, with specific nationalities and casualty figures mentioned. This aligns with the event type BORDER_CROSSING and provides timely migration-spec"
-    },
-    "group:768": {
-      "decision": "REVIEW",
-      "reason": "The claim is about large-scale expulsions (deportations) of migrants by Algeria towards Niger since January 2026, but no source is provided and the link appears incomplete or not verifiable. The event type DEPORTATION matches the content. The date suggests a current event (2026). Without a credible source or corroboration, cannot publish yet."
-    },
-    "group:776": {
-      "decision": "PUBLISH",
-      "reason": "The record reports a concrete, contemporary migration-related event involving the rescue of approximately 184 migrants off the coast of Crete. It describes operational details, including the involvement of the Coast Guard and Frontex drones, which directly support the RESCUE_OPERATION event type. The event is timely and specific to migration, justi"
-    },
-    "group:784": {
-      "decision": "EXCLUDE",
-      "reason": "The post contains general negative commentary and stereotypes about migrant groups without reporting a specific, concrete migration-related event. There is no evidence of a current border crossing event or other migration-specific incident. The event_type 'BORDER_CROSSING' is not supported by the content."
     },
     "group:785": {
       "decision": "EXCLUDE",
@@ -133,6 +142,18 @@
       "reason": "The text references a humanitarian activity supporting vulnerable families and newly arrived refugees in Nakivale Refugee Settlement, which is migration-related. However, the event_type 'BORDER_CROSSING' is not clearly supported by the text, which does not explicitly mention a border crossing event or concrete migration movement at a border. The da"
     },
     "group:790": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
+    },
+    "group:791": {
+      "decision": "REVIEW",
+      "reason": "Inconsistent approval: The post reports a concrete, contemporary migration-related event involving the rescue of 1,350 migrants by Senegal's navy during attempts to cross to the Canary Islands. The event is consistent with the 'RESCUE_OPERATION' type and describes an ongoing migration-specific operation relevant to migration monitoring."
+    },
+    "group:792": {
+      "decision": "EXCLUDE",
+      "reason": "The post is a general narrative using metaphorical language about migrant labor and deportation without reporting a specific, concrete contemporary migration event. The event type 'DEPORTATION' is not directly supported by a clear factual event in the text."
+    },
+    "group:793": {
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
