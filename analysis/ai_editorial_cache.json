@@ -10878,5 +10878,77 @@
     "current_event": false,
     "completed_event": false,
     "corroboration": "UNVERIFIED"
+  },
+  "ec82b8dd8a3d3ab00c1784cc685fc886587f19036855342cc6aae3e746063474": {
+    "decision": "REVIEW",
+    "reason": "The event describes a law enforcement operation targeting illegal employment practices of migrants, but it does not specify actual detention or arrest of migrants, only administrative protocols. The 'DETENTION' event type may not be fully appropriate. The event is migration-related and recent but lacks detail on completed detention events.",
+    "event_type_correct": false,
+    "current_event": true,
+    "completed_event": false,
+    "corroboration": "UNVERIFIED"
+  },
+  "2f9d98931db15cd6f8504e063a98bc085543038997072eca0253800376f39d33": {
+    "decision": "EXCLUDE",
+    "reason": "The event date appears to be in the future relative to the knowledge cutoff date, making the report unverifiable and possibly inaccurate. Also, no concrete contemporary event can be confirmed from the data provided.",
+    "event_type_correct": true,
+    "current_event": false,
+    "completed_event": false,
+    "corroboration": "UNVERIFIED"
+  },
+  "67d4ae31900b593a41088391c24d483578e04f24a9f60aaeaf07d65e098fa09a": {
+    "decision": "REVIEW",
+    "reason": "The post describes a migration-related rescue operation involving stranded migrants at sea, which aligns with a RESCUE_OPERATION event type. However, the date is in the future (2026), which raises concerns about the event's contemporaneity and verifiability. No corroborating evidence is provided, and the source is a social media post only. Therefore, it requires further verification before publishing.",
+    "event_type_correct": true,
+    "current_event": false,
+    "completed_event": false,
+    "corroboration": "UNVERIFIED"
+  },
+  "663785959c71537787ac7baed09913419eabc9db5542d1f1825fe7a28ef9fdfc": {
+    "decision": "EXCLUDE",
+    "reason": "The post discusses refugee entrepreneurs in Utah who have already established businesses; it does not report a concrete, contemporary migration-related event such as a border crossing, arrival, or other operational migration event. The event_type 'BORDER_CROSSING' is not supported by the content.",
+    "event_type_correct": false,
+    "current_event": false,
+    "completed_event": true,
+    "corroboration": "UNVERIFIED"
+  },
+  "7ade10bdc3721e5326fd1b93b2d8764d7e04bb22cc962bd2e843b1bcd6633367": {
+    "decision": "REVIEW",
+    "reason": "The report claims identification of spies linked to a mass migrant crossing early warning, but does not concretely describe an ongoing or imminent migration event or route access change. The connection to an actual migration movement is indirect and needs more context for confirmation.",
+    "event_type_correct": true,
+    "current_event": false,
+    "completed_event": false,
+    "corroboration": "UNVERIFIED"
+  },
+  "6f9640059101429884ab1199c740afb071a8c0d9ee70d86081f6cdfbcd80cd77": {
+    "decision": "PUBLISH",
+    "reason": "The report describes a concrete, contemporary migration-related event involving French rescue workers assisting migrants at Hardelot Plage, matching the MOVEMENT_EARLY_WARNING event type reflecting risky migrant crossings and rescue efforts.",
+    "event_type_correct": true,
+    "current_event": true,
+    "completed_event": false,
+    "corroboration": "UNVERIFIED"
+  },
+  "30ee3d407f484dceb2a2ac05cce85bc8a4b3fa57a6e8e935bc2cb18c0baf42b9": {
+    "decision": "EXCLUDE",
+    "reason": "The record provides aggregated headlines with keywords related to migration but does not report a concrete, contemporary migration-specific early warning or event. It lacks specific details on an operational migration event or early warning signal and should not be published as a verified migration-related event.",
+    "event_type_correct": false,
+    "current_event": false,
+    "completed_event": false,
+    "corroboration": "UNVERIFIED"
+  },
+  "46587b1ba38832fc08534edf172e216ce9b4d9096353b74581033933af500652": {
+    "decision": "PUBLISH",
+    "reason": "The report describes a concrete and contemporary law enforcement action targeting undocumented outsourcing labor involving migrants in Moscow suburbs, which qualifies as a migration-related enforcement event (detention and administrative actions).",
+    "event_type_correct": true,
+    "current_event": true,
+    "completed_event": true,
+    "corroboration": "UNVERIFIED"
+  },
+  "d8ba10bccd3b93eae26a81f31b7af9d09b8870620a50735e810dd38e94325da5": {
+    "decision": "REVIEW",
+    "reason": "Inconsistent approval: The claim reports a concrete, contemporary maritime rescue operation and recovery of bodies following a migrant boat sinking off Tunisia. It is a clear migration-related event, fitting the RESCUE_OPERATION type.",
+    "event_type_correct": true,
+    "current_event": true,
+    "completed_event": false,
+    "corroboration": "UNVERIFIED"
   }
 }
