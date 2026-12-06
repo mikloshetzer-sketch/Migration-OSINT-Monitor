@@ -1,26 +1,12 @@
 {
-  "generated_at": "2026-12-05T18:38:25.912296+00:00",
+  "generated_at": "2026-12-06T01:25:53.794075+00:00",
   "version": "3.0",
-  "candidates": 572,
+  "candidates": 574,
   "new_ai_calls": 8,
   "conflicting_identity_ids": [
-    "group:793",
-    "group:796",
     "group:797"
   ],
   "decisions": {
-    "post:1008": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a concrete, contemporary migration-related event involving over 500 migrants crossing the Mediterranean from Libya to Greek islands in a short time frame, which aligns with the BORDER_CROSSING event type. This event is migration-specific and timely, suitable for publication."
-    },
-    "post:1010": {
-      "decision": "EXCLUDE",
-      "reason": "The post contains political commentary about migration numbers and land use without reporting a concrete, contemporary migration-related event or specific border crossing incident."
-    },
-    "post:1011": {
-      "decision": "REVIEW",
-      "reason": "The post claims a deportation operation in Ceuta but provides no verifiable details, date, or reliable source to confirm the current occurrence or specifics of the event. The source is a social media post with a YouTube link that may not confirm the event date or details. The event date is in the future relative to knowledge cutoff, thus verificati"
-    },
     "post:1012": {
       "decision": "EXCLUDE",
       "reason": "The post contains a general political opinion on immigration and deportation but does not report a concrete, contemporary migration-related event such as an operational deportation action or official policy enforcement."
@@ -89,13 +75,17 @@
       "decision": "REVIEW",
       "reason": "The post describes an incident of migrants detained and removed by ICE on an Alaska Airlines flight but does not provide concrete details about the deportation event such as the timing, location specifics, or confirmation it was a completed deportation event. The event date appears to be in the future relative to current knowledge cutoff, so comple"
     },
-    "signal:1565": {
+    "post:1029": {
       "decision": "REVIEW",
-      "reason": "The report claims identification of spies linked to a mass migrant crossing early warning, but does not concretely describe an ongoing or imminent migration event or route access change. The connection to an actual migration movement is indirect and needs more context for confirmation."
+      "reason": "The report describes a rescue operation involving migrants en route to the Canary Islands, which is migration-related and contemporary. However, the event date is in the future relative to the current knowledge cutoff (2026), making the timing uncertain. Also, source is Mastodon, which is less verifiable, and there is no corroboration. Further veri"
     },
-    "signal:1567": {
+    "post:1030": {
+      "decision": "REVIEW",
+      "reason": "The report mentions the loss of lives during a search and rescue operation related to small boats, indicating a maritime incident possibly involving migrants. However, the event location is unspecified and the post lacks explicit confirmation that this involves a migration-related event. Additional details are needed to verify the migration-specifi"
+    },
+    "post:1031": {
       "decision": "EXCLUDE",
-      "reason": "The record provides aggregated headlines with keywords related to migration but does not report a concrete, contemporary migration-specific early warning or event. It lacks specific details on an operational migration event or early warning signal and should not be published as a verified migration-related event."
+      "reason": "The post does not describe a concrete, contemporary migration-related event or border crossing. It discusses eligibility criteria for assistance programs and immigration status, but no specific migration incident or event is reported."
     },
     "signal:1568": {
       "decision": "EXCLUDE",
@@ -133,21 +123,21 @@
       "decision": "EXCLUDE",
       "reason": "This is a political commentary and opinion piece referencing a report. It does not describe a concrete, contemporary migration-specific event or early warning suitable for publication as a facilitation early warning. It lacks specific details about a migration facilitation incident or new trend and instead discusses past claims and political reacti"
     },
-    "group:793": {
+    "signal:1577": {
       "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
+      "reason": "The event describes a migrant boat sinking with deaths and rescues, which is a concrete migration event. However, the event_type 'ROUTE_EARLY_WARNING' does not accurately describe a completed fatal maritime incident; it is rather a casualty event. Confirmation of contemporaneity is uncertain as the date is in 2026, which is in the future relative t"
     },
-    "group:794": {
+    "signal:1578": {
       "decision": "PUBLISH",
-      "reason": "The report describes a concrete and contemporary law enforcement action targeting undocumented outsourcing labor involving migrants in Moscow suburbs, which qualifies as a migration-related enforcement event (detention and administrative actions)."
+      "reason": "The post provides a concrete, contemporary migration-specific early warning about net migration outflow in the U.S. in 2026, with quantified estimates from credible institutions (Brookings and AEI). This is directly related to migration movements and their demographic impacts, justifying publishing as an early warning signal event."
+    },
+    "group:791": {
+      "decision": "PUBLISH",
+      "reason": "The text reports a concrete and contemporary migration-related event involving the rescue of 1,350 migrants by Senegal's navy in the Atlantic crossing towards Spain's Canary Islands, directly related to migration movements and rescue operations at sea."
     },
     "group:795": {
       "decision": "REVIEW",
       "reason": "Inconsistent approval: The claim reports a concrete, contemporary maritime rescue operation and recovery of bodies following a migrant boat sinking off Tunisia. It is a clear migration-related event, fitting the RESCUE_OPERATION type."
-    },
-    "group:796": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:797": {
       "decision": "REVIEW",
@@ -172,6 +162,14 @@
     "group:802": {
       "decision": "REVIEW",
       "reason": "The post claims 'illegal migrants' were removed by ICE on a flight but lacks specific details such as date, location, or verification. The event type 'DEPORTATION' may be appropriate but is not definitively confirmed as a completed event or concrete operational migration event. The source and corroboration are missing, so further verification is ne"
+    },
+    "group:803": {
+      "decision": "REVIEW",
+      "reason": "The report describes a recent rescue operation and confirms fatalities related to small boat migration dangers. However, critical details such as the exact date, location, and source verification are missing, preventing full confirmation of the event's specifics and contemporaneity."
+    },
+    "group:804": {
+      "decision": "EXCLUDE",
+      "reason": "The content discusses eligibility criteria for social programs and clarifies misconceptions about undocumented immigrants; it does not report a concrete migration event or early warning related to border crossing or other migration-specific operational events."
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -2293,9 +2291,17 @@
       "decision": "REVIEW",
       "reason": "The report details a migrant smuggling enforcement update indicating arrests and criminal networks, which is a concrete contemporary event related to migration. However, the assigned event type 'MOBILIZATION_COORDINATION' does not accurately reflect the nature of the event; it is more of an enforcement or crackdown report rather than a coordination"
     },
+    "signal:1565": {
+      "decision": "REVIEW",
+      "reason": "The report claims identification of spies linked to a mass migrant crossing early warning, but does not concretely describe an ongoing or imminent migration event or route access change. The connection to an actual migration movement is indirect and needs more context for confirmation."
+    },
     "signal:1566": {
       "decision": "PUBLISH",
       "reason": "The report describes a concrete, contemporary migration-related event involving French rescue workers assisting migrants at Hardelot Plage, matching the MOVEMENT_EARLY_WARNING event type reflecting risky migrant crossings and rescue efforts."
+    },
+    "signal:1567": {
+      "decision": "EXCLUDE",
+      "reason": "The record provides aggregated headlines with keywords related to migration but does not report a concrete, contemporary migration-specific early warning or event. It lacks specific details on an operational migration event or early warning signal and should not be published as a verified migration-related event."
     }
   }
 }
