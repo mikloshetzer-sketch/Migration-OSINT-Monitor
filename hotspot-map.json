@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2026-12-07T01:36:18.350819+00:00",
+  "generated_at": "2026-12-07T10:43:30.765755+00:00",
   "source": "dashboard-data.json / signal_timeline.items",
   "date_basis": "UTC source publication date; dashboard uses browser local dates",
   "selection": "daily dominant hotspot, matching matrixResolvedHotspot",
@@ -986,7 +986,7 @@
         "longitude": 13.0,
         "precision": "illustrative_region"
       },
-      "total_timeline_items": 33
+      "total_timeline_items": 31
     },
     {
       "date": "2026-11-21",
@@ -1199,7 +1199,7 @@
         "longitude": 13.0,
         "precision": "illustrative_region"
       },
-      "total_timeline_items": 32
+      "total_timeline_items": 35
     },
     {
       "date": "2026-12-06",
@@ -1218,14 +1218,18 @@
     },
     {
       "date": "2026-12-07",
-      "region": "EASTERN_EU_BORDER",
+      "region": "CENTRAL_MEDITERRANEAN",
       "location": null,
       "records": 1,
       "sources": {
         "X": 1
       },
-      "marker": null,
-      "total_timeline_items": 10
+      "marker": {
+        "latitude": 35.7,
+        "longitude": 13.0,
+        "precision": "illustrative_region"
+      },
+      "total_timeline_items": 16
     }
   ],
   "seven_day_windows": [
@@ -5874,6 +5878,21 @@
       "end_date": "2026-12-07",
       "hotspots": [
         {
+          "region": "CENTRAL_MEDITERRANEAN",
+          "location": null,
+          "records": 4,
+          "active_days": 2,
+          "dates": [
+            "2026-12-05",
+            "2026-12-07"
+          ],
+          "marker": {
+            "latitude": 35.7,
+            "longitude": 13.0,
+            "precision": "illustrative_region"
+          }
+        },
+        {
           "region": "EASTERN_MEDITERRANEAN",
           "location": "Crete",
           "records": 4,
@@ -5889,20 +5908,6 @@
           }
         },
         {
-          "region": "CENTRAL_MEDITERRANEAN",
-          "location": null,
-          "records": 3,
-          "active_days": 1,
-          "dates": [
-            "2026-12-05"
-          ],
-          "marker": {
-            "latitude": 35.7,
-            "longitude": 13.0,
-            "precision": "illustrative_region"
-          }
-        },
-        {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Ceuta",
           "records": 2,
@@ -5915,16 +5920,6 @@
             "longitude": -5.3213,
             "precision": "configured_location"
           }
-        },
-        {
-          "region": "EASTERN_EU_BORDER",
-          "location": null,
-          "records": 1,
-          "active_days": 1,
-          "dates": [
-            "2026-12-07"
-          ],
-          "marker": null
         }
       ],
       "unresolved_records": 18
@@ -5934,6 +5929,21 @@
     "start_date": "2026-12-01",
     "end_date": "2026-12-07",
     "hotspots": [
+      {
+        "region": "CENTRAL_MEDITERRANEAN",
+        "location": null,
+        "records": 4,
+        "active_days": 2,
+        "dates": [
+          "2026-12-05",
+          "2026-12-07"
+        ],
+        "marker": {
+          "latitude": 35.7,
+          "longitude": 13.0,
+          "precision": "illustrative_region"
+        }
+      },
       {
         "region": "EASTERN_MEDITERRANEAN",
         "location": "Crete",
@@ -5950,20 +5960,6 @@
         }
       },
       {
-        "region": "CENTRAL_MEDITERRANEAN",
-        "location": null,
-        "records": 3,
-        "active_days": 1,
-        "dates": [
-          "2026-12-05"
-        ],
-        "marker": {
-          "latitude": 35.7,
-          "longitude": 13.0,
-          "precision": "illustrative_region"
-        }
-      },
-      {
         "region": "WESTERN_MEDITERRANEAN",
         "location": "Ceuta",
         "records": 2,
@@ -5976,16 +5972,6 @@
           "longitude": -5.3213,
           "precision": "configured_location"
         }
-      },
-      {
-        "region": "EASTERN_EU_BORDER",
-        "location": null,
-        "records": 1,
-        "active_days": 1,
-        "dates": [
-          "2026-12-07"
-        ],
-        "marker": null
       }
     ],
     "unresolved_records": 18
