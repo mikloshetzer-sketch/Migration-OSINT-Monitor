@@ -1,26 +1,11 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2026-12-07T10:43:30.765755+00:00",
+  "generated_at": "2026-12-08T00:59:10.284350+00:00",
   "source": "dashboard-data.json / signal_timeline.items",
   "date_basis": "UTC source publication date; dashboard uses browser local dates",
   "selection": "daily dominant hotspot, matching matrixResolvedHotspot",
   "coverage_note": "History is limited by the source timeline window and item limits",
   "daily_hotspots": [
-    {
-      "date": "2026-09-08",
-      "region": "WESTERN_MEDITERRANEAN",
-      "location": "Ceuta",
-      "records": 1,
-      "sources": {
-        "X": 1
-      },
-      "marker": {
-        "latitude": 35.8894,
-        "longitude": -5.3213,
-        "precision": "configured_location"
-      },
-      "total_timeline_items": 8
-    },
     {
       "date": "2026-09-09",
       "region": "WESTERN_MEDITERRANEAN",
@@ -986,7 +971,7 @@
         "longitude": 13.0,
         "precision": "illustrative_region"
       },
-      "total_timeline_items": 31
+      "total_timeline_items": 23
     },
     {
       "date": "2026-11-21",
@@ -1199,7 +1184,7 @@
         "longitude": 13.0,
         "precision": "illustrative_region"
       },
-      "total_timeline_items": 35
+      "total_timeline_items": 36
     },
     {
       "date": "2026-12-06",
@@ -1230,30 +1215,20 @@
         "precision": "illustrative_region"
       },
       "total_timeline_items": 16
+    },
+    {
+      "date": "2026-12-08",
+      "region": "Unresolved / Global",
+      "location": null,
+      "records": 2,
+      "sources": {
+        "X": 2
+      },
+      "marker": null,
+      "total_timeline_items": 2
     }
   ],
   "seven_day_windows": [
-    {
-      "start_date": "2026-09-02",
-      "end_date": "2026-09-08",
-      "hotspots": [
-        {
-          "region": "WESTERN_MEDITERRANEAN",
-          "location": "Ceuta",
-          "records": 1,
-          "active_days": 1,
-          "dates": [
-            "2026-09-08"
-          ],
-          "marker": {
-            "latitude": 35.8894,
-            "longitude": -5.3213,
-            "precision": "configured_location"
-          }
-        }
-      ],
-      "unresolved_records": 0
-    },
     {
       "start_date": "2026-09-03",
       "end_date": "2026-09-09",
@@ -1261,10 +1236,9 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Ceuta",
-          "records": 4,
-          "active_days": 2,
+          "records": 3,
+          "active_days": 1,
           "dates": [
-            "2026-09-08",
             "2026-09-09"
           ],
           "marker": {
@@ -1283,10 +1257,9 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Ceuta",
-          "records": 4,
-          "active_days": 2,
+          "records": 3,
+          "active_days": 1,
           "dates": [
-            "2026-09-08",
             "2026-09-09"
           ],
           "marker": {
@@ -1315,10 +1288,9 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Ceuta",
-          "records": 6,
-          "active_days": 3,
+          "records": 5,
+          "active_days": 2,
           "dates": [
-            "2026-09-08",
             "2026-09-09",
             "2026-09-11"
           ],
@@ -1348,10 +1320,9 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Ceuta",
-          "records": 6,
-          "active_days": 3,
+          "records": 5,
+          "active_days": 2,
           "dates": [
-            "2026-09-08",
             "2026-09-09",
             "2026-09-11"
           ],
@@ -1391,10 +1362,9 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Ceuta",
-          "records": 8,
-          "active_days": 4,
+          "records": 7,
+          "active_days": 3,
           "dates": [
-            "2026-09-08",
             "2026-09-09",
             "2026-09-11",
             "2026-09-13"
@@ -1435,10 +1405,9 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Ceuta",
-          "records": 8,
-          "active_days": 4,
+          "records": 7,
+          "active_days": 3,
           "dates": [
-            "2026-09-08",
             "2026-09-09",
             "2026-09-11",
             "2026-09-13"
@@ -5923,11 +5892,61 @@
         }
       ],
       "unresolved_records": 18
+    },
+    {
+      "start_date": "2026-12-02",
+      "end_date": "2026-12-08",
+      "hotspots": [
+        {
+          "region": "CENTRAL_MEDITERRANEAN",
+          "location": null,
+          "records": 4,
+          "active_days": 2,
+          "dates": [
+            "2026-12-05",
+            "2026-12-07"
+          ],
+          "marker": {
+            "latitude": 35.7,
+            "longitude": 13.0,
+            "precision": "illustrative_region"
+          }
+        },
+        {
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Ceuta",
+          "records": 2,
+          "active_days": 1,
+          "dates": [
+            "2026-12-02"
+          ],
+          "marker": {
+            "latitude": 35.8894,
+            "longitude": -5.3213,
+            "precision": "configured_location"
+          }
+        },
+        {
+          "region": "EASTERN_MEDITERRANEAN",
+          "location": "Crete",
+          "records": 1,
+          "active_days": 1,
+          "dates": [
+            "2026-12-06"
+          ],
+          "marker": {
+            "latitude": 35.2401,
+            "longitude": 24.8093,
+            "precision": "configured_location"
+          }
+        }
+      ],
+      "unresolved_records": 20
     }
   ],
   "latest_window": {
-    "start_date": "2026-12-01",
-    "end_date": "2026-12-07",
+    "start_date": "2026-12-02",
+    "end_date": "2026-12-08",
     "hotspots": [
       {
         "region": "CENTRAL_MEDITERRANEAN",
@@ -5945,21 +5964,6 @@
         }
       },
       {
-        "region": "EASTERN_MEDITERRANEAN",
-        "location": "Crete",
-        "records": 4,
-        "active_days": 2,
-        "dates": [
-          "2026-12-01",
-          "2026-12-06"
-        ],
-        "marker": {
-          "latitude": 35.2401,
-          "longitude": 24.8093,
-          "precision": "configured_location"
-        }
-      },
-      {
         "region": "WESTERN_MEDITERRANEAN",
         "location": "Ceuta",
         "records": 2,
@@ -5972,9 +5976,23 @@
           "longitude": -5.3213,
           "precision": "configured_location"
         }
+      },
+      {
+        "region": "EASTERN_MEDITERRANEAN",
+        "location": "Crete",
+        "records": 1,
+        "active_days": 1,
+        "dates": [
+          "2026-12-06"
+        ],
+        "marker": {
+          "latitude": 35.2401,
+          "longitude": 24.8093,
+          "precision": "configured_location"
+        }
       }
     ],
-    "unresolved_records": 18
+    "unresolved_records": 20
   },
   "summary": {
     "days_with_data": 90,

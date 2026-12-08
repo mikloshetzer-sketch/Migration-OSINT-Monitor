@@ -1,16 +1,12 @@
 {
-  "generated_at": "2026-12-07T10:43:30.398699+00:00",
+  "generated_at": "2026-12-08T00:59:10.000204+00:00",
   "version": "3.0",
-  "candidates": 589,
-  "new_ai_calls": 11,
+  "candidates": 591,
+  "new_ai_calls": 4,
   "conflicting_identity_ids": [
     "group:812"
   ],
   "decisions": {
-    "post:1028": {
-      "decision": "REVIEW",
-      "reason": "The post describes an incident of migrants detained and removed by ICE on an Alaska Airlines flight but does not provide concrete details about the deportation event such as the timing, location specifics, or confirmation it was a completed deportation event. The event date appears to be in the future relative to current knowledge cutoff, so comple"
-    },
     "post:1029": {
       "decision": "REVIEW",
       "reason": "The report describes a rescue operation involving migrants en route to the Canary Islands, which is migration-related and contemporary. However, the event date is in the future relative to the current knowledge cutoff (2026), making the timing uncertain. Also, source is Mastodon, which is less verifiable, and there is no corroboration. Further veri"
@@ -87,21 +83,9 @@
       "decision": "REVIEW",
       "reason": "The post claims a specific and recent migration event (823 small-boat migrants arriving yesterday), but the source is a general social media post referencing a link; the event is recent but lacks verification from reliable or official sources. Further confirmation is needed to verify the event and its details."
     },
-    "signal:1582": {
-      "decision": "PUBLISH",
-      "reason": "The record reports a concrete, contemporary event related to migration—a fatal incident involving a suspected migrant boat crossing in the English Channel, accompanied by arrests. The event type 'MOVEMENT_EARLY_WARNING' is appropriate as it signals a dangerous migration movement attempt. Although the location is generic, the English Channel is corr"
-    },
-    "signal:1583": {
-      "decision": "PUBLISH",
-      "reason": "The record describes a concrete and current migration-related event involving the deportation of eight migrants from Ryazan region, citing immigration enforcement actions based on violations and criminal history. The event type 'ENFORCEMENT_EARLY_WARNING' is appropriate given it reflects enforcement activity serving as an operational signal."
-    },
-    "signal:1584": {
-      "decision": "PUBLISH",
-      "reason": "The report details a concrete contemporary migration enforcement event involving deportation of eight migrants for legal violations, matching the enforcement early warning event type."
-    },
-    "signal:1585": {
-      "decision": "EXCLUDE",
-      "reason": "The post contains unsubstantiated political accusations without concrete evidence of a specific migration-related facilitation event or early warning. It lacks details on location or verifiable operational details and is not suitable for publication as a migration-specific early warning."
+    "post:1048": {
+      "decision": "REVIEW",
+      "reason": "The post reports that dozens of migrants deported to third countries showed signs of trauma and abuse consistent with PTSD, referencing deportations under the Trump administration. However, the events described are historical or retrospective rather than a current deportation event. The source (Mastodon) links to a New York Times article dated 2026"
     },
     "signal:1586": {
       "decision": "PUBLISH",
@@ -110,10 +94,6 @@
     "signal:1587": {
       "decision": "REVIEW",
       "reason": "The post references a future operation in 2025 with specific data on arrests, but the publication date is after 2025. The event data appears inconsistent with timeline (future operation dated before publication). Also, the text is incomplete and the described event (Interpol operation against trafficking) suggests a law enforcement operation rather"
-    },
-    "signal:1588": {
-      "decision": "PUBLISH",
-      "reason": "The report provides a concrete, migration-related early warning signal about the presence of suspected intelligence agents potentially linked to the large migrant surge in Ceuta. The event type 'PRESSURE_EARLY_WARNING' is consistent with the information presented, and the location and timing are relevant and contemporary to migration events."
     },
     "signal:1589": {
       "decision": "EXCLUDE",
@@ -135,13 +115,17 @@
       "decision": "EXCLUDE",
       "reason": "The post is a general commentary on the EU's migration approach without reporting a specific, contemporary migration event or a concrete early warning. The event type LEGAL_MIGRATION_SIGNAL is not supported by the content, which lacks a migration-specific policy action or early warning signal relevant to current or near-future events."
     },
+    "signal:1594": {
+      "decision": "EXCLUDE",
+      "reason": "The provided record describes a controversial statement made during a stream but does not report a concrete, contemporary migration-specific event or early warning about migration movements or policy actions. It is a narrative/commentary about migrants crossing Ceuta, not a verified migration event or early warning."
+    },
+    "signal:1595": {
+      "decision": "REVIEW",
+      "reason": "The post mentions arrests of individuals allegedly in the United States illegally, but does not describe a specific migration-related event, route change, or early warning with concrete details or context. The claim is general and lacks supporting information on timing, location, or event specifics to classify as a clear migration early warning sig"
+    },
     "group:805": {
       "decision": "PUBLISH",
       "reason": "The record reports a concrete migration-related event involving the repatriation of 28 migrants to Dakar following a pirogue tragedy, which is a current and specific migration event. Although labeled as 'DEPORTATION', repatriation after a migration accident is a closely related event type, so the event type is broadly correct and the event is curre"
-    },
-    "group:806": {
-      "decision": "EXCLUDE",
-      "reason": "The text describes a future migration-related policy starting in 2027 and related preparatory data sharing from 2026, constituting a future policy implementation rather than a concrete, contemporary migration event such as border crossing or arrivals. The event_type 'BORDER_CROSSING' is not correct for this policy announcement. The post is about re"
     },
     "group:807": {
       "decision": "REVIEW",
@@ -174,6 +158,10 @@
     "group:814": {
       "decision": "EXCLUDE",
       "reason": "The record is a historical narrative about ancient Jewish migration and kingdom establishment, not a contemporary migration event or early warning. The event_type 'BORDER_CROSSING' is inaccurate for this historical claim, and no contemporary migration event is reported."
+    },
+    "group:815": {
+      "decision": "REVIEW",
+      "reason": "The post refers to a past and reported practice of deporting migrants to third countries where they suffered trauma. However, it describes findings and conditions rather than reporting a specific, concrete, contemporary deportation event. The claim includes historical or ongoing policy critique and general effects but lacks a single verifiable depo"
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -2362,6 +2350,26 @@
     "signal:1581": {
       "decision": "EXCLUDE",
       "reason": "The text contains general political commentary and unverifiable opinions about migration and geopolitical situations without reporting a concrete, contemporary migration-specific event or early warning."
+    },
+    "signal:1582": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete, contemporary event related to migration—a fatal incident involving a suspected migrant boat crossing in the English Channel, accompanied by arrests. The event type 'MOVEMENT_EARLY_WARNING' is appropriate as it signals a dangerous migration movement attempt. Although the location is generic, the English Channel is corr"
+    },
+    "signal:1583": {
+      "decision": "PUBLISH",
+      "reason": "The record describes a concrete and current migration-related event involving the deportation of eight migrants from Ryazan region, citing immigration enforcement actions based on violations and criminal history. The event type 'ENFORCEMENT_EARLY_WARNING' is appropriate given it reflects enforcement activity serving as an operational signal."
+    },
+    "signal:1584": {
+      "decision": "PUBLISH",
+      "reason": "The report details a concrete contemporary migration enforcement event involving deportation of eight migrants for legal violations, matching the enforcement early warning event type."
+    },
+    "signal:1585": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains unsubstantiated political accusations without concrete evidence of a specific migration-related facilitation event or early warning. It lacks details on location or verifiable operational details and is not suitable for publication as a migration-specific early warning."
+    },
+    "signal:1588": {
+      "decision": "PUBLISH",
+      "reason": "The report provides a concrete, migration-related early warning signal about the presence of suspected intelligence agents potentially linked to the large migrant surge in Ceuta. The event type 'PRESSURE_EARLY_WARNING' is consistent with the information presented, and the location and timing are relevant and contemporary to migration events."
     }
   }
 }
