@@ -268,6 +268,107 @@ def similar_text_signals(prepared, window, threshold=0.85):
     }
 
 
+def advanced_analysis(rows, prepared, window, pair_contents, similarity_threshold):
+    """Independent indicators; no identity attribution or bot probability."""
+    from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+    from statistics import median
+    links = defaultdict(list)
+    activity = defaultdict(list)
+    edges = defaultdict(lambda: {'exact': set(), 'urls': set(), 'lags': [], 'first': Counter()})
+    def canonical(raw):
+        try:
+            u = urlsplit(raw.rstrip('.,;!?)]}>\"\''))
+            host = (u.hostname or '').lower()
+            if not host or u.scheme not in ('http', 'https') or u.username or u.password:
+                return None
+            if host in {'t.co','bit.ly','tinyurl.com'}:
+                return None
+            query = urlencode(sorted((k,v) for k,v in parse_qsl(u.query, keep_blank_values=True) if not k.lower().startswith('utm_') and k.lower() not in {'fbclid','gclid'}))
+            port = u.port
+            netloc = host + (f':{port}' if port and port not in (80,443) else '')
+            return urlunsplit(('https',netloc,u.path or '/',query,''))
+        except ValueError:
+            return None
+    for row in rows:
+        a = author_key(row)
+        t = row.get('_date') or as_utc(row.get('published_at'))
+        if not a or not t:
+            continue
+        activity[a].append(t)
+        own = canonical(str(row.get('url') or ''))
+        for link in {canonical(x) for x in URL_RE.findall(str(row.get('text') or ''))} - {None, own}:
+            links[link].append((t,a))
+    domains = Counter()
+    url_events = cross = 0
+    daily = Counter()
+    for link, items in links.items():
+        items.sort()
+        left = 0
+        while left < len(items):
+            end = left + 1
+            while end < len(items) and items[end][0]-items[left][0] <= window:
+                end += 1
+            first = {}
+            for t,a in items[left:end]:
+                first.setdefault(a,t)
+            if len(first)<2:
+                left += 1
+                continue
+            url_events += 1
+            cross += len({a[0] for a in first})>1
+            domains[urlsplit(link).hostname] += 1
+            daily[items[left][0].date().isoformat()] += 1
+            for a,b in combinations(sorted(first),2):
+                e = edges[a,b]
+                e['urls'].add(link)
+                e['lags'].append(abs((first[a]-first[b]).total_seconds()))
+                if first[a]!=first[b]:
+                    e['first'][a if first[a]<first[b] else b]+=1
+            left = end
+    for pair, hashes in pair_contents.items():
+        edges[pair]['exact'].update(hashes)
+    # Reconstruct exact-text timing independently, using the same time bound.
+    by_hash = defaultdict(list)
+    for item in prepared:
+        by_hash[item['hash']].append(item)
+    for h, items in by_hash.items():
+        items.sort(key=lambda x:x['time'])
+        for i, a in enumerate(items):
+            for j in range(i+1,len(items)):
+                b=items[j]
+                lag=(b['time']-a['time']).total_seconds()
+                if lag>window.total_seconds(): break
+                pair=tuple(sorted((a['author'],b['author'])))
+                if pair[0]==pair[1] or h not in pair_contents.get(pair,()): continue
+                e=edges[pair]
+                e['lags'].append(lag)
+                if lag: e['first'][a['author']]+=1
+    # Export only aggregate component sizes and anonymous edge patterns.
+    graph=defaultdict(set)
+    patterns=[]
+    for (a,b),e in edges.items():
+        n,m=len(e['exact']),len(e['urls'])
+        if n<2 and m<2 and not (n and m): continue
+        graph[a].add(b); graph[b].add(a)
+        lag=median(e['lags']) if e['lags'] else None
+        score=min(100, min(40,10*n)+min(40,10*m)+(10 if n and m else 0)+(10 if lag is not None and lag<=300 else 0))
+        patterns.append({'platforms':sorted({a[0],b[0]}),'distinct_exact_texts':n,'distinct_shared_urls':m,'median_lag_seconds':lag,'timing_observations':len(e['lags']),'leading_share':round(max(e['first'].values())/sum(e['first'].values()),3) if e['first'] else None,'priority_score':score})
+    patterns.sort(key=lambda x:(-x['priority_score'],-x['distinct_exact_texts'],-x['distinct_shared_urls'],x['platforms']))
+    seen=set(); sizes=[]
+    for node in graph:
+        if node in seen: continue
+        stack=[node]; seen.add(node); size=0
+        while stack:
+            cur=stack.pop(); size+=1
+            for nxt in graph[cur]-seen:
+                seen.add(nxt); stack.append(nxt)
+        sizes.append(size)
+    frequencies=defaultdict(list)
+    for a,times in activity.items():
+        frequencies[a[0]].append(len(times))
+    return {'url_coordination':{'distinct_embedded_urls':len(links),'shared_url_windows':url_events,'cross_platform_windows':cross,'top_domains':dict(domains.most_common(30)),'daily_windows':dict(sorted(daily.items())),'method':'Embedded HTTP URLs only; tracking parameters removed; short links not resolved; minimum two authors.'},'temporal_activity':{'platforms':{p:{'authors':len(v),'median_collected_posts_per_author':median(v),'max_collected_posts_per_author':max(v)} for p,v in sorted(frequencies.items())},'method':'Observed sample counts, not full account activity.'},'priority_network':{'edge_count':len(patterns),'node_count':len(graph),'component_count':len(sizes),'component_sizes':sorted(sizes,reverse=True),'top_patterns':patterns[:100],'score_method':'10 per distinct exact text and URL, capped at 40 each; 10 for both types; 10 for median lag <=300 seconds. Heuristic, not calibrated; correlated indicators possible. Similar-text matches remain separate.','limitations':['Shared news sources may produce matches.','Timing observations can repeat across text and URL indicators.','No author identifiers or graph adjacency exported.','URL extraction limited to stored text; no redirect resolution.']}}
+
+
 def analyze(
     rows,
     window_minutes=60,
@@ -472,7 +573,8 @@ def analyze(
     return {
 
         "schema_version": "1.0",
-        "analysis_version": "3.0",
+        "analysis_version": "7.0",
+        **advanced_analysis(rows, prepared, window, pair_contents, similarity_threshold),
         "similar_text_coordination": similar_text_signals(prepared, window, similarity_threshold),
         "recurring_coordination": {
             "minimum_distinct_contents": 2,
