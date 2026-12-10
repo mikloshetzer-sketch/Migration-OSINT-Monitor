@@ -180,7 +180,7 @@ jobs:
           assert data["analyzed_posts"] <= data["total_posts"]
           assert data["cross_platform_signals"] <= data["coordination_signal_groups"]
 
-          assert data["analysis_version"] == "7.0"
+          assert data["analysis_version"] == "7.1"
           recurring = data["recurring_coordination"]
           assert recurring["minimum_distinct_contents"] == 2
           assert 0 <= recurring["cross_platform_pair_count"] <= recurring["pair_count"]
@@ -215,7 +215,7 @@ jobs:
           for stats in data["temporal_activity"]["platforms"].values():
               assert stats["authors"] > 0
               assert 1 <= stats["median_collected_posts_per_author"] <= stats["max_collected_posts_per_author"]
-          print("JSON validation successful (V7).")
+          print("JSON validation successful (V7.1).")
           PY
 
       # ====================================================
@@ -237,7 +237,7 @@ jobs:
               encoding="utf-8"
           ) as f:
 
-              f.write("# Bot and Coordination Analysis V7\n\n")
+              f.write("# Bot and Coordination Analysis V7.1\n\n")
 
               f.write("| Indicator | Value |\n")
               f.write("|---|---:|\n")
