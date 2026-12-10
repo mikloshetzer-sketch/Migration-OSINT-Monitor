@@ -1,446 +1,220 @@
 
 """
 Migration OSINT Monitor
-Bot & Coordination Analysis V7.1
+Bot and Coordination Analysis V11.0
 
-Read-only coordination signal detection.
-Coordination signals do not constitute proof of bot activity.
+V8: Extended coordination network
+V9: Temporal behavior analysis
+V10: Migration topic analysis
+V11: Historical comparison
+
+Coordination indicators are not proof of bot activity.
 """
-
-from __future__ import annotations
-
-import argparse
-import hashlib
-import json
-import re
-import sqlite3
-import unicodedata
 
 from collections import Counter, defaultdict, deque
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 from itertools import combinations
-from html import unescape
-from statistics import median
-from urllib.parse import (
-    urlsplit,
-    urlunsplit,
-    parse_qsl,
-    urlencode,
-)
+from statistics import median, pstdev
+from pathlib import Path
+import argparse
+import hashlib
+import re
+
+from analysis import bot_coordination as base
 
 
-# ==========================================================
-# PATHS AND SETTINGS
-# ==========================================================
+VERSION = "11.0"
 
 ROOT = Path(__file__).resolve().parents[1]
 
 DEFAULT_DB = ROOT / "database" / "migration_osint_monitor.db"
 DEFAULT_OUTPUT = ROOT / "bot-coordination.json"
 
-ANALYSIS_VERSION = "7.1"
 
-URL_RE = re.compile(r"https?://\S+", re.I)
-
-EMBEDDED_URL_RE = re.compile(
-    r"https?://[^\s<>\"']+",
-    re.I
-)
-
-SPACE_RE = re.compile(r"\s+")
-
-INVALID_HOSTS = {
-    "www",
-    "http",
-    "https",
-    "localhost",
-    "none",
-    "null",
-    "unknown",
-}
-
-SHORTENERS = {
-    "t.co",
-    "bit.ly",
-    "tinyurl.com",
-    "ow.ly",
-    "buff.ly",
-    "goo.gl",
-    "is.gd",
-    "cutt.ly",
-    "rb.gy",
-    "shorturl.at",
-    "lnkd.in",
-}
-
-TRACKING_PARAMETERS = {
-    "fbclid",
-    "gclid",
-    "dclid",
-    "msclkid",
-    "mc_cid",
-    "mc_eid",
-    "igshid",
-    "yclid",
-    "_hsenc",
-    "_hsmi",
-}
-
-
-# ==========================================================
-# TIMESTAMP NORMALIZATION
-# ==========================================================
-
-def as_utc(value):
-
-    if not value:
-        return None
-
-    try:
-        date = datetime.fromisoformat(
-            str(value).strip().replace("Z", "+00:00")
-        )
-
-        if date.tzinfo is None:
-            return date.replace(tzinfo=timezone.utc)
-
-        return date.astimezone(timezone.utc)
-
-    except (ValueError, TypeError):
-        return None
-
-
-# ==========================================================
-# TEXT NORMALIZATION
-# ==========================================================
-
-def normalize(text):
-
-    text = unicodedata.normalize(
-        "NFKC", str(text or "")
-    ).casefold()
-
-    text = URL_RE.sub(" ", text)
-
-    text = re.sub(
-        r"[^\w\s]",
-        " ",
-        text,
-        flags=re.UNICODE
-    )
-
-    return SPACE_RE.sub(" ", text).strip()
-
-
-# ==========================================================
-# URL VALIDATION AND NORMALIZATION - V7.1
-# ==========================================================
-
-def canonical_url(raw):
-
-    try:
-
-        raw = unescape(str(raw or "")).strip()
-        raw = raw.rstrip(".,;!?)]}>\"'")
-
-        if not raw:
-            return None
-
-        if any(char.isspace() for char in raw):
-            return None
-
-        u = urlsplit(raw)
-
-        if u.scheme.lower() not in ("http", "https"):
-            return None
-
-        if u.username is not None or u.password is not None:
-            return None
-
-        host = (u.hostname or "").lower().rstrip(".")
-
-        if not host:
-            return None
-
-        host = host.encode("idna").decode("ascii")
-
-        if host in INVALID_HOSTS:
-            return None
-
-        if "." not in host:
-            return None
-
-        if len(host) > 253:
-            return None
-
-        labels = host.split(".")
-
-        for label in labels:
-
-            if not re.fullmatch(
-                r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?",
-                label
-            ):
-                return None
-
-        if not re.fullmatch(
-            r"(?:[a-z]{2,63}|xn--[a-z0-9-]{2,59})",
-            labels[-1]
-        ):
-            return None
-
-        # Normalize conventional www prefix.
-
-        if host.startswith("www."):
-            host = host[4:]
-
-        if "." not in host:
-            return None
-
-        # Reject unresolved short links.
-
-        if host in SHORTENERS:
-            return None
-
-        # Remove known tracking parameters.
-
-        query = urlencode(sorted(
-            (key, value)
-            for key, value in parse_qsl(
-                u.query,
-                keep_blank_values=True
-            )
-            if not key.lower().startswith("utm_")
-            and key.lower() not in TRACKING_PARAMETERS
-        ))
-
-        port = u.port
-
-        default_port = (
-            (u.scheme.lower() == "http" and port == 80)
-            or
-            (u.scheme.lower() == "https" and port == 443)
-        )
-
-        netloc = host
-
-        if port is not None and not default_port:
-            netloc += f":{port}"
-
-        return urlunsplit((
-            "https",
-            netloc,
-            u.path or "/",
-            query,
-            ""
-        ))
-
-    except (ValueError, UnicodeError, TypeError):
-        return None
-
-
-def extract_embedded_urls(text):
-
-    raw_text = unescape(str(text or ""))
-
-    raw_urls = EMBEDDED_URL_RE.findall(raw_text)
-
-    valid_urls = set()
-
-    rejected = 0
-
-    for raw_url in raw_urls:
-
-        canonical = canonical_url(raw_url)
-
-        if canonical is None:
-            rejected += 1
-            continue
-
-        valid_urls.add(canonical)
-
-    return valid_urls, len(raw_urls), rejected
-
-
-# ==========================================================
-# AUTHOR IDENTIFICATION
-# ==========================================================
-
-def author_key(row):
-
-    source = str(
-        row.get("source") or ""
-    ).strip().casefold()
-
-    author = str(
-        row.get("author") or ""
-    ).strip().casefold()
-
-    invalid_authors = {
-        "unknown",
-        "none",
-        "n/a",
-        "[deleted]",
-        "[removed]",
-        "-"
-    }
-
-    if not source or not author:
-        return None
-
-    if author in invalid_authors:
-        return None
-
-    # Identical usernames on different platforms
-    # are not treated as the same person.
-
-    return source, author
-
-
-# ==========================================================
-# DATABASE READER
-# ==========================================================
-
-def load_posts(db_path: Path, days: int = 30, as_of=None):
-
-    if not db_path.is_file():
-        raise FileNotFoundError(
-            f"Database missing: {db_path}"
-        )
-
-    uri = f"{db_path.resolve().as_uri()}?mode=ro"
-
-    connection = sqlite3.connect(uri, uri=True)
-
-    try:
-
-        connection.row_factory = sqlite3.Row
-
-        columns = {
-            row[1]
-            for row in connection.execute(
-                "PRAGMA table_info(collected_posts)"
-            )
-        }
-
-        required = {
-            "source",
-            "source_post_id",
-            "author",
-            "text",
-            "published_at",
-            "url"
-        }
-
-        if not required.issubset(columns):
-            raise ValueError(
-                f"Missing columns: {sorted(required - columns)}"
-            )
-
-        rows = [
-            dict(row)
-            for row in connection.execute(
-                """
-                SELECT
-                    source,
-                    source_post_id,
-                    author,
-                    text,
-                    published_at,
-                    url
-                FROM collected_posts
-                """
-            )
-        ]
-
-    finally:
-        connection.close()
-
-    valid_dates = [
-        as_utc(row.get("published_at"))
-        for row in rows
+TOPICS = {
+    "migration_routes": [
+        "migration route", "migrant route",
+        "ruta migratoria", "route migratoire",
+        "migrációs útvonal", "canary islands",
+        "canarias", "ceuta", "melilla",
+        "lampedusa", "mediterranean",
+        "طريق الهجرة"
+    ],
+    "border_security": [
+        "border security", "border crossing",
+        "border control", "frontera",
+        "contrôle aux frontières",
+        "határvédelem", "határátlépés",
+        "مراقبة الحدود"
+    ],
+    "human_smuggling": [
+        "human smuggling", "migrant smuggling",
+        "people smugglers", "passeurs",
+        "trafico de migrantes",
+        "tráfico de migrantes",
+        "embercsempészet", "تهريب المهاجرين"
+    ],
+    "migration_policy": [
+        "migration policy", "immigration policy",
+        "asylum policy", "deportation",
+        "politique migratoire",
+        "política migratoria",
+        "migrációs politika", "kitoloncolás",
+        "سياسة الهجرة"
+    ],
+    "humanitarian_situation": [
+        "humanitarian crisis", "rescue operation",
+        "refugee camp", "missing migrants",
+        "crisis humanitaria",
+        "crise humanitaire",
+        "humanitárius válság",
+        "أزمة إنسانية"
+    ],
+    "security_related": [
+        "security threat", "terrorism",
+        "organized crime", "violent incident",
+        "amenaza de seguridad",
+        "menace sécuritaire",
+        "biztonsági fenyegetés",
+        "تهديد أمني"
+    ],
+    "pro_migration_messaging": [
+        "refugees welcome",
+        "no human is illegal",
+        "welcome refugees",
+        "bienvenue aux réfugiés"
+    ],
+    "anti_migration_messaging": [
+        "stop immigration",
+        "stop illegal immigration",
+        "close the borders",
+        "stop migration",
+        "állítsuk meg a migrációt"
+    ],
+    "verification_related": [
+        "fake news", "disinformation",
+        "misinformation", "fact check",
+        "désinformation", "desinformación",
+        "dezinformáció", "álhír"
     ]
+}
 
-    reference = as_of or max(
-        (
-            date for date in valid_dates
-            if date is not None
-        ),
-        default=datetime.now(timezone.utc)
-    )
 
-    cutoff = reference - timedelta(days=days)
+def prepare_posts(rows, min_chars=45):
 
-    filtered = []
+    prepared = []
 
     for row in rows:
 
-        date = as_utc(row.get("published_at"))
+        author = base.author_key(row)
 
-        if date and cutoff <= date <= reference:
-
-            row["_date"] = date
-
-            filtered.append(row)
-
-    return filtered, reference
-
-
-# ==========================================================
-# V3 - SIMILAR TEXT COORDINATION
-# ==========================================================
-
-def similar_text_signals(
-    prepared,
-    window,
-    threshold=0.85
-):
-
-    """
-    Exact Jaccard similarity of character trigrams.
-
-    Counts post pairs, not events or confirmed bots.
-    """
-
-    if not 0 < threshold <= 1:
-        raise ValueError(
-            "Similarity threshold must be in (0, 1]"
+        timestamp = (
+            row.get("_date")
+            or base.as_utc(row.get("published_at"))
         )
 
-    active = deque()
-    index = defaultdict(set)
-    records = {}
+        text = base.normalize(row.get("text"))
 
-    counts = Counter()
+        if not author or not timestamp:
+            continue
+
+        if len(text) < min_chars:
+            continue
+
+        prepared.append({
+            "author": author,
+            "time": timestamp,
+            "text": text,
+            "row": row,
+            "hash": hashlib.sha256(
+                text.encode("utf-8")
+            ).hexdigest()
+        })
+
+    return sorted(
+        prepared,
+        key=lambda item: item["time"]
+    )
+
+
+def topic_labels(text):
+
+    text = base.normalize(text)
+
+    labels = []
+
+    for topic, keywords in TOPICS.items():
+
+        for keyword in keywords:
+
+            phrase = base.normalize(keyword)
+
+            pattern = (
+                r"(?<!\w)"
+                + re.escape(phrase)
+                + r"(?!\w)"
+            )
+
+            if re.search(pattern, text):
+
+                labels.append(topic)
+                break
+
+    return labels
+
+
+# ==========================================================
+# V8 - EXTENDED COORDINATION NETWORK
+# ==========================================================
+
+def extended_network(
+    prepared,
+    window_minutes=120,
+    similarity_threshold=0.85
+):
+
+    window = timedelta(minutes=window_minutes)
+
+    active = deque()
+    records = {}
+    index = defaultdict(set)
+
+    edges = defaultdict(
+        lambda: {
+            "exact": set(),
+            "similar": set(),
+            "urls": set(),
+            "lags": [],
+            "dates": set()
+        }
+    )
+
     daily = Counter()
 
-    total = 0
-    cross = 0
-    comparisons = 0
+    for i, item in enumerate(prepared):
 
-    for i, item in enumerate(
-        sorted(prepared, key=lambda x: x["time"])
-    ):
+        while active:
 
-        while (
-            active
-            and item["time"] - records[active[0]][0]["time"]
-            > window
-        ):
+            old = active[0]
 
-            old = active.popleft()
+            if (
+                item["time"] - records[old][0]["time"]
+                <= window
+            ):
+                break
 
-            _, grams = records.pop(old)
+            active.popleft()
 
-            for gram in grams:
+            _, old_grams = records.pop(old)
+
+            for gram in old_grams:
 
                 index[gram].discard(old)
 
                 if not index[gram]:
                     del index[gram]
 
-        text = item["norm"]
+        text = item["text"]
 
         grams = {
             text[j:j + 3]
@@ -459,13 +233,10 @@ def similar_text_signals(
 
             other, other_grams = records[other_id]
 
-            if (
-                item["author"] == other["author"]
-                or item["hash"] == other["hash"]
-            ):
+            if item["author"] == other["author"]:
                 continue
 
-            comparisons += 1
+            exact = item["hash"] == other["hash"]
 
             similarity = overlap / (
                 len(grams)
@@ -473,26 +244,42 @@ def similar_text_signals(
                 - overlap
             )
 
-            if similarity < threshold:
+            if not exact and similarity < similarity_threshold:
                 continue
 
-            total += 1
+            pair = tuple(sorted((
+                item["author"],
+                other["author"]
+            )))
 
-            platforms = {
-                item["author"][0],
-                other["author"][0]
-            }
+            edge = edges[pair]
 
-            cross += len(platforms) > 1
+            if exact:
 
-            counts.update(
-                platform.upper()
-                for platform in platforms
+                edge["exact"].add(item["hash"])
+
+            else:
+
+                content_pair = tuple(sorted((
+                    item["hash"],
+                    other["hash"]
+                )))
+
+                edge["similar"].add(content_pair)
+
+            lag = abs(
+                (
+                    item["time"] - other["time"]
+                ).total_seconds()
             )
 
-            daily[
-                item["time"].date().isoformat()
-            ] += 1
+            edge["lags"].append(lag)
+
+            day = item["time"].date().isoformat()
+
+            edge["dates"].add(day)
+
+            daily[day] += 1
 
         records[i] = (item, grams)
 
@@ -501,334 +288,109 @@ def similar_text_signals(
         for gram in grams:
             index[gram].add(i)
 
-    return {
-
-        "method": (
-            "Character trigram set Jaccard similarity; "
-            "nonidentical normalized texts, distinct "
-            "platform-scoped authors, within the "
-            "configured time window."
-        ),
-
-        "threshold": threshold,
-
-        "minimum_distinct_authors": 2,
-
-        "matching_post_pairs": total,
-
-        "cross_platform_post_pairs": cross,
-
-        "candidate_comparisons": comparisons,
-
-        "platform_pair_counts":
-            dict(sorted(counts.items())),
-
-        "daily_pair_counts":
-            dict(sorted(daily.items())),
-
-        "limitations": [
-            "Pairs are not unique events or bots.",
-            "Shared news and quotations may match.",
-            "Not semantic or multilingual paraphrase detection.",
-            "No author identifiers exported."
-        ]
-    }
-
-
-# ==========================================================
-# V4-V7 - ADVANCED ANALYSIS
-# ==========================================================
-
-def advanced_analysis(
-    rows,
-    prepared,
-    window,
-    pair_contents,
-    similarity_threshold
-):
-
-    """
-    Independent indicators.
-    No identity attribution or bot probability.
-    """
+    # Shared URL evidence
 
     links = defaultdict(list)
 
-    activity = defaultdict(list)
+    for item in prepared:
 
-    edges = defaultdict(
-        lambda: {
-            "exact": set(),
-            "urls": set(),
-            "lags": [],
-            "first": Counter()
-        }
-    )
-
-    raw_url_count = 0
-    rejected_url_count = 0
-    own_url_exclusions = 0
-
-    # ======================================================
-    # V4 - URL COORDINATION
-    # ======================================================
-
-    for row in rows:
-
-        author = author_key(row)
-
-        timestamp = (
-            row.get("_date")
-            or as_utc(row.get("published_at"))
+        urls, _, _ = base.extract_embedded_urls(
+            item["row"].get("text")
         )
 
-        if not author or not timestamp:
-            continue
-
-        activity[author].append(timestamp)
-
-        own_url = canonical_url(
-            str(row.get("url") or "")
+        own_url = base.canonical_url(
+            item["row"].get("url")
         )
 
-        extracted, raw_count, rejected = (
-            extract_embedded_urls(row.get("text"))
-        )
+        urls.discard(own_url)
 
-        raw_url_count += raw_count
-        rejected_url_count += rejected
+        for url in urls:
 
-        if own_url and own_url in extracted:
+            links[url].append((
+                item["time"],
+                item["author"]
+            ))
 
-            extracted.remove(own_url)
-
-            own_url_exclusions += 1
-
-        for link in extracted:
-
-            links[link].append(
-                (timestamp, author)
-            )
-
-    domains = Counter()
-
-    url_events = 0
-    cross = 0
-
-    daily = Counter()
-
-    for link, items in links.items():
+    for url, items in links.items():
 
         items.sort()
 
-        left = 0
+        for i, (time_a, author_a) in enumerate(items):
 
-        while left < len(items):
+            for time_b, author_b in items[i + 1:]:
 
-            end = left + 1
-
-            while (
-                end < len(items)
-                and items[end][0] - items[left][0] <= window
-            ):
-                end += 1
-
-            first = {}
-
-            for timestamp, author in items[left:end]:
-
-                first.setdefault(
-                    author,
-                    timestamp
-                )
-
-            if len(first) < 2:
-
-                left += 1
-
-                continue
-
-            url_events += 1
-
-            cross += len({
-                author[0]
-                for author in first
-            }) > 1
-
-            domain = urlsplit(link).hostname
-
-            domains[domain] += 1
-
-            daily[
-                items[left][0].date().isoformat()
-            ] += 1
-
-            for a, b in combinations(sorted(first), 2):
-
-                edge = edges[a, b]
-
-                edge["urls"].add(link)
-
-                lag = abs(
-                    (first[a] - first[b]).total_seconds()
-                )
-
-                edge["lags"].append(lag)
-
-                if first[a] != first[b]:
-
-                    leader = (
-                        a if first[a] < first[b] else b
-                    )
-
-                    edge["first"][leader] += 1
-
-            left = end
-
-    # ======================================================
-    # EXACT TEXT NETWORK
-    # ======================================================
-
-    for pair, hashes in pair_contents.items():
-
-        edges[pair]["exact"].update(hashes)
-
-    by_hash = defaultdict(list)
-
-    for item in prepared:
-
-        by_hash[item["hash"]].append(item)
-
-    for content_hash, items in by_hash.items():
-
-        items.sort(key=lambda x: x["time"])
-
-        for i, a in enumerate(items):
-
-            for j in range(i + 1, len(items)):
-
-                b = items[j]
-
-                lag = (
-                    b["time"] - a["time"]
-                ).total_seconds()
-
-                if lag > window.total_seconds():
+                if time_b - time_a > window:
                     break
 
+                if author_a == author_b:
+                    continue
+
                 pair = tuple(sorted((
-                    a["author"],
-                    b["author"]
+                    author_a,
+                    author_b
                 )))
 
-                if pair[0] == pair[1]:
-                    continue
+                edges[pair]["urls"].add(url)
 
-                if content_hash not in pair_contents.get(
-                    pair, ()
-                ):
-                    continue
-
-                edge = edges[pair]
-
-                edge["lags"].append(lag)
-
-                if lag:
-                    edge["first"][a["author"]] += 1
-
-    # ======================================================
-    # V6 - PRIORITY SCORING
-    # ======================================================
+                edges[pair]["dates"].add(
+                    time_b.date().isoformat()
+                )
 
     graph = defaultdict(set)
 
     patterns = []
 
+    platform_edges = Counter()
+
     for (a, b), edge in edges.items():
 
-        n = len(edge["exact"])
-        m = len(edge["urls"])
+        exact = len(edge["exact"])
+        similar = len(edge["similar"])
+        urls = len(edge["urls"])
 
-        if n < 2 and m < 2 and not (n and m):
+        # Require repeated observations on different days.
+        # This reduces single-event amplification.
+
+        if len(edge["dates"]) < 2:
+            continue
+
+        if max(exact, similar, urls) < 2:
             continue
 
         graph[a].add(b)
         graph[b].add(a)
 
-        lag = (
-            median(edge["lags"])
-            if edge["lags"]
-            else None
-        )
+        platforms = sorted({a[0], b[0]})
 
-        score = min(
-            100,
-
-            min(40, 10 * n)
-
-            + min(40, 10 * m)
-
-            + (10 if n and m else 0)
-
-            + (
-                10
-                if lag is not None and lag <= 300
-                else 0
-            )
-        )
+        for platform in platforms:
+            platform_edges[platform] += 1
 
         patterns.append({
-
-            "platforms":
-                sorted({a[0], b[0]}),
-
-            "distinct_exact_texts": n,
-
-            "distinct_shared_urls": m,
-
-            "median_lag_seconds": lag,
-
-            "timing_observations":
-                len(edge["lags"]),
-
-            "leading_share": (
-                round(
-                    max(edge["first"].values())
-                    / sum(edge["first"].values()),
-                    3
-                )
-                if edge["first"]
+            "platforms": platforms,
+            "exact_texts": exact,
+            "similar_text_pairs": similar,
+            "shared_urls": urls,
+            "active_days": len(edge["dates"]),
+            "median_lag_seconds": (
+                median(edge["lags"])
+                if edge["lags"]
                 else None
             ),
-
-            "priority_score": score
+            "cross_platform": a[0] != b[0]
         })
 
-    patterns.sort(
-        key=lambda x: (
-            -x["priority_score"],
-            -x["distinct_exact_texts"],
-            -x["distinct_shared_urls"],
-            x["platforms"]
-        )
-    )
+    visited = set()
 
-    # ======================================================
-    # V7 - NETWORK COMPONENTS
-    # ======================================================
-
-    seen = set()
-
-    sizes = []
+    component_sizes = []
 
     for node in graph:
 
-        if node in seen:
+        if node in visited:
             continue
 
         stack = [node]
 
-        seen.add(node)
+        visited.add(node)
 
         size = 0
 
@@ -838,248 +400,267 @@ def advanced_analysis(
 
             size += 1
 
-            for next_node in graph[current] - seen:
+            for neighbor in graph[current] - visited:
 
-                seen.add(next_node)
+                visited.add(neighbor)
+                stack.append(neighbor)
 
-                stack.append(next_node)
+        component_sizes.append(size)
 
-        sizes.append(size)
-
-    # ======================================================
-    # V5 - TEMPORAL ACTIVITY
-    # ======================================================
-
-    frequencies = defaultdict(list)
-
-    for author, times in activity.items():
-
-        frequencies[author[0]].append(
-            len(times)
+    patterns.sort(
+        key=lambda x: (
+            -x["active_days"],
+            -x["exact_texts"],
+            -x["similar_text_pairs"],
+            -x["shared_urls"]
         )
-
-    # ======================================================
-    # ADVANCED RESULTS
-    # ======================================================
+    )
 
     return {
-
-        "url_coordination": {
-
-            "distinct_embedded_urls":
-                len(links),
-
-            "shared_url_windows":
-                url_events,
-
-            "cross_platform_windows":
-                cross,
-
-            "top_domains":
-                dict(domains.most_common(30)),
-
-            "daily_windows":
-                dict(sorted(daily.items())),
-
-            "url_validation": {
-
-                "version": "7.1",
-
-                "raw_url_occurrences":
-                    raw_url_count,
-
-                "accepted_url_occurrences":
-                    raw_url_count - rejected_url_count,
-
-                "rejected_url_occurrences":
-                    rejected_url_count,
-
-                "own_url_exclusions":
-                    own_url_exclusions,
-
-                "rejection_rate_percent": (
-                    round(
-                        100 * rejected_url_count
-                        / raw_url_count,
-                        2
-                    )
-                    if raw_url_count
-                    else 0.0
-                ),
-
-                "scope": (
-                    "Posts with valid author and timestamp."
-                ),
-
-                "domain_validation": True,
-
-                "html_entity_decoding": True,
-
-                "tracking_parameter_removal": True,
-
-                "shortener_exclusion": True,
-
-                "www_prefix_normalization": True
-            },
-
-            "method": (
-                "Embedded HTTP URLs only; "
-                "syntactic domain validation; "
-                "HTML entities decoded; "
-                "tracking parameters removed; "
-                "unresolved short links excluded; "
-                "minimum two authors."
-            )
-        },
-
-        "temporal_activity": {
-
-            "platforms": {
-
-                platform: {
-
-                    "authors": len(values),
-
-                    "median_collected_posts_per_author":
-                        median(values),
-
-                    "max_collected_posts_per_author":
-                        max(values)
-
-                }
-
-                for platform, values
-                in sorted(frequencies.items())
-            },
-
-            "method": (
-                "Observed sample counts, "
-                "not full account activity."
-            )
-        },
-
-        "priority_network": {
-
-            "edge_count":
-                len(patterns),
-
-            "node_count":
-                len(graph),
-
-            "component_count":
-                len(sizes),
-
-            "component_sizes":
-                sorted(sizes, reverse=True),
-
-            "top_patterns":
-                patterns[:100],
-
-            "score_method": (
-                "10 per distinct exact text and URL, "
-                "capped at 40 each; "
-                "10 for both types; "
-                "10 for median lag <=300 seconds. "
-                "Heuristic, not calibrated; "
-                "correlated indicators possible. "
-                "Similar-text matches remain separate."
-            ),
-
-            "limitations": [
-
-                "Shared news sources may produce matches.",
-
-                "Timing observations can repeat across "
-                "text and URL indicators.",
-
-                "No author identifiers or graph adjacency "
-                "exported.",
-
-                "URL extraction limited to stored text; "
-                "no redirect resolution.",
-
-                "Domain validation is syntactic, "
-                "not DNS or HTTP verification.",
-
-                "WWW and scheme normalization are "
-                "heuristic equivalence rules."
-            ]
-        }
+        "candidate_author_pairs": len(edges),
+        "edge_count": len(patterns),
+        "node_count": len(graph),
+        "component_count": len(component_sizes),
+        "component_sizes": sorted(
+            component_sizes,
+            reverse=True
+        ),
+        "largest_component": max(
+            component_sizes,
+            default=0
+        ),
+        "cross_platform_edges": sum(
+            p["cross_platform"]
+            for p in patterns
+        ),
+        "platform_edges": dict(platform_edges),
+        "daily_text_pair_observations": dict(
+            sorted(daily.items())
+        ),
+        "top_patterns": patterns[:100],
+        "minimum_active_days": 2,
+        "method": (
+            "Repeated exact, similar-text or URL "
+            "co-publication across distinct days."
+        ),
+        "limitations": [
+            "Evidence types may overlap.",
+            "Similar-text pairs are not independent narratives.",
+            "No author identifiers exported.",
+            "Network links do not establish collaboration."
+        ]
     }
 
 
 # ==========================================================
-# V1-V2 - EXACT AND RECURRING COORDINATION
+# V9 - TEMPORAL BEHAVIOR
 # ==========================================================
 
-def analyze(
-    rows,
-    window_minutes=60,
-    min_chars=45,
-    min_authors=3,
-    sample_limit=5,
-    reference=None,
-    similarity_threshold=0.85
-):
+def behavior_analysis(rows):
 
-    if (
-        window_minutes < 1
-        or min_authors < 2
-        or min_chars < 1
-    ):
-        raise ValueError(
-            "Invalid analysis thresholds"
-        )
+    activity = defaultdict(list)
 
-    prepared = []
-
-    excluded = Counter()
+    hourly = defaultdict(Counter)
 
     for row in rows:
 
+        author = base.author_key(row)
+
         timestamp = (
             row.get("_date")
-            or as_utc(row.get("published_at"))
+            or base.as_utc(row.get("published_at"))
         )
 
-        author = author_key(row)
-
-        content = normalize(row.get("text"))
-
-        if not timestamp:
-
-            excluded["missing_timestamp"] += 1
-
+        if not author or not timestamp:
             continue
 
-        if not author:
+        activity[author].append(timestamp)
 
-            excluded["missing_author"] += 1
+        hourly[author[0]][timestamp.hour] += 1
 
+    results = defaultdict(
+        lambda: {
+            "observed_authors": 0,
+            "eligible_authors": 0,
+            "regular_interval_patterns": 0,
+            "high_volume_patterns": 0,
+            "burst_patterns": 0
+        }
+    )
+
+    for author, times in activity.items():
+
+        platform = author[0]
+
+        stats = results[platform]
+
+        stats["observed_authors"] += 1
+
+        times.sort()
+
+        if len(times) < 10:
             continue
 
-        if len(content) < min_chars:
+        stats["eligible_authors"] += 1
 
-            excluded["short_text"] += 1
+        intervals = [
+            (b - a).total_seconds()
+            for a, b in zip(times, times[1:])
+        ]
 
+        positive_intervals = [
+            value for value in intervals
+            if value > 0
+        ]
+
+        if len(positive_intervals) >= 9:
+
+            mean_interval = (
+                sum(positive_intervals)
+                / len(positive_intervals)
+            )
+
+            cv = (
+                pstdev(positive_intervals)
+                / mean_interval
+            )
+
+            if cv <= 0.15:
+
+                stats["regular_interval_patterns"] += 1
+
+        daily_counts = Counter(
+            t.date().isoformat()
+            for t in times
+        )
+
+        if max(daily_counts.values()) >= 30:
+
+            stats["high_volume_patterns"] += 1
+
+        left = 0
+
+        max_burst = 0
+
+        for right, timestamp in enumerate(times):
+
+            while (
+                timestamp - times[left]
+                > timedelta(minutes=10)
+            ):
+
+                left += 1
+
+            max_burst = max(
+                max_burst,
+                right - left + 1
+            )
+
+        if max_burst >= 10:
+
+            stats["burst_patterns"] += 1
+
+    return {
+        "platforms": dict(results),
+        "hourly_activity_utc": {
+            platform: {
+                str(hour): counts.get(hour, 0)
+                for hour in range(24)
+            }
+            for platform, counts in hourly.items()
+        },
+        "parameters": {
+            "minimum_observed_posts": 10,
+            "regularity_cv_threshold": 0.15,
+            "high_volume_daily_threshold": 30,
+            "burst_minutes": 10,
+            "burst_post_threshold": 10
+        },
+        "limitations": [
+            "Collected sample activity only.",
+            "Thresholds are exploratory, not calibrated.",
+            "Scheduled legitimate publishers may match.",
+            "Telegram channels are not individual users.",
+            "Behavior indicators may overlap."
+        ]
+    }
+
+
+# ==========================================================
+# V10 - MIGRATION TOPIC ANALYSIS
+# ==========================================================
+
+def narrative_analysis(prepared):
+
+    topic_counts = Counter()
+
+    platforms = defaultdict(Counter)
+
+    daily = defaultdict(Counter)
+
+    uncategorized = 0
+
+    for item in prepared:
+
+        labels = topic_labels(item["text"])
+
+        if not labels:
+
+            uncategorized += 1
             continue
 
-        prepared.append({
+        platform = item["author"][0]
 
-            "row": row,
+        date = item["time"].date().isoformat()
 
-            "time": timestamp,
+        for topic in labels:
 
-            "author": author,
+            topic_counts[topic] += 1
 
-            "norm": content,
+            platforms[platform][topic] += 1
 
-            "hash": hashlib.sha256(
-                content.encode("utf-8")
-            ).hexdigest()
-        })
+            daily[date][topic] += 1
 
-    # Group identical normalized texts.
+    return {
+        "analyzed_posts": len(prepared),
+        "categorized_posts": (
+            len(prepared) - uncategorized
+        ),
+        "uncategorized_posts": uncategorized,
+        "topic_counts": dict(
+            topic_counts.most_common()
+        ),
+        "platform_topics": {
+            platform: dict(counts)
+            for platform, counts in platforms.items()
+        },
+        "daily_topics": {
+            date: dict(counts)
+            for date, counts in sorted(daily.items())
+        },
+        "method": (
+            "Multilingual keyword-based "
+            "multi-label topic classification."
+        ),
+        "limitations": [
+            "Topic categories are not verified narratives.",
+            "Keyword mentions do not establish endorsement.",
+            "Verification-related terms do not prove falsehood.",
+            "Posts may belong to multiple categories.",
+            "Language coverage is incomplete."
+        ]
+    }
+
+
+# ==========================================================
+# V11 - HISTORICAL ANALYSIS
+# ==========================================================
+
+def historical_analysis(
+    prepared,
+    reference,
+    window_minutes=120
+):
 
     groups = defaultdict(list)
 
@@ -1089,39 +670,24 @@ def analyze(
 
     events = []
 
-    pair_contents = defaultdict(set)
+    window = timedelta(minutes=window_minutes)
 
-    pair_events = Counter()
+    for content_hash, items in groups.items():
 
-    window = timedelta(
-        minutes=window_minutes
-    )
-
-    for key, items in groups.items():
-
-        items.sort(
-            key=lambda item: item["time"]
-        )
-
-        if len({
-            item["author"]
-            for item in items
-        }) < min_authors:
-            continue
+        items.sort(key=lambda x: x["time"])
 
         left = 0
 
         while left < len(items):
 
-            start = items[left]
-
-            end = left
+            end = left + 1
 
             while (
                 end < len(items)
-                and items[end]["time"] - start["time"]
+                and items[end]["time"] - items[left]["time"]
                 <= window
             ):
+
                 end += 1
 
             candidates = items[left:end]
@@ -1131,448 +697,304 @@ def analyze(
                 for item in candidates
             }
 
-            if len(authors) < min_authors:
+            if len(authors) < 2:
 
                 left += 1
-
                 continue
 
-            platforms = sorted({
-                author[0]
-                for author in authors
-            })
-
-            for pair in combinations(
-                sorted(authors), 2
-            ):
-
-                pair_contents[pair].add(key)
-
-                pair_events[pair] += 1
-
             events.append({
-
-                "indicator":
-                    "IDENTICAL_TEXT_MULTI_AUTHOR_WINDOW",
-
-                "text_hash":
-                    key[:20],
-
-                "start_at":
-                    candidates[0]["time"].isoformat(),
-
-                "end_at":
-                    candidates[-1]["time"].isoformat(),
-
-                "post_count":
-                    len(candidates),
-
-                "distinct_authors":
-                    len(authors),
-
-                "platforms":
-                    platforms,
-
-                "cross_platform":
-                    len(platforms) > 1,
-
-                "evidence": [
-
-                    {
-
-                        "source":
-                            item["row"].get("source"),
-
-                        "url":
-                            item["row"].get("url"),
-
-                        "published_at":
-                            item["time"].isoformat()
-                    }
-
-                    for item
-                    in candidates[:sample_limit]
-                ]
+                "time": candidates[-1]["time"],
+                "hash": content_hash
             })
-
-            # Prevent overlapping windows from
-            # inflating the number of detected signals.
 
             left = end
 
-    events.sort(
-        key=lambda event: (
-            -event["distinct_authors"],
-            -event["post_count"],
-            event["start_at"]
+    earliest = min(
+        (item["time"] for item in prepared),
+        default=None
+    )
+
+    periods = {}
+
+    for days in (1, 7, 30, 90):
+
+        duration = timedelta(days=days)
+
+        current_start = reference - duration
+
+        previous_start = current_start - duration
+
+        current_posts = sum(
+            current_start < item["time"] <= reference
+            for item in prepared
         )
-    )
 
-    platform_counts = Counter(
-        str(row.get("source") or "UNKNOWN")
-        for row in rows
-    )
-
-    analyzed_platform_counts = Counter(
-        item["author"][0].upper()
-        for item in prepared
-    )
-
-    signal_platform_counts = Counter()
-
-    daily_signals = Counter()
-
-    for event in events:
-
-        for platform in event["platforms"]:
-
-            signal_platform_counts[
-                platform.upper()
-            ] += 1
-
-        daily_signals[
-            event["start_at"][:10]
-        ] += 1
-
-    # ======================================================
-    # V2 - RECURRING AUTHOR PAIRS
-    # ======================================================
-
-    recurring = []
-
-    for pair, hashes in pair_contents.items():
-
-        if len(hashes) < 2:
-            continue
-
-        recurring.append({
-
-            "platforms":
-                sorted({a[0] for a in pair}),
-
-            "distinct_contents":
-                len(hashes),
-
-            "shared_events":
-                pair_events[pair],
-
-            "cross_platform":
-                pair[0][0] != pair[1][0]
-        })
-
-    recurring.sort(
-        key=lambda x: (
-            -x["distinct_contents"],
-            -x["shared_events"],
-            x["platforms"]
+        previous_posts = sum(
+            previous_start < item["time"] <= current_start
+            for item in prepared
         )
-    )
 
-    # ======================================================
-    # FINAL ANALYSIS RESULTS
-    # ======================================================
+        current_events = [
+            event for event in events
+            if current_start < event["time"] <= reference
+        ]
+
+        previous_events = [
+            event for event in events
+            if previous_start < event["time"] <= current_start
+        ]
+
+        current_patterns = Counter(
+            event["hash"]
+            for event in current_events
+        )
+
+        previous_patterns = Counter(
+            event["hash"]
+            for event in previous_events
+        )
+
+        common = (
+            current_patterns.keys()
+            & previous_patterns.keys()
+        )
+
+        current_rate = (
+            1000 * len(current_events) / current_posts
+            if current_posts else None
+        )
+
+        previous_rate = (
+            1000 * len(previous_events) / previous_posts
+            if previous_posts else None
+        )
+
+        coverage = bool(
+            earliest
+            and earliest <= previous_start
+        )
+
+        comparable = (
+            coverage
+            and current_posts > 0
+            and previous_posts > 0
+        )
+
+        periods[str(days)] = {
+            "current_posts": current_posts,
+            "previous_posts": previous_posts,
+            "current_signals": len(current_events),
+            "previous_signals": len(previous_events),
+            "current_signals_per_1000_posts": (
+                round(current_rate, 3)
+                if current_rate is not None
+                else None
+            ),
+            "previous_signals_per_1000_posts": (
+                round(previous_rate, 3)
+                if previous_rate is not None
+                else None
+            ),
+            "comparison_available": comparable,
+            "new_in_current_period": (
+                len(
+                    current_patterns.keys()
+                    - previous_patterns.keys()
+                )
+                if comparable else None
+            ),
+            "recurring_patterns": (
+                len(common)
+                if comparable else None
+            ),
+            "strengthening_patterns": (
+                sum(
+                    current_patterns[key] / current_posts
+                    > previous_patterns[key] / previous_posts
+                    for key in common
+                )
+                if comparable else None
+            ),
+            "weakening_patterns": (
+                sum(
+                    current_patterns[key] / current_posts
+                    < previous_patterns[key] / previous_posts
+                    for key in common
+                )
+                if comparable else None
+            ),
+            "rate_change_percent": (
+                round(
+                    100 * (
+                        current_rate - previous_rate
+                    ) / previous_rate,
+                    2
+                )
+                if comparable and previous_rate
+                else None
+            )
+        }
 
     return {
-
-        "schema_version": "1.0",
-
-        "analysis_version": ANALYSIS_VERSION,
-
-        **advanced_analysis(
-            rows,
-            prepared,
-            window,
-            pair_contents,
-            similarity_threshold
+        "reference_at": reference.isoformat(),
+        "earliest_observed_post": (
+            earliest.isoformat()
+            if earliest else None
         ),
-
-        "similar_text_coordination":
-            similar_text_signals(
-                prepared,
-                window,
-                similarity_threshold
-            ),
-
-        "recurring_coordination": {
-
-            "minimum_distinct_contents": 2,
-
-            "pair_count":
-                len(recurring),
-
-            "cross_platform_pair_count":
-                sum(
-                    x["cross_platform"]
-                    for x in recurring
-                ),
-
-            "pair_distribution":
-                dict(sorted(
-                    Counter(
-                        x["distinct_contents"]
-                        for x in recurring
-                    ).items()
-                )),
-
-            "top_pair_patterns":
-                recurring[:100],
-
-            "exported_pair_patterns":
-                min(len(recurring), 100),
-
-            "method": (
-                "Distinct normalized texts shared "
-                "in detected windows by the same "
-                "platform-scoped author pair; "
-                "identifiers omitted."
-            )
-        },
-
-        "generated_at":
-            datetime.now(timezone.utc).isoformat(),
-
-        "reference_at":
-            reference.isoformat()
-            if reference
-            else None,
-
-        "status":
-            "SIGNALS_ONLY_NOT_BOT_PROOF",
-
+        "periods_days": periods,
         "method": (
-            "Identical normalized text among "
-            f"at least {min_authors} distinct authors "
-            f"within a {window_minutes}-minute window."
+            "Equal-length historical periods; "
+            "exact-text coordination windows; "
+            "rates normalized by analyzed post volume."
         ),
-
-        "parameters": {
-
-            "window_minutes":
-                window_minutes,
-
-            "min_chars":
-                min_chars,
-
-            "min_authors":
-                min_authors
-        },
-
-        "total_posts":
-            len(rows),
-
-        "analyzed_posts":
-            len(prepared),
-
-        "excluded_posts":
-            dict(excluded),
-
-        "distinct_authors":
-            len({
-                item["author"]
-                for item in prepared
-            }),
-
-        "coordination_signal_groups":
-            len(events),
-
-        "cross_platform_signals":
-            sum(
-                event["cross_platform"]
-                for event in events
-            ),
-
-        "platform_counts":
-            dict(sorted(platform_counts.items())),
-
-        "analyzed_platform_counts":
-            dict(sorted(
-                analyzed_platform_counts.items()
-            )),
-
-        "signal_platform_counts":
-            dict(sorted(
-                signal_platform_counts.items()
-            )),
-
-        "daily_signals": [
-
-            {
-                "date": date,
-                "count": count
-            }
-
-            for date, count
-            in sorted(daily_signals.items())
-        ],
-
         "limitations": [
-
-            "Identical content can result from legitimate "
-            "news syndication, quotation or advocacy.",
-
-            "No profile-level bot probability or attribution.",
-
-            "No cross-platform identity matching.",
-
-            "Posts without author, timestamp or sufficient "
-            "text are excluded from text analysis.",
-
-            "The analysis covers collected posts only, "
-            "not the entire platform.",
-
-            "Telegram channel names may represent "
-            "publishers rather than individual users.",
-
-            "Similar-text pairs and exact-text groups "
-            "are different measurement units.",
-
-            "URL validation does not reconstruct "
-            "previously truncated links."
-        ],
-
-        "signals":
-            events[:100]
+            "Historical patterns are content patterns.",
+            "New means absent from the previous period.",
+            "Incomplete comparison periods are flagged.",
+            "Observed date span does not guarantee continuous collection.",
+            "Collection changes may affect observed rates."
+        ]
     }
 
 
 # ==========================================================
-# V7.1 - URL SELF-TESTS
+# COMBINED ANALYSIS
 # ==========================================================
 
-def run_url_self_tests():
+def analyze_v11(
+    rows,
+    reference,
+    window_minutes=120,
+    min_authors=2,
+    similarity_threshold=0.85,
+    history_rows=None
+):
 
-    cases = [
-
-        ("https://www", None),
-
-        ("https://localhost", None),
-
-        ("https://www.", None),
-
-        ("https://t.co/abc123", None),
-
-        ("https://bit.ly/abc123", None),
-
-        ("https://www.bit.ly/abc123", None),
-
-        ("https://example..com/news", None),
-
-        ("https://-example.com/news", None),
-
-        ("https://user:pass@example.com/news", None),
-
-        ("https://example.com:99999/news", None),
-
-        (
-            "https://example.com/news",
-            "https://example.com/news"
-        ),
-
-        (
-            "https://www.example.com/news",
-            "https://example.com/news"
-        ),
-
-        (
-            "https://example.com/news?utm_source=x",
-            "https://example.com/news"
-        ),
-
-        (
-            "https://example.com/news?id=123&fbclid=test",
-            "https://example.com/news?id=123"
-        ),
-
-        (
-            "https://example.com/news?id=123&amp;utm_source=x",
-            "https://example.com/news?id=123"
-        ),
-
-        (
-            "https://example.com/news#section",
-            "https://example.com/news"
-        ),
-
-        (
-            "https://example.com/news.",
-            "https://example.com/news"
-        ),
-
-        (
-            "https://example.com:443/news",
-            "https://example.com/news"
-        )
-    ]
-
-    passed = 0
-
-    for raw, expected in cases:
-
-        result = canonical_url(raw)
-
-        if result != expected:
-
-            raise AssertionError(
-                f"URL self-test failed: {raw!r}; "
-                f"expected {expected!r}; "
-                f"received {result!r}"
-            )
-
-        passed += 1
-
-    urls, total, rejected = extract_embedded_urls(
-        'Read <a href="https://example.com/news'
-        '?id=1&amp;utm_source=x">news</a> '
-        'and https://www'
+    result = base.analyze(
+        rows,
+        window_minutes=window_minutes,
+        min_authors=min_authors,
+        reference=reference,
+        similarity_threshold=similarity_threshold
     )
 
-    if (
-        urls != {"https://example.com/news?id=1"}
-        or total != 2
-        or rejected != 1
-    ):
-        raise AssertionError(
-            "Embedded URL extraction self-test failed"
-        )
+    prepared = prepare_posts(rows)
 
-    passed += 1
+    history_prepared = (
+        prepare_posts(history_rows)
+        if history_rows is not None
+        else prepared
+    )
 
-    print(f"URL self-tests passed: {passed}")
+    result["analysis_version"] = VERSION
 
-    return passed
+    result["extended_network"] = extended_network(
+        prepared,
+        window_minutes,
+        similarity_threshold
+    )
+
+    result["behavior_analysis"] = behavior_analysis(
+        rows
+    )
+
+    result["narrative_analysis"] = narrative_analysis(
+        prepared
+    )
+
+    result["historical_analysis"] = historical_analysis(
+        history_prepared,
+        reference,
+        window_minutes
+    )
+
+    result["limitations"].extend([
+        "V8-V11 indicators are exploratory.",
+        "No bot probability or identity attribution.",
+        "Topic labels do not establish intent."
+    ])
+
+    return result
 
 
 # ==========================================================
-# JSON EXPORT
+# SELF-TESTS
 # ==========================================================
 
-def save_export(result, output_path):
+def run_self_tests():
 
-    output_path.parent.mkdir(
-        parents=True,
-        exist_ok=True
+    base.run_url_self_tests()
+
+    reference = datetime(
+        2026, 12, 10,
+        tzinfo=timezone.utc
     )
 
-    temp = output_path.with_suffix(
-        ".json.tmp"
+    rows = []
+
+    for day in (2, 4):
+
+        for author, seconds in (
+            ("test_a", 0),
+            ("test_b", 8)
+        ):
+
+            rows.append({
+                "source": "reddit",
+                "author": author,
+                "text": (
+                    "Migration policy and border security "
+                    f"research example number {day}."
+                ),
+                "published_at": (
+                    reference
+                    - timedelta(days=day)
+                    + timedelta(seconds=seconds)
+                ).isoformat(),
+                "url": "",
+                "source_post_id": (
+                    f"{day}-{author}"
+                )
+            })
+
+    prepared = prepare_posts(rows)
+
+    assert len(prepared) == 4
+
+    network = extended_network(prepared)
+
+    assert network["edge_count"] == 1
+
+    assert network["node_count"] == 2
+
+    assert network["component_count"] == 1
+
+    assert network["largest_component"] == 2
+
+    topics = narrative_analysis(prepared)
+
+    assert topics["categorized_posts"] == 4
+
+    assert topics["topic_counts"]["migration_policy"] == 4
+
+    behavior = behavior_analysis(rows)
+
+    assert behavior["platforms"]["reddit"]["observed_authors"] == 2
+
+    history = historical_analysis(
+        prepared,
+        reference
     )
 
-    try:
+    assert history["periods_days"]["7"]["current_signals"] == 2
 
-        temp.write_text(
-            json.dumps(
-                result,
-                ensure_ascii=False,
-                indent=2
-            ),
-            encoding="utf-8"
-        )
+    assert history["periods_days"]["90"]["comparison_available"] is False
 
-        temp.replace(output_path)
+    empty_network = extended_network([])
 
-    finally:
+    assert empty_network["edge_count"] == 0
 
-        temp.unlink(missing_ok=True)
+    print("V11 synthetic self-tests passed.")
 
 
 # ==========================================================
@@ -1582,9 +1004,7 @@ def save_export(result, output_path):
 def main(argv=None):
 
     parser = argparse.ArgumentParser(
-        description=(
-            "Bot and coordination signal monitor V7.1"
-        )
+        description="Bot Coordination Analysis V11.0"
     )
 
     parser.add_argument(
@@ -1602,19 +1022,19 @@ def main(argv=None):
     parser.add_argument(
         "--days",
         type=int,
-        default=30
+        default=90
     )
 
     parser.add_argument(
         "--window-minutes",
         type=int,
-        default=60
+        default=120
     )
 
     parser.add_argument(
         "--min-authors",
         type=int,
-        default=3
+        default=2
     )
 
     parser.add_argument(
@@ -1625,172 +1045,126 @@ def main(argv=None):
 
     parser.add_argument(
         "--self-test",
-        action="store_true",
-        help="Run URL validation self-tests and exit."
+        action="store_true"
     )
 
     args = parser.parse_args(argv)
 
-    if args.self_test:
+    if args.days < 1:
+        parser.error("--days must be positive")
 
-        run_url_self_tests()
+    if args.window_minutes < 1:
+        parser.error("--window-minutes must be positive")
 
-        return
+    if args.min_authors < 2:
+        parser.error("--min-authors must be at least 2")
 
     if not 0 < args.similarity_threshold <= 1:
+        parser.error("Invalid similarity threshold")
 
-        parser.error(
-            "--similarity-threshold must be in (0, 1]"
-        )
+    run_self_tests()
 
-    if args.days < 1:
+    if args.self_test:
+        return
 
-        parser.error(
-            "--days must be positive"
-        )
-
-    # Run URL validation tests before database analysis.
-
-    run_url_self_tests()
-
-    rows, reference = load_posts(
+    rows, reference = base.load_posts(
         args.db,
         args.days
     )
 
-    result = analyze(
-        rows,
-        window_minutes=args.window_minutes,
-        min_authors=args.min_authors,
-        reference=reference,
-        similarity_threshold=args.similarity_threshold
+    history_rows, _ = base.load_posts(
+        args.db,
+        max(180, args.days),
+        as_of=reference
     )
 
-    save_export(
+    result = analyze_v11(
+        rows,
+        reference,
+        window_minutes=args.window_minutes,
+        min_authors=args.min_authors,
+        similarity_threshold=args.similarity_threshold,
+        history_rows=history_rows
+    )
+
+    base.save_export(
         result,
         args.output
     )
 
-    url_result = result["url_coordination"]
-
-    validation = url_result["url_validation"]
-
-    network = result["priority_network"]
-
     print("=" * 60)
-    print("MIGRATION OSINT - BOT COORDINATION ANALYSIS V7.1")
+    print("BOT AND COORDINATION ANALYSIS V11.0")
     print("=" * 60)
 
     print(
-        f"Collected posts: "
-        f"{result['total_posts']:,}"
+        "Analyzed posts:",
+        result["analyzed_posts"]
     )
 
     print(
-        f"Analyzed posts: "
-        f"{result['analyzed_posts']:,}"
+        "Exact coordination signals:",
+        result["coordination_signal_groups"]
     )
 
     print(
-        f"Distinct authors: "
-        f"{result['distinct_authors']:,}"
+        "Similar text pairs:",
+        result["similar_text_coordination"]
+        ["matching_post_pairs"]
+    )
+
+    network = result["extended_network"]
+
+    print("V8 network edges:", network["edge_count"])
+
+    print("V8 network nodes:", network["node_count"])
+
+    print(
+        "V8 network components:",
+        network["component_count"]
     )
 
     print(
-        f"Signals: "
-        f"{result['coordination_signal_groups']:,}"
-    )
-
-    print(
-        f"Cross-platform: "
-        f"{result['cross_platform_signals']:,}"
-    )
-
-    print(
-        f"Recurring pairs: "
-        f"{result['recurring_coordination']['pair_count']:,}"
-    )
-
-    print(
-        f"Similar text pairs: "
-        f"{result['similar_text_coordination']['matching_post_pairs']:,}"
+        "V8 largest component:",
+        network["largest_component"]
     )
 
     print("-" * 60)
-    print("URL VALIDATION V7.1")
-    print("-" * 60)
+    print("V9 BEHAVIOR ANALYSIS")
 
-    print(
-        f"Raw URL occurrences: "
-        f"{validation['raw_url_occurrences']:,}"
-    )
+    for platform, stats in (
+        result["behavior_analysis"]["platforms"].items()
+    ):
 
-    print(
-        f"Accepted URL occurrences: "
-        f"{validation['accepted_url_occurrences']:,}"
-    )
-
-    print(
-        f"Rejected URL occurrences: "
-        f"{validation['rejected_url_occurrences']:,}"
-    )
-
-    print(
-        f"Rejection rate: "
-        f"{validation['rejection_rate_percent']:.2f}%"
-    )
-
-    print(
-        f"Distinct valid URLs: "
-        f"{url_result['distinct_embedded_urls']:,}"
-    )
-
-    print(
-        f"Shared URL windows: "
-        f"{url_result['shared_url_windows']:,}"
-    )
-
-    print(
-        f"Cross-platform URL windows: "
-        f"{url_result['cross_platform_windows']:,}"
-    )
-
-    print("Top valid domains:")
-
-    for domain, count in list(
-        url_result["top_domains"].items()
-    )[:10]:
-
-        print(f"  {domain}: {count}")
+        print(platform, stats)
 
     print("-" * 60)
-    print("NETWORK ANALYSIS")
+    print("V10 MIGRATION TOPICS")
+
+    for topic, count in (
+        result["narrative_analysis"]["topic_counts"].items()
+    ):
+
+        print(topic, count)
+
     print("-" * 60)
+    print("V11 HISTORICAL ANALYSIS")
 
-    print(
-        f"Edges: {network['edge_count']:,}"
-    )
+    for days, stats in (
+        result["historical_analysis"]["periods_days"].items()
+    ):
 
-    print(
-        f"Nodes: {network['node_count']:,}"
-    )
-
-    print(
-        f"Components: {network['component_count']:,}"
-    )
-
-    print(
-        f"Largest component: "
-        f"{max(network['component_sizes'], default=0)}"
-    )
+        print(
+            f"{days} days:",
+            stats["current_signals"],
+            "signals"
+        )
 
     print("=" * 60)
 
-    print(f"Output: {args.output}")
+    print("Output:", args.output)
 
     return result
 
 
 if __name__ == "__main__":
     main()
-
