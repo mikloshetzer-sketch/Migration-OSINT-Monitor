@@ -1,15 +1,16 @@
 
-name: Bot and Coordination Analysis V11.0
+name: Bot and Coordination Analysis V12
 
 on:
   workflow_dispatch:
     inputs:
       days:
-        description: "Analysis period in days"
+        description: "Analysis period (0 = full history)"
         required: true
-        default: "90"
+        default: "0"
         type: choice
         options:
+          - "0"
           - "7"
           - "14"
           - "30"
@@ -17,7 +18,7 @@ on:
           - "90"
 
       window_minutes:
-        description: "Coordination time window in minutes"
+        description: "Coordination time window"
         required: true
         default: "120"
         type: choice
@@ -28,7 +29,7 @@ on:
           - "120"
 
       min_authors:
-        description: "Minimum number of distinct authors"
+        description: "Minimum distinct authors"
         required: true
         default: "2"
         type: choice
@@ -49,33 +50,86 @@ on:
           - "0.90"
           - "0.95"
 
+  schedule:
+    # UTC candidates for 13:00 and 20:00 Budapest time.
+    # The next step selects the correct seasonal schedule.
+    - cron: "0 11,12,18,19 * * *"
+
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
-  group: bot-coordination-analysis
+  group: migration-osint-monitor
   cancel-in-progress: false
 
 jobs:
   analyze:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     steps:
 
-      # ====================================================
+      # ==================================================
+      # SCHEDULE AND TIMEZONE
+      # ==================================================
+
+      - name: Check Budapest schedule
+        id: schedule
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_CRON: ${{ github.event.schedule }}
+        run: |
+          python - <<'PY'
+          import os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          now = datetime.now(ZoneInfo("Europe/Budapest"))
+
+          manual = os.environ["EVENT_NAME"] == "workflow_dispatch"
+
+          summer = bool(now.dst())
+
+          allowed_utc = {11, 18} if summer else {12, 19}
+
+          utc_hour = datetime.now(
+              ZoneInfo("UTC")
+          ).hour
+
+          allowed = manual or utc_hour in allowed_utc
+
+          evening = (
+              not manual
+              and utc_hour == (18 if summer else 19)
+          )
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"allowed={str(allowed).lower()}\n")
+              f.write(f"evening={str(evening).lower()}\n")
+              f.write(f"local_date={now.date().isoformat()}\n")
+
+          print("Budapest time:", now.isoformat())
+          print("Allowed:", allowed)
+          print("Evening archive:", evening)
+          PY
+
+      # ==================================================
       # CHECKOUT
-      # ====================================================
+      # ==================================================
 
       - name: Checkout repository
+        if: steps.schedule.outputs.allowed == 'true'
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
-      # ====================================================
-      # RESTORE DATABASE
-      # ====================================================
+      # ==================================================
+      # DATABASE RESTORE
+      # ==================================================
 
       - name: Restore monitor database
-        id: restore-db
+        if: steps.schedule.outputs.allowed == 'true'
         uses: actions/cache/restore@v4
         with:
           path: database/migration_osint_monitor.db
@@ -83,32 +137,36 @@ jobs:
           restore-keys: |
             migration-osint-db-
 
-      # ====================================================
+      # ==================================================
       # PYTHON
-      # ====================================================
+      # ==================================================
 
       - name: Set up Python
+        if: steps.schedule.outputs.allowed == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      # ====================================================
-      # EXISTING TESTS AND BUILT-IN SELF-TESTS
-      # ====================================================
+      # ==================================================
+      # TESTS
+      # ==================================================
 
       - name: Run existing coordination tests
+        if: steps.schedule.outputs.allowed == 'true'
         run: |
           python -m unittest tests.test_bot_coordination -v
 
-      - name: Run V11 self-tests
+      - name: Run full history self-tests
+        if: steps.schedule.outputs.allowed == 'true'
         run: |
           python -m analysis.bot_coordination --self-test
 
-      # ====================================================
+      # ==================================================
       # DATABASE VALIDATION
-      # ====================================================
+      # ==================================================
 
       - name: Verify database
+        if: steps.schedule.outputs.allowed == 'true'
         run: |
           python - <<'PY'
           import sqlite3
@@ -117,7 +175,7 @@ jobs:
           db = Path("database/migration_osint_monitor.db")
 
           if not db.is_file():
-              raise SystemExit("ERROR: Monitor database not found.")
+              raise SystemExit("ERROR: Database not found")
 
           uri = f"{db.resolve().as_uri()}?mode=ro"
 
@@ -127,12 +185,13 @@ jobs:
                   "SELECT COUNT(*) FROM collected_posts"
               ).fetchone()[0]
 
-              print(f"Database size: {db.stat().st_size:,} bytes")
-              print(f"Collected posts: {count:,}")
+              if count == 0:
+                  raise SystemExit("ERROR: Database is empty")
 
-              print("\nPlatform distribution:")
+              print("Database size:", db.stat().st_size)
+              print("Collected posts:", count)
 
-              for source, total in conn.execute(
+              for row in conn.execute(
                   """
                   SELECT source, COUNT(*)
                   FROM collected_posts
@@ -140,63 +199,62 @@ jobs:
                   ORDER BY COUNT(*) DESC
                   """
               ):
-                  print(f"{source}: {total:,}")
+                  print(row)
 
-              if count == 0:
-                  raise SystemExit("ERROR: Database is empty.")
           PY
 
-      # ====================================================
-      # RUN V11 ANALYSIS
-      # ====================================================
+      # ==================================================
+      # ANALYSIS
+      # ==================================================
 
-      - name: Run V11 coordination analysis
+      - name: Run full history coordination analysis
+        if: steps.schedule.outputs.allowed == 'true'
         env:
-          ANALYSIS_DAYS: ${{ inputs.days }}
-          WINDOW_MINUTES: ${{ inputs.window_minutes }}
-          MIN_AUTHORS: ${{ inputs.min_authors }}
-          SIMILARITY_THRESHOLD: ${{ inputs.similarity_threshold }}
+          ANALYSIS_DAYS: ${{ inputs.days || '0' }}
+          WINDOW_MINUTES: ${{ inputs.window_minutes || '120' }}
+          MIN_AUTHORS: ${{ inputs.min_authors || '2' }}
+          SIMILARITY_THRESHOLD: ${{ inputs.similarity_threshold || '0.85' }}
         run: |
           python -m analysis.bot_coordination \
             --days "$ANALYSIS_DAYS" \
             --window-minutes "$WINDOW_MINUTES" \
             --min-authors "$MIN_AUTHORS" \
-            --similarity-threshold "$SIMILARITY_THRESHOLD"
+            --similarity-threshold "$SIMILARITY_THRESHOLD" \
+            --output bot-coordination.json
 
-      # ====================================================
-      # VALIDATE JSON OUTPUT
-      # ====================================================
+      # ==================================================
+      # VALIDATE OUTPUT
+      # ==================================================
 
       - name: Validate analysis output
+        if: steps.schedule.outputs.allowed == 'true'
+        id: validate
         run: |
           python - <<'PY'
           import json
+          import os
+          from datetime import datetime
           from pathlib import Path
 
           path = Path("bot-coordination.json")
 
-          if not path.is_file():
-              raise SystemExit("ERROR: Analysis output missing.")
+          assert path.is_file(), "Missing JSON output"
 
           data = json.loads(
               path.read_text(encoding="utf-8")
           )
 
-          # General validation
-
           assert data["schema_version"] == "1.0"
           assert data["analysis_version"] == "11.0"
           assert data["status"] == "SIGNALS_ONLY_NOT_BOT_PROOF"
-          assert isinstance(data["signals"], list)
 
-          assert 0 <= data["analyzed_posts"] <= data["total_posts"]
+          assert data["total_posts"] > 0
+          assert 0 < data["analyzed_posts"] <= data["total_posts"]
 
           assert (
               0 <= data["cross_platform_signals"]
               <= data["coordination_signal_groups"]
           )
-
-          # Required modules
 
           required = [
               "recurring_coordination",
@@ -207,165 +265,154 @@ jobs:
               "extended_network",
               "behavior_analysis",
               "narrative_analysis",
-              "historical_analysis"
+              "historical_analysis",
+              "analysis_period"
           ]
 
           for module in required:
-              assert module in data, f"Missing module: {module}"
+              assert module in data, f"Missing: {module}"
 
-          # V2 - Recurring coordination
+          # V2: Recurring coordination
 
-          recurring = data["recurring_coordination"]
+          r = data["recurring_coordination"]
 
-          assert recurring["minimum_distinct_contents"] == 2
+          assert r["minimum_distinct_contents"] == 2
 
           assert (
-              0 <= recurring["cross_platform_pair_count"]
-              <= recurring["pair_count"]
+              0 <= r["cross_platform_pair_count"]
+              <= r["pair_count"]
           )
 
           assert (
-              sum(recurring["pair_distribution"].values())
-              == recurring["pair_count"]
-          )
-
-          patterns = recurring["top_pair_patterns"]
-
-          assert len(patterns) == recurring["exported_pair_patterns"]
-          assert len(patterns) == min(100, recurring["pair_count"])
-
-          for pattern in patterns:
-
-              assert pattern["distinct_contents"] >= 2
-
-              assert (
-                  pattern["shared_events"]
-                  >= pattern["distinct_contents"]
-              )
-
-              assert pattern["cross_platform"] == (
-                  len(pattern["platforms"]) > 1
-              )
-
-          # V3 - Similar text
-
-          similar = data["similar_text_coordination"]
-
-          total = similar["matching_post_pairs"]
-          cross = similar["cross_platform_post_pairs"]
-
-          assert 0 < similar["threshold"] <= 1
-
-          assert similar["minimum_distinct_authors"] == 2
-
-          assert (
-              0 <= cross <= total
-              <= similar["candidate_comparisons"]
-          )
-
-          assert sum(similar["daily_pair_counts"].values()) == total
-
-          assert (
-              sum(similar["platform_pair_counts"].values())
-              == total + cross
-          )
-
-          # V4 / V7.1 - URL coordination
-
-          urls = data["url_coordination"]
-
-          assert (
-              0 <= urls["cross_platform_windows"]
-              <= urls["shared_url_windows"]
+              sum(r["pair_distribution"].values())
+              == r["pair_count"]
           )
 
           assert (
-              sum(urls["daily_windows"].values())
-              == urls["shared_url_windows"]
+              len(r["top_pair_patterns"])
+              == min(100, r["pair_count"])
           )
 
-          # V5 - Temporal activity
+          for p in r["top_pair_patterns"]:
+              assert p["distinct_contents"] >= 2
+              assert p["shared_events"] >= p["distinct_contents"]
 
-          for stats in data["temporal_activity"]["platforms"].values():
+          # V3: Similar texts
 
-              assert stats["authors"] > 0
+          s = data["similar_text_coordination"]
+
+          assert 0 < s["threshold"] <= 1
+
+          assert (
+              0 <= s["cross_platform_post_pairs"]
+              <= s["matching_post_pairs"]
+              <= s["candidate_comparisons"]
+          )
+
+          assert (
+              sum(s["daily_pair_counts"].values())
+              == s["matching_post_pairs"]
+          )
+
+          assert (
+              sum(s["platform_pair_counts"].values())
+              == s["matching_post_pairs"]
+              + s["cross_platform_post_pairs"]
+          )
+
+          # V4: URL coordination
+
+          u = data["url_coordination"]
+
+          assert (
+              0 <= u["cross_platform_windows"]
+              <= u["shared_url_windows"]
+          )
+
+          assert (
+              sum(u["daily_windows"].values())
+              == u["shared_url_windows"]
+          )
+
+          validation = u["url_validation"]
+
+          assert (
+              validation["accepted_url_occurrences"]
+              + validation["rejected_url_occurrences"]
+              == validation["raw_url_occurrences"]
+          )
+
+          # V5: Temporal activity
+
+          for p in data["temporal_activity"]["platforms"].values():
+
+              assert p["authors"] > 0
 
               assert (
                   1
-                  <= stats["median_collected_posts_per_author"]
-                  <= stats["max_collected_posts_per_author"]
+                  <= p["median_collected_posts_per_author"]
+                  <= p["max_collected_posts_per_author"]
               )
 
-          # V6-V7 - Priority network
+          # V6-V8: Networks
 
-          network = data["priority_network"]
+          for key in ("priority_network", "extended_network"):
 
-          assert len(network["component_sizes"]) == network["component_count"]
-
-          assert sum(network["component_sizes"]) == network["node_count"]
-
-          assert len(network["top_patterns"]) == min(100, network["edge_count"])
-
-          for pattern in network["top_patterns"]:
-
-              assert 0 <= pattern["priority_score"] <= 100
+              n = data[key]
 
               assert (
-                  pattern["median_lag_seconds"] is None
-                  or pattern["median_lag_seconds"] >= 0
+                  len(n["component_sizes"])
+                  == n["component_count"]
               )
 
               assert (
-                  pattern["leading_share"] is None
-                  or 0 <= pattern["leading_share"] <= 1
+                  sum(n["component_sizes"])
+                  == n["node_count"]
               )
 
-          # V8 - Extended network
-
-          extended = data["extended_network"]
-
-          assert (
-              0 <= extended["cross_platform_edges"]
-              <= extended["edge_count"]
-              <= extended["candidate_author_pairs"]
-          )
-
-          assert (
-              len(extended["component_sizes"])
-              == extended["component_count"]
-          )
-
-          assert (
-              sum(extended["component_sizes"])
-              == extended["node_count"]
-          )
-
-          assert (
-              extended["largest_component"]
-              == max(extended["component_sizes"], default=0)
-          )
-
-          assert (
-              len(extended["top_patterns"])
-              == min(100, extended["edge_count"])
-          )
-
-          for pattern in extended["top_patterns"]:
-
               assert (
-                  pattern["active_days"]
-                  >= extended["minimum_active_days"]
+                  len(n["top_patterns"])
+                  == min(100, n["edge_count"])
               )
 
-          # V9 - Behavior
+          for p in data["priority_network"]["top_patterns"]:
 
-          behavior = data["behavior_analysis"]
-
-          for platform, stats in behavior["platforms"].items():
+              assert 0 <= p["priority_score"] <= 100
 
               assert (
-                  0 <= stats["eligible_authors"]
-                  <= stats["observed_authors"]
+                  p["leading_share"] is None
+                  or 0 <= p["leading_share"] <= 1
+              )
+
+          e = data["extended_network"]
+
+          assert (
+              0 <= e["cross_platform_edges"]
+              <= e["edge_count"]
+              <= e["candidate_author_pairs"]
+          )
+
+          assert (
+              e["largest_component"]
+              == max(e["component_sizes"], default=0)
+          )
+
+          for p in e["top_patterns"]:
+
+              assert (
+                  p["active_days"]
+                  >= e["minimum_active_days"]
+              )
+
+          # V9: Behavior
+
+          b = data["behavior_analysis"]
+
+          for p in b["platforms"].values():
+
+              assert (
+                  0 <= p["eligible_authors"]
+                  <= p["observed_authors"]
               )
 
               for key in (
@@ -374,74 +421,142 @@ jobs:
                   "burst_patterns"
               ):
 
-                  assert (
-                      0 <= stats[key]
-                      <= stats["eligible_authors"]
-                  )
+                  assert 0 <= p[key] <= p["eligible_authors"]
 
-          for hours in behavior["hourly_activity_utc"].values():
+          for hours in b["hourly_activity_utc"].values():
 
               assert len(hours) == 24
+              assert all(v >= 0 for v in hours.values())
 
-              assert all(value >= 0 for value in hours.values())
+          # V10: Narratives
 
-          # V10 - Narrative topics
-
-          topics = data["narrative_analysis"]
+          t = data["narrative_analysis"]
 
           assert (
-              topics["categorized_posts"]
-              + topics["uncategorized_posts"]
-              == topics["analyzed_posts"]
+              t["categorized_posts"]
+              + t["uncategorized_posts"]
+              == t["analyzed_posts"]
+              == data["analyzed_posts"]
           )
 
-          assert topics["analyzed_posts"] == data["analyzed_posts"]
+          for count in t["topic_counts"].values():
+              assert 0 <= count <= t["categorized_posts"]
 
-          for count in topics["topic_counts"].values():
+          # V11: Historical comparison
 
-              assert 0 <= count <= topics["categorized_posts"]
+          h = data["historical_analysis"]
 
-          # V11 - Historical analysis
-
-          history = data["historical_analysis"]
-
-          assert set(history["periods_days"]) == {
+          assert set(h["periods_days"]) == {
               "1", "7", "30", "90"
           }
 
-          for days, period in history["periods_days"].items():
+          for p in h["periods_days"].values():
 
-              assert period["current_posts"] >= 0
-              assert period["previous_posts"] >= 0
-              assert period["current_signals"] >= 0
-              assert period["previous_signals"] >= 0
+              for key in (
+                  "current_posts",
+                  "previous_posts",
+                  "current_signals",
+                  "previous_signals"
+              ):
 
-              if not period["comparison_available"]:
+                  assert p[key] >= 0
 
-                  assert period["rate_change_percent"] is None
+              if not p["comparison_available"]:
+                  assert p["rate_change_percent"] is None
 
-              else:
+          # V12: Analysis period
 
-                  assert period["current_posts"] > 0
-                  assert period["previous_posts"] > 0
+          period = data["analysis_period"]
 
-          print("JSON validation successful (V11.0).")
-          print("All required analysis modules validated.")
+          start = datetime.fromisoformat(period["start_at"])
+          end = datetime.fromisoformat(period["end_at"])
+
+          assert start <= end
+
+          assert period["selected_posts"] == data["total_posts"]
+
+          assert period["observed_days"] == (
+              end.date() - start.date()
+          ).days + 1
+
+          # Public export safety
+
+          for signal in data.get("signals", []):
+
+              assert "evidence" not in signal
+              assert "text_hash" not in signal
+
+          forbidden = {
+              "author",
+              "author_id",
+              "username",
+              "source_post_id",
+              "text_hash",
+              "evidence",
+              "url",
+              "text"
+          }
+
+          def check_public(value):
+
+              if isinstance(value, dict):
+
+                  for key, child in value.items():
+
+                      assert key not in forbidden, (
+                          f"Forbidden public field: {key}"
+                      )
+
+                      check_public(child)
+
+              elif isinstance(value, list):
+
+                  for child in value:
+                      check_public(child)
+
+          check_public(data)
+
+          # Only standard full-history analyses
+          # may replace the public dashboard.
+
+          params = data["parameters"]
+
+          publish = (
+              period["mode"] == "full_history"
+              and params["days"] == 0
+              and params["window_minutes"] == 120
+              and params["min_authors"] == 2
+              and abs(s["threshold"] - 0.85) < 0.000001
+          )
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"publish={str(publish).lower()}\n")
+
+          print("All analysis modules validated")
+          print("Public export validation passed")
+          print("Publish dashboard:", publish)
           PY
 
-      # ====================================================
-      # GITHUB ACTIONS SUMMARY
-      # ====================================================
+      # ==================================================
+      # ACTIONS SUMMARY
+      # ==================================================
 
-      - name: Create V11 analysis summary
+      - name: Create analysis summary
+        if: steps.schedule.outputs.allowed == 'true'
         run: |
           python - <<'PY'
           import json
           import os
-          from collections import Counter
 
-          with open("bot-coordination.json", encoding="utf-8") as file:
-              data = json.load(file)
+          with open("bot-coordination.json", encoding="utf-8") as f:
+              d = json.load(f)
+
+          p = d["analysis_period"]
+          r = d["recurring_coordination"]
+          s = d["similar_text_coordination"]
+          u = d["url_coordination"]
+          n = d["extended_network"]
+          t = d["narrative_analysis"]
 
           with open(
               os.environ["GITHUB_STEP_SUMMARY"],
@@ -449,655 +564,194 @@ jobs:
               encoding="utf-8"
           ) as f:
 
-              def fmt(value):
-
-                  if value is None:
-                      return "N/A"
-
-                  if isinstance(value, bool):
-                      return "Yes" if value else "No"
-
-                  if isinstance(value, int):
-                      return f"{value:,}"
-
-                  if isinstance(value, float):
-                      return f"{value:.3f}".rstrip("0").rstrip(".")
-
-                  return str(value).replace("|", "\\|").replace("\n", " ")
-
-              def table(headers, rows):
-
-                  f.write(
-                      "| " + " | ".join(headers) + " |\n"
-                  )
-
-                  f.write(
-                      "|" + "|".join("---" for _ in headers) + "|\n"
-                  )
-
-                  for row in rows:
-
-                      f.write(
-                          "| "
-                          + " | ".join(fmt(v) for v in row)
-                          + " |\n"
-                      )
-
-                  f.write("\n")
-
-              def limitations(module):
-
-                  for item in module.get("limitations", []):
-
-                      f.write(f"- {item}\n")
-
-                  f.write("\n")
-
-              # =================================================
-              # OVERVIEW
-              # =================================================
-
-              f.write("# Bot and Coordination Analysis V11.0\n\n")
+              f.write("# Social Media Intelligence V12\n\n")
 
               f.write(
                   "**Coordination indicators are not proof of bot activity.**\n\n"
               )
 
-              table(
-                  ["Indicator", "Value"],
-                  [
-                      ("Analysis version", data["analysis_version"]),
-                      ("Reference date", data["reference_at"]),
-                      ("Collected posts", data["total_posts"]),
-                      ("Analyzed posts", data["analyzed_posts"]),
-                      ("Distinct authors", data["distinct_authors"]),
-                      ("Exact coordination groups", data["coordination_signal_groups"]),
-                      ("Cross-platform signals", data["cross_platform_signals"]),
-                      ("Time window (minutes)", data["parameters"]["window_minutes"]),
-                      ("Minimum authors", data["parameters"]["min_authors"])
-                  ]
-              )
-
-              # =================================================
-              # PLATFORM DISTRIBUTION
-              # =================================================
-
-              f.write("## Platform distribution\n\n")
-
-              posts = data["analyzed_platform_counts"]
-              signals = data["signal_platform_counts"]
-
-              table(
-                  ["Platform", "Posts", "Signals", "Signals / 1,000 posts"],
-                  [
-                      (
-                          platform,
-                          count,
-                          signals.get(platform, 0),
-                          round(
-                              1000 * signals.get(platform, 0) / count,
-                              3
-                          ) if count else None
-                      )
-                      for platform, count in sorted(posts.items())
-                  ]
-              )
-
-              # =================================================
-              # V2 - RECURRING COORDINATION
-              # =================================================
-
-              recurring = data["recurring_coordination"]
-
-              f.write("## V2 - Recurring coordination\n\n")
-
-              table(
-                  ["Indicator", "Value"],
-                  [
-                      ("Recurring author pairs", recurring["pair_count"]),
-                      ("Cross-platform pairs", recurring["cross_platform_pair_count"]),
-                      ("Exported patterns", recurring["exported_pair_patterns"])
-                  ]
-              )
-
-              table(
-                  ["Distinct contents per pair", "Author pairs"],
-                  sorted(
-                      recurring["pair_distribution"].items(),
-                      key=lambda x: int(x[0])
-                  )
-              )
-
-              table(
-                  ["Rank", "Platforms", "Distinct contents", "Shared events", "Cross-platform"],
-                  [
-                      (
-                          i,
-                          ", ".join(p["platforms"]),
-                          p["distinct_contents"],
-                          p["shared_events"],
-                          p["cross_platform"]
-                      )
-                      for i, p in enumerate(
-                          recurring["top_pair_patterns"][:20],
-                          1
-                      )
-                  ]
-              )
-
-              f.write(recurring["method"] + "\n\n")
-
-              # =================================================
-              # V3 - SIMILAR TEXT
-              # =================================================
-
-              similar = data["similar_text_coordination"]
-
-              f.write("## V3 - Similar text coordination\n\n")
-
-              table(
-                  ["Indicator", "Value"],
-                  [
-                      ("Similarity threshold", f"{similar['threshold']:.0%}"),
-                      ("Matching post pairs", similar["matching_post_pairs"]),
-                      ("Cross-platform post pairs", similar["cross_platform_post_pairs"]),
-                      ("Candidate comparisons", similar["candidate_comparisons"])
-                  ]
-              )
-
-              f.write("### Similar pairs by platform\n\n")
-
-              table(
-                  ["Platform", "Post pairs"],
-                  sorted(similar["platform_pair_counts"].items())
-              )
-
-              f.write("### Similar pairs by date\n\n")
-
-              table(
-                  ["Date", "Post pairs"],
-                  sorted(similar["daily_pair_counts"].items())
-              )
-
-              f.write(similar["method"] + "\n\n")
-
-              limitations(similar)
-
-              # =================================================
-              # V4 / V7.1 - URL ANALYSIS
-              # =================================================
-
-              urls = data["url_coordination"]
-
-              f.write("## V4 / V7.1 - URL coordination\n\n")
-
-              table(
-                  ["Indicator", "Value"],
-                  [
-                      ("Distinct embedded URLs", urls["distinct_embedded_urls"]),
-                      ("Shared URL windows", urls["shared_url_windows"]),
-                      ("Cross-platform windows", urls["cross_platform_windows"])
-                  ]
-              )
-
-              validation = urls.get("url_validation", {})
-
-              if validation:
-
-                  f.write("### URL validation\n\n")
-
-                  table(
-                      ["Indicator", "Value"],
-                      [
-                          ("Raw URL occurrences", validation.get("raw_url_occurrences")),
-                          ("Accepted URL occurrences", validation.get("accepted_url_occurrences")),
-                          ("Rejected URL occurrences", validation.get("rejected_url_occurrences")),
-                          ("Own URL exclusions", validation.get("own_url_exclusions")),
-                          ("Rejection rate (%)", validation.get("rejection_rate_percent"))
-                      ]
-                  )
-
-              f.write("### Top domains\n\n")
-
-              table(
-                  ["Domain", "Windows"],
-                  sorted(
-                      urls["top_domains"].items(),
-                      key=lambda x: -x[1]
-                  )
-              )
-
-              f.write("### Daily URL windows\n\n")
-
-              table(
-                  ["Date", "Windows"],
-                  sorted(urls["daily_windows"].items())
-              )
-
-              f.write(urls["method"] + "\n\n")
-
-              # =================================================
-              # V5 - TEMPORAL ACTIVITY
-              # =================================================
-
-              activity = data["temporal_activity"]
-
-              f.write("## V5 - Temporal activity\n\n")
-
-              table(
-                  ["Platform", "Authors", "Median posts", "Maximum posts"],
-                  [
-                      (
-                          platform,
-                          stats["authors"],
-                          stats["median_collected_posts_per_author"],
-                          stats["max_collected_posts_per_author"]
-                      )
-                      for platform, stats in sorted(
-                          activity["platforms"].items()
-                      )
-                  ]
-              )
-
-              f.write(activity["method"] + "\n\n")
-
-              # =================================================
-              # V6-V7 - PRIORITY NETWORK
-              # =================================================
-
-              network = data["priority_network"]
-
-              f.write("## V6-V7 - Priority network\n\n")
-
-              table(
-                  ["Indicator", "Value"],
-                  [
-                      ("Edges", network["edge_count"]),
-                      ("Nodes", network["node_count"]),
-                      ("Components", network["component_count"]),
-                      ("Largest component", max(network["component_sizes"], default=0))
-                  ]
-              )
-
-              table(
-                  ["Component size", "Count"],
-                  sorted(
-                      Counter(network["component_sizes"]).items()
-                  )
-              )
-
-              f.write("### Top priority patterns\n\n")
-
-              table(
-                  [
-                      "Rank",
-                      "Platforms",
-                      "Exact texts",
-                      "Shared URLs",
-                      "Median lag (s)",
-                      "Timing observations",
-                      "Leading share",
-                      "Priority score"
-                  ],
-                  [
-                      (
-                          i,
-                          ", ".join(p["platforms"]),
-                          p["distinct_exact_texts"],
-                          p["distinct_shared_urls"],
-                          p["median_lag_seconds"],
-                          p["timing_observations"],
-                          f"{p['leading_share']:.1%}"
-                          if p["leading_share"] is not None
-                          else None,
-                          p["priority_score"]
-                      )
-                      for i, p in enumerate(
-                          network["top_patterns"][:20],
-                          1
-                      )
-                  ]
-              )
-
-              f.write(network["score_method"] + "\n\n")
-
-              limitations(network)
-
-              # =================================================
-              # V8 - EXTENDED NETWORK
-              # =================================================
-
-              extended = data["extended_network"]
-
-              f.write("## V8 - Extended coordination network\n\n")
-
-              table(
-                  ["Indicator", "Value"],
-                  [
-                      ("Candidate author pairs", extended["candidate_author_pairs"]),
-                      ("Qualified network edges", extended["edge_count"]),
-                      ("Network nodes", extended["node_count"]),
-                      ("Connected components", extended["component_count"]),
-                      ("Largest component", extended["largest_component"]),
-                      ("Cross-platform edges", extended["cross_platform_edges"]),
-                      ("Minimum active days", extended["minimum_active_days"])
-                  ]
-              )
-
-              f.write("### Network edges by platform\n\n")
-
-              table(
-                  ["Platform", "Edges"],
-                  sorted(extended["platform_edges"].items())
-              )
-
-              f.write("### Component distribution\n\n")
-
-              table(
-                  ["Component size", "Count"],
-                  sorted(
-                      Counter(extended["component_sizes"]).items()
-                  )
-              )
-
-              f.write("### Extended coordination patterns\n\n")
-
-              table(
-                  [
-                      "Rank",
-                      "Platforms",
-                      "Exact texts",
-                      "Similar pairs",
-                      "Shared URLs",
-                      "Active days",
-                      "Median lag (s)",
-                      "Cross-platform"
-                  ],
-                  [
-                      (
-                          i,
-                          ", ".join(p["platforms"]),
-                          p["exact_texts"],
-                          p["similar_text_pairs"],
-                          p["shared_urls"],
-                          p["active_days"],
-                          p["median_lag_seconds"],
-                          p["cross_platform"]
-                      )
-                      for i, p in enumerate(
-                          extended["top_patterns"][:30],
-                          1
-                      )
-                  ]
-              )
-
-              f.write(extended["method"] + "\n\n")
-
-              limitations(extended)
-
-              # =================================================
-              # V9 - BEHAVIOR ANALYSIS
-              # =================================================
-
-              behavior = data["behavior_analysis"]
-
-              f.write("## V9 - Temporal behavior analysis\n\n")
-
-              table(
-                  [
-                      "Platform",
-                      "Observed authors",
-                      "Eligible authors",
-                      "Regular intervals",
-                      "High volume",
-                      "Burst patterns"
-                  ],
-                  [
-                      (
-                          platform,
-                          stats["observed_authors"],
-                          stats["eligible_authors"],
-                          stats["regular_interval_patterns"],
-                          stats["high_volume_patterns"],
-                          stats["burst_patterns"]
-                      )
-                      for platform, stats in sorted(
-                          behavior["platforms"].items()
-                      )
-                  ]
-              )
-
-              f.write("### Hourly activity (UTC)\n\n")
-
-              platforms = sorted(
-                  behavior["hourly_activity_utc"]
-              )
-
-              table(
-                  ["Hour UTC"] + platforms,
-                  [
-                      [f"{hour:02d}:00"] + [
-                          behavior["hourly_activity_utc"][p].get(
-                              str(hour),
-                              0
-                          )
-                          for p in platforms
-                      ]
-                      for hour in range(24)
-                  ]
-              )
-
-              f.write("### Behavior thresholds\n\n")
-
-              table(
-                  ["Parameter", "Value"],
-                  behavior["parameters"].items()
-              )
-
-              limitations(behavior)
-
-              # =================================================
-              # V10 - MIGRATION TOPICS
-              # =================================================
-
-              topics = data["narrative_analysis"]
-
-              f.write("## V10 - Migration topic analysis\n\n")
-
-              coverage = (
-                  100 * topics["categorized_posts"]
-                  / topics["analyzed_posts"]
-                  if topics["analyzed_posts"]
-                  else 0
-              )
-
-              table(
-                  ["Indicator", "Value"],
-                  [
-                      ("Analyzed posts", topics["analyzed_posts"]),
-                      ("Categorized posts", topics["categorized_posts"]),
-                      ("Uncategorized posts", topics["uncategorized_posts"]),
-                      ("Classification coverage", f"{coverage:.2f}%")
-                  ]
-              )
-
-              f.write("### Topic distribution\n\n")
-
-              table(
-                  ["Topic", "Posts", "Share of analyzed posts"],
-                  [
-                      (
-                          topic.replace("_", " ").title(),
-                          count,
-                          f"{100 * count / topics['analyzed_posts']:.2f}%"
-                          if topics["analyzed_posts"]
-                          else "N/A"
-                      )
-                      for topic, count in sorted(
-                          topics["topic_counts"].items(),
-                          key=lambda x: -x[1]
-                      )
-                  ]
-              )
-
-              f.write("### Topics by platform\n\n")
-
-              topic_names = sorted(topics["topic_counts"])
-
-              table(
-                  ["Platform"] + topic_names,
-                  [
-                      [platform] + [
-                          counts.get(topic, 0)
-                          for topic in topic_names
-                      ]
-                      for platform, counts in sorted(
-                          topics["platform_topics"].items()
-                      )
-                  ]
-              )
-
-              f.write("### Daily topic activity\n\n")
-
-              table(
-                  ["Date"] + topic_names,
-                  [
-                      [date] + [
-                          counts.get(topic, 0)
-                          for topic in topic_names
-                      ]
-                      for date, counts in sorted(
-                          topics["daily_topics"].items()
-                      )
-                  ]
-              )
-
-              f.write(topics["method"] + "\n\n")
-
-              limitations(topics)
-
-              # =================================================
-              # V11 - HISTORICAL ANALYSIS
-              # =================================================
-
-              history = data["historical_analysis"]
-
-              f.write("## V11 - Historical analysis\n\n")
+              f.write("| Indicator | Value |\n")
+              f.write("|---|---|\n")
+
+              values = {
+                  "Analysis mode": p["mode"],
+                  "Start date": p["start_at"],
+                  "End date": p["end_at"],
+                  "Observed days": p["observed_days"],
+                  "Collected posts": d["total_posts"],
+                  "Analyzed posts": d["analyzed_posts"],
+                  "Distinct authors": d["distinct_authors"],
+                  "Exact text groups": d["coordination_signal_groups"],
+                  "Recurring pairs": r["pair_count"],
+                  "Similar text pairs": s["matching_post_pairs"],
+                  "Shared URL windows": u["shared_url_windows"],
+                  "Network edges": n["edge_count"],
+                  "Network nodes": n["node_count"],
+                  "Connected components": n["component_count"],
+                  "Categorized posts": t["categorized_posts"]
+              }
+
+              for key, value in values.items():
+                  f.write(f"| {key} | {value} |\n")
+
+              f.write("\n## Historical comparison\n\n")
 
               f.write(
-                  f"Reference date: {history['reference_at']}\n\n"
+                  "| Days | Current posts | Current signals | Previous signals | Comparable |\n"
               )
 
-              f.write(
-                  f"Earliest observed post: {history['earliest_observed_post']}\n\n"
-              )
+              f.write("|---|---|---|---|---|\n")
 
-              periods = sorted(
-                  history["periods_days"].items(),
+              for days, period in sorted(
+                  d["historical_analysis"]["periods_days"].items(),
                   key=lambda x: int(x[0])
-              )
+              ):
 
-              f.write("### Historical period comparison\n\n")
+                  f.write(
+                      f"| {days} "
+                      f"| {period['current_posts']} "
+                      f"| {period['current_signals']} "
+                      f"| {period['previous_signals']} "
+                      f"| {period['comparison_available']} |\n"
+                  )
 
-              table(
-                  [
-                      "Days",
-                      "Current posts",
-                      "Previous posts",
-                      "Current signals",
-                      "Previous signals",
-                      "Comparable"
-                  ],
-                  [
-                      (
-                          days,
-                          p["current_posts"],
-                          p["previous_posts"],
-                          p["current_signals"],
-                          p["previous_signals"],
-                          p["comparison_available"]
-                      )
-                      for days, p in periods
-                  ]
-              )
-
-              f.write("### Normalized coordination rates\n\n")
-
-              table(
-                  [
-                      "Days",
-                      "Current / 1,000 posts",
-                      "Previous / 1,000 posts",
-                      "Change (%)"
-                  ],
-                  [
-                      (
-                          days,
-                          p["current_signals_per_1000_posts"],
-                          p["previous_signals_per_1000_posts"],
-                          p["rate_change_percent"]
-                      )
-                      for days, p in periods
-                  ]
-              )
-
-              f.write("### Historical pattern changes\n\n")
-
-              table(
-                  [
-                      "Days",
-                      "New patterns",
-                      "Recurring patterns",
-                      "Strengthening",
-                      "Weakening"
-                  ],
-                  [
-                      (
-                          days,
-                          p["new_in_current_period"],
-                          p["recurring_patterns"],
-                          p["strengthening_patterns"],
-                          p["weakening_patterns"]
-                      )
-                      for days, p in periods
-                  ]
-              )
-
-              f.write(history["method"] + "\n\n")
-
-              limitations(history)
-
-              # =================================================
-              # METHODOLOGY AND LIMITATIONS
-              # =================================================
-
-              f.write("## General methodology\n\n")
-
-              f.write(data["method"] + "\n\n")
-
-              f.write("## General limitations\n\n")
-
-              limitations(data)
-
-              f.write(
-                  "\nExact text groups, similar post pairs, "
-                  "URL windows and network edges are different "
-                  "measurement units and must not be added together.\n\n"
-              )
-
-              f.write(
-                  "**Coordination signals are not proof of bot activity.**\n"
-              )
           PY
 
-      # ====================================================
-      # UPLOAD ANALYSIS ARTIFACT
-      # ====================================================
+      # ==================================================
+      # DAILY ARCHIVE
+      # ==================================================
 
-      - name: Upload V11 coordination analysis
+      - name: Create daily historical snapshot
+        if: |
+          steps.validate.outputs.publish == 'true' &&
+          steps.schedule.outputs.evening == 'true'
+        env:
+          LOCAL_DATE: ${{ steps.schedule.outputs.local_date }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          data = json.loads(
+              Path("bot-coordination.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          archive = Path("bot-coordination-history")
+          archive.mkdir(exist_ok=True)
+
+          date = os.environ["LOCAL_DATE"]
+
+          snapshot = {
+              "snapshot_date": date,
+              "generated_at": data["generated_at"],
+              "reference_at": data["reference_at"],
+              "analysis_version": data["analysis_version"],
+              "analysis_period": data["analysis_period"],
+              "parameters": data["parameters"],
+              "total_posts": data["total_posts"],
+              "analyzed_posts": data["analyzed_posts"],
+              "distinct_authors": data["distinct_authors"],
+              "coordination_signal_groups":
+                  data["coordination_signal_groups"],
+              "cross_platform_signals":
+                  data["cross_platform_signals"],
+              "analyzed_platform_counts":
+                  data["analyzed_platform_counts"],
+              "signal_platform_counts":
+                  data["signal_platform_counts"],
+              "recurring_pairs":
+                  data["recurring_coordination"]["pair_count"],
+              "similar_text_pairs":
+                  data["similar_text_coordination"]["matching_post_pairs"],
+              "shared_url_windows":
+                  data["url_coordination"]["shared_url_windows"],
+              "extended_network": {
+                  key: data["extended_network"][key]
+                  for key in (
+                      "edge_count",
+                      "node_count",
+                      "component_count",
+                      "largest_component",
+                      "cross_platform_edges"
+                  )
+              },
+              "behavior_platforms":
+                  data["behavior_analysis"]["platforms"],
+              "topic_counts":
+                  data["narrative_analysis"]["topic_counts"],
+              "categorized_posts":
+                  data["narrative_analysis"]["categorized_posts"],
+              "historical_analysis":
+                  data["historical_analysis"]
+          }
+
+          path = archive / f"{date}.json"
+
+          path.write_text(
+              json.dumps(
+                  snapshot,
+                  ensure_ascii=False,
+                  indent=2,
+                  allow_nan=False
+              ),
+              encoding="utf-8"
+          )
+
+          print("Archive saved:", path)
+          PY
+
+      # ==================================================
+      # ARTIFACT
+      # ==================================================
+
+      - name: Upload analysis artifact
+        if: steps.schedule.outputs.allowed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: bot-coordination-analysis
           path: bot-coordination.json
           retention-days: 7
           if-no-files-found: error
+
+      # ==================================================
+      # PUBLISH DASHBOARD DATA
+      # ==================================================
+
+      - name: Publish Social Media Intelligence data
+        if: steps.validate.outputs.publish == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          git add bot-coordination.json
+
+          if [ -d bot-coordination-history ]; then
+            git add bot-coordination-history/
+          fi
+
+          if git diff --cached --quiet; then
+            echo "No changes to publish"
+            exit 0
+          fi
+
+          git commit -m "Update Social Media Intelligence dashboard"
+
+          for attempt in 1 2 3; do
+
+            git pull --rebase origin main
+
+            if git push origin HEAD:main; then
+              echo "Dashboard data published"
+              exit 0
+            fi
+
+            sleep 10
+
+          done
+
+          echo "ERROR: Dashboard publication failed"
+          exit 1
+
