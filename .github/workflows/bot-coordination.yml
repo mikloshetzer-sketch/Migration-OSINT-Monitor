@@ -1,0 +1,244 @@
+name: Bot and Coordination Analysis
+
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Analysis period in days"
+        required: true
+        default: "30"
+        type: choice
+        options:
+          - "7"
+          - "14"
+          - "30"
+          - "60"
+          - "90"
+
+      window_minutes:
+        description: "Coordination time window in minutes"
+        required: true
+        default: "60"
+        type: choice
+        options:
+          - "15"
+          - "30"
+          - "60"
+          - "120"
+
+      min_authors:
+        description: "Minimum number of distinct authors"
+        required: true
+        default: "3"
+        type: choice
+        options:
+          - "2"
+          - "3"
+          - "4"
+          - "5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bot-coordination-analysis
+  cancel-in-progress: false
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+
+      # ====================================================
+      # CHECKOUT
+      # ====================================================
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ====================================================
+      # RESTORE EXISTING DATABASE
+      # ====================================================
+
+      - name: Restore monitor database
+        id: restore-db
+        uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: bot-coordination-readonly-${{ github.run_id }}
+          restore-keys: |
+            migration-osint-db-
+
+      # ====================================================
+      # PYTHON
+      # ====================================================
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # ====================================================
+      # AUTOMATED TESTS
+      # ====================================================
+
+      - name: Run bot coordination tests
+        run: |
+          python -m unittest tests.test_bot_coordination -v
+
+      # ====================================================
+      # DATABASE VALIDATION
+      # ====================================================
+
+      - name: Verify database
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from pathlib import Path
+
+          db = Path("database/migration_osint_monitor.db")
+
+          if not db.is_file():
+              raise SystemExit("ERROR: Monitor database not found.")
+
+          uri = f"{db.resolve().as_uri()}?mode=ro"
+
+          with sqlite3.connect(uri, uri=True) as conn:
+              count = conn.execute(
+                  "SELECT COUNT(*) FROM collected_posts"
+              ).fetchone()[0]
+
+              print(f"Database size: {db.stat().st_size:,} bytes")
+              print(f"Collected posts: {count:,}")
+
+              print("\nPlatform distribution:")
+
+              for source, total in conn.execute(
+                  """
+                  SELECT source, COUNT(*)
+                  FROM collected_posts
+                  GROUP BY source
+                  ORDER BY COUNT(*) DESC
+                  """
+              ):
+                  print(f"{source}: {total:,}")
+
+              if count == 0:
+                  raise SystemExit("ERROR: Database is empty.")
+          PY
+
+      # ====================================================
+      # BOT AND COORDINATION ANALYSIS
+      # ====================================================
+
+      - name: Run coordination analysis
+        env:
+          ANALYSIS_DAYS: ${{ inputs.days }}
+          WINDOW_MINUTES: ${{ inputs.window_minutes }}
+          MIN_AUTHORS: ${{ inputs.min_authors }}
+        run: |
+          python -m analysis.bot_coordination \
+            --days "$ANALYSIS_DAYS" \
+            --window-minutes "$WINDOW_MINUTES" \
+            --min-authors "$MIN_AUTHORS"
+
+      # ====================================================
+      # VALIDATE OUTPUT
+      # ====================================================
+
+      - name: Validate analysis output
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          path = Path("bot-coordination.json")
+
+          if not path.is_file():
+              raise SystemExit("ERROR: Analysis output missing.")
+
+          data = json.loads(path.read_text(encoding="utf-8"))
+
+          assert data["schema_version"] == "1.0"
+          assert data["status"] == "SIGNALS_ONLY_NOT_BOT_PROOF"
+          assert isinstance(data["signals"], list)
+          assert data["analyzed_posts"] <= data["total_posts"]
+          assert data["cross_platform_signals"] <= data["coordination_signal_groups"]
+
+          print("JSON validation successful.")
+          PY
+
+      # ====================================================
+      # GITHUB ACTIONS SUMMARY
+      # ====================================================
+
+      - name: Create analysis summary
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          with open("bot-coordination.json", encoding="utf-8") as f:
+              data = json.load(f)
+
+          with open(
+              os.environ["GITHUB_STEP_SUMMARY"],
+              "a",
+              encoding="utf-8"
+          ) as f:
+
+              f.write("# Bot and Coordination Analysis\n\n")
+
+              f.write("| Indicator | Value |\n")
+              f.write("|---|---:|\n")
+
+              metrics = {
+                  "Collected posts": "total_posts",
+                  "Analyzed posts": "analyzed_posts",
+                  "Distinct authors": "distinct_authors",
+                  "Coordination signals": "coordination_signal_groups",
+                  "Cross-platform signals": "cross_platform_signals"
+              }
+
+              for label, key in metrics.items():
+                  f.write(f"| {label} | {data[key]:,} |\n")
+
+              f.write("\n## Platform distribution\n\n")
+              f.write("| Platform | Posts | Signals |\n")
+              f.write("|---|---:|---:|\n")
+
+              posts = data["analyzed_platform_counts"]
+              signals = data["signal_platform_counts"]
+
+              for platform, count in sorted(posts.items()):
+                  signal_count = signals.get(platform, 0)
+                  f.write(
+                      f"| {platform} | {count:,} | {signal_count:,} |\n"
+                  )
+
+              f.write("\n## Methodology\n\n")
+              f.write(data["method"] + "\n\n")
+
+              f.write("## Limitations\n\n")
+
+              for limitation in data["limitations"]:
+                  f.write(f"- {limitation}\n")
+
+              f.write(
+                  "\n**Coordination signals are not proof of bot activity.**\n"
+              )
+          PY
+
+      # ====================================================
+      # SAVE ANALYSIS ARTIFACT
+      # ====================================================
+
+      - name: Upload coordination analysis
+        uses: actions/upload-artifact@v4
+        with:
+          name: bot-coordination-analysis
+          path: bot-coordination.json
+          retention-days: 7
+          if-no-files-found: error
