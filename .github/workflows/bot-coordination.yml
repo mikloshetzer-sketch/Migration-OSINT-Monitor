@@ -167,7 +167,20 @@ jobs:
           assert data["analyzed_posts"] <= data["total_posts"]
           assert data["cross_platform_signals"] <= data["coordination_signal_groups"]
 
-          print("JSON validation successful.")
+          assert data["analysis_version"] == "2.0"
+          recurring = data["recurring_coordination"]
+          assert recurring["minimum_distinct_contents"] == 2
+          assert 0 <= recurring["cross_platform_pair_count"] <= recurring["pair_count"]
+          assert sum(recurring["pair_distribution"].values()) == recurring["pair_count"]
+          patterns = recurring["top_pair_patterns"]
+          assert len(patterns) == recurring["exported_pair_patterns"]
+          assert len(patterns) == min(100, recurring["pair_count"])
+          for pattern in patterns:
+              assert pattern["distinct_contents"] >= 2
+              assert pattern["shared_events"] >= pattern["distinct_contents"]
+              assert pattern["cross_platform"] == (len(pattern["platforms"]) > 1)
+
+          print("JSON validation successful (V2).")
           PY
 
       # ====================================================
@@ -189,7 +202,7 @@ jobs:
               encoding="utf-8"
           ) as f:
 
-              f.write("# Bot and Coordination Analysis\n\n")
+              f.write("# Bot and Coordination Analysis V2\n\n")
 
               f.write("| Indicator | Value |\n")
               f.write("|---|---:|\n")
@@ -218,6 +231,38 @@ jobs:
                       f"| {platform} | {count:,} | {signal_count:,} |\n"
                   )
 
+              recurring = data["recurring_coordination"]
+              f.write("\n## Recurring coordination\n\n")
+              f.write("| Indicator | Value |\n|---|---:|\n")
+              f.write(f"| Recurring author pairs | {recurring['pair_count']:,} |\n")
+              f.write(f"| Cross-platform recurring pairs | {recurring['cross_platform_pair_count']:,} |\n")
+              f.write(f"| Minimum distinct contents | {recurring['minimum_distinct_contents']} |\n")
+              f.write(f"| Exported pair patterns | {recurring['exported_pair_patterns']:,} |\n")
+
+              f.write("\n### Distribution by distinct shared contents\n\n")
+              distribution = recurring["pair_distribution"]
+              if distribution:
+                  f.write("| Distinct contents per pair | Author pairs |\n|---:|---:|\n")
+                  for count, pairs in sorted(distribution.items(), key=lambda x: int(x[0])):
+                      f.write(f"| {count} | {pairs:,} |\n")
+              else:
+                  f.write("No recurring pairs detected.\n")
+
+              f.write("\n### Top recurring patterns (maximum 20)\n\n")
+              patterns = recurring["top_pair_patterns"]
+              if patterns:
+                  f.write("| Rank | Platforms | Distinct contents | Shared events | Cross-platform |\n")
+                  f.write("|---:|---|---:|---:|---|\n")
+                  for rank, pattern in enumerate(patterns[:20], 1):
+                      platforms = ", ".join(p.upper() for p in pattern["platforms"])
+                      cross = "Yes" if pattern["cross_platform"] else "No"
+                      f.write(f"| {rank} | {platforms} | {pattern['distinct_contents']} | {pattern['shared_events']} | {cross} |\n")
+              else:
+                  f.write("No patterns to display.\n")
+
+              f.write("\n" + recurring["method"] + "\n\n")
+              f.write("Repeated co-publication may reflect legitimate syndication or cross-posting. Pair counts are not counts of bots or unique people.\n")
+
               f.write("\n## Methodology\n\n")
               f.write(data["method"] + "\n\n")
 
@@ -242,3 +287,4 @@ jobs:
           path: bot-coordination.json
           retention-days: 7
           if-no-files-found: error
+
