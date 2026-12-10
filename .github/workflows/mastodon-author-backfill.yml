@@ -1,0 +1,427 @@
+name: Mastodon Historical Author Backfill
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Backfill execution mode"
+        required: true
+        default: "dry-run"
+        type: choice
+        options:
+          - dry-run
+          - apply
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migration-osint-monitor
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+
+      # ====================================================
+      # CHECKOUT
+      # ====================================================
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify branch
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "ERROR: Run this workflow on main."
+            exit 1
+          fi
+
+      # ====================================================
+      # RESTORE EXISTING DATABASE
+      # ====================================================
+
+      - name: Restore monitor database
+        id: restore-db
+        uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: migration-osint-db-${{ github.run_id }}
+          restore-keys: |
+            migration-osint-db-
+
+      # ====================================================
+      # PYTHON
+      # ====================================================
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # ====================================================
+      # VERIFY DATABASE AND RECORD INITIAL STATE
+      # ====================================================
+
+      - name: Database status before backfill
+        run: |
+          python - <<'PY'
+          import sqlite3
+          import json
+          from pathlib import Path
+
+          db = Path("database/migration_osint_monitor.db")
+
+          if not db.is_file():
+              raise SystemExit("ERROR: Database not found.")
+
+          uri = f"{db.resolve().as_uri()}?mode=ro"
+
+          with sqlite3.connect(uri, uri=True) as conn:
+
+              integrity = conn.execute(
+                  "PRAGMA quick_check"
+              ).fetchone()[0]
+
+              if integrity != "ok":
+                  raise SystemExit(
+                      f"Database integrity error: {integrity}"
+                  )
+
+              total = conn.execute(
+                  "SELECT COUNT(*) FROM collected_posts"
+              ).fetchone()[0]
+
+              mastodon = conn.execute(
+                  """
+                  SELECT COUNT(*)
+                  FROM collected_posts
+                  WHERE UPPER(TRIM(source)) = 'MASTODON'
+                  """
+              ).fetchone()[0]
+
+              missing = conn.execute(
+                  """
+                  SELECT COUNT(*)
+                  FROM collected_posts
+                  WHERE UPPER(TRIM(source)) = 'MASTODON'
+                  AND (author IS NULL OR TRIM(author) = '')
+                  """
+              ).fetchone()[0]
+
+              platforms = dict(conn.execute(
+                  """
+                  SELECT source, COUNT(*)
+                  FROM collected_posts
+                  GROUP BY source
+                  """
+              ).fetchall())
+
+          if total == 0:
+              raise SystemExit("ERROR: Database is empty.")
+
+          if mastodon == 0:
+              raise SystemExit("ERROR: No Mastodon posts found.")
+
+          state = {
+              "total_posts": total,
+              "mastodon_posts": mastodon,
+              "missing_authors": missing,
+              "known_authors": mastodon - missing,
+              "platform_counts": platforms
+          }
+
+          Path("backfill-before.json").write_text(
+              json.dumps(state, indent=2),
+              encoding="utf-8"
+          )
+
+          print(json.dumps(state, indent=2))
+          PY
+
+      # ====================================================
+      # SELF TEST
+      # ====================================================
+
+      - name: Run author extraction tests
+        run: |
+          python -m analysis.backfill_mastodon_authors \
+            --self-test
+
+      # ====================================================
+      # EXECUTE BACKFILL
+      # ====================================================
+
+      - name: Execute Mastodon author backfill
+        env:
+          BACKFILL_MODE: ${{ inputs.mode }}
+        run: |
+          set -o pipefail
+
+          if [ "$BACKFILL_MODE" = "apply" ]; then
+
+            python -m analysis.backfill_mastodon_authors \
+              --apply | tee backfill-result.txt
+
+          else
+
+            python -m analysis.backfill_mastodon_authors \
+              | tee backfill-result.txt
+
+          fi
+
+      # ====================================================
+      # VERIFY RESULTS
+      # ====================================================
+
+      - name: Verify database after backfill
+        id: verify
+        env:
+          BACKFILL_MODE: ${{ inputs.mode }}
+        run: |
+          python - <<'PY'
+          import sqlite3
+          import json
+          import os
+          from pathlib import Path
+
+          before = json.loads(
+              Path("backfill-before.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          db = Path("database/migration_osint_monitor.db")
+          uri = f"{db.resolve().as_uri()}?mode=ro"
+
+          with sqlite3.connect(uri, uri=True) as conn:
+
+              integrity = conn.execute(
+                  "PRAGMA quick_check"
+              ).fetchone()[0]
+
+              assert integrity == "ok", (
+                  "Database integrity check failed"
+              )
+
+              total = conn.execute(
+                  "SELECT COUNT(*) FROM collected_posts"
+              ).fetchone()[0]
+
+              mastodon = conn.execute(
+                  """
+                  SELECT COUNT(*)
+                  FROM collected_posts
+                  WHERE UPPER(TRIM(source)) = 'MASTODON'
+                  """
+              ).fetchone()[0]
+
+              missing = conn.execute(
+                  """
+                  SELECT COUNT(*)
+                  FROM collected_posts
+                  WHERE UPPER(TRIM(source)) = 'MASTODON'
+                  AND (author IS NULL OR TRIM(author) = '')
+                  """
+              ).fetchone()[0]
+
+              platforms = dict(conn.execute(
+                  """
+                  SELECT source, COUNT(*)
+                  FROM collected_posts
+                  GROUP BY source
+                  """
+              ).fetchall())
+
+          assert total == before["total_posts"], (
+              "Total post count changed unexpectedly"
+          )
+
+          assert mastodon == before["mastodon_posts"], (
+              "Mastodon post count changed unexpectedly"
+          )
+
+          assert platforms == before["platform_counts"], (
+              "Platform distribution changed unexpectedly"
+          )
+
+          recovered = before["missing_authors"] - missing
+
+          assert recovered >= 0
+
+          mode = os.environ["BACKFILL_MODE"]
+
+          if mode == "dry-run":
+              assert recovered == 0, (
+                  "Dry run modified the database"
+              )
+
+          result = {
+              "mode": mode,
+              "total_posts": total,
+              "mastodon_posts": mastodon,
+              "missing_before": before["missing_authors"],
+              "missing_after": missing,
+              "known_before": before["known_authors"],
+              "known_after": mastodon - missing,
+              "recovered_authors": recovered,
+              "coverage_before": round(
+                  before["known_authors"] / mastodon * 100,
+                  2
+              ),
+              "coverage_after": round(
+                  (mastodon - missing) / mastodon * 100,
+                  2
+              ),
+              "database_integrity": integrity,
+              "post_counts_preserved": True
+          }
+
+          Path("backfill-report.json").write_text(
+              json.dumps(result, indent=2),
+              encoding="utf-8"
+          )
+
+          with open(
+              os.environ["GITHUB_OUTPUT"],
+              "a",
+              encoding="utf-8"
+          ) as f:
+              f.write(f"recovered={recovered}\n")
+
+          print(json.dumps(result, indent=2))
+          PY
+
+      # ====================================================
+      # SAVE UPDATED DATABASE
+      # ====================================================
+
+      - name: Save repaired database
+        id: save-db
+        if: inputs.mode == 'apply' && steps.verify.outputs.recovered != '0'
+        uses: actions/cache/save@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: migration-osint-db-${{ github.run_id }}
+
+      # ====================================================
+      # CREATE GITHUB ACTIONS SUMMARY
+      # ====================================================
+
+      - name: Create backfill summary
+        if: always()
+        env:
+          BACKFILL_MODE: ${{ inputs.mode }}
+          CACHE_RESULT: ${{ steps.save-db.outcome }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          summary = Path(os.environ["GITHUB_STEP_SUMMARY"])
+          report = Path("backfill-report.json")
+          log = Path("backfill-result.txt")
+
+          with summary.open("a", encoding="utf-8") as f:
+
+              f.write("# Mastodon Historical Author Backfill\n\n")
+
+              f.write(
+                  f"Execution mode: **{os.environ['BACKFILL_MODE']}**\n\n"
+              )
+
+              if report.is_file():
+
+                  d = json.loads(
+                      report.read_text(encoding="utf-8")
+                  )
+
+                  f.write("## Database statistics\n\n")
+                  f.write("| Indicator | Value |\n")
+                  f.write("|---|---:|\n")
+
+                  metrics = {
+                      "Total collected posts": "total_posts",
+                      "Mastodon posts": "mastodon_posts",
+                      "Missing authors before": "missing_before",
+                      "Missing authors after": "missing_after",
+                      "Recovered authors": "recovered_authors",
+                      "Known authors before": "known_before",
+                      "Known authors after": "known_after"
+                  }
+
+                  for label, key in metrics.items():
+                      f.write(f"| {label} | {d[key]:,} |\n")
+
+                  f.write("\n## Author coverage\n\n")
+                  f.write("| State | Coverage |\n")
+                  f.write("|---|---:|\n")
+                  f.write(
+                      f"| Before | {d['coverage_before']}% |\n"
+                  )
+                  f.write(
+                      f"| After | {d['coverage_after']}% |\n"
+                  )
+
+                  f.write("\n## Database verification\n\n")
+                  f.write("- Database integrity: OK\n")
+                  f.write("- Total post count preserved\n")
+                  f.write("- Platform counts preserved\n")
+
+                  f.write("\n## Persistence\n\n")
+
+                  if d["mode"] == "dry-run":
+                      f.write(
+                          "Dry run completed. "
+                          "No database changes were made.\n"
+                      )
+
+                  elif d["recovered_authors"] == 0:
+                      f.write(
+                          "No recoverable authors. "
+                          "Database cache was not replaced.\n"
+                      )
+
+                  elif os.environ["CACHE_RESULT"] == "success":
+                      f.write(
+                          "Repaired database saved to Actions cache.\n"
+                      )
+
+                  else:
+                      f.write(
+                          "WARNING: Repaired database was not "
+                          "successfully saved to cache.\n"
+                      )
+
+              else:
+                  f.write(
+                      "**Verification incomplete. "
+                      "Check the workflow logs.**\n"
+                  )
+
+              if log.is_file():
+                  f.write("\n## Backfill execution log\n\n")
+                  f.write("```text\n")
+                  f.write(log.read_text(encoding="utf-8"))
+                  f.write("\n```\n")
+          PY
+
+      # ====================================================
+      # SAVE REPORTS ONLY
+      # ====================================================
+
+      - name: Upload backfill reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mastodon-author-backfill-report
+          path: |
+            backfill-before.json
+            backfill-report.json
+            backfill-result.txt
+          retention-days: 7
+          if-no-files-found: warn
