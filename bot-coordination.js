@@ -1,0 +1,2373 @@
+
+"use strict";
+
+/* =====================================================
+   SOCIAL MEDIA INTELLIGENCE
+   Dashboard V12.0
+   Analysis engine V11.0
+   ===================================================== */
+
+const CONFIG = {
+  dataUrl: "./bot-coordination.json",
+  refreshInterval: 300000,
+  storageKey: "migration-coordination-language"
+};
+
+const COLORS = {
+  navy: "#073a58",
+  blue: "#1199d3",
+  lightBlue: "#75c7e9",
+  purple: "#7957d5",
+  orange: "#e78a00",
+  green: "#21a96b",
+  red: "#d94a45",
+  gray: "#a9bac5",
+  line: "#d9e5eb"
+};
+
+const PLATFORM_COLORS = {
+  x: "#263746",
+  reddit: "#f26b38",
+  telegram: "#1199d3",
+  mastodon: "#7957d5"
+};
+
+const PALETTE = [
+  "#1199d3",
+  "#7957d5",
+  "#e78a00",
+  "#21a96b",
+  "#d94a45",
+  "#0b4e6d",
+  "#75c7e9",
+  "#c89500",
+  "#91a5b0"
+];
+
+const TOPICS = {
+  migration_routes: [
+    "Migrációs útvonalak",
+    "Migration routes"
+  ],
+  border_security: [
+    "Határbiztonság",
+    "Border security"
+  ],
+  human_smuggling: [
+    "Embercsempészet",
+    "Human smuggling"
+  ],
+  migration_policy: [
+    "Migrációs politika",
+    "Migration policy"
+  ],
+  humanitarian_situation: [
+    "Humanitárius helyzet",
+    "Humanitarian situation"
+  ],
+  security_related: [
+    "Biztonsági kérdések",
+    "Security-related topics"
+  ],
+  pro_migration_messaging: [
+    "Migrációt támogató üzenetek",
+    "Pro-migration messaging"
+  ],
+  anti_migration_messaging: [
+    "Migrációellenes üzenetek",
+    "Anti-migration messaging"
+  ],
+  verification_related: [
+    "Információellenőrzés",
+    "Verification-related topics"
+  ]
+};
+
+let language = "hu";
+let DATA = null;
+let loading = false;
+let lastError = null;
+
+const charts = {};
+
+/* =====================================================
+   BASIC HELPERS
+   ===================================================== */
+
+const $ = id => document.getElementById(id);
+
+function tr(hu, en) {
+  return language === "hu" ? hu : en;
+}
+
+function locale() {
+  return language === "hu" ? "hu-HU" : "en-GB";
+}
+
+function validNumber(value) {
+  return typeof value === "number" &&
+    Number.isFinite(value);
+}
+
+function num(value, decimals = 0) {
+
+  if (!validNumber(value)) return "—";
+
+  return new Intl.NumberFormat(locale(), {
+    maximumFractionDigits: decimals
+  }).format(value);
+}
+
+function pct(value, decimals = 2) {
+
+  if (!validNumber(value)) return "—";
+
+  return `${num(value, decimals)}%`;
+}
+
+function signedPct(value) {
+
+  if (!validNumber(value)) return "—";
+
+  return `${value > 0 ? "+" : ""}${pct(value)}`;
+}
+
+function ratio(a, b, multiplier = 100) {
+
+  if (!validNumber(a) ||
+      !validNumber(b) ||
+      b <= 0) return null;
+
+  return a / b * multiplier;
+}
+
+function sum(values) {
+
+  return values.reduce(
+    (total, value) =>
+      total + (validNumber(value) ? value : 0),
+    0
+  );
+}
+
+function formatDate(value) {
+
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return new Intl.DateTimeFormat(locale(), {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC"
+  }).format(date) + " UTC";
+}
+
+function platformName(value) {
+
+  const key = String(value || "").toLowerCase();
+
+  const names = {
+    x: "X",
+    reddit: "Reddit",
+    telegram: "Telegram",
+    mastodon: "Mastodon"
+  };
+
+  return names[key] || String(value || "—");
+}
+
+function platformColor(value) {
+
+  return PLATFORM_COLORS[
+    String(value).toLowerCase()
+  ] || COLORS.gray;
+}
+
+function topicName(key) {
+
+  return TOPICS[key]
+    ? TOPICS[key][language === "hu" ? 0 : 1]
+    : String(key).replaceAll("_", " ");
+}
+
+function yesNo(value) {
+
+  if (value === true) return tr("Igen", "Yes");
+  if (value === false) return tr("Nem", "No");
+
+  return "—";
+}
+
+function setText(id, value) {
+
+  const element = $(id);
+
+  if (element) {
+    element.textContent =
+      value === null || value === undefined
+        ? "—"
+        : String(value);
+  }
+}
+
+function setNum(id, value, decimals = 0) {
+
+  setText(id, num(value, decimals));
+}
+
+function lagText(seconds) {
+
+  if (!validNumber(seconds)) return "—";
+
+  if (seconds < 60) {
+    return `${num(seconds, 1)} ${tr("mp", "s")}`;
+  }
+
+  const minutes = Math.floor(seconds / 60);
+  const rest = Math.round(seconds % 60);
+
+  return `${num(minutes)} ${tr("p", "m")} ` +
+    `${rest} ${tr("mp", "s")}`;
+}
+
+function entries(object) {
+
+  return Object.entries(object || {});
+}
+
+function sortedEntries(object) {
+
+  return entries(object).sort(
+    (a, b) => String(a[0]).localeCompare(String(b[0]))
+  );
+}
+
+function rankedEntries(object) {
+
+  return entries(object).sort(
+    (a, b) => b[1] - a[1]
+  );
+}
+
+/* =====================================================
+   LANGUAGE
+   ===================================================== */
+
+function initializeLanguage() {
+
+  try {
+
+    const saved = localStorage.getItem(
+      CONFIG.storageKey
+    );
+
+    if (saved === "hu" || saved === "en") {
+      language = saved;
+    }
+
+  } catch (error) {
+
+    console.warn("Language storage unavailable.");
+
+  }
+
+  applyLanguage();
+}
+
+function applyLanguage() {
+
+  document.documentElement.lang = language;
+
+  document.querySelectorAll("[data-hu][data-en]")
+    .forEach(element => {
+
+      element.textContent =
+        element.dataset[language];
+
+    });
+
+  ["hu", "en"].forEach(code => {
+
+    const button = $(
+      code === "hu" ? "langHu" : "langEn"
+    );
+
+    if (!button) return;
+
+    button.classList.toggle(
+      "active",
+      language === code
+    );
+
+    button.setAttribute(
+      "aria-pressed",
+      String(language === code)
+    );
+
+  });
+
+  if (DATA) renderDashboard();
+
+  if (lastError) showError(lastError);
+
+  updateStatus();
+}
+
+function changeLanguage(value) {
+
+  if (!["hu", "en"].includes(value)) return;
+
+  language = value;
+
+  try {
+
+    localStorage.setItem(
+      CONFIG.storageKey,
+      language
+    );
+
+  } catch (error) {
+
+    console.warn("Language could not be saved.");
+
+  }
+
+  applyLanguage();
+}
+
+/* =====================================================
+   TABLE RENDERING
+   Safe text-only rendering
+   ===================================================== */
+
+function renderTable(id, headers, rows) {
+
+  const container = $(id);
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  if (!rows.length) {
+
+    const empty = document.createElement("div");
+
+    empty.className = "empty-state";
+
+    empty.textContent = tr(
+      "Nincs megjeleníthető adat.",
+      "No data available."
+    );
+
+    container.appendChild(empty);
+
+    return;
+  }
+
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  const tbody = document.createElement("tbody");
+
+  const headerRow = document.createElement("tr");
+
+  headers.forEach(header => {
+
+    const th = document.createElement("th");
+
+    th.textContent = header;
+    th.scope = "col";
+
+    headerRow.appendChild(th);
+
+  });
+
+  thead.appendChild(headerRow);
+
+  rows.forEach(row => {
+
+    const trElement = document.createElement("tr");
+
+    row.forEach(value => {
+
+      const td = document.createElement("td");
+
+      td.textContent =
+        value === null || value === undefined
+          ? "—"
+          : String(value);
+
+      if (typeof value === "number") {
+        td.classList.add("numeric");
+      }
+
+      trElement.appendChild(td);
+
+    });
+
+    tbody.appendChild(trElement);
+
+  });
+
+  table.append(thead, tbody);
+
+  container.appendChild(table);
+}
+
+/* =====================================================
+   DYNAMIC KPI CARDS
+   ===================================================== */
+
+function renderKpis(id, items) {
+
+  const container = $(id);
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  items.forEach(item => {
+
+    const card = document.createElement("article");
+
+    card.className = "kpi-card";
+
+    if (item.accent) {
+
+      card.classList.add(
+        `accent-${item.accent}`
+      );
+
+    }
+
+    const label = document.createElement("span");
+    const value = document.createElement("strong");
+
+    label.textContent = item.label;
+    value.textContent = item.value ?? "—";
+
+    card.append(label, value);
+
+    if (item.detail) {
+
+      const detail = document.createElement("small");
+
+      detail.textContent = item.detail;
+
+      card.appendChild(detail);
+
+    }
+
+    container.appendChild(card);
+
+  });
+}
+
+/* =====================================================
+   CHART HELPERS
+   ===================================================== */
+
+function destroyChart(id) {
+
+  if (charts[id]) {
+
+    charts[id].destroy();
+
+    delete charts[id];
+
+  }
+}
+
+function chartDataset(label, values, color, extra = {}) {
+
+  return {
+    label,
+    data: values,
+    backgroundColor: color,
+    borderColor: color,
+    borderWidth: 1,
+    borderRadius: 5,
+    ...extra
+  };
+}
+
+function createChart(id, type, labels, datasets, extra = {}) {
+
+  const canvas = $(id);
+
+  if (!canvas) return;
+
+  destroyChart(id);
+
+  if (typeof Chart === "undefined") {
+
+    console.warn("Chart.js is unavailable.");
+
+    return;
+  }
+
+  const circular = [
+    "doughnut",
+    "pie"
+  ].includes(type);
+
+  const horizontal = extra.indexAxis === "y";
+
+  const baseOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+
+    interaction: {
+      mode: "nearest",
+      intersect: false
+    },
+
+    plugins: {
+
+      legend: {
+        display: datasets.length > 1 || circular,
+        position: "bottom",
+        labels: {
+          color: COLORS.navy,
+          usePointStyle: true,
+          boxWidth: 9,
+          padding: 14,
+          font: { size: 11 }
+        }
+      },
+
+      tooltip: {
+        backgroundColor: COLORS.navy,
+        padding: 12
+      }
+
+    }
+  };
+
+  if (!circular) {
+
+    baseOptions.scales = {
+
+      x: {
+        beginAtZero: horizontal,
+        grid: {
+          display: horizontal,
+          color: COLORS.line
+        },
+        ticks: {
+          color: COLORS.navy,
+          maxTicksLimit: 12,
+          font: { size: 11 }
+        }
+      },
+
+      y: {
+        beginAtZero: !horizontal,
+        grid: {
+          display: !horizontal,
+          color: COLORS.line
+        },
+        ticks: {
+          color: COLORS.navy,
+          font: { size: 11 }
+        }
+      }
+
+    };
+
+  }
+
+  charts[id] = new Chart(canvas, {
+
+    type,
+
+    data: {
+      labels,
+      datasets
+    },
+
+    options: {
+      ...baseOptions,
+      ...extra
+    }
+
+  });
+}
+
+function barChart(id, labels, values, label, colors, horizontal = false) {
+
+  createChart(
+    id,
+    "bar",
+    labels,
+    [
+      chartDataset(
+        label,
+        values,
+        colors || COLORS.blue
+      )
+    ],
+    {
+      indexAxis: horizontal ? "y" : "x"
+    }
+  );
+}
+
+function lineChart(id, labels, values, label, color = COLORS.blue) {
+
+  createChart(
+    id,
+    "line",
+    labels,
+    [
+      chartDataset(label, values, color, {
+        borderWidth: 2,
+        tension: .2,
+        pointRadius: 2,
+        pointHoverRadius: 5,
+        fill: false,
+        spanGaps: false
+      })
+    ]
+  );
+}
+
+/* =====================================================
+   DATA LOADING
+   ===================================================== */
+
+function updateStatus() {
+
+  const status = $("dataStatus");
+
+  if (!status) return;
+
+  status.classList.remove(
+    "status-ok",
+    "status-warning",
+    "status-error"
+  );
+
+  if (loading) {
+
+    status.textContent = tr(
+      "Adatok betöltése...",
+      "Loading data..."
+    );
+
+  } else if (lastError) {
+
+    status.classList.add("status-error");
+
+    status.textContent = DATA
+      ? tr("Korábbi adatok", "Previous data")
+      : tr("Adatbetöltési hiba", "Data loading error");
+
+  } else if (DATA) {
+
+    status.classList.add("status-ok");
+
+    status.textContent = tr(
+      "Adatok betöltve",
+      "Data loaded"
+    );
+
+  } else {
+
+    status.textContent = tr(
+      "Adatokra vár",
+      "Awaiting data"
+    );
+
+  }
+}
+
+function showError(message) {
+
+  const box = $("errorBox");
+
+  if (!box) return;
+
+  box.hidden = false;
+
+  box.textContent = tr(
+    "Az elemzési adatok nem tölthetők be. " +
+    "Ellenőrizd a bot-coordination.json fájlt. ",
+    "Analysis data could not be loaded. " +
+    "Check the bot-coordination.json file. "
+  ) + message;
+
+  if (DATA) {
+
+    box.textContent += tr(
+      " A korábban betöltött eredmények láthatók.",
+      " Previously loaded results remain visible."
+    );
+
+  }
+}
+
+function validateData(data) {
+
+  if (!data || typeof data !== "object") {
+
+    throw new Error("Invalid JSON object.");
+
+  }
+
+  if (data.schema_version !== "1.0") {
+
+    throw new Error("Unsupported schema version.");
+
+  }
+
+  const required = [
+    "analysis_version",
+    "total_posts",
+    "analyzed_posts",
+    "distinct_authors",
+    "coordination_signal_groups",
+    "recurring_coordination",
+    "similar_text_coordination",
+    "url_coordination",
+    "temporal_activity",
+    "priority_network",
+    "extended_network",
+    "behavior_analysis",
+    "narrative_analysis",
+    "historical_analysis"
+  ];
+
+  required.forEach(key => {
+
+    if (!(key in data)) {
+
+      throw new Error(`Missing field: ${key}`);
+
+    }
+
+  });
+
+  if (data.status !== "SIGNALS_ONLY_NOT_BOT_PROOF") {
+
+    throw new Error("Unexpected analysis status.");
+
+  }
+
+  if (
+    !validNumber(data.analyzed_posts) ||
+    !validNumber(data.total_posts) ||
+    data.analyzed_posts < 0 ||
+    data.analyzed_posts > data.total_posts
+  ) {
+
+    throw new Error("Invalid post counts.");
+
+  }
+
+  return data;
+}
+
+async function loadData() {
+
+  if (loading) return;
+
+  loading = true;
+  lastError = null;
+
+  const refresh = $("refreshButton");
+
+  if (refresh) refresh.disabled = true;
+
+  updateStatus();
+
+  const controller = new AbortController();
+
+  const timeout = setTimeout(
+    () => controller.abort(),
+    30000
+  );
+
+  try {
+
+    const url = new URL(
+      CONFIG.dataUrl,
+      window.location.href
+    );
+
+    url.searchParams.set(
+      "t",
+      String(Date.now())
+    );
+
+    const response = await fetch(url, {
+
+      cache: "no-store",
+      signal: controller.signal
+
+    });
+
+    if (!response.ok) {
+
+      throw new Error(`HTTP ${response.status}`);
+
+    }
+
+    const data = await response.json();
+
+    DATA = validateData(data);
+
+    renderDashboard();
+
+    if ($("errorBox")) {
+
+      $("errorBox").hidden = true;
+
+    }
+
+  } catch (error) {
+
+    console.error(error);
+
+    lastError = error.message;
+
+    showError(lastError);
+
+  } finally {
+
+    clearTimeout(timeout);
+
+    loading = false;
+
+    if (refresh) refresh.disabled = false;
+
+    updateStatus();
+
+  }
+}
+
+/* =====================================================
+   01 - OVERVIEW
+   ===================================================== */
+
+function renderOverview(data) {
+
+  const similar = data.similar_text_coordination;
+  const recurring = data.recurring_coordination;
+  const network = data.extended_network;
+  const urls = data.url_coordination;
+  const topics = data.narrative_analysis;
+
+  setText(
+    "analysisVersion",
+    `V${data.analysis_version}`
+  );
+
+  setText(
+    "referenceDate",
+    formatDate(data.reference_at)
+  );
+
+  const days = data.parameters?.days ??
+    data.analysis_days ??
+    data.parameters?.analysis_days;
+
+  setText(
+    "analysisPeriod",
+    validNumber(days)
+      ? `${num(days)} ${tr("nap", "days")}`
+      : tr("Nincs megadva", "Not specified")
+  );
+
+  setText(
+    "timeWindow",
+    `${num(data.parameters?.window_minutes)} ` +
+    tr("perc", "minutes")
+  );
+
+  setText(
+    "similarityThreshold",
+    validNumber(similar.threshold)
+      ? pct(similar.threshold * 100, 0)
+      : "—"
+  );
+
+  setNum("kpiCollected", data.total_posts);
+  setNum("kpiAnalyzed", data.analyzed_posts);
+  setNum("kpiAuthors", data.distinct_authors);
+  setNum("kpiExact", data.coordination_signal_groups);
+  setNum("kpiSimilar", similar.matching_post_pairs);
+  setNum("kpiCrossPlatform", data.cross_platform_signals);
+  setNum("kpiRecurring", recurring.pair_count);
+  setNum("kpiEdges", network.edge_count);
+  setNum("kpiNodes", network.node_count);
+  setNum("kpiComponents", network.component_count);
+  setNum("kpiUrls", urls.shared_url_windows);
+
+  setText(
+    "kpiCoverage",
+    pct(ratio(
+      topics.categorized_posts,
+      topics.analyzed_posts
+    ))
+  );
+
+  renderAnalyticalSummary(data);
+}
+
+function renderAnalyticalSummary(data) {
+
+  const container = $("analyticalSummary");
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  const posts = data.analyzed_platform_counts || {};
+  const signals = data.signal_platform_counts || {};
+
+  const rates = entries(posts)
+    .filter(([platform, count]) => count > 0)
+    .map(([platform, count]) => ({
+      platform,
+      rate: ratio(signals[platform] || 0, count, 1000)
+    }))
+    .sort((a, b) => b.rate - a.rate);
+
+  const network = data.extended_network;
+  const topics = data.narrative_analysis;
+
+  const coverage = ratio(
+    topics.categorized_posts,
+    topics.analyzed_posts
+  );
+
+  const paragraphs = [
+
+    tr(
+      `A rendszer ${num(data.analyzed_posts)} ` +
+      `bejegyzést elemzett. ` +
+      `${num(data.coordination_signal_groups)} ` +
+      `azonos szövegű koordinációs csoportot és ` +
+      `${num(data.similar_text_coordination.matching_post_pairs)} ` +
+      `hasonló szövegpárt azonosított.`,
+
+      `The system analyzed ${num(data.analyzed_posts)} posts. ` +
+      `It identified ${num(data.coordination_signal_groups)} ` +
+      `exact text coordination groups and ` +
+      `${num(data.similar_text_coordination.matching_post_pairs)} ` +
+      `similar text pairs.`
+    ),
+
+    tr(
+      `A kibővített hálózat ${num(network.edge_count)} ` +
+      `kapcsolatot, ${num(network.node_count)} szereplőt és ` +
+      `${num(network.component_count)} elkülönülő ` +
+      `kapcsolati csoportot tartalmaz.`,
+
+      `The extended network contains ` +
+      `${num(network.edge_count)} edges, ` +
+      `${num(network.node_count)} nodes and ` +
+      `${num(network.component_count)} connected components.`
+    ),
+
+    tr(
+      `A tematikus besorolás lefedettsége ${pct(coverage)}. ` +
+      `A besorolatlan tartalmak nem tekinthetők automatikusan ` +
+      `irreleváns bejegyzéseknek.`,
+
+      `Topic classification coverage is ${pct(coverage)}. ` +
+      `Uncategorized posts should not automatically ` +
+      `be considered irrelevant.`
+    )
+
+  ];
+
+  if (rates.length && rates[0].rate > 0) {
+
+    paragraphs.splice(1, 0, tr(
+
+      `A megfigyelt mintában a legmagasabb relatív ` +
+      `koordinációs intenzitás a(z) ` +
+      `${platformName(rates[0].platform)} platformon látható: ` +
+      `${num(rates[0].rate, 2)} jelzés 1000 bejegyzésre.`,
+
+      `The highest relative coordination intensity ` +
+      `in the observed sample is on ` +
+      `${platformName(rates[0].platform)}: ` +
+      `${num(rates[0].rate, 2)} signals per 1,000 posts.`
+
+    ));
+
+  }
+
+  paragraphs.push(tr(
+
+    "Az eredmények koordinációs jelzések, nem bizonyított " +
+    "bottevékenységek. Az eltérő mérési egységek nem adhatók össze.",
+
+    "These results are coordination indicators, not proven " +
+    "bot activity. Different measurement units must not be added."
+
+  ));
+
+  paragraphs.forEach(text => {
+
+    const p = document.createElement("p");
+
+    p.textContent = text;
+
+    container.appendChild(p);
+
+  });
+}
+
+/* =====================================================
+   02 - PLATFORM COMPARISON
+   ===================================================== */
+
+function renderPlatforms(data) {
+
+  const posts = data.analyzed_platform_counts || {};
+  const signals = data.signal_platform_counts || {};
+
+  const platforms = Object.keys(posts);
+
+  const labels = platforms.map(platformName);
+
+  const colors = platforms.map(platformColor);
+
+  const rates = platforms.map(platform =>
+    ratio(
+      signals[platform] || 0,
+      posts[platform],
+      1000
+    )
+  );
+
+  barChart(
+    "platformPostsChart",
+    labels,
+    platforms.map(p => posts[p]),
+    tr("Bejegyzések", "Posts"),
+    colors
+  );
+
+  barChart(
+    "platformRateChart",
+    labels,
+    rates,
+    tr("Jelzés / 1000 bejegyzés", "Signals / 1,000 posts"),
+    colors,
+    true
+  );
+
+  renderTable(
+    "platformTable",
+    [
+      tr("Platform", "Platform"),
+      tr("Elemzett bejegyzések", "Analyzed posts"),
+      tr("Koordinációs jelzések", "Coordination signals"),
+      tr("Jelzés / 1000 bejegyzés", "Signals / 1,000 posts"),
+      tr("Minta aránya", "Sample share")
+    ],
+    platforms.map((platform, i) => [
+      platformName(platform),
+      num(posts[platform]),
+      num(signals[platform] || 0),
+      num(rates[i], 3),
+      pct(ratio(posts[platform], data.analyzed_posts))
+    ])
+  );
+}
+
+/* =====================================================
+   03 - COORDINATION
+   ===================================================== */
+
+function renderCoordination(data) {
+
+  const recurring = data.recurring_coordination;
+  const similar = data.similar_text_coordination;
+  const urls = data.url_coordination;
+
+  const exactDaily = Array.isArray(data.daily_signals)
+    ? data.daily_signals
+    : [];
+
+  const similarDaily = sortedEntries(
+    similar.daily_pair_counts
+  );
+
+  lineChart(
+    "exactDailyChart",
+    exactDaily.map(row => row.date),
+    exactDaily.map(row => row.count),
+    tr("Azonos szövegcsoportok", "Exact text groups")
+  );
+
+  lineChart(
+    "similarDailyChart",
+    similarDaily.map(row => row[0]),
+    similarDaily.map(row => row[1]),
+    tr("Hasonló szövegpárok", "Similar text pairs"),
+    COLORS.purple
+  );
+
+  const distribution = entries(
+    recurring.pair_distribution
+  ).sort((a, b) => Number(a[0]) - Number(b[0]));
+
+  barChart(
+    "recurringChart",
+    distribution.map(row => row[0]),
+    distribution.map(row => row[1]),
+    tr("Szerzőpárok", "Author pairs"),
+    COLORS.navy
+  );
+
+  renderTable(
+    "urlTable",
+    [
+      tr("Mutató / domain", "Indicator / domain"),
+      tr("Érték", "Value")
+    ],
+    [
+      [
+        tr("Egyedi beágyazott URL-ek", "Distinct embedded URLs"),
+        num(urls.distinct_embedded_urls)
+      ],
+      [
+        tr("Közös URL-időablakok", "Shared URL windows"),
+        num(urls.shared_url_windows)
+      ],
+      [
+        tr("Platformközi időablakok", "Cross-platform windows"),
+        num(urls.cross_platform_windows)
+      ],
+      ...rankedEntries(urls.top_domains)
+        .map(([domain, count]) => [
+          domain,
+          num(count)
+        ])
+    ]
+  );
+
+  renderTable(
+    "recurringTable",
+    [
+      "#",
+      tr("Platformok", "Platforms"),
+      tr("Különböző tartalmak", "Distinct contents"),
+      tr("Közös események", "Shared events"),
+      tr("Platformközi", "Cross-platform")
+    ],
+    (recurring.top_pair_patterns || [])
+      .map((pattern, i) => [
+        i + 1,
+        (pattern.platforms || []).map(platformName).join(", "),
+        num(pattern.distinct_contents),
+        num(pattern.shared_events),
+        yesNo(pattern.cross_platform)
+      ])
+  );
+}
+
+/* =====================================================
+   04 - EXTENDED NETWORK
+   ===================================================== */
+
+function renderNetwork(data) {
+
+  const network = data.extended_network;
+  const priority = data.priority_network;
+
+  renderKpis("networkKpis", [
+
+    {
+      label: tr("Vizsgált szerzőpárok", "Candidate author pairs"),
+      value: num(network.candidate_author_pairs)
+    },
+
+    {
+      label: tr("Hálózati kapcsolatok", "Network edges"),
+      value: num(network.edge_count),
+      accent: "blue"
+    },
+
+    {
+      label: tr("Hálózati szereplők", "Network nodes"),
+      value: num(network.node_count)
+    },
+
+    {
+      label: tr("Kapcsolati csoportok", "Connected components"),
+      value: num(network.component_count)
+    },
+
+    {
+      label: tr("Legnagyobb csoport", "Largest component"),
+      value: num(network.largest_component)
+    },
+
+    {
+      label: tr("Platformközi kapcsolatok", "Cross-platform edges"),
+      value: num(network.cross_platform_edges),
+      accent: "purple"
+    }
+
+  ]);
+
+  const platforms = rankedEntries(
+    network.platform_edges
+  );
+
+  barChart(
+    "networkPlatformChart",
+    platforms.map(row => platformName(row[0])),
+    platforms.map(row => row[1]),
+    tr("Kapcsolatok", "Edges"),
+    platforms.map(row => platformColor(row[0]))
+  );
+
+  const componentDistribution = {};
+
+  (network.component_sizes || [])
+    .forEach(size => {
+
+      componentDistribution[size] =
+        (componentDistribution[size] || 0) + 1;
+
+    });
+
+  const components = entries(componentDistribution)
+    .sort((a, b) => Number(a[0]) - Number(b[0]));
+
+  barChart(
+    "componentChart",
+    components.map(row =>
+      `${row[0]} ${tr("szereplő", "nodes")}`
+    ),
+    components.map(row => row[1]),
+    tr("Kapcsolati csoportok", "Components"),
+    COLORS.purple
+  );
+
+  renderExtendedNetworkTable(data);
+
+  renderTable(
+    "priorityTable",
+    [
+      "#",
+      tr("Platformok", "Platforms"),
+      tr("Azonos szövegek", "Exact texts"),
+      tr("Közös URL-ek", "Shared URLs"),
+      tr("Medián késés", "Median lag"),
+      tr("Időmegfigyelések", "Timing observations"),
+      tr("Vezető szerep aránya", "Leading share"),
+      tr("Prioritási pontszám", "Priority score")
+    ],
+    (priority.top_patterns || [])
+      .map((pattern, i) => [
+        i + 1,
+        (pattern.platforms || []).map(platformName).join(", "),
+        num(pattern.distinct_exact_texts),
+        num(pattern.distinct_shared_urls),
+        lagText(pattern.median_lag_seconds),
+        num(pattern.timing_observations),
+        validNumber(pattern.leading_share)
+          ? pct(pattern.leading_share * 100, 1)
+          : "—",
+        num(pattern.priority_score)
+      ])
+  );
+}
+
+function renderExtendedNetworkTable(data) {
+
+  const selected =
+    $("networkPlatformFilter")?.value || "all";
+
+  const patterns =
+    data.extended_network.top_patterns || [];
+
+  const filtered = patterns
+    .map((pattern, i) => ({
+      pattern,
+      rank: i + 1
+    }))
+    .filter(({ pattern }) =>
+
+      selected === "all" ||
+      (pattern.platforms || []).some(platform =>
+        String(platform).toLowerCase() === selected
+      )
+
+    );
+
+  renderTable(
+    "extendedNetworkTable",
+    [
+      "#",
+      tr("Platformok", "Platforms"),
+      tr("Azonos szövegek", "Exact texts"),
+      tr("Hasonló párok", "Similar pairs"),
+      tr("Közös URL-ek", "Shared URLs"),
+      tr("Aktív napok", "Active days"),
+      tr("Medián késés", "Median lag"),
+      tr("Platformközi", "Cross-platform")
+    ],
+    filtered.map(({ pattern, rank }) => [
+      rank,
+      (pattern.platforms || []).map(platformName).join(", "),
+      num(pattern.exact_texts),
+      num(pattern.similar_text_pairs),
+      num(pattern.shared_urls),
+      num(pattern.active_days),
+      lagText(pattern.median_lag_seconds),
+      yesNo(pattern.cross_platform)
+    ])
+  );
+}
+
+/* =====================================================
+   05 - BEHAVIOR ANALYSIS
+   ===================================================== */
+
+function renderBehavior(data) {
+
+  const behavior = data.behavior_analysis;
+
+  const platforms = sortedEntries(
+    behavior.platforms
+  );
+
+  const observed = sum(
+    platforms.map(row => row[1].observed_authors)
+  );
+
+  const eligible = sum(
+    platforms.map(row => row[1].eligible_authors)
+  );
+
+  const regular = sum(
+    platforms.map(row => row[1].regular_interval_patterns)
+  );
+
+  const volume = sum(
+    platforms.map(row => row[1].high_volume_patterns)
+  );
+
+  const bursts = sum(
+    platforms.map(row => row[1].burst_patterns)
+  );
+
+  renderKpis("behaviorKpis", [
+
+    {
+      label: tr("Megfigyelt szerzők", "Observed authors"),
+      value: num(observed)
+    },
+
+    {
+      label: tr("Vizsgálható szerzők", "Eligible authors"),
+      value: num(eligible)
+    },
+
+    {
+      label: tr("Vizsgálati lefedettség", "Analysis coverage"),
+      value: pct(ratio(eligible, observed)),
+      accent: "blue"
+    },
+
+    {
+      label: tr("Szabályos időközök", "Regular intervals"),
+      value: num(regular),
+      accent: "purple"
+    },
+
+    {
+      label: tr("Magas aktivitás", "High volume"),
+      value: num(volume),
+      accent: "orange"
+    },
+
+    {
+      label: tr("Aktivitási kiugrások", "Burst patterns"),
+      value: num(bursts),
+      accent: "orange"
+    }
+
+  ]);
+
+  createChart(
+    "behaviorChart",
+    "bar",
+    platforms.map(row => platformName(row[0])),
+    [
+      chartDataset(
+        tr("Szabályos időközök", "Regular intervals"),
+        platforms.map(row => row[1].regular_interval_patterns),
+        COLORS.purple
+      ),
+
+      chartDataset(
+        tr("Magas aktivitás", "High volume"),
+        platforms.map(row => row[1].high_volume_patterns),
+        COLORS.orange
+      ),
+
+      chartDataset(
+        tr("Aktivitási kiugrások", "Burst patterns"),
+        platforms.map(row => row[1].burst_patterns),
+        COLORS.blue
+      )
+    ]
+  );
+
+  const hours = Array.from(
+    { length: 24 },
+    (_, i) => i
+  );
+
+  const hourly = behavior.hourly_activity_utc || {};
+
+  createChart(
+    "hourlyChart",
+    "line",
+    hours.map(hour =>
+      String(hour).padStart(2, "0") + ":00"
+    ),
+    entries(hourly).map(([platform, values]) =>
+
+      chartDataset(
+        platformName(platform),
+        hours.map(hour => values[String(hour)] ?? 0),
+        platformColor(platform),
+        {
+          borderWidth: 2,
+          tension: .2,
+          pointRadius: 2,
+          fill: false
+        }
+      )
+
+    )
+  );
+
+  renderTable(
+    "behaviorTable",
+    [
+      tr("Platform", "Platform"),
+      tr("Megfigyelt szerzők", "Observed authors"),
+      tr("Vizsgálható szerzők", "Eligible authors"),
+      tr("Szabályos időközök", "Regular intervals"),
+      tr("Magas aktivitás", "High volume"),
+      tr("Aktivitási kiugrások", "Burst patterns")
+    ],
+    platforms.map(([platform, stats]) => [
+      platformName(platform),
+      num(stats.observed_authors),
+      num(stats.eligible_authors),
+      num(stats.regular_interval_patterns),
+      num(stats.high_volume_patterns),
+      num(stats.burst_patterns)
+    ])
+  );
+
+  const parameterNames = {
+
+    minimum_observed_posts: tr(
+      "Minimum megfigyelt bejegyzés",
+      "Minimum observed posts"
+    ),
+
+    regularity_cv_threshold: tr(
+      "Időközök relatív szórásának küszöbe (CV)",
+      "Interval coefficient of variation threshold"
+    ),
+
+    high_volume_daily_threshold: tr(
+      "Magas napi aktivitás küszöbe",
+      "High daily volume threshold"
+    ),
+
+    burst_minutes: tr(
+      "Aktivitási időablak (perc)",
+      "Burst window (minutes)"
+    ),
+
+    burst_post_threshold: tr(
+      "Aktivitási kiugrás minimuma",
+      "Burst post threshold"
+    )
+
+  };
+
+  renderTable(
+    "behaviorThresholdTable",
+    [
+      tr("Paraméter", "Parameter"),
+      tr("Érték", "Value")
+    ],
+    entries(behavior.parameters).map(([key, value]) => [
+      parameterNames[key] || key,
+      num(value, 3)
+    ])
+  );
+}
+
+/* =====================================================
+   06 - MIGRATION TOPICS
+   ===================================================== */
+
+function renderTopics(data) {
+
+  const topics = data.narrative_analysis;
+
+  const ranked = rankedEntries(
+    topics.topic_counts
+  );
+
+  const coverage = ratio(
+    topics.categorized_posts,
+    topics.analyzed_posts
+  );
+
+  renderKpis("topicKpis", [
+
+    {
+      label: tr("Elemzett bejegyzések", "Analyzed posts"),
+      value: num(topics.analyzed_posts)
+    },
+
+    {
+      label: tr("Besorolt bejegyzések", "Categorized posts"),
+      value: num(topics.categorized_posts),
+      accent: "blue"
+    },
+
+    {
+      label: tr("Besorolatlan bejegyzések", "Uncategorized posts"),
+      value: num(topics.uncategorized_posts)
+    },
+
+    {
+      label: tr("Tematikus lefedettség", "Classification coverage"),
+      value: pct(coverage),
+      accent: "purple"
+    }
+
+  ]);
+
+  barChart(
+    "topicChart",
+    ranked.map(row => topicName(row[0])),
+    ranked.map(row => row[1]),
+    tr("Bejegyzések", "Posts"),
+    ranked.map((row, i) =>
+      PALETTE[i % PALETTE.length]
+    ),
+    true
+  );
+
+  createChart(
+    "coverageChart",
+    "doughnut",
+    [
+      tr("Besorolt", "Categorized"),
+      tr("Besorolatlan", "Uncategorized")
+    ],
+    [
+      chartDataset(
+        tr("Bejegyzések", "Posts"),
+        [
+          topics.categorized_posts,
+          topics.uncategorized_posts
+        ],
+        [
+          COLORS.blue,
+          COLORS.gray
+        ],
+        {
+          borderColor: "#ffffff",
+          borderWidth: 2
+        }
+      )
+    ],
+    {
+      cutout: "68%"
+    }
+  );
+
+  const filter = $("topicFilter");
+
+  if (filter) {
+
+    const selected = filter.value;
+
+    filter.replaceChildren();
+
+    const all = document.createElement("option");
+
+    all.value = "all";
+
+    all.textContent = tr(
+      "Összes téma",
+      "All topics"
+    );
+
+    filter.appendChild(all);
+
+    ranked.forEach(([key]) => {
+
+      const option = document.createElement("option");
+
+      option.value = key;
+      option.textContent = topicName(key);
+
+      filter.appendChild(option);
+
+    });
+
+    if (Array.from(filter.options)
+      .some(option => option.value === selected)) {
+
+      filter.value = selected;
+
+    }
+
+  }
+
+  renderTopicTrend(data);
+
+  const topicKeys = ranked.map(row => row[0]);
+
+  renderTable(
+    "topicPlatformTable",
+    [
+      tr("Platform", "Platform"),
+      ...topicKeys.map(topicName)
+    ],
+    sortedEntries(topics.platform_topics)
+      .map(([platform, counts]) => [
+        platformName(platform),
+        ...topicKeys.map(key => num(counts[key] || 0))
+      ])
+  );
+
+  renderTable(
+    "topicTable",
+    [
+      tr("Témakör", "Topic"),
+      tr("Bejegyzések", "Posts"),
+      tr("Elemzett bejegyzések aránya", "Share of analyzed posts")
+    ],
+    ranked.map(([key, count]) => [
+      topicName(key),
+      num(count),
+      pct(ratio(count, topics.analyzed_posts))
+    ])
+  );
+}
+
+function renderTopicTrend(data) {
+
+  const topics = data.narrative_analysis;
+
+  const daily = sortedEntries(topics.daily_topics);
+
+  const selected = $("topicFilter")?.value || "all";
+
+  const keys = selected === "all"
+    ? rankedEntries(topics.topic_counts).map(row => row[0])
+    : [selected];
+
+  createChart(
+    "topicTrendChart",
+    "line",
+    daily.map(row => row[0]),
+    keys.map((key, i) =>
+
+      chartDataset(
+        topicName(key),
+        daily.map(row => row[1][key] || 0),
+        PALETTE[i % PALETTE.length],
+        {
+          borderWidth: 2,
+          tension: .15,
+          pointRadius: 1,
+          pointHoverRadius: 5,
+          fill: false
+        }
+      )
+
+    )
+  );
+}
+
+/* =====================================================
+   07 - HISTORICAL ANALYSIS
+   ===================================================== */
+
+function renderHistorical(data) {
+
+  const history = data.historical_analysis;
+
+  const periods = history.periods_days || {};
+
+  const keys = ["1", "7", "30", "90"];
+
+  const labels = keys.map(key =>
+    key === "1"
+      ? tr("24 óra", "24 hours")
+      : `${key} ${tr("nap", "days")}`
+  );
+
+  keys.forEach(key => {
+
+    const period = periods[key] || {};
+
+    const element = $(`change${key}d`);
+
+    if (!element) return;
+
+    element.classList.remove(
+      "trend-up",
+      "trend-down",
+      "trend-flat",
+      "trend-na"
+    );
+
+    const available =
+      period.comparison_available === true;
+
+    const change = available
+      ? period.rate_change_percent
+      : null;
+
+    element.textContent = signedPct(change);
+
+    element.classList.add(
+
+      !validNumber(change)
+        ? "trend-na"
+        : change > 0
+          ? "trend-up"
+          : change < 0
+            ? "trend-down"
+            : "trend-flat"
+
+    );
+
+    const detail = available
+
+      ? tr(
+        `${num(period.current_signals)} jelzés, ` +
+        `korábban ${num(period.previous_signals)}`,
+
+        `${num(period.current_signals)} signals, ` +
+        `previously ${num(period.previous_signals)}`
+      )
+
+      : tr(
+        `${num(period.current_signals)} jelzés. ` +
+        "Nincs teljes összehasonlítási időszak.",
+
+        `${num(period.current_signals)} signals. ` +
+        "Incomplete comparison period."
+      );
+
+    setText(`detail${key}d`, detail);
+
+  });
+
+  createChart(
+    "historicalRateChart",
+    "bar",
+    labels,
+    [
+
+      chartDataset(
+        tr("Aktuális időszak", "Current period"),
+        keys.map(key =>
+          periods[key]?.current_signals_per_1000_posts ?? null
+        ),
+        COLORS.blue
+      ),
+
+      chartDataset(
+        tr("Előző időszak", "Previous period"),
+        keys.map(key =>
+          periods[key]?.comparison_available
+            ? periods[key].previous_signals_per_1000_posts
+            : null
+        ),
+        COLORS.gray
+      )
+
+    ]
+  );
+
+  createChart(
+    "historicalPatternChart",
+    "bar",
+    labels,
+    [
+
+      chartDataset(
+        tr("Új minták", "New patterns"),
+        keys.map(key =>
+          periods[key]?.comparison_available
+            ? periods[key].new_in_current_period
+            : null
+        ),
+        COLORS.blue
+      ),
+
+      chartDataset(
+        tr("Visszatérő minták", "Recurring patterns"),
+        keys.map(key =>
+          periods[key]?.comparison_available
+            ? periods[key].recurring_patterns
+            : null
+        ),
+        COLORS.purple
+      )
+
+    ]
+  );
+
+  renderTable(
+    "historicalTable",
+    [
+      tr("Időszak", "Period"),
+      tr("Aktuális bejegyzések", "Current posts"),
+      tr("Előző bejegyzések", "Previous posts"),
+      tr("Aktuális jelzések", "Current signals"),
+      tr("Előző jelzések", "Previous signals"),
+      tr("Aktuális / 1000", "Current / 1,000"),
+      tr("Előző / 1000", "Previous / 1,000"),
+      tr("Változás", "Change"),
+      tr("Összehasonlítható", "Comparable")
+    ],
+    keys.map((key, i) => {
+
+      const p = periods[key] || {};
+
+      return [
+        labels[i],
+        num(p.current_posts),
+        num(p.previous_posts),
+        num(p.current_signals),
+        num(p.previous_signals),
+        num(p.current_signals_per_1000_posts, 3),
+        p.comparison_available
+          ? num(p.previous_signals_per_1000_posts, 3)
+          : "—",
+        p.comparison_available
+          ? signedPct(p.rate_change_percent)
+          : "—",
+        yesNo(p.comparison_available)
+      ];
+
+    })
+  );
+
+  renderTable(
+    "historicalPatternTable",
+    [
+      tr("Időszak", "Period"),
+      tr("Új minták", "New patterns"),
+      tr("Visszatérő minták", "Recurring patterns"),
+      tr("Erősödő minták", "Strengthening patterns"),
+      tr("Gyengülő minták", "Weakening patterns")
+    ],
+    keys.map((key, i) => {
+
+      const p = periods[key] || {};
+
+      const fields = [
+        "new_in_current_period",
+        "recurring_patterns",
+        "strengthening_patterns",
+        "weakening_patterns"
+      ];
+
+      return [
+        labels[i],
+        ...fields.map(field =>
+          p.comparison_available
+            ? num(p[field])
+            : "—"
+        )
+      ];
+
+    })
+  );
+}
+
+/* =====================================================
+   08 - DATA QUALITY
+   ===================================================== */
+
+function renderQuality(data) {
+
+  const urls = data.url_coordination;
+
+  const validation = urls.url_validation || {};
+
+  const history = data.historical_analysis;
+
+  const coverage = ratio(
+    data.analyzed_posts,
+    data.total_posts
+  );
+
+  renderKpis("qualityKpis", [
+
+    {
+      label: tr("Feldolgozási arány", "Processing coverage"),
+      value: pct(coverage),
+      accent: "blue"
+    },
+
+    {
+      label: tr("Kizárt bejegyzések", "Excluded posts"),
+      value: num(data.total_posts - data.analyzed_posts)
+    },
+
+    {
+      label: tr("Elfogadott URL-előfordulások", "Accepted URL occurrences"),
+      value: num(validation.accepted_url_occurrences)
+    },
+
+    {
+      label: tr("Elutasított URL-előfordulások", "Rejected URL occurrences"),
+      value: num(validation.rejected_url_occurrences),
+      accent: "orange"
+    }
+
+  ]);
+
+  createChart(
+    "urlValidationChart",
+    "doughnut",
+    [
+      tr("Elfogadott", "Accepted"),
+      tr("Elutasított", "Rejected")
+    ],
+    [
+      chartDataset(
+        tr("URL-előfordulások", "URL occurrences"),
+        [
+          validation.accepted_url_occurrences ?? null,
+          validation.rejected_url_occurrences ?? null
+        ],
+        [
+          COLORS.blue,
+          COLORS.orange
+        ],
+        {
+          borderColor: "#ffffff",
+          borderWidth: 2
+        }
+      )
+    ],
+    {
+      cutout: "68%"
+    }
+  );
+
+  renderTable(
+    "qualityTable",
+    [
+      tr("Mutató", "Indicator"),
+      tr("Érték", "Value")
+    ],
+    [
+
+      [
+        tr("Elemzőmotor verziója", "Analysis engine version"),
+        data.analysis_version
+      ],
+
+      [
+        tr("JSON-séma verziója", "JSON schema version"),
+        data.schema_version
+      ],
+
+      [
+        tr("Elemzés elkészítése", "Analysis generated at"),
+        formatDate(data.generated_at)
+      ],
+
+      [
+        tr("Adatok referenciaideje", "Data reference time"),
+        formatDate(data.reference_at)
+      ],
+
+      [
+        tr("Legrégebbi megfigyelt bejegyzés", "Earliest observed post"),
+        formatDate(history.earliest_observed_post)
+      ],
+
+      [
+        tr("Feldolgozási arány", "Processing coverage"),
+        pct(coverage)
+      ],
+
+      [
+        tr("Nyers URL-előfordulások", "Raw URL occurrences"),
+        num(validation.raw_url_occurrences)
+      ],
+
+      [
+        tr("URL-elutasítási arány", "URL rejection rate"),
+        pct(validation.rejection_rate_percent)
+      ],
+
+      [
+        tr("Saját URL-ek kizárása", "Own URL exclusions"),
+        num(validation.own_url_exclusions)
+      ],
+
+      ...entries(data.excluded_posts).map(([key, value]) => [
+        `${tr("Kizárás", "Exclusion")}: ${key}`,
+        num(value)
+      ])
+
+    ]
+  );
+
+  renderMethodology(data);
+}
+
+/* =====================================================
+   METHODOLOGY AND LIMITATIONS
+   ===================================================== */
+
+function renderTextList(id, items) {
+
+  const container = $(id);
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  const list = document.createElement("ul");
+
+  items.filter(Boolean).forEach(item => {
+
+    const li = document.createElement("li");
+
+    li.textContent = String(item);
+
+    list.appendChild(li);
+
+  });
+
+  container.appendChild(list);
+}
+
+function renderMethodology(data) {
+
+  const modules = [
+
+    data,
+    data.recurring_coordination,
+    data.similar_text_coordination,
+    data.url_coordination,
+    data.temporal_activity,
+    data.priority_network,
+    data.extended_network,
+    data.behavior_analysis,
+    data.narrative_analysis,
+    data.historical_analysis
+
+  ].filter(Boolean);
+
+  const methods = [];
+
+  const limitations = [];
+
+  modules.forEach(module => {
+
+    if (module.method) {
+      methods.push(module.method);
+    }
+
+    if (module.score_method) {
+      methods.push(module.score_method);
+    }
+
+    if (Array.isArray(module.limitations)) {
+
+      limitations.push(...module.limitations);
+
+    }
+
+  });
+
+  if (language === "hu") {
+
+    renderTextList("methodologyContent", [
+
+      "Azonos szövegek felismerése különböző szerzők " +
+      "normalizált bejegyzései alapján.",
+
+      "A hasonló szövegek felismerése karakteralapú " +
+      "trigramok Jaccard-hasonlóságával.",
+
+      "Közös beágyazott URL-ek és ismétlődő " +
+      "szerzőpárok vizsgálata.",
+
+      "Kibővített hálózatelemzés több különböző " +
+      "napon megfigyelt ismétlődő tartalmak alapján.",
+
+      "Publikálási időközök, magas napi aktivitás " +
+      "és rövid időablakban jelentkező kiugrások vizsgálata.",
+
+      "Többnyelvű, kulcsszóalapú, többcímkés " +
+      "tematikus besorolás.",
+
+      "Azonos hosszúságú történeti időszakok " +
+      "összehasonlítása, bejegyzésszámra normalizálva.",
+
+      "Az elemzőmotor eredeti angol módszertani leírásai:",
+
+      ...new Set(methods)
+
+    ]);
+
+    renderTextList("limitationsContent", [
+
+      "A koordináció nem bizonyít bottevékenységet " +
+      "vagy közös irányítást.",
+
+      "A megfigyelt adatok nem reprezentálják " +
+      "szükségszerűen a teljes platformot.",
+
+      "A közös hírforrások és a legitim időzített " +
+      "publikálás hasonló mintákat eredményezhetnek.",
+
+      "A hálózat nem azonosítja ugyanazt a személyt " +
+      "különböző platformokon.",
+
+      "A tematikus besorolás nem teljes körű, " +
+      "és nem alkalmas önmagában szándék megállapítására.",
+
+      "A megfigyelt dátumtartomány nem bizonyítja " +
+      "az adatgyűjtés folyamatosságát.",
+
+      "A napi diagramok az exportált dátumokat mutatják. " +
+      "A hiányzó napok nem feltétlenül jelentenek nulla aktivitást.",
+
+      "Az elemzőmotor eredeti angol korlátozásai:",
+
+      ...new Set(limitations)
+
+    ]);
+
+  } else {
+
+    renderTextList(
+      "methodologyContent",
+      [...new Set(methods)]
+    );
+
+    renderTextList(
+      "limitationsContent",
+      [
+        ...new Set(limitations),
+
+        "Missing dates in daily charts do not " +
+        "necessarily indicate zero activity."
+      ]
+    );
+
+  }
+}
+
+/* =====================================================
+   MAIN DASHBOARD RENDERING
+   ===================================================== */
+
+function renderDashboard() {
+
+  if (!DATA) return;
+
+  renderOverview(DATA);
+  renderPlatforms(DATA);
+  renderCoordination(DATA);
+  renderNetwork(DATA);
+  renderBehavior(DATA);
+  renderTopics(DATA);
+  renderHistorical(DATA);
+  renderQuality(DATA);
+
+  setText(
+    "footerVersion",
+    `Dashboard V12.0 | Analysis V${DATA.analysis_version}`
+  );
+
+  if (typeof Chart === "undefined") {
+
+    const box = $("errorBox");
+
+    if (box) {
+
+      box.hidden = false;
+
+      box.textContent = tr(
+        "A diagramkönyvtár nem érhető el. " +
+        "A táblázatok és a mutatók továbbra is használhatók.",
+
+        "The chart library is unavailable. " +
+        "Tables and indicators remain available."
+      );
+
+    }
+
+  }
+}
+
+/* =====================================================
+   INTERNAL NAVIGATION
+   ===================================================== */
+
+function initializeNavigation() {
+
+  const links = Array.from(
+    document.querySelectorAll(".section-nav a")
+  );
+
+  links.forEach(link => {
+
+    link.addEventListener("click", () => {
+
+      links.forEach(item =>
+        item.classList.remove("active")
+      );
+
+      link.classList.add("active");
+
+    });
+
+  });
+
+  if (!("IntersectionObserver" in window)) return;
+
+  const observer = new IntersectionObserver(
+
+    records => {
+
+      records.forEach(record => {
+
+        if (!record.isIntersecting) return;
+
+        links.forEach(link => {
+
+          link.classList.toggle(
+            "active",
+            link.getAttribute("href") ===
+              `#${record.target.id}`
+          );
+
+        });
+
+      });
+
+    },
+
+    {
+      rootMargin: "-15% 0px -65% 0px",
+      threshold: 0
+    }
+
+  );
+
+  document.querySelectorAll(".dashboard-section")
+    .forEach(section => observer.observe(section));
+}
+
+/* =====================================================
+   INITIALIZATION
+   ===================================================== */
+
+function initialize() {
+
+  initializeLanguage();
+
+  $("langHu")?.addEventListener(
+    "click",
+    () => changeLanguage("hu")
+  );
+
+  $("langEn")?.addEventListener(
+    "click",
+    () => changeLanguage("en")
+  );
+
+  $("refreshButton")?.addEventListener(
+    "click",
+    loadData
+  );
+
+  $("networkPlatformFilter")?.addEventListener(
+    "change",
+    () => {
+
+      if (DATA) renderExtendedNetworkTable(DATA);
+
+    }
+  );
+
+  $("topicFilter")?.addEventListener(
+    "change",
+    () => {
+
+      if (DATA) renderTopicTrend(DATA);
+
+    }
+  );
+
+  initializeNavigation();
+
+  loadData();
+
+  window.setInterval(() => {
+
+    if (!document.hidden) loadData();
+
+  }, CONFIG.refreshInterval);
+
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+
+      if (!document.hidden) loadData();
+
+    }
+  );
+
+}
+
+if (document.readyState === "loading") {
+
+  document.addEventListener(
+    "DOMContentLoaded",
+    initialize
+  );
+
+} else {
+
+  initialize();
+
+}
