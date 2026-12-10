@@ -180,7 +180,7 @@ jobs:
           assert data["analyzed_posts"] <= data["total_posts"]
           assert data["cross_platform_signals"] <= data["coordination_signal_groups"]
 
-          assert data["analysis_version"] == "3.0"
+          assert data["analysis_version"] == "7.0"
           recurring = data["recurring_coordination"]
           assert recurring["minimum_distinct_contents"] == 2
           assert 0 <= recurring["cross_platform_pair_count"] <= recurring["pair_count"]
@@ -201,7 +201,21 @@ jobs:
           assert 0 <= cross <= total <= similar["candidate_comparisons"]
           assert sum(similar["daily_pair_counts"].values()) == total
           assert sum(similar["platform_pair_counts"].values()) == total + cross
-          print("JSON validation successful (V3).")
+          urls = data["url_coordination"]
+          assert 0 <= urls["cross_platform_windows"] <= urls["shared_url_windows"]
+          assert sum(urls["daily_windows"].values()) == urls["shared_url_windows"]
+          network = data["priority_network"]
+          assert len(network["component_sizes"]) == network["component_count"]
+          assert sum(network["component_sizes"]) == network["node_count"]
+          assert len(network["top_patterns"]) == min(100, network["edge_count"])
+          for pattern in network["top_patterns"]:
+              assert 0 <= pattern["priority_score"] <= 100
+              assert pattern["median_lag_seconds"] is None or pattern["median_lag_seconds"] >= 0
+              assert pattern["leading_share"] is None or 0 <= pattern["leading_share"] <= 1
+          for stats in data["temporal_activity"]["platforms"].values():
+              assert stats["authors"] > 0
+              assert 1 <= stats["median_collected_posts_per_author"] <= stats["max_collected_posts_per_author"]
+          print("JSON validation successful (V7).")
           PY
 
       # ====================================================
@@ -223,7 +237,7 @@ jobs:
               encoding="utf-8"
           ) as f:
 
-              f.write("# Bot and Coordination Analysis V3\n\n")
+              f.write("# Bot and Coordination Analysis V7\n\n")
 
               f.write("| Indicator | Value |\n")
               f.write("|---|---:|\n")
@@ -310,6 +324,37 @@ jobs:
                   f.write(f"- {limitation}\n")
               f.write("\nSimilar pairs and exact-text groups are different units and must not be added together.\n")
 
+              def table(headers, rows):
+                  f.write("| " + " | ".join(headers) + " |\n")
+                  f.write("|" + "|".join("---" for _ in headers) + "|\n")
+                  for row in rows:
+                      f.write("| " + " | ".join(str(v).replace("|", "\\|").replace("\n", " ") for v in row) + " |\n")
+                  f.write("\n")
+
+              urls = data["url_coordination"]
+              f.write("\n## URL coordination (V4)\n\n")
+              table(["Indicator", "Value"], [("Distinct embedded URLs", urls["distinct_embedded_urls"]), ("Shared URL windows", urls["shared_url_windows"]), ("Cross-platform windows", urls["cross_platform_windows"])])
+              f.write("### Top domains\n\n")
+              table(["Domain", "Windows"], sorted(urls["top_domains"].items(), key=lambda x: -x[1]))
+              f.write("### Daily URL windows\n\n")
+              table(["Date", "Windows"], sorted(urls["daily_windows"].items()))
+              f.write(urls["method"] + "\n\n")
+              f.write("## Temporal activity (V5)\n\n")
+              activity = data["temporal_activity"]
+              table(["Platform", "Authors", "Median posts per author", "Maximum posts per author"], [(p, v["authors"], v["median_collected_posts_per_author"], v["max_collected_posts_per_author"]) for p,v in sorted(activity["platforms"].items())])
+              f.write(activity["method"] + "\n\n")
+              network = data["priority_network"]
+              f.write("## Priority and network (V6–V7)\n\n")
+              table(["Indicator", "Value"], [("Edges", network["edge_count"]), ("Nodes", network["node_count"]), ("Components", network["component_count"]), ("Largest component", max(network["component_sizes"], default=0))])
+              from collections import Counter
+              table(["Component size", "Count"], sorted(Counter(network["component_sizes"]).items()))
+              f.write("### Top priority patterns (maximum 20)\n\n")
+              table(["Rank", "Platforms", "Exact texts", "Shared URLs", "Median lag (s)", "Timing observations", "Leading share", "Priority score"], [(i, ", ".join(p["platforms"]), p["distinct_exact_texts"], p["distinct_shared_urls"], p["median_lag_seconds"] if p["median_lag_seconds"] is not None else "N/A", p["timing_observations"], f"{p['leading_share']:.1%}" if p["leading_share"] is not None else "N/A", p["priority_score"]) for i,p in enumerate(network["top_patterns"][:20], 1)])
+              f.write(network["score_method"] + "\n\n")
+              for limitation in network["limitations"]:
+                  f.write(f"- {limitation}\n")
+              f.write("\nPriority scores are review heuristics, not bot probabilities. URL windows, text groups and post pairs are different units.\n")
+
               f.write("\n## Methodology\n\n")
               f.write(data["method"] + "\n\n")
 
@@ -334,4 +379,3 @@ jobs:
           path: bot-coordination.json
           retention-days: 7
           if-no-files-found: error
-
