@@ -1155,57 +1155,47 @@ class MastodonCollector:
     # AUTHOR
     # ======================================================
 
-    def _extract_author(
-        self,
-        entry,
-    ) -> Optional[str]:
-        """
-        Extracts a Mastodon account label from feed metadata.
-        """
+    def _extract_author(self, entry) -> Optional[str]:
+        """Extract a federated account identifier, never a display name."""
+        from urllib.parse import urlsplit, unquote
 
-        author = (
-            getattr(
-                entry,
-                "author",
-                None,
-            )
-        )
+        def account(value):
+            value = str(value or "").strip().lstrip("@")
+            if re.fullmatch(r"[A-Za-z0-9_]+@[A-Za-z0-9.-]+", value):
+                return value.lower()
+            return None
 
-        if author:
-            value = str(
-                author
-            ).strip()
-
-            if value:
-                return value
-
-        author_detail = (
-            getattr(
-                entry,
-                "author_detail",
-                None,
-            )
-        )
-
-        if author_detail:
-
+        def from_url(value):
             try:
-                value = (
-                    author_detail.get(
-                        "name"
-                    )
-                    or author_detail.get(
-                        "email"
-                    )
+                url = urlsplit(str(value or ""))
+                if url.scheme not in ("http", "https") or not url.hostname:
+                    return None
+                path = unquote(url.path)
+                match = re.fullmatch(
+                    r"/@([^/]+)(?:/[0-9]+)?/?|/users/([^/]+)(?:/statuses/[0-9]+)?/?",
+                    path,
                 )
-            except AttributeError:
-                value = None
+                if not match:
+                    return None
+                name = match.group(1) or match.group(2)
+                return account(name if "@" in name else f"{name}@{url.hostname}")
+            except ValueError:
+                return None
 
-            if value:
-                return str(
-                    value
-                ).strip()
+        for field in ("id", "link"):
+            result = from_url(getattr(entry, field, None))
+            if result:
+                return result
 
+        detail = getattr(entry, "author_detail", None) or {}
+        for field in ("href", "uri"):
+            result = from_url(detail.get(field))
+            if result:
+                return result
+        for value in (getattr(entry, "author", None), detail.get("name")):
+            result = account(value)
+            if result:
+                return result
         return None
 
     # ======================================================
