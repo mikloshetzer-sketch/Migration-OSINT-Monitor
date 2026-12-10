@@ -1,6 +1,6 @@
 """
 Migration OSINT Monitor
-Bot & Coordination Analysis V2
+Bot & Coordination Analysis V3
 
 Read-only coordination signal detection.
 Coordination signals do not constitute proof of bot activity.
@@ -15,7 +15,7 @@ import re
 import sqlite3
 import unicodedata
 
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from itertools import combinations
@@ -209,13 +209,73 @@ def load_posts(db_path: Path, days: int = 30, as_of=None):
 # COORDINATION ANALYSIS
 # ==========================================================
 
+def similar_text_signals(prepared, window, threshold=0.85):
+    """Exact Jaccard similarity of character trigrams; distinct authors.
+
+    Inverted index limits comparisons to active posts sharing a trigram.
+    Counts post pairs, not events or confirmed bots.
+    """
+    if not 0 < threshold <= 1:
+        raise ValueError("Similarity threshold must be in (0, 1]")
+    active = deque()
+    index = defaultdict(set)
+    records = {}
+    counts = Counter()
+    daily = Counter()
+    total = cross = comparisons = 0
+    for i, item in enumerate(sorted(prepared, key=lambda x: x['time'])):
+        while active and item['time'] - records[active[0]][0]['time'] > window:
+            old = active.popleft()
+            _, grams = records.pop(old)
+            for gram in grams:
+                index[gram].discard(old)
+                if not index[gram]:
+                    del index[gram]
+        text = item['norm']
+        grams = {text[j:j+3] for j in range(len(text)-2)}
+        if not grams:
+            continue
+        overlaps = Counter()
+        for gram in grams:
+            overlaps.update(index.get(gram, ()))
+        for other_id, overlap in overlaps.items():
+            other, other_grams = records[other_id]
+            if item['author'] == other['author'] or item['hash'] == other['hash']:
+                continue
+            comparisons += 1
+            similarity = overlap / (len(grams) + len(other_grams) - overlap)
+            if similarity < threshold:
+                continue
+            total += 1
+            platforms = {item['author'][0], other['author'][0]}
+            cross += len(platforms) > 1
+            counts.update(p.upper() for p in platforms)
+            daily[item['time'].date().isoformat()] += 1
+        records[i] = (item, grams)
+        active.append(i)
+        for gram in grams:
+            index[gram].add(i)
+    return {
+        'method': 'Character trigram set Jaccard similarity; nonidentical normalized texts, distinct platform-scoped authors, within the configured time window.',
+        'threshold': threshold,
+        'minimum_distinct_authors': 2,
+        'matching_post_pairs': total,
+        'cross_platform_post_pairs': cross,
+        'candidate_comparisons': comparisons,
+        'platform_pair_counts': dict(sorted(counts.items())),
+        'daily_pair_counts': dict(sorted(daily.items())),
+        'limitations': ['Pairs are not unique events or bots.', 'Shared news and quotations may match.', 'Not semantic or multilingual paraphrase detection.', 'No author identifiers exported.'],
+    }
+
+
 def analyze(
     rows,
     window_minutes=60,
     min_chars=45,
     min_authors=3,
     sample_limit=5,
-    reference=None
+    reference=None,
+    similarity_threshold=0.85
 ):
 
     if (
@@ -412,7 +472,8 @@ def analyze(
     return {
 
         "schema_version": "1.0",
-        "analysis_version": "2.0",
+        "analysis_version": "3.0",
+        "similar_text_coordination": similar_text_signals(prepared, window, similarity_threshold),
         "recurring_coordination": {
             "minimum_distinct_contents": 2,
             "pair_count": len(recurring),
@@ -580,7 +641,11 @@ def main(argv=None):
         default=3
     )
 
+    parser.add_argument("--similarity-threshold", type=float, default=0.85)
+
     args = parser.parse_args(argv)
+    if not 0 < args.similarity_threshold <= 1:
+        parser.error("--similarity-threshold must be in (0, 1]")
 
     if args.days < 1:
         parser.error("--days must be positive")
@@ -594,7 +659,8 @@ def main(argv=None):
         rows,
         window_minutes=args.window_minutes,
         min_authors=args.min_authors,
-        reference=reference
+        reference=reference,
+        similarity_threshold=args.similarity_threshold
     )
 
     save_export(result, args.output)
@@ -609,6 +675,7 @@ def main(argv=None):
     print(f"Signals: {result['coordination_signal_groups']}")
     print(f"Cross-platform: {result['cross_platform_signals']}")
     print(f"Recurring pairs: {result['recurring_coordination']['pair_count']}")
+    print(f"Similar text pairs: {result['similar_text_coordination']['matching_post_pairs']}")
     print(f"Output: {args.output}")
 
     return result
