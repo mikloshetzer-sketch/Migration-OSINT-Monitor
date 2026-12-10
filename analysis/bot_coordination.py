@@ -1,6 +1,6 @@
 """
 Migration OSINT Monitor
-Bot & Coordination Analysis V1
+Bot & Coordination Analysis V2
 
 Read-only coordination signal detection.
 Coordination signals do not constitute proof of bot activity.
@@ -18,6 +18,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from itertools import combinations
 
 
 # ==========================================================
@@ -269,6 +270,8 @@ def analyze(
         groups[item["hash"]].append(item)
 
     events = []
+    pair_contents = defaultdict(set)
+    pair_events = Counter()
 
     window = timedelta(minutes=window_minutes)
 
@@ -310,6 +313,10 @@ def analyze(
                 author[0]
                 for author in authors
             })
+
+            for pair in combinations(sorted(authors), 2):
+                pair_contents[pair].add(key)
+                pair_events[pair] += 1
 
             events.append({
 
@@ -390,9 +397,31 @@ def analyze(
             event["start_at"][:10]
         ] += 1
 
+    recurring = []
+    for pair, hashes in pair_contents.items():
+        if len(hashes) < 2:
+            continue
+        recurring.append({
+            "platforms": sorted({a[0] for a in pair}),
+            "distinct_contents": len(hashes),
+            "shared_events": pair_events[pair],
+            "cross_platform": pair[0][0] != pair[1][0],
+        })
+    recurring.sort(key=lambda x: (-x["distinct_contents"], -x["shared_events"], x["platforms"]))
+
     return {
 
         "schema_version": "1.0",
+        "analysis_version": "2.0",
+        "recurring_coordination": {
+            "minimum_distinct_contents": 2,
+            "pair_count": len(recurring),
+            "cross_platform_pair_count": sum(x["cross_platform"] for x in recurring),
+            "pair_distribution": dict(sorted(Counter(x["distinct_contents"] for x in recurring).items())),
+            "top_pair_patterns": recurring[:100],
+            "exported_pair_patterns": min(len(recurring), 100),
+            "method": "Distinct normalized texts shared in detected windows by the same platform-scoped author pair; identifiers omitted.",
+        },
 
         "generated_at":
             datetime.now(timezone.utc).isoformat(),
@@ -579,6 +608,7 @@ def main(argv=None):
     print(f"Distinct authors: {result['distinct_authors']}")
     print(f"Signals: {result['coordination_signal_groups']}")
     print(f"Cross-platform: {result['cross_platform_signals']}")
+    print(f"Recurring pairs: {result['recurring_coordination']['pair_count']}")
     print(f"Output: {args.output}")
 
     return result
@@ -586,3 +616,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+
