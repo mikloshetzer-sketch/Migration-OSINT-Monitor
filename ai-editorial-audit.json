@@ -1,10 +1,9 @@
 {
-  "generated_at": "2026-12-09T13:55:43.199697+00:00",
+  "generated_at": "2026-12-10T04:50:38.066380+00:00",
   "version": "3.0",
-  "candidates": 598,
-  "new_ai_calls": 4,
+  "candidates": 604,
+  "new_ai_calls": 8,
   "conflicting_identity_ids": [
-    "group:812",
     "group:818"
   ],
   "decisions": {
@@ -15,10 +14,6 @@
     "post:1033": {
       "decision": "REVIEW",
       "reason": "The post describes a future migration-related policy starting in 2027 requiring migrants to demonstrate income and pay fees, which is a migration-specific early warning or policy announcement rather than a current concrete event. The assigned event_type 'BORDER_CROSSING' is incorrect since this is about administrative requirements, not border cross"
-    },
-    "post:1035": {
-      "decision": "REVIEW",
-      "reason": "The post references recent arrivals of migrants on Crete from Libya and poor conditions while awaiting transfer but lacks specific details on timing and scale to confirm a current border crossing event. No external verification provided."
     },
     "post:1036": {
       "decision": "REVIEW",
@@ -88,13 +83,37 @@
       "decision": "REVIEW",
       "reason": "The post mentions African migrants arriving in Tenerife and plans to fly them to Spain, which suggests a migration-related event. However, the information is vague, lacks concrete details about the migration event (such as timing, numbers, or official confirmation), and includes speculative language about charities' motives and migrants' destinatio"
     },
-    "signal:1601": {
-      "decision": "EXCLUDE",
-      "reason": "The report is a general complaint about migrants causing quality of life issues in an area but does not describe a concrete, specific, contemporary migration route event or early warning. The location is unspecified and no concrete migration early warning is established."
+    "post:1053": {
+      "decision": "REVIEW",
+      "reason": "The post references a Senate report about the Trump administration refusing to track immigrants deported to third countries. This is a historical political report, not a contemporary or operational migration event. The event type 'DEPORTATION' is somewhat supported but the context is retrospective and not about a current event or early warning."
     },
     "signal:1602": {
       "decision": "PUBLISH",
       "reason": "The report details a concrete, contemporary migration-related event involving the interdiction of a truck carrying 120 migrants at a specific time and place. This aligns with the FACILITATION_EARLY_WARNING event type as it signals ongoing migrant smuggling activity. The event is current and specific."
+    },
+    "signal:1603": {
+      "decision": "EXCLUDE",
+      "reason": "The record describes a criminal incident involving an individual labeled as a migrant but does not report a concrete migration-related enforcement action or policy warning. The event is a criminal act by an individual and not a migration-specific operational event or early warning."
+    },
+    "signal:1604": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains vague political claims and uses derogatory language about migrants without reporting a concrete, specific migration-related event or facilitation action. It does not provide verifiable early warning information on migration facilitation relevant to a specific route or policy."
+    },
+    "signal:1605": {
+      "decision": "REVIEW",
+      "reason": "The record cites a major drop in border encounters and related impacts, referencing CBP data and crime trends into 2025. While it suggests a migration-specific early warning about reduced pressure, the report lacks clarity on the concrete, contemporary occurrence or specific policy action. The data is future to the present date and incomplete, thus"
+    },
+    "signal:1606": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete, recent migration-specific early warning involving the Libyan Coast Guard's actions endangering lives of migrants at sea, supported by aerial footage claims from a known rescue organization. The event type ROUTE_EARLY_WARNING is appropriate as it signals increased maritime risk along a migration route."
+    },
+    "signal:1607": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains unverified claims and does not provide evidence of a concrete, contemporary migration-specific early warning event. It is a general allegation without specific operational details or corroboration."
+    },
+    "signal:1608": {
+      "decision": "REVIEW",
+      "reason": "The post contains claims about migration trends and labor market impacts but lacks concrete, verifiable details about specific migration events or official policy actions. The figures cited are not independently corroborated and may refer to projections or opinions rather than confirmed data. The event type as an early warning is plausible but not "
     },
     "group:809": {
       "decision": "REVIEW",
@@ -103,10 +122,6 @@
     "group:810": {
       "decision": "REVIEW",
       "reason": "The record claims a detention of two illegal migrants related to a death during Channel crossing, which is migration-related and contemporary. However, the source is missing and cannot be evaluated for credibility or confirmation, and details are sparse and unsourced."
-    },
-    "group:812": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:813": {
       "decision": "REVIEW",
@@ -135,6 +150,10 @@
     "group:819": {
       "decision": "REVIEW",
       "reason": "The post discusses migrants arriving in Tenerife and mentions charter workers stopping reporters, but it lacks a clear, concrete report of the migration event or specifics regarding timing and details. The event date is unclear, and the source is unspecified, making it difficult to verify and confirm it as a definitive migration-related event."
+    },
+    "group:820": {
+      "decision": "REVIEW",
+      "reason": "The post reports a Senate report alleging failure to track deported immigrants, but does not provide a concrete, contemporary migration event such as specific deportations or removals. The claim pertains to policy or administrative oversight rather than a direct operational event."
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -2399,6 +2418,10 @@
     "signal:1600": {
       "decision": "EXCLUDE",
       "reason": "The report describes an isolated criminal assault involving an individual identified as an 'Algerian migrant' but does not constitute a migration-specific early warning, policy action, or access route signal. It is a criminal incident, not a migration event or signal."
+    },
+    "signal:1601": {
+      "decision": "EXCLUDE",
+      "reason": "The report is a general complaint about migrants causing quality of life issues in an area but does not describe a concrete, specific, contemporary migration route event or early warning. The location is unspecified and no concrete migration early warning is established."
     }
   }
 }
