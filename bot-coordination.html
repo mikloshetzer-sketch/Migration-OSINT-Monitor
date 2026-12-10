@@ -1,0 +1,879 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Bot and Coordination Analysis | Törésvonalak.blog</title>
+
+  <meta name="description"
+        content="Social media intelligence, coordination analysis, behavioral patterns and migration topic monitoring.">
+
+  <link rel="stylesheet" href="bot-coordination.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
+  <script src="bot-coordination.js" defer></script>
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="shell topbar-grid">
+
+    <div>
+      <div class="brand-eyebrow">
+        TÖRÉSVONALAK.BLOG | MIGRATION OSINT MONITOR
+      </div>
+
+      <h1>Social Media Intelligence</h1>
+
+      <p class="subtitle"
+         data-hu="Bot- és koordinációelemzés, viselkedési minták és migrációs témák monitoringja."
+         data-en="Bot and coordination analysis, behavioral patterns and migration topic monitoring.">
+        Bot- és koordinációelemzés, viselkedési minták és migrációs témák monitoringja.
+      </p>
+    </div>
+
+    <div class="header-actions">
+
+      <div class="action-row">
+
+        <a href="index.html"
+           class="header-btn"
+           data-hu="← Vissza a fő dashboardra"
+           data-en="← Back to main dashboard">
+          ← Vissza a fő dashboardra
+        </a>
+
+        <button id="langHu"
+                class="header-btn active"
+                type="button"
+                aria-pressed="true">
+          HU
+        </button>
+
+        <button id="langEn"
+                class="header-btn"
+                type="button"
+                aria-pressed="false">
+          EN
+        </button>
+
+      </div>
+
+      <div class="header-meta">
+
+        <span id="analysisVersion">V11.0</span>
+
+        <span id="dataStatus"
+              role="status"
+              data-hu="Adatok betöltése..."
+              data-en="Loading data...">
+          Adatok betöltése...
+        </span>
+
+      </div>
+
+    </div>
+
+  </div>
+</header>
+
+<main class="shell dashboard">
+
+  <!-- STATUS BAR -->
+
+  <section class="status-bar">
+
+    <div>
+      <span data-hu="Utolsó adatfrissítés"
+            data-en="Last data update">
+        Utolsó adatfrissítés
+      </span>
+      <strong id="referenceDate">—</strong>
+    </div>
+
+    <div>
+      <span data-hu="Elemzési időszak"
+            data-en="Analysis period">
+        Elemzési időszak
+      </span>
+      <strong id="analysisPeriod">—</strong>
+    </div>
+
+    <div>
+      <span data-hu="Koordinációs időablak"
+            data-en="Coordination window">
+        Koordinációs időablak
+      </span>
+      <strong id="timeWindow">—</strong>
+    </div>
+
+    <div>
+      <span data-hu="Hasonlósági küszöb"
+            data-en="Similarity threshold">
+        Hasonlósági küszöb
+      </span>
+      <strong id="similarityThreshold">—</strong>
+    </div>
+
+    <button id="refreshButton"
+            class="primary-btn"
+            type="button"
+            data-hu="Frissítés"
+            data-en="Refresh">
+      Frissítés
+    </button>
+
+  </section>
+
+  <div id="errorBox"
+       class="error-box"
+       role="alert"
+       hidden>
+  </div>
+
+  <!-- METHODOLOGY NOTICE -->
+
+  <section class="notice">
+
+    <strong data-hu="Módszertani figyelmeztetés"
+            data-en="Methodological notice">
+      Módszertani figyelmeztetés
+    </strong>
+
+    <p data-hu="A koordinációs jelzések önmagukban nem bizonyítják a bottevékenységet, a manipulációt vagy a közös irányítást."
+       data-en="Coordination indicators alone do not prove bot activity, manipulation or common control.">
+      A koordinációs jelzések önmagukban nem bizonyítják a bottevékenységet, a manipulációt vagy a közös irányítást.
+    </p>
+
+  </section>
+
+  <!-- INTERNAL NAVIGATION -->
+
+  <nav class="section-nav"
+       aria-label="Dashboard sections">
+
+    <a href="#overview"
+       data-hu="Összkép"
+       data-en="Overview">Összkép</a>
+
+    <a href="#platforms"
+       data-hu="Platformok"
+       data-en="Platforms">Platformok</a>
+
+    <a href="#coordination"
+       data-hu="Koordináció"
+       data-en="Coordination">Koordináció</a>
+
+    <a href="#network"
+       data-hu="Hálózat"
+       data-en="Network">Hálózat</a>
+
+    <a href="#behavior"
+       data-hu="Viselkedés"
+       data-en="Behavior">Viselkedés</a>
+
+    <a href="#topics"
+       data-hu="Migrációs témák"
+       data-en="Migration topics">Migrációs témák</a>
+
+    <a href="#historical"
+       data-hu="Historikus elemzés"
+       data-en="Historical analysis">Historikus elemzés</a>
+
+    <a href="#quality"
+       data-hu="Adatminőség"
+       data-en="Data quality">Adatminőség</a>
+
+  </nav>
+
+  <!-- 01 OVERVIEW -->
+
+  <section id="overview" class="dashboard-section">
+
+    <div class="section-heading">
+      <span class="section-number">01</span>
+      <h2 data-hu="Általános összkép"
+          data-en="General overview">
+        Általános összkép
+      </h2>
+    </div>
+
+    <div class="kpi-grid">
+
+      <article class="kpi-card">
+        <span data-hu="Összegyűjtött bejegyzések"
+              data-en="Collected posts">
+          Összegyűjtött bejegyzések
+        </span>
+        <strong id="kpiCollected">—</strong>
+      </article>
+
+      <article class="kpi-card">
+        <span data-hu="Elemzett bejegyzések"
+              data-en="Analyzed posts">
+          Elemzett bejegyzések
+        </span>
+        <strong id="kpiAnalyzed">—</strong>
+      </article>
+
+      <article class="kpi-card">
+        <span data-hu="Megfigyelt szerzők"
+              data-en="Observed authors">
+          Megfigyelt szerzők
+        </span>
+        <strong id="kpiAuthors">—</strong>
+      </article>
+
+      <article class="kpi-card accent-blue">
+        <span data-hu="Azonos szövegcsoportok"
+              data-en="Exact text groups">
+          Azonos szövegcsoportok
+        </span>
+        <strong id="kpiExact">—</strong>
+      </article>
+
+      <article class="kpi-card accent-purple">
+        <span data-hu="Hasonló szövegpárok"
+              data-en="Similar text pairs">
+          Hasonló szövegpárok
+        </span>
+        <strong id="kpiSimilar">—</strong>
+      </article>
+
+      <article class="kpi-card">
+        <span data-hu="Platformközi jelzések"
+              data-en="Cross-platform signals">
+          Platformközi jelzések
+        </span>
+        <strong id="kpiCrossPlatform">—</strong>
+      </article>
+
+      <article class="kpi-card">
+        <span data-hu="Visszatérő szerzőpárok"
+              data-en="Recurring author pairs">
+          Visszatérő szerzőpárok
+        </span>
+        <strong id="kpiRecurring">—</strong>
+      </article>
+
+      <article class="kpi-card accent-orange">
+        <span data-hu="Hálózati kapcsolatok"
+              data-en="Network edges">
+          Hálózati kapcsolatok
+        </span>
+        <strong id="kpiEdges">—</strong>
+      </article>
+
+      <article class="kpi-card">
+        <span data-hu="Hálózati szereplők"
+              data-en="Network nodes">
+          Hálózati szereplők
+        </span>
+        <strong id="kpiNodes">—</strong>
+      </article>
+
+      <article class="kpi-card">
+        <span data-hu="Kapcsolati csoportok"
+              data-en="Connected components">
+          Kapcsolati csoportok
+        </span>
+        <strong id="kpiComponents">—</strong>
+      </article>
+
+      <article class="kpi-card">
+        <span data-hu="Közös URL-időablakok"
+              data-en="Shared URL windows">
+          Közös URL-időablakok
+        </span>
+        <strong id="kpiUrls">—</strong>
+      </article>
+
+      <article class="kpi-card">
+        <span data-hu="Tematikus lefedettség"
+              data-en="Topic classification coverage">
+          Tematikus lefedettség
+        </span>
+        <strong id="kpiCoverage">—</strong>
+      </article>
+
+    </div>
+
+    <article class="panel">
+      <h3 data-hu="Elemzői összefoglaló"
+          data-en="Analytical summary">
+        Elemzői összefoglaló
+      </h3>
+      <div id="analyticalSummary"
+           class="analytical-summary">
+      </div>
+    </article>
+
+  </section>
+
+  <!-- 02 PLATFORMS -->
+
+  <section id="platforms" class="dashboard-section">
+
+    <div class="section-heading">
+      <span class="section-number">02</span>
+      <h2 data-hu="Platformok összehasonlítása"
+          data-en="Platform comparison">
+        Platformok összehasonlítása
+      </h2>
+    </div>
+
+    <div class="grid-2">
+
+      <article class="panel">
+        <h3 data-hu="Bejegyzések platformonként"
+            data-en="Posts by platform">
+          Bejegyzések platformonként
+        </h3>
+        <div class="chart-container">
+          <canvas id="platformPostsChart"></canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3 data-hu="Koordinációs jelzések 1000 bejegyzésre"
+            data-en="Coordination signals per 1,000 posts">
+          Koordinációs jelzések 1000 bejegyzésre
+        </h3>
+        <div class="chart-container">
+          <canvas id="platformRateChart"></canvas>
+        </div>
+      </article>
+
+    </div>
+
+    <article class="panel">
+      <div id="platformTable" class="table-wrap"></div>
+    </article>
+
+  </section>
+
+  <!-- 03 COORDINATION -->
+
+  <section id="coordination" class="dashboard-section">
+
+    <div class="section-heading">
+      <span class="section-number">03</span>
+      <h2 data-hu="Koordinációs minták"
+          data-en="Coordination patterns">
+        Koordinációs minták
+      </h2>
+    </div>
+
+    <div class="grid-2">
+
+      <article class="panel">
+        <h3 data-hu="Azonos szövegek napi alakulása"
+            data-en="Daily exact text signals">
+          Azonos szövegek napi alakulása
+        </h3>
+        <div class="chart-container">
+          <canvas id="exactDailyChart"></canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3 data-hu="Hasonló szövegpárok napi alakulása"
+            data-en="Daily similar text pairs">
+          Hasonló szövegpárok napi alakulása
+        </h3>
+        <div class="chart-container">
+          <canvas id="similarDailyChart"></canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3 data-hu="Visszatérő koordináció"
+            data-en="Recurring coordination">
+          Visszatérő koordináció
+        </h3>
+        <div class="chart-container">
+          <canvas id="recurringChart"></canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3 data-hu="Közös hivatkozások és domainek"
+            data-en="Shared URLs and domains">
+          Közös hivatkozások és domainek
+        </h3>
+        <div id="urlTable" class="table-wrap"></div>
+      </article>
+
+    </div>
+
+    <article class="panel">
+      <h3 data-hu="Visszatérő szerzőpárok"
+          data-en="Recurring author pairs">
+        Visszatérő szerzőpárok
+      </h3>
+      <div id="recurringTable" class="table-wrap"></div>
+    </article>
+
+  </section>
+
+  <!-- 04 NETWORK -->
+
+  <section id="network" class="dashboard-section">
+
+    <div class="section-heading">
+      <span class="section-number">04</span>
+      <h2 data-hu="Kiterjesztett hálózatelemzés"
+          data-en="Extended network analysis">
+        Kiterjesztett hálózatelemzés
+      </h2>
+    </div>
+
+    <div id="networkKpis"
+         class="kpi-grid compact">
+    </div>
+
+    <div class="grid-2">
+
+      <article class="panel">
+        <h3 data-hu="Hálózati kapcsolatok platformonként"
+            data-en="Network edges by platform">
+          Hálózati kapcsolatok platformonként
+        </h3>
+        <div class="chart-container">
+          <canvas id="networkPlatformChart"></canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3 data-hu="Kapcsolati csoportok mérete"
+            data-en="Connected component sizes">
+          Kapcsolati csoportok mérete
+        </h3>
+        <div class="chart-container">
+          <canvas id="componentChart"></canvas>
+        </div>
+      </article>
+
+    </div>
+
+    <article class="panel">
+
+      <div class="panel-heading">
+
+        <h3 data-hu="Kiterjesztett koordinációs minták"
+            data-en="Extended coordination patterns">
+          Kiterjesztett koordinációs minták
+        </h3>
+
+        <select id="networkPlatformFilter"
+                aria-label="Network platform filter">
+
+          <option value="all"
+                  data-hu="Összes platform"
+                  data-en="All platforms">
+            Összes platform
+          </option>
+
+          <option value="reddit">Reddit</option>
+          <option value="telegram">Telegram</option>
+          <option value="mastodon">Mastodon</option>
+          <option value="x">X</option>
+
+        </select>
+
+      </div>
+
+      <div id="extendedNetworkTable"
+           class="table-wrap">
+      </div>
+
+    </article>
+
+    <article class="panel">
+      <h3 data-hu="Prioritási sorrend"
+          data-en="Priority ranking">
+        Prioritási sorrend
+      </h3>
+      <div id="priorityTable" class="table-wrap"></div>
+    </article>
+
+  </section>
+
+  <!-- 05 BEHAVIOR -->
+
+  <section id="behavior" class="dashboard-section">
+
+    <div class="section-heading">
+      <span class="section-number">05</span>
+      <h2 data-hu="Viselkedéselemzés"
+          data-en="Behavioral analysis">
+        Viselkedéselemzés
+      </h2>
+    </div>
+
+    <div id="behaviorKpis"
+         class="kpi-grid compact">
+    </div>
+
+    <div class="grid-2">
+
+      <article class="panel">
+        <h3 data-hu="Viselkedési jelzések platformonként"
+            data-en="Behavioral indicators by platform">
+          Viselkedési jelzések platformonként
+        </h3>
+        <div class="chart-container">
+          <canvas id="behaviorChart"></canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3 data-hu="Óránkénti aktivitás (UTC)"
+            data-en="Hourly activity (UTC)">
+          Óránkénti aktivitás (UTC)
+        </h3>
+        <div class="chart-container">
+          <canvas id="hourlyChart"></canvas>
+        </div>
+      </article>
+
+    </div>
+
+    <article class="panel">
+      <h3 data-hu="Aktivitási mutatók"
+          data-en="Activity indicators">
+        Aktivitási mutatók
+      </h3>
+      <div id="behaviorTable" class="table-wrap"></div>
+    </article>
+
+    <article class="panel">
+      <h3 data-hu="Viselkedéselemzési küszöbértékek"
+          data-en="Behavior analysis thresholds">
+        Viselkedéselemzési küszöbértékek
+      </h3>
+      <div id="behaviorThresholdTable"
+           class="table-wrap">
+      </div>
+    </article>
+
+  </section>
+
+  <!-- 06 MIGRATION TOPICS -->
+
+  <section id="topics" class="dashboard-section">
+
+    <div class="section-heading">
+      <span class="section-number">06</span>
+      <h2 data-hu="Migrációs témák elemzése"
+          data-en="Migration topic analysis">
+        Migrációs témák elemzése
+      </h2>
+    </div>
+
+    <div id="topicKpis"
+         class="kpi-grid compact">
+    </div>
+
+    <div class="grid-2">
+
+      <article class="panel">
+        <h3 data-hu="Tematikus megoszlás"
+            data-en="Topic distribution">
+          Tematikus megoszlás
+        </h3>
+        <div class="chart-container chart-tall">
+          <canvas id="topicChart"></canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3 data-hu="Tematikus besorolás lefedettsége"
+            data-en="Topic classification coverage">
+          Tematikus besorolás lefedettsége
+        </h3>
+        <div class="chart-container chart-tall">
+          <canvas id="coverageChart"></canvas>
+        </div>
+      </article>
+
+    </div>
+
+    <article class="panel">
+
+      <div class="panel-heading">
+
+        <h3 data-hu="Témák időbeli alakulása"
+            data-en="Topic trends over time">
+          Témák időbeli alakulása
+        </h3>
+
+        <select id="topicFilter"
+                aria-label="Topic filter">
+          <option value="all"
+                  data-hu="Összes téma"
+                  data-en="All topics">
+            Összes téma
+          </option>
+        </select>
+
+      </div>
+
+      <div class="chart-container chart-wide">
+        <canvas id="topicTrendChart"></canvas>
+      </div>
+
+    </article>
+
+    <article class="panel">
+      <h3 data-hu="Témák platformonként"
+          data-en="Topics by platform">
+        Témák platformonként
+      </h3>
+      <div id="topicPlatformTable"
+           class="table-wrap">
+      </div>
+    </article>
+
+    <article class="panel">
+      <h3 data-hu="Tematikus megoszlás részletesen"
+          data-en="Detailed topic distribution">
+        Tematikus megoszlás részletesen
+      </h3>
+      <div id="topicTable" class="table-wrap"></div>
+    </article>
+
+    <div class="notice">
+      <p data-hu="A tematikus besorolás kulcsszóalapú. Egy bejegyzés több témához is tartozhat. A téma említése nem jelenti annak támogatását."
+         data-en="Topic classification is keyword-based. A post may belong to multiple topics. Mentioning a topic does not imply endorsement.">
+        A tematikus besorolás kulcsszóalapú. Egy bejegyzés több témához is tartozhat. A téma említése nem jelenti annak támogatását.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- 07 HISTORICAL ANALYSIS -->
+
+  <section id="historical" class="dashboard-section">
+
+    <div class="section-heading">
+      <span class="section-number">07</span>
+      <h2 data-hu="Historikus elemzés"
+          data-en="Historical analysis">
+        Historikus elemzés
+      </h2>
+    </div>
+
+    <div class="historical-grid">
+
+      <article class="historical-card">
+        <span data-hu="24 órás változás"
+              data-en="24-hour change">
+          24 órás változás
+        </span>
+        <strong id="change1d">—</strong>
+        <small id="detail1d">—</small>
+      </article>
+
+      <article class="historical-card">
+        <span data-hu="7 napos változás"
+              data-en="7-day change">
+          7 napos változás
+        </span>
+        <strong id="change7d">—</strong>
+        <small id="detail7d">—</small>
+      </article>
+
+      <article class="historical-card">
+        <span data-hu="30 napos változás"
+              data-en="30-day change">
+          30 napos változás
+        </span>
+        <strong id="change30d">—</strong>
+        <small id="detail30d">—</small>
+      </article>
+
+      <article class="historical-card">
+        <span data-hu="90 napos változás"
+              data-en="90-day change">
+          90 napos változás
+        </span>
+        <strong id="change90d">—</strong>
+        <small id="detail90d">—</small>
+      </article>
+
+    </div>
+
+    <div class="grid-2">
+
+      <article class="panel">
+        <h3 data-hu="Normalizált koordinációs intenzitás"
+            data-en="Normalized coordination rates">
+          Normalizált koordinációs intenzitás
+        </h3>
+        <div class="chart-container">
+          <canvas id="historicalRateChart"></canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3 data-hu="Új és visszatérő minták"
+            data-en="New and recurring patterns">
+          Új és visszatérő minták
+        </h3>
+        <div class="chart-container">
+          <canvas id="historicalPatternChart"></canvas>
+        </div>
+      </article>
+
+    </div>
+
+    <article class="panel">
+      <h3 data-hu="Időszakok összehasonlítása"
+          data-en="Period comparison">
+        Időszakok összehasonlítása
+      </h3>
+      <div id="historicalTable"
+           class="table-wrap">
+      </div>
+    </article>
+
+    <article class="panel">
+      <h3 data-hu="Historikus mintaváltozások"
+          data-en="Historical pattern changes">
+        Historikus mintaváltozások
+      </h3>
+      <div id="historicalPatternTable"
+           class="table-wrap">
+      </div>
+    </article>
+
+    <div class="notice">
+      <p data-hu="Az összehasonlítás azonos hosszúságú időszakokon alapul. Hiányos adatok esetén a változás nem értékelhető megbízhatóan."
+         data-en="Comparisons use equal-length periods. Changes cannot be reliably assessed when historical data is incomplete.">
+        Az összehasonlítás azonos hosszúságú időszakokon alapul. Hiányos adatok esetén a változás nem értékelhető megbízhatóan.
+      </p>
+    </div>
+
+  </section>
+
+  <!-- 08 DATA QUALITY -->
+
+  <section id="quality" class="dashboard-section">
+
+    <div class="section-heading">
+      <span class="section-number">08</span>
+      <h2 data-hu="Adatminőség és módszertan"
+          data-en="Data quality and methodology">
+        Adatminőség és módszertan
+      </h2>
+    </div>
+
+    <div id="qualityKpis"
+         class="kpi-grid compact">
+    </div>
+
+    <div class="grid-2">
+
+      <article class="panel">
+        <h3 data-hu="URL-validáció"
+            data-en="URL validation">
+          URL-validáció
+        </h3>
+        <div class="chart-container">
+          <canvas id="urlValidationChart"></canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h3 data-hu="Adatminőségi mutatók"
+            data-en="Data quality indicators">
+          Adatminőségi mutatók
+        </h3>
+        <div id="qualityTable"
+             class="table-wrap">
+        </div>
+      </article>
+
+    </div>
+
+    <article class="panel">
+
+      <h3 data-hu="Módszertani leírás"
+          data-en="Methodology">
+        Módszertani leírás
+      </h3>
+
+      <div id="methodologyContent"></div>
+
+    </article>
+
+    <article class="panel">
+
+      <h3 data-hu="Elemzési korlátok"
+          data-en="Analysis limitations">
+        Elemzési korlátok
+      </h3>
+
+      <div id="limitationsContent"></div>
+
+    </article>
+
+  </section>
+
+  <!-- BOTTOM NAVIGATION -->
+
+  <div class="bottom-actions">
+
+    <a href="index.html"
+       class="primary-btn"
+       data-hu="← Vissza a fő dashboardra"
+       data-en="← Back to main dashboard">
+      ← Vissza a fő dashboardra
+    </a>
+
+    <a href="#"
+       class="secondary-btn"
+       data-hu="↑ Vissza az oldal tetejére"
+       data-en="↑ Back to top">
+      ↑ Vissza az oldal tetejére
+    </a>
+
+  </div>
+
+</main>
+
+<footer class="footer">
+
+  <div class="shell">
+
+    <strong>
+      TÖRÉSVONALAK.BLOG | MIGRATION OSINT MONITOR
+    </strong>
+
+    <p>
+      Social Media Intelligence | Bot and Coordination Analysis
+    </p>
+
+    <p data-hu="Nyílt forrású információkon alapuló elemzőrendszer."
+       data-en="Open-source intelligence analysis platform.">
+      Nyílt forrású információkon alapuló elemzőrendszer.
+    </p>
+
+    <p id="footerVersion">Dashboard V12.0</p>
+
+    <a href="https://toresvonalak.blog/"
+       target="_blank"
+       rel="noopener noreferrer">
+      toresvonalak.blog
+    </a>
+
+  </div>
+
+</footer>
+
+</body>
+</html>
