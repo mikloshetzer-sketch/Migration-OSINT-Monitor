@@ -37,6 +37,17 @@ on:
           - "4"
           - "5"
 
+      similarity_threshold:
+        description: "Text similarity threshold"
+        required: true
+        default: "0.85"
+        type: choice
+        options:
+          - "0.80"
+          - "0.85"
+          - "0.90"
+          - "0.95"
+
 permissions:
   contents: read
 
@@ -138,11 +149,13 @@ jobs:
           ANALYSIS_DAYS: ${{ inputs.days }}
           WINDOW_MINUTES: ${{ inputs.window_minutes }}
           MIN_AUTHORS: ${{ inputs.min_authors }}
+          SIMILARITY_THRESHOLD: ${{ inputs.similarity_threshold }}
         run: |
           python -m analysis.bot_coordination \
             --days "$ANALYSIS_DAYS" \
             --window-minutes "$WINDOW_MINUTES" \
-            --min-authors "$MIN_AUTHORS"
+            --min-authors "$MIN_AUTHORS" \
+            --similarity-threshold "$SIMILARITY_THRESHOLD"
 
       # ====================================================
       # VALIDATE OUTPUT
@@ -167,7 +180,7 @@ jobs:
           assert data["analyzed_posts"] <= data["total_posts"]
           assert data["cross_platform_signals"] <= data["coordination_signal_groups"]
 
-          assert data["analysis_version"] == "2.0"
+          assert data["analysis_version"] == "3.0"
           recurring = data["recurring_coordination"]
           assert recurring["minimum_distinct_contents"] == 2
           assert 0 <= recurring["cross_platform_pair_count"] <= recurring["pair_count"]
@@ -180,7 +193,15 @@ jobs:
               assert pattern["shared_events"] >= pattern["distinct_contents"]
               assert pattern["cross_platform"] == (len(pattern["platforms"]) > 1)
 
-          print("JSON validation successful (V2).")
+          similar = data["similar_text_coordination"]
+          total = similar["matching_post_pairs"]
+          cross = similar["cross_platform_post_pairs"]
+          assert 0 < similar["threshold"] <= 1
+          assert similar["minimum_distinct_authors"] == 2
+          assert 0 <= cross <= total <= similar["candidate_comparisons"]
+          assert sum(similar["daily_pair_counts"].values()) == total
+          assert sum(similar["platform_pair_counts"].values()) == total + cross
+          print("JSON validation successful (V3).")
           PY
 
       # ====================================================
@@ -202,7 +223,7 @@ jobs:
               encoding="utf-8"
           ) as f:
 
-              f.write("# Bot and Coordination Analysis V2\n\n")
+              f.write("# Bot and Coordination Analysis V3\n\n")
 
               f.write("| Indicator | Value |\n")
               f.write("|---|---:|\n")
@@ -262,6 +283,32 @@ jobs:
 
               f.write("\n" + recurring["method"] + "\n\n")
               f.write("Repeated co-publication may reflect legitimate syndication or cross-posting. Pair counts are not counts of bots or unique people.\n")
+
+              similar = data["similar_text_coordination"]
+              f.write("\n## Similar text coordination (V3)\n\n")
+              f.write("| Indicator | Value |\n|---|---:|\n")
+              f.write(f"| Similarity threshold | {similar['threshold']:.0%} |\n")
+              f.write(f"| Matching post pairs | {similar['matching_post_pairs']:,} |\n")
+              f.write(f"| Cross-platform post pairs | {similar['cross_platform_post_pairs']:,} |\n")
+              f.write(f"| Candidate comparisons | {similar['candidate_comparisons']:,} |\n")
+              f.write(f"| Minimum distinct authors per pair | {similar['minimum_distinct_authors']} |\n")
+              for heading, key, label in (
+                  ("Similar pairs by platform", "platform_pair_counts", "Platform"),
+                  ("Similar pairs by date", "daily_pair_counts", "Date"),
+              ):
+                  f.write(f"\n### {heading}\n\n")
+                  counts = similar[key]
+                  if counts:
+                      f.write(f"| {label} | Post pairs |\n|---|---:|\n")
+                      for name, count in sorted(counts.items()):
+                          f.write(f"| {name} | {count:,} |\n")
+                  else:
+                      f.write("No matches detected.\n")
+              f.write("\nCross-platform pairs count once for each participating platform.\n\n")
+              f.write(similar["method"] + "\n\n")
+              for limitation in similar["limitations"]:
+                  f.write(f"- {limitation}\n")
+              f.write("\nSimilar pairs and exact-text groups are different units and must not be added together.\n")
 
               f.write("\n## Methodology\n\n")
               f.write(data["method"] + "\n\n")
