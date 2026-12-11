@@ -10,12 +10,30 @@ permissions:
 jobs:
   regional-intelligence-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check Python syntax
+        run: |
+          python -m py_compile \
+            analysis/regional_intelligence.py \
+            analysis/intelligence_enrichment.py \
+            analysis/test_intelligence_enrichment.py \
+            analysis/location_extractor.py
+
+      - name: Run V13.3 classification tests
+        run: |
+          python -m unittest \
+            analysis.test_intelligence_enrichment -v
 
       - name: Restore monitor database
         uses: actions/cache/restore@v4
@@ -24,11 +42,6 @@ jobs:
           key: regional-test-${{ github.run_id }}
           restore-keys: |
             migration-osint-db-
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
 
       - name: Install language detection dependencies
         run: |
@@ -61,8 +74,6 @@ jobs:
               "fr": "La politique migratoire et la sécurité des frontières."
           }
 
-          failures = []
-
           for expected, sample in samples.items():
               labels, scores = model.predict(sample, k=1)
 
@@ -75,15 +86,11 @@ jobs:
                   f"Confidence: {confidence:.4f}"
               )
 
-              if detected != expected:
-                  failures.append(expected)
-
-          if failures:
-              raise SystemExit(
-                  f"Language model test failed: {failures}"
+              assert detected == expected, (
+                  f"Language detection failed: {expected}"
               )
 
-          print("Language model smoke test passed.")
+          print("Language model test passed.")
           PY
 
       - name: Validate intelligence rules
@@ -91,12 +98,14 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
+          from analysis.intelligence_enrichment import IntelligenceEnrichment
 
           rules = json.loads(
               Path("analysis/intelligence_rules.json")
               .read_text(encoding="utf-8")
           )
 
+          assert rules["rules_version"] == "13.2"
           assert "regions" in rules
           assert "topics" in rules
           assert "language_detection" in rules
@@ -108,10 +117,18 @@ jobs:
           for key, topic in rules["topics"].items():
               assert topic["keywords"], key
 
-          print("Rules version:", rules["rules_version"])
-          print("Regions:", len(rules["regions"]))
-          print("Topics:", len(rules["topics"]))
-          print("Start date:", rules["analysis_start_date"])
+          engine = IntelligenceEnrichment(rules)
+          stats = engine.statistics()
+
+          assert stats["rules_version"] == "13.3"
+          assert stats["country_categories"] >= 30
+
+          print(json.dumps(
+              stats,
+              ensure_ascii=False,
+              indent=2
+          ))
+
           print("Rules validation passed.")
           PY
 
@@ -164,12 +181,7 @@ jobs:
           sha256sum database/migration_osint_monitor.db \
             > database-before.sha256
 
-      - name: Check Python syntax
-        run: |
-          python -m py_compile \
-            analysis/regional_intelligence.py
-
-      - name: Run regional intelligence analysis
+      - name: Run V13.3 regional intelligence analysis
         run: |
           python -m analysis.regional_intelligence \
             --db database/migration_osint_monitor.db \
@@ -181,7 +193,7 @@ jobs:
         run: |
           sha256sum --check database-before.sha256
 
-      - name: Validate analysis results
+      - name: Validate V13.3 analysis results
         run: |
           python - <<'PY'
           import json
@@ -192,22 +204,40 @@ jobs:
               .read_text(encoding="utf-8")
           )
 
+          assert data["analysis_version"] == "13.3"
+          assert data["rules_version"] == "13.3"
+
           required = [
-              "analysis_version",
-              "rules_version",
               "quality",
               "platform_quality",
               "language_counts",
+              "region_counts",
+              "topic_counts",
+              "country_counts",
+              "location_counts",
               "platform_language",
               "daily_language",
-              "region_counts",
               "platform_region",
               "daily_region",
-              "topic_counts",
               "region_topic",
               "language_topic",
               "language_region",
+              "platform_topic",
+              "daily_topic",
+              "platform_country",
+              "daily_country",
+              "language_country",
+              "country_topic",
+              "country_region",
+              "platform_location",
+              "language_location",
+              "daily_location",
+              "location_topic",
+              "location_metadata",
+              "classification_comparison",
+              "enrichment_statistics",
               "filter_cells",
+              "filter_cells_omitted_posts",
               "region_metadata",
               "topic_metadata",
               "limitations"
@@ -217,26 +247,121 @@ jobs:
               assert key in data, f"Missing field: {key}"
 
           quality = data["quality"]
-          analyzed = quality["analyzed_posts"]
+          total = quality["analyzed_posts"]
 
-          assert analyzed > 0
+          assert total > 0
 
           assert sum(
               data["language_counts"].values()
-          ) == analyzed
+          ) == total
 
           assert sum(
               p["posts"]
               for p in data["platform_quality"].values()
-          ) == analyzed
+          ) == total
+
+          assert sum(
+              quality.get(key, 0)
+              for key in [
+                  "analyzed_posts",
+                  "before_start",
+                  "invalid_or_future_date",
+                  "excluded_noise",
+                  "empty_text"
+              ]
+          ) == quality["database_posts"]
 
           assert sum(
               c["count"] for c in data["filter_cells"]
-          ) + data["filter_cells_omitted_posts"] == analyzed
+          ) + data["filter_cells_omitted_posts"] == total
 
           assert all(
               c["count"] >= 5
               for c in data["filter_cells"]
+          )
+
+          assert (
+              total - data["country_counts"].get("UNKNOWN", 0)
+              == quality["country_matched"]
+          )
+
+          assert (
+              total - data["topic_counts"].get("uncategorized", 0)
+              == quality["topic_matched"]
+          )
+
+          assert (
+              total
+              - data["region_counts"].get("UNKNOWN", 0)
+              - data["region_counts"].get("GLOBAL", 0)
+              == quality["region_matched"]
+          )
+
+          comparison = data["classification_comparison"]
+
+          assert comparison["baseline"] == "13.2"
+          assert comparison["current"] == "13.3"
+          assert comparison["same_dataset"] is True
+
+          def validate_comparison(item):
+              n = item["analyzed_posts"]
+
+              assert item["posts"] == n
+
+              for category in ["region", "topic"]:
+
+                  old = item[f"old_{category}_matched"]
+                  new = item[f"new_{category}_matched"]
+
+                  gained = item[f"new_{category}_coverage"]
+                  lost = item[f"lost_{category}_coverage"]
+
+                  assert 0 <= old <= n
+                  assert 0 <= new <= n
+
+                  assert old + gained - lost == new
+
+                  before = 100 * old / n if n else 0
+                  after = 100 * new / n if n else 0
+
+                  assert abs(
+                      item[f"{category}_before_percent"] - before
+                  ) < 0.001
+
+                  assert abs(
+                      item[f"{category}_after_percent"] - after
+                  ) < 0.001
+
+          validate_comparison(comparison["overall"])
+
+          for dimension in ["by_language", "by_platform"]:
+
+              assert sum(
+                  item["analyzed_posts"]
+                  for item in comparison[dimension].values()
+              ) == total
+
+              for item in comparison[dimension].values():
+                  validate_comparison(item)
+
+              for category in ["region", "topic"]:
+                  for prefix in ["old", "new"]:
+
+                      key = f"{prefix}_{category}_matched"
+
+                      assert sum(
+                          item[key]
+                          for item in comparison[dimension].values()
+                      ) == comparison["overall"][key]
+
+          assert (
+              comparison["overall"]["new_region_matched"]
+              == quality["region_matched"]
+          )
+
+          assert (
+              comparison["overall"]["new_topic_matched"]
+              == quality["topic_matched"]
           )
 
           forbidden = {
@@ -246,37 +371,35 @@ jobs:
               "text",
               "source_post_id",
               "url",
-              "text_hash"
+              "text_hash",
+              "evidence"
           }
 
           def check_privacy(obj):
+
               if isinstance(obj, dict):
+
                   for key, value in obj.items():
+
                       assert key not in forbidden, (
                           f"Forbidden field: {key}"
                       )
+
                       check_privacy(value)
 
               elif isinstance(obj, list):
+
                   for value in obj:
                       check_privacy(value)
 
           check_privacy(data)
 
-          print("Analyzed posts:", analyzed)
-          print("Language categories:",
-                len(data["language_counts"]))
-          print("Region categories:",
-                len(data["region_counts"]))
-          print("Topic categories:",
-                len(data["topic_counts"]))
-          print("Filter cells:",
-                len(data["filter_cells"]))
-
-          print("Result validation passed.")
+          print("Analyzed posts:", total)
+          print("All consistency checks passed.")
+          print("Aggregate field checks passed.")
           PY
 
-      - name: Generate analysis summary
+      - name: Generate V13.3 comparison report
         run: |
           python - <<'PY'
           import json
@@ -290,9 +413,11 @@ jobs:
 
           quality = data["quality"]
           total = quality["analyzed_posts"]
+          comparison = data["classification_comparison"]
+          overall = comparison["overall"]
 
           lines = [
-              "# Regional Intelligence V13",
+              "# Regional Intelligence V13.3",
               "",
               "## Analysis overview",
               "",
@@ -301,11 +426,83 @@ jobs:
               f"- Start date: {data['start_date']}",
               f"- Database posts: {quality['database_posts']}",
               f"- Analyzed posts: {total}",
-              ""
+              "",
+              "## V13.2 versus V13.3",
+              "",
+              "| Category | V13.2 | V13.3 | Change (pp) |",
+              "|---|---:|---:|---:|"
           ]
 
-          def table(title, counts):
+          for category in ["region", "topic"]:
+
+              before = overall[f"{category}_before_percent"]
+              after = overall[f"{category}_after_percent"]
+              change = overall[f"{category}_change_pp"]
+
+              lines.append(
+                  f"| {category} | {before:.2f}% "
+                  f"| {after:.2f}% | {change:+.2f} |"
+              )
+
+          lines.extend([
+              "",
+              "Both versions use the same dataset.",
+              "Global fallback is excluded from regional coverage.",
+              "Coverage does not establish accuracy.",
+              "",
+              "## Classification changes",
+              "",
+              "| Category | Newly covered | Lost coverage | Changed labels |",
+              "|---|---:|---:|---:|"
+          ])
+
+          for category in ["region", "topic"]:
+
+              lines.append(
+                  f"| {category} "
+                  f"| {overall[f'new_{category}_coverage']} "
+                  f"| {overall[f'lost_{category}_coverage']} "
+                  f"| {overall[f'changed_{category}_classification']} |"
+              )
+
+          def comparison_table(title, items):
+
               lines.extend([
+                  "",
+                  f"## {title}",
+                  "",
+                  "| Category | Posts | Region old | Region new | Topic old | Topic new |",
+                  "|---|---:|---:|---:|---:|---:|"
+              ])
+
+              for key, item in sorted(
+                  items.items(),
+                  key=lambda pair: -pair[1]["posts"]
+              ):
+
+                  lines.append(
+                      f"| {key} "
+                      f"| {item['posts']} "
+                      f"| {item['region_before_percent']:.2f}% "
+                      f"| {item['region_after_percent']:.2f}% "
+                      f"| {item['topic_before_percent']:.2f}% "
+                      f"| {item['topic_after_percent']:.2f}% |"
+                  )
+
+          comparison_table(
+              "Comparison by language",
+              comparison["by_language"]
+          )
+
+          comparison_table(
+              "Comparison by platform",
+              comparison["by_platform"]
+          )
+
+          def distribution(title, counts):
+
+              lines.extend([
+                  "",
                   f"## {title}",
                   "",
                   "| Category | Posts | Share |",
@@ -314,32 +511,41 @@ jobs:
 
               for key, count in sorted(
                   counts.items(),
-                  key=lambda item: -item[1]
+                  key=lambda pair: -pair[1]
               ):
-                  share = 100 * count / total
 
                   lines.append(
-                      f"| {key} | {count} | {share:.2f}% |"
+                      f"| {key} | {count} "
+                      f"| {100 * count / total:.2f}% |"
                   )
 
-              lines.append("")
-
-          table(
+          distribution(
               "Language distribution",
               data["language_counts"]
           )
 
-          table(
-              "Geographic distribution",
+          distribution(
+              "Regional distribution",
               data["region_counts"]
           )
 
-          table(
+          distribution(
               "Topic distribution",
               data["topic_counts"]
           )
 
+          distribution(
+              "Country mentions",
+              data["country_counts"]
+          )
+
+          distribution(
+              "Location mentions",
+              data["location_counts"]
+          )
+
           lines.extend([
+              "",
               "## Language detection quality",
               "",
               "| Platform | Posts | Stored | Detected | Unknown | Disagreements |",
@@ -349,6 +555,7 @@ jobs:
           for platform, q in sorted(
               data["platform_quality"].items()
           ):
+
               lines.append(
                   f"| {platform} "
                   f"| {q.get('posts', 0)} "
@@ -358,24 +565,45 @@ jobs:
                   f"| {q.get('language_disagreements', 0)} |"
               )
 
+          def matrix_table(title, matrix):
+
+              lines.extend([
+                  "",
+                  f"## {title}",
+                  "",
+                  "| Category | Topic | Posts |",
+                  "|---|---|---:|"
+              ])
+
+              for category, topics in sorted(matrix.items()):
+
+                  for topic, count in sorted(
+                      topics.items(),
+                      key=lambda pair: -pair[1]
+                  ):
+
+                      lines.append(
+                          f"| {category} | {topic} | {count} |"
+                      )
+
+          matrix_table(
+              "Regional topics",
+              data["region_topic"]
+          )
+
+          matrix_table(
+              "Country topics",
+              data["country_topic"]
+          )
+
           lines.extend([
               "",
-              "## Regional topics",
-              "",
-              "| Region | Topic | Posts |",
-              "|---|---|---:|"
+              "## Enrichment statistics",
+              ""
           ])
 
-          for region, topics in sorted(
-              data["region_topic"].items()
-          ):
-              for topic, count in sorted(
-                  topics.items(),
-                  key=lambda item: -item[1]
-              ):
-                  lines.append(
-                      f"| {region} | {topic} | {count} |"
-                  )
+          for key, value in data["enrichment_statistics"].items():
+              lines.append(f"- {key}: {value}")
 
           lines.extend([
               "",
@@ -386,12 +614,15 @@ jobs:
           for key, value in quality.items():
               lines.append(f"- {key}: {value}")
 
+          omitted = data["filter_cells_omitted_posts"]
+
           lines.extend([
               "",
               "## Filter coverage",
               "",
               f"- Published cells: {len(data['filter_cells'])}",
-              f"- Omitted posts: {data['filter_cells_omitted_posts']}",
+              f"- Omitted posts: {omitted}",
+              f"- Coverage: {100 * (total - omitted) / total:.2f}%",
               "",
               "## Limitations",
               ""
@@ -402,7 +633,9 @@ jobs:
 
           markdown = "\n".join(lines)
 
-          Path("regional-intelligence-summary.md").write_text(
+          Path(
+              "regional-intelligence-summary.md"
+          ).write_text(
               markdown,
               encoding="utf-8"
           )
@@ -414,15 +647,16 @@ jobs:
           ) as f:
               f.write(markdown)
 
-          print("Analysis summary created.")
+          print("V13.3 comparison report created.")
           PY
 
-      - name: Upload analysis results
+      - name: Upload V13.3 analysis results
         uses: actions/upload-artifact@v4
         with:
-          name: regional-intelligence-v13-test
+          name: regional-intelligence-v13.3-test
           path: |
             regional-intelligence.json
             regional-intelligence-summary.md
           retention-days: 7
           if-no-files-found: error
+
