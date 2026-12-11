@@ -313,6 +313,7 @@ function applyLanguage() {
   });
 
   if (DATA) renderDashboard();
+  renderRegional();
 
   if (lastError) showError(lastError);
 
@@ -776,6 +777,7 @@ function validateData(data) {
 
 async function loadData() {
 
+  loadRegional();
   if (loading) return;
 
   loading = true;
@@ -880,7 +882,10 @@ function renderOverview(data) {
 
   setText(
     "analysisPeriod",
-    validNumber(days)
+    data.analysis_period?.configured_start_date
+      ? `${data.analysis_period.configured_start_date} – ${String(data.analysis_period.end_at || "").slice(0,10)}`
+      : days === 0 ? tr("Teljes időszak", "Full history")
+      : validNumber(days)
       ? `${num(days)} ${tr("nap", "days")}`
       : tr("Nincs megadva", "Not specified")
   );
@@ -2214,7 +2219,7 @@ function renderDashboard() {
 
   setText(
     "footerVersion",
-    `Dashboard V12.0 | Analysis V${DATA.analysis_version}`
+    `Dashboard V15.2 | Analysis V${DATA.analysis_version}`
   );
 
   if (typeof Chart === "undefined") {
@@ -2338,6 +2343,8 @@ function initialize() {
     }
   );
 
+  for (const id of ["regionalFrom", "regionalTo", "regionalPlatform"]) $(id)?.addEventListener("change", renderRegional);
+  $("regionalReset")?.addEventListener("click", () => { for(const id of ["regionalFrom","regionalTo"]) if($(id)) $(id).value=""; if($("regionalPlatform")) $("regionalPlatform").value="all"; renderRegional(); });
   initializeNavigation();
 
   loadData();
@@ -2358,6 +2365,69 @@ function initialize() {
   );
 
 }
+
+/* V15.2: independent regional intelligence module */
+let REGIONAL = null, regionalLoading = false, regionalError = null;
+const regionalCharts = ['regionalLanguageChart','regionalLanguageTrend','regionalRegionChart','regionalCountryChart','regionalTopicChart','regionalTopicTrend'];
+function regionalName(kind,k) {
+  if (['UNKNOWN','unknown','uncategorized','GLOBAL'].includes(k)) return ({UNKNOWN:tr('Ismeretlen','Unknown'),unknown:tr('Ismeretlen','Unknown'),uncategorized:tr('Besorolatlan','Uncategorized'),GLOBAL:tr('Globális','Global')})[k];
+  const m=REGIONAL?.[kind+'_metadata']?.[k];
+  if(m) return m['label_'+language] || m.name || k;
+  try { if(kind==='language'||kind==='country') return new Intl.DisplayNames([locale()],{type:kind==='country'?'region':'language'}).of(k); } catch(e) {}
+  return k;
+}
+function regionalMatrix(id, matrix, kind, rowName) {
+  const keys=[...new Set(Object.values(matrix).flatMap(Object.keys))].sort();
+  renderTable(id,[tr('Csoport','Group'),...keys.map(k=>regionalName(kind,k))],sortedEntries(matrix).map(([k,v])=>[rowName(k),...keys.map(c=>num(v[c]||0))]));
+}
+function regionalRank(id,counts,kind) {
+  const rows=rankedEntries(counts).slice(0,15);
+  barChart(id,rows.map(([k])=>regionalName(kind,k)),rows.map(r=>r[1]),tr('Bejegyzések','Posts'),COLORS.blue,true);
+}
+function regionalTrend(id,daily,counts,kind) {
+  const rows=sortedEntries(daily), keys=rankedEntries(counts).slice(0,6).map(r=>r[0]);
+  createChart(id,'line',rows.map(r=>r[0]),keys.map((k,i)=>chartDataset(regionalName(kind,k),rows.map(r=>r[1][k]||0),PALETTE[i],{pointRadius:0,borderWidth:2,fill:false})));
+}
+function regionalMap(counts) {
+  const el=$('regionalMap'); if(!el)return; el.replaceChildren();
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 720 360'); svg.setAttribute('width','100%'); svg.setAttribute('role','img'); svg.setAttribute('aria-label',tr('Helyszínek koordinátarácsa','Location coordinate grid'));
+  function shape(tag,attrs){const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));svg.appendChild(n);return n;}
+  shape('rect',{width:720,height:360,fill:'#edf4f7'});
+  for(let x=0;x<=720;x+=60)shape('line',{x1:x,x2:x,y1:0,y2:360,stroke:'#b7cbd6'});
+  for(let y=0;y<=360;y+=60)shape('line',{x1:0,x2:720,y1:y,y2:y,stroke:'#b7cbd6'});
+  for(const [k,n] of rankedEntries(counts)){const m=REGIONAL.location_metadata[k];if(!m||!validNumber(m.latitude)||!validNumber(m.longitude))continue;const c=shape('circle',{cx:(m.longitude+180)*2,cy:(90-m.latitude)*2,r:Math.min(15,3+Math.sqrt(n)/3),fill:COLORS.blue,'fill-opacity':.65,stroke:COLORS.navy});const t=document.createElementNS(ns,'title');t.textContent=`${m.name}: ${num(n)}`;c.appendChild(t);}
+  el.appendChild(svg);const p=document.createElement('p');p.textContent=tr('Koordinátarács, országhatárok nélkül. A pontok mérete az említések számát jelzi.','Coordinate grid without country boundaries. Point size represents mentions.');el.appendChild(p);
+}
+function renderRegional(){
+  setText('regionalStatus',regionalLoading?tr('Betöltés…','Loading…'):regionalError?tr('Betöltési hiba','Loading error'):REGIONAL?formatDate(REGIONAL.generated_at):tr('Adatokra vár','Awaiting data'));
+  const err=$('regionalError');if(err){err.hidden=!regionalError;err.textContent=regionalError||'';}
+  if(!REGIONAL)return;
+  const d=REGIONAL,q=d.quality,from=$('regionalFrom')?.value||'',to=$('regionalTo')?.value||'',p=$('regionalPlatform')?.value||'all';
+  const filtered=!!(from||to||p!=='all');
+  const combined=p!=='all'&&(from||to); const dateOnly=p==='all'&&(from||to);
+  const add=(o,k,n)=>o[k]=(o[k]||0)+n;
+  const merge=(rows)=>{const o={};for(const v of Object.values(rows))for(const [k,n] of entries(v))add(o,k,n);return o;};
+  const inDate=k=>(!from||k>=from)&&(!to||k<=to);
+  const daily=k=>Object.fromEntries(entries(d[k]).filter(([day])=>inDate(day)));
+  let langs=d.language_counts,regions=d.region_counts,topics=d.topic_counts,countries=d.country_counts,locations=d.location_counts,lp=d.platform_language,pt=d.platform_topic,rt=d.region_topic,dl=d.daily_language,dt=d.daily_topic,il=d.influence_language,ir=d.influence_region,it=d.influence_topic,total=q.analyzed_posts,flag=q.influence_flagged_posts;
+  if(filtered){langs={};regions={};topics={};lp={};pt={};rt={};dl={};dt={};il={};ir={};it={};total=0;flag=0;
+    for(const c of d.filter_cells){if(!inDate(c.date)||(p!=='all'&&c.platform!==p))continue;const n=c.count;total+=n;add(langs,c.language,n);add(lp[c.platform]??={},c.language,n);add(dl[c.date]??={},c.language,n);for(const r of c.regions){add(regions,r,n);for(const t of c.topics)add(rt[r]??={},t,n);}for(const t of c.topics){add(topics,t,n);add(pt[c.platform]??={},t,n);add(dt[c.date]??={},t,n);}if(c.influence_flag){flag+=n;add(il,c.language,n);c.regions.forEach(r=>add(ir,r,n));c.topics.forEach(t=>add(it,t,n));}}
+    countries=combined?null:dateOnly?merge(daily('daily_country')):d.platform_country[p]||{};
+    locations=combined?null:dateOnly?merge(daily('daily_location')):d.platform_location[p]||{};
+  }
+  setText('regionalFilterNote',tr('A szűrés csak a regionális modulra vonatkozik. ','Filters apply only to the regional module. ')+(filtered?tr(`Részleges szűrt minta: ${num(total)} bejegyzés. A teljes exportból ${num(d.filter_cells_omitted_posts)} bejegyzés hiányzik. Az ország- és helyszínadatok külön összesítésből származnak; kombinált szűrésnél nem elérhetők.`,`Partial filtered sample: ${num(total)} posts. ${num(d.filter_cells_omitted_posts)} posts omitted from the filter export. Country and location data use separate aggregates and are unavailable for combined filters.`):tr(`Teljes összesítés, kezdődátum: ${d.start_date}.`,`Full aggregates, start date: ${d.start_date}.`)));
+  renderKpis('regionalKpis',[{label:tr('Elemzett bejegyzések','Analyzed posts'),value:num(total)},{label:tr('Nyelvi lefedettség','Language coverage'),value:pct(ratio(total-(langs.unknown||0),total))},{label:tr('Befolyásolási jelzéssel','Influence flagged'),value:num(flag)}]);
+  regionalRank('regionalLanguageChart',langs,'language');regionalTrend('regionalLanguageTrend',dl,langs,'language');regionalRank('regionalRegionChart',regions,'region');regionalRank('regionalTopicChart',topics,'topic');regionalTrend('regionalTopicTrend',dt,topics,'topic');
+  regionalRank('regionalCountryChart',countries||{},'country');regionalMap(locations||{});
+  const headers=[tr('Kategória','Category'),tr('Bejegyzések','Posts'),tr('Arány','Share')];
+  for(const [id,counts,kind] of [['regionalLanguageTable',langs,'language'],['regionalRegionTable',regions,'region']])renderTable(id,headers,rankedEntries(counts).map(([k,n])=>[regionalName(kind,k),num(n),pct(ratio(n,total))]));
+  renderTable('regionalLocationTable',[tr('Helyszín','Location'),tr('Említések','Mentions')],rankedEntries(locations||{}).map(([k,n])=>[regionalName('location',k),num(n)]));
+  regionalMatrix('regionalLanguagePlatform',lp,'language',platformName);regionalMatrix('regionalPlatformTopic',pt,'topic',platformName);regionalMatrix('regionalRegionTopic',rt,'topic',k=>regionalName('region',k));
+  renderTable('regionalInfluenceTable',[tr('Dimenzió','Dimension'),tr('Kategória','Category'),tr('Jelzett bejegyzések','Flagged posts')],[['language',il],['region',ir],['topic',it]].flatMap(([kind,o])=>rankedEntries(o).map(([k,n])=>[kind,regionalName(kind,k),num(n)])));
+  renderTable('regionalQualityTable',[tr('Mutató','Indicator'),tr('Érték','Value')],[[tr('Teljes adatbázis','Full database'),num(q.database_posts)],[tr('Teljes elemzett minta','Full analyzed sample'),num(q.analyzed_posts)],[tr('Nyelvi lefedettség (teljes)','Language coverage (full)'),pct(q.language_coverage_percent)],[tr('Régiós lefedettség (teljes)','Region coverage (full)'),pct(q.region_coverage_percent)],[tr('Tematikus lefedettség (teljes)','Topic coverage (full)'),pct(q.topic_coverage_percent)],[tr('Szűrésből kimaradt','Omitted from filter export'),num(d.filter_cells_omitted_posts)],[tr('Szabályverzió','Rules version'),d.rules_version]]);
+}
+async function loadRegional(){if(regionalLoading)return;regionalLoading=true;regionalError=null;const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),30000);try{const u=new URL('./regional-intelligence.json',window.location.href);u.searchParams.set('t',Date.now());const r=await fetch(u,{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(!d.quality||!Array.isArray(d.filter_cells)||!d.location_metadata||!d.language_counts||!d.region_counts||!d.topic_counts)throw Error('Invalid regional schema');REGIONAL=d;}catch(e){regionalError=e.message;}finally{clearTimeout(timer);regionalLoading=false;renderRegional();}}
 
 if (document.readyState === "loading") {
 
