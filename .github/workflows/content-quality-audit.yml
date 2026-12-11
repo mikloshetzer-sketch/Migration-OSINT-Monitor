@@ -1,11 +1,15 @@
 
-name: Content Quality Audit V13.4
+name: Content Quality Audit V13.5
 
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: content-quality-audit
+  cancel-in-progress: false
 
 jobs:
   content-quality-audit:
@@ -16,6 +20,8 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -34,7 +40,7 @@ jobs:
           python -m analysis.content_quality_audit \
             --self-test
 
-      - name: Run V13.3 regression tests
+      - name: Run regional intelligence regression tests
         run: |
           python -m unittest \
             analysis.test_intelligence_enrichment -v
@@ -53,10 +59,7 @@ jobs:
           import sqlite3
           from pathlib import Path
 
-          db = Path(
-              "database/migration_osint_monitor.db"
-          )
-
+          db = Path("database/migration_osint_monitor.db")
           assert db.is_file(), "Database not found"
 
           conn = sqlite3.connect(
@@ -79,6 +82,14 @@ jobs:
               "text",
               "language",
               "published_at",
+              "first_collected_at",
+              "last_collected_at",
+              "collection_count",
+              "first_query_id",
+              "last_query_id",
+              "last_search_query",
+              "first_query_group",
+              "author",
               "is_noise",
               "influence_detected"
           }
@@ -86,31 +97,28 @@ jobs:
           missing = required - columns
 
           assert not missing, (
-              f"Missing columns: {missing}"
+              f"Missing database columns: {missing}"
           )
 
           count = conn.execute(
               "SELECT COUNT(*) FROM collected_posts"
           ).fetchone()[0]
 
-          assert count > 0, "Empty database"
+          assert count > 0
 
-          print("Database posts:", count)
-          print(
-              "Query group available:",
-              "first_query_group" in columns
-          )
+          print("Database records:", count)
+          print("Required columns verified.")
 
           conn.close()
           PY
 
           sha256sum database/migration_osint_monitor.db \
-            > database-before.sha256
+            > /tmp/content-quality-db.sha256
 
       - name: Install language detection dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "numpy<2" fasttext-wheel
+          pip install "numpy<2" fasttext-wheel
 
       - name: Download FastText language model
         run: |
@@ -122,7 +130,7 @@ jobs:
 
           test -s models/lid.176.bin
 
-      - name: Verify language detection model
+      - name: Test language detection
         run: |
           python - <<'PY'
           import fasttext
@@ -137,7 +145,8 @@ jobs:
               "ar": "سياسة الهجرة وأمن الحدود في أوروبا.",
               "es": "La política migratoria y la seguridad fronteriza.",
               "uk": "Міграційна політика та безпека кордонів України.",
-              "hu": "Migrációs politika és határbiztonság Európában."
+              "hu": "Migrációs politika és határbiztonság Európában.",
+              "fr": "La politique migratoire et la sécurité des frontières."
           }
 
           for expected, sample in samples.items():
@@ -147,26 +156,24 @@ jobs:
                   k=1
               )
 
-              detected = labels[0].removeprefix(
-                  "__label__"
-              )
-
-              confidence = float(scores[0])
-
-              print(
-                  f"Expected: {expected} | "
-                  f"Detected: {detected} | "
-                  f"Confidence: {confidence:.4f}"
+              detected = labels[0].replace(
+                  "__label__", ""
               )
 
               assert detected == expected, (
-                  f"Language model failed: {expected}"
+                  f"Language test failed: {expected}"
               )
 
-          print("Language model test passed.")
+              print(
+                  expected,
+                  detected,
+                  round(float(scores[0]), 4)
+              )
+
+          print("Language detection tests passed.")
           PY
 
-      - name: Run V13.4 content quality audit
+      - name: Run combined V13.5 audit
         run: |
           python -m analysis.content_quality_audit \
             --mode audit \
@@ -175,29 +182,30 @@ jobs:
             --model models/lid.176.bin \
             --output content-quality-audit.json
 
-      - name: Verify database unchanged
+      - name: Verify database integrity
         if: always()
         run: |
-          if [ -f database-before.sha256 ]; then
-            sha256sum --check database-before.sha256
+          if [ -f /tmp/content-quality-db.sha256 ]; then
+            sha256sum --check /tmp/content-quality-db.sha256
           fi
 
-      - name: Validate audit results
+      - name: Validate V13.5 audit results
         run: |
           python - <<'PY'
           import json
-          from pathlib import Path
+          import re
 
-          data = json.loads(
-              Path("content-quality-audit.json")
-              .read_text(encoding="utf-8")
-          )
+          with open(
+              "content-quality-audit.json",
+              encoding="utf-8"
+          ) as f:
+              d = json.load(f)
 
-          assert data["analysis_version"] == "13.4"
-          assert data["rules_version"] == "13.3"
-          assert data["database_unchanged"] is True
+          assert d["analysis_version"] == "13.5"
+          assert d["rules_version"] == "13.3"
+          assert d["database_unchanged"] is True
 
-          required = [
+          required = {
               "quality",
               "language_counts",
               "region_counts",
@@ -208,117 +216,149 @@ jobs:
               "query_group_quality",
               "platform_language",
               "sample_candidates",
+              "collection_activity",
+              "first_query_quality",
+              "last_query_quality",
+              "last_query_id_quality",
+              "language_confidence",
+              "source_concentration",
+              "sample_plan",
+              "coordination_check",
               "limitations"
-          ]
+          }
 
-          for key in required:
+          assert required <= set(d), (
+              f"Missing sections: {required - set(d)}"
+          )
 
-              assert key in data, (
-                  f"Missing field: {key}"
-              )
-
-          quality = data["quality"]
-          total = quality["analyzed_posts"]
+          q = d["quality"]
+          total = q["analyzed_posts"]
 
           assert total > 0
-          assert quality["posts"] == total
+
+          assert q["database_posts"] == (
+              total
+              + q.get("before_start", 0)
+              + q.get("invalid_or_future_date", 0)
+              + q.get("excluded_noise", 0)
+              + q.get("empty_text", 0)
+          )
 
           assert sum(
-              data["language_counts"].values()
+              d["language_counts"].values()
           ) == total
 
-          assert sum(
-              quality.get(key, 0)
-              for key in [
-                  "analyzed_posts",
-                  "before_start",
-                  "invalid_or_future_date",
-                  "excluded_noise",
-                  "empty_text"
-              ]
-          ) == quality["database_posts"]
-
-          for dimension in [
+          for section in [
               "platform_quality",
               "language_quality",
               "query_group_quality"
           ]:
-
-              groups = data[dimension]
-
               assert sum(
-                  item.get("posts", 0)
-                  for item in groups.values()
-              ) == total, dimension
+                  x["posts"]
+                  for x in d[section].values()
+              ) == total, section
 
-              for key, item in groups.items():
-
-                  posts = item.get("posts", 0)
-
-                  assert (
-                      item.get("topic_matched", 0)
-                      + item.get("topic_unmatched", 0)
-                      == posts
-                  ), key
-
-                  assert (
-                      item.get("region_matched", 0)
-                      + item.get("region_unmatched", 0)
-                      == posts
-                  ), key
-
-                  assert sum(
-                      item.get(field, 0)
-                      for field in [
-                          "language_stored",
-                          "language_detected",
-                          "language_unknown"
-                      ]
-                  ) == posts, key
-
-          assert (
-              quality["topic_matched"]
-              + quality["topic_unmatched"]
-              == total
-          )
-
-          assert (
-              quality["region_matched"]
-              + quality["region_unmatched"]
-              == total
-          )
-
-          assert (
-              data["topic_counts"].get(
+          assert q["topic_matched"] == (
+              total - d["topic_counts"].get(
                   "uncategorized", 0
               )
-              == quality["topic_unmatched"]
           )
 
-          assert (
+          assert q["region_matched"] == (
               total
-              - data["country_counts"].get("UNKNOWN", 0)
-              == quality["country_matched"]
+              - d["region_counts"].get("UNKNOWN", 0)
+              - d["region_counts"].get("GLOBAL", 0)
           )
 
-          assert (
-              data["region_counts"].get("UNKNOWN", 0)
-              + data["region_counts"].get("GLOBAL", 0)
-              == quality["region_unmatched"]
+          assert q["country_matched"] == (
+              total
+              - d["country_counts"].get("UNKNOWN", 0)
           )
 
-          candidates = data["sample_candidates"]
+          for section in [
+              "first_query_quality",
+              "last_query_quality",
+              "last_query_id_quality"
+          ]:
+              block = d[section]
+              rows = block["rows"]
 
-          assert sum(
-              item["target"]
-              for item in candidates.values()
-          ) == 500
+              for row in rows:
+                  assert row["posts"] >= 5
 
-          for key, item in candidates.items():
+                  key = row["query_key"]
+
+                  assert (
+                      key == "unknown"
+                      or re.fullmatch(
+                          r"Q-[0-9a-f]{20}",
+                          key
+                      )
+                  )
+
+                  assert 0 <= row.get(
+                      "topic_matched", 0
+                  ) <= row["posts"]
+
+                  assert 0 <= row.get(
+                      "region_matched", 0
+                  ) <= row["posts"]
 
               assert (
-                  0 <= item["eligible_posts"] <= total
-              ), key
+                  sum(row["posts"] for row in rows)
+                  + sum(
+                      block["suppressed_posts"].values()
+                  )
+              ) == total, section
+
+          plan = d["sample_plan"]
+
+          assert plan["requested"] == 500
+          assert 0 <= plan["selected"] <= 500
+
+          assert sum(
+              x["selected"]
+              for x in plan["groups"].values()
+          ) == plan["selected"]
+
+          assert sum(
+              plan["by_platform"].values()
+          ) == plan["selected"]
+
+          assert sum(
+              plan["by_language"].values()
+          ) == plan["selected"]
+
+          for group in plan["groups"].values():
+              assert group["selected"] <= group["target"]
+
+              assert (
+                  group["selected"] + group["shortfall"]
+                  == group["target"]
+              )
+
+          assert plan["human_review_completed"] is False
+
+          for platform, row in d[
+              "source_concentration"
+          ].items():
+
+              assert (
+                  row["known_author_posts"]
+                  + row["unknown_author_posts"]
+                  == d["platform_quality"][platform]["posts"]
+              )
+
+              for key in [
+                  "top_one_share_percent",
+                  "top_ten_share_percent"
+              ]:
+                  value = row.get(key)
+
+                  assert (
+                      value is None
+                      or 0 <= value <= 100
+                  )
 
           forbidden = {
               "id",
@@ -334,227 +374,348 @@ jobs:
               "text_hash",
               "evidence",
               "samples",
-              "notes"
+              "notes",
+              "last_search_query"
           }
 
-          def check_privacy(obj):
+          def check_export(value):
 
-              if isinstance(obj, dict):
+              if isinstance(value, dict):
 
-                  for key, value in obj.items():
+                  for key, child in value.items():
 
-                      assert key not in forbidden, (
-                          f"Forbidden field: {key}"
+                      assert key.lower() not in forbidden, (
+                          f"Forbidden export field: {key}"
                       )
 
-                      check_privacy(value)
+                      check_export(child)
 
-              elif isinstance(obj, list):
+              elif isinstance(value, list):
 
-                  for value in obj:
+                  for child in value:
+                      check_export(child)
 
-                      check_privacy(value)
+          check_export(d)
 
-          check_privacy(data)
+          assert "sampling" not in d
 
-          assert "sampling" not in data
-
+          print("V13.5 validation passed.")
           print("Analyzed posts:", total)
-          print("Data consistency checks passed.")
-          print("Aggregate export checks passed.")
-          print("V13.4 validation completed.")
+          print("Selected sample count:", plan["selected"])
+          print(
+              "Coordination check:",
+              d["coordination_check"]["status"]
+          )
           PY
 
-      - name: Generate content quality summary
+      - name: Generate comprehensive audit summary
         run: |
           python - <<'PY'
           import json
           import os
           from pathlib import Path
 
-          data = json.loads(
-              Path("content-quality-audit.json")
-              .read_text(encoding="utf-8")
+          d = json.loads(
+              Path(
+                  "content-quality-audit.json"
+              ).read_text(encoding="utf-8")
           )
 
-          q = data["quality"]
-          total = q["analyzed_posts"]
-
-          def pct(value):
-
-              if value is None:
-                  return "N/A"
-
-              return f"{value:.2f}%"
-
-          def escape(value):
-
-              return str(value).replace(
-                  "|", "&#124;"
-              ).replace(
-                  "\n", " "
-              ).replace(
-                  "\r", " "
-              ).replace(
-                  "<", "&lt;"
-              ).replace(
-                  ">", "&gt;"
-              )
+          q = d["quality"]
 
           lines = [
-              "# Content Quality Audit V13.4",
+              "# Migration OSINT - Quality Audit V13.5",
               "",
-              "## Analysis overview",
-              "",
-              f"- Analysis version: {data['analysis_version']}",
-              f"- Rules version: {data['rules_version']}",
-              f"- Start date: {data['start_date']}",
-              f"- Database posts: {q['database_posts']}",
-              f"- Analyzed posts: {total}",
-              "- Database unchanged: YES",
-              "- Raw sample export: DISABLED",
-              "- Human review: NOT PERFORMED",
-              "",
-              "## Overall classification coverage",
-              "",
-              "| Metric | Posts | Coverage |",
-              "|---|---:|---:|"
+              f"- Generated: {d['generated_at']}",
+              f"- Analysis start: {d['start_date']}",
+              f"- Database posts: {q['database_posts']:,}",
+              f"- Analyzed posts: {q['analyzed_posts']:,}",
+              f"- Database unchanged: {d['database_unchanged']}",
+              ""
           ]
 
-          for label, field in [
-              ("Geographic", "region"),
-              ("Thematic", "topic"),
-              ("Country", "country")
-          ]:
+          def fmt(value):
+              if value is None:
+                  return "N/A"
+              if isinstance(value, float):
+                  return f"{value:.2f}"
+              if isinstance(value, int):
+                  return f"{value:,}"
+              return str(value).replace("|", "/").replace("\n", " ")
 
-              lines.append(
-                  f"| {label} "
-                  f"| {q.get(field + '_matched', 0)} "
-                  f"| {pct(q.get(field + '_coverage_percent'))} |"
-              )
-
-          lines.extend([
-              "",
-              "## Language quality",
-              "",
-              f"- Stored language: {q.get('language_stored', 0)}",
-              f"- Model detected: {q.get('language_detected', 0)}",
-              f"- Unknown: {q.get('language_unknown', 0)}",
-              f"- Disagreements: {q.get('language_disagreements', 0)}",
-              f"- Short texts: {q.get('short_text', 0)}",
-              ""
-          ])
-
-          def quality_table(title, groups):
+          def table(title, headers, rows):
 
               lines.extend([
-                  "",
                   f"## {title}",
                   "",
-                  "| Category | Posts | Region coverage | Topic coverage | Unclassified topics | Unknown language |",
-                  "|---|---:|---:|---:|---:|---:|"
+                  "| " + " | ".join(headers) + " |",
+                  "| " + " | ".join(
+                      ["---"] * len(headers)
+                  ) + " |"
               ])
 
-              for key, item in sorted(
-                  groups.items(),
-                  key=lambda pair: -pair[1]["posts"]
-              ):
-
+              for row in rows:
                   lines.append(
-                      f"| {escape(key)} "
-                      f"| {item['posts']} "
-                      f"| {pct(item.get('region_coverage_percent'))} "
-                      f"| {pct(item.get('topic_coverage_percent'))} "
-                      f"| {item.get('topic_unmatched', 0)} "
-                      f"| {item.get('language_unknown', 0)} |"
+                      "| "
+                      + " | ".join(fmt(v) for v in row)
+                      + " |"
                   )
 
-          quality_table(
-              "Platform quality",
-              data["platform_quality"]
+              lines.append("")
+
+          table(
+              "1. Overall data quality",
+              ["Metric", "Value"],
+              sorted(q.items())
           )
 
-          quality_table(
-              "Quality by language",
-              data["language_quality"]
+          table(
+              "2. Platform quality",
+              [
+                  "Platform", "Posts", "Unknown language",
+                  "Region matched", "Topic matched",
+                  "Both unmatched"
+              ],
+              [
+                  [
+                      p,
+                      v["posts"],
+                      v.get("language_unknown", 0),
+                      v.get("region_matched", 0),
+                      v.get("topic_matched", 0),
+                      v.get("both_unmatched", 0)
+                  ]
+                  for p, v in sorted(
+                      d["platform_quality"].items()
+                  )
+              ]
           )
 
-          quality_table(
-              "Quality by first query group",
-              data["query_group_quality"]
+          table(
+              "3. Collection activity",
+              [
+                  "Platform",
+                  "First observed",
+                  "Last observed",
+                  "Days since last observation",
+                  "Observed gaps"
+              ],
+              [
+                  [
+                      p,
+                      v.get("first_observed_day"),
+                      v.get("last_observed_day"),
+                      v.get("days_since_last_observation"),
+                      len(
+                          v.get(
+                              "gaps_between_last_observation_days",
+                              []
+                          )
+                      )
+                  ]
+                  for p, v in sorted(
+                      d["collection_activity"].items()
+                  )
+              ]
           )
 
-          lines.extend([
-              "",
-              "## V13.3 classification changes",
-              "",
-              "| Category | Newly matched | Lost matches |",
-              "|---|---:|---:|",
-              f"| Region | {q.get('new_region_match', 0)} | {q.get('lost_region_match', 0)} |",
-              f"| Topic | {q.get('new_topic_match', 0)} | {q.get('lost_topic_match', 0)} |",
-              "",
-              "## Sample availability",
-              "",
-              "| Sample group | Target | Eligible posts | Maximum before deduplication |",
-              "|---|---:|---:|---:|"
-          ])
+          for number, section, title in [
+              (4, "first_query_quality", "First query attribution"),
+              (5, "last_query_quality", "Last search attribution"),
+              (6, "last_query_id_quality", "Last query identifier")
+          ]:
 
-          for key, item in sorted(
-              data["sample_candidates"].items()
-          ):
+              block = d[section]
 
-              target = item["target"]
-              eligible = item["eligible_posts"]
-
-              lines.append(
-                  f"| {escape(key)} "
-                  f"| {target} "
-                  f"| {eligible} "
-                  f"| {min(target, eligible)} |"
+              rows = sorted(
+                  block["rows"],
+                  key=lambda r: r["posts"],
+                  reverse=True
               )
 
+              table(
+                  f"{number}. {title} - top 30",
+                  [
+                      "Platform",
+                      "Query key",
+                      "Posts",
+                      "Region coverage %",
+                      "Topic coverage %"
+                  ],
+                  [
+                      [
+                          r["platform"],
+                          r["query_key"],
+                          r["posts"],
+                          r.get("region_coverage_percent"),
+                          r.get("topic_coverage_percent")
+                      ]
+                      for r in rows[:30]
+                  ]
+              )
+
+              lines.extend([
+                  f"Suppressed posts: {sum(block['suppressed_posts'].values())}",
+                  ""
+              ])
+
+          table(
+              "7. Source concentration",
+              [
+                  "Platform",
+                  "Known source posts",
+                  "Unknown source posts",
+                  "Distinct sources",
+                  "Top 1 share %",
+                  "Top 10 share %"
+              ],
+              [
+                  [
+                      p,
+                      v["known_author_posts"],
+                      v["unknown_author_posts"],
+                      v["distinct_authors"],
+                      v.get("top_one_share_percent"),
+                      v.get("top_ten_share_percent")
+                  ]
+                  for p, v in sorted(
+                      d["source_concentration"].items()
+                  )
+              ]
+          )
+
+          table(
+              "8. Language confidence",
+              ["Platform", "Metric", "Count"],
+              [
+                  [p, metric, value]
+                  for p, counters in sorted(
+                      d["language_confidence"].items()
+                  )
+                  for metric, value in sorted(
+                      counters.items()
+                  )
+              ]
+          )
+
+          table(
+              "9. Language distribution",
+              ["Language", "Posts"],
+              sorted(
+                  d["language_counts"].items(),
+                  key=lambda x: x[1],
+                  reverse=True
+              )
+          )
+
+          table(
+              "10. Geographic distribution",
+              ["Region", "Posts"],
+              sorted(
+                  d["region_counts"].items(),
+                  key=lambda x: x[1],
+                  reverse=True
+              )
+          )
+
+          table(
+              "11. Topic distribution",
+              ["Topic", "Posts"],
+              sorted(
+                  d["topic_counts"].items(),
+                  key=lambda x: x[1],
+                  reverse=True
+              )
+          )
+
+          table(
+              "12. Country distribution",
+              ["Country", "Posts"],
+              sorted(
+                  d["country_counts"].items(),
+                  key=lambda x: x[1],
+                  reverse=True
+              )
+          )
+
+          plan = d["sample_plan"]
+
           lines.extend([
+              "## 13. Sample selection",
               "",
-              "Candidate groups can overlap.",
-              "Actual unique sample size is not yet established.",
-              "",
-              "## Data quality counters",
+              f"- Requested: {plan['requested']}",
+              f"- Selected: {plan['selected']}",
+              "- Human review: not completed",
+              "- Raw samples exported: no",
               ""
           ])
 
-          for key, value in sorted(q.items()):
+          table(
+              "Sample groups",
+              [
+                  "Group",
+                  "Target",
+                  "Eligible",
+                  "Selected",
+                  "Shortfall"
+              ],
+              [
+                  [
+                      key,
+                      v["target"],
+                      v["eligible_posts"],
+                      v["selected"],
+                      v["shortfall"]
+                  ]
+                  for key, v in plan["groups"].items()
+              ]
+          )
 
-              lines.append(
-                  f"- {escape(key)}: {escape(value)}"
-              )
+          coordination = d["coordination_check"]
 
           lines.extend([
+              "## 14. Coordination structural check",
               "",
-              "## Limitations",
+              f"Status: {coordination['status']}",
               ""
           ])
 
-          for item in data["limitations"]:
-
-              lines.append(
-                  f"- {escape(item)}"
+          table(
+              "Coordination checks",
+              ["Check", "Result"],
+              sorted(
+                  coordination.get("checks", {}).items()
               )
+          )
+
+          lines.extend([
+              "## 15. Limitations",
+              ""
+          ])
+
+          for limitation in d["limitations"]:
+              lines.append(f"- {limitation}")
 
           lines.extend([
               "",
-              "## Interpretation",
+              "## 16. Safety and isolation",
               "",
-              "This audit measures classification coverage.",
-              "It does not establish human-reviewed accuracy.",
-              "No raw posts or sample records are included."
+              "- Manual execution only.",
+              "- Read-only database access.",
+              "- No database cache save.",
+              "- No dashboard publication.",
+              "- No repository commit or push.",
+              "- No raw sample export.",
+              "- Structural checks do not prove bot activity.",
+              ""
           ])
 
-          markdown = "\n".join(lines)
+          report = "\n".join(lines)
 
           Path(
               "content-quality-summary.md"
           ).write_text(
-              markdown,
+              report,
               encoding="utf-8"
           )
 
@@ -562,17 +723,16 @@ jobs:
               os.environ["GITHUB_STEP_SUMMARY"],
               "a",
               encoding="utf-8"
-          ) as file:
+          ) as f:
+              f.write(report + "\n")
 
-              file.write(markdown)
-
-          print("Content quality summary created.")
+          print("Audit summary generated.")
           PY
 
       - name: Upload aggregate audit results
         uses: actions/upload-artifact@v4
         with:
-          name: content-quality-audit-v13.4
+          name: content-quality-audit-v13.5
           path: |
             content-quality-audit.json
             content-quality-summary.md
