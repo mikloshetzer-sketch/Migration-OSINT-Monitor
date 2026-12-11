@@ -1,0 +1,428 @@
+
+name: Regional Intelligence V13 Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regional-intelligence-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Restore monitor database
+        uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: regional-test-${{ github.run_id }}
+          restore-keys: |
+            migration-osint-db-
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install language detection dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "numpy<2" fasttext-wheel
+
+      - name: Download FastText language model
+        run: |
+          mkdir -p models
+
+          curl --fail --location --retry 3 \
+            https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.bin \
+            --output models/lid.176.bin
+
+          test -s models/lid.176.bin
+
+      - name: Verify language detection model
+        run: |
+          python - <<'PY'
+          import fasttext
+
+          model = fasttext.load_model("models/lid.176.bin")
+
+          samples = {
+              "en": "Migration policy and border security in Europe.",
+              "ru": "Миграционная политика и безопасность границ Европы.",
+              "ar": "سياسة الهجرة وأمن الحدود في أوروبا.",
+              "es": "La política migratoria y la seguridad fronteriza.",
+              "hu": "Migrációs politika és határbiztonság Európában.",
+              "fr": "La politique migratoire et la sécurité des frontières."
+          }
+
+          failures = []
+
+          for expected, sample in samples.items():
+              labels, scores = model.predict(sample, k=1)
+
+              detected = labels[0].replace("__label__", "")
+              confidence = float(scores[0])
+
+              print(
+                  f"Expected: {expected} | "
+                  f"Detected: {detected} | "
+                  f"Confidence: {confidence:.4f}"
+              )
+
+              if detected != expected:
+                  failures.append(expected)
+
+          if failures:
+              raise SystemExit(
+                  f"Language model test failed: {failures}"
+              )
+
+          print("Language model smoke test passed.")
+          PY
+
+      - name: Validate intelligence rules
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          rules = json.loads(
+              Path("analysis/intelligence_rules.json")
+              .read_text(encoding="utf-8")
+          )
+
+          assert "regions" in rules
+          assert "topics" in rules
+          assert "language_detection" in rules
+          assert "analysis_start_date" in rules
+
+          for key, region in rules["regions"].items():
+              assert region["keywords"], key
+
+          for key, topic in rules["topics"].items():
+              assert topic["keywords"], key
+
+          print("Rules version:", rules["rules_version"])
+          print("Regions:", len(rules["regions"]))
+          print("Topics:", len(rules["topics"]))
+          print("Start date:", rules["analysis_start_date"])
+          print("Rules validation passed.")
+          PY
+
+      - name: Verify database and calculate checksum
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from pathlib import Path
+
+          db = Path("database/migration_osint_monitor.db")
+
+          assert db.is_file(), "Database not found"
+
+          conn = sqlite3.connect(
+              db.resolve().as_uri() + "?mode=ro",
+              uri=True
+          )
+
+          columns = {
+              row[1]
+              for row in conn.execute(
+                  "PRAGMA table_info(collected_posts)"
+              )
+          }
+
+          required = {
+              "source",
+              "text",
+              "language",
+              "published_at",
+              "is_noise",
+              "influence_detected"
+          }
+
+          missing = required - columns
+
+          assert not missing, f"Missing columns: {missing}"
+
+          count = conn.execute(
+              "SELECT COUNT(*) FROM collected_posts"
+          ).fetchone()[0]
+
+          assert count > 0, "Empty database"
+
+          print("Collected posts:", count)
+
+          conn.close()
+          PY
+
+          sha256sum database/migration_osint_monitor.db \
+            > database-before.sha256
+
+      - name: Check Python syntax
+        run: |
+          python -m py_compile \
+            analysis/regional_intelligence.py
+
+      - name: Run regional intelligence analysis
+        run: |
+          python -m analysis.regional_intelligence \
+            --db database/migration_osint_monitor.db \
+            --rules analysis/intelligence_rules.json \
+            --model models/lid.176.bin \
+            --output regional-intelligence.json
+
+      - name: Verify database was not modified
+        run: |
+          sha256sum --check database-before.sha256
+
+      - name: Validate analysis results
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(
+              Path("regional-intelligence.json")
+              .read_text(encoding="utf-8")
+          )
+
+          required = [
+              "analysis_version",
+              "rules_version",
+              "quality",
+              "platform_quality",
+              "language_counts",
+              "platform_language",
+              "daily_language",
+              "region_counts",
+              "platform_region",
+              "daily_region",
+              "topic_counts",
+              "region_topic",
+              "language_topic",
+              "language_region",
+              "filter_cells",
+              "region_metadata",
+              "topic_metadata",
+              "limitations"
+          ]
+
+          for key in required:
+              assert key in data, f"Missing field: {key}"
+
+          quality = data["quality"]
+          analyzed = quality["analyzed_posts"]
+
+          assert analyzed > 0
+
+          assert sum(
+              data["language_counts"].values()
+          ) == analyzed
+
+          assert sum(
+              p["posts"]
+              for p in data["platform_quality"].values()
+          ) == analyzed
+
+          assert sum(
+              c["count"] for c in data["filter_cells"]
+          ) + data["filter_cells_omitted_posts"] == analyzed
+
+          assert all(
+              c["count"] >= 5
+              for c in data["filter_cells"]
+          )
+
+          forbidden = {
+              "author",
+              "author_id",
+              "username",
+              "text",
+              "source_post_id",
+              "url",
+              "text_hash"
+          }
+
+          def check_privacy(obj):
+              if isinstance(obj, dict):
+                  for key, value in obj.items():
+                      assert key not in forbidden, (
+                          f"Forbidden field: {key}"
+                      )
+                      check_privacy(value)
+
+              elif isinstance(obj, list):
+                  for value in obj:
+                      check_privacy(value)
+
+          check_privacy(data)
+
+          print("Analyzed posts:", analyzed)
+          print("Language categories:",
+                len(data["language_counts"]))
+          print("Region categories:",
+                len(data["region_counts"]))
+          print("Topic categories:",
+                len(data["topic_counts"]))
+          print("Filter cells:",
+                len(data["filter_cells"]))
+
+          print("Result validation passed.")
+          PY
+
+      - name: Generate analysis summary
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          data = json.loads(
+              Path("regional-intelligence.json")
+              .read_text(encoding="utf-8")
+          )
+
+          quality = data["quality"]
+          total = quality["analyzed_posts"]
+
+          lines = [
+              "# Regional Intelligence V13",
+              "",
+              "## Analysis overview",
+              "",
+              f"- Version: {data['analysis_version']}",
+              f"- Rules: {data['rules_version']}",
+              f"- Start date: {data['start_date']}",
+              f"- Database posts: {quality['database_posts']}",
+              f"- Analyzed posts: {total}",
+              ""
+          ]
+
+          def table(title, counts):
+              lines.extend([
+                  f"## {title}",
+                  "",
+                  "| Category | Posts | Share |",
+                  "|---|---:|---:|"
+              ])
+
+              for key, count in sorted(
+                  counts.items(),
+                  key=lambda item: -item[1]
+              ):
+                  share = 100 * count / total
+
+                  lines.append(
+                      f"| {key} | {count} | {share:.2f}% |"
+                  )
+
+              lines.append("")
+
+          table(
+              "Language distribution",
+              data["language_counts"]
+          )
+
+          table(
+              "Geographic distribution",
+              data["region_counts"]
+          )
+
+          table(
+              "Topic distribution",
+              data["topic_counts"]
+          )
+
+          lines.extend([
+              "## Language detection quality",
+              "",
+              "| Platform | Posts | Stored | Detected | Unknown | Disagreements |",
+              "|---|---:|---:|---:|---:|---:|"
+          ])
+
+          for platform, q in sorted(
+              data["platform_quality"].items()
+          ):
+              lines.append(
+                  f"| {platform} "
+                  f"| {q.get('posts', 0)} "
+                  f"| {q.get('stored', 0)} "
+                  f"| {q.get('detected', 0)} "
+                  f"| {q.get('unknown', 0)} "
+                  f"| {q.get('language_disagreements', 0)} |"
+              )
+
+          lines.extend([
+              "",
+              "## Regional topics",
+              "",
+              "| Region | Topic | Posts |",
+              "|---|---|---:|"
+          ])
+
+          for region, topics in sorted(
+              data["region_topic"].items()
+          ):
+              for topic, count in sorted(
+                  topics.items(),
+                  key=lambda item: -item[1]
+              ):
+                  lines.append(
+                      f"| {region} | {topic} | {count} |"
+                  )
+
+          lines.extend([
+              "",
+              "## Data quality",
+              ""
+          ])
+
+          for key, value in quality.items():
+              lines.append(f"- {key}: {value}")
+
+          lines.extend([
+              "",
+              "## Filter coverage",
+              "",
+              f"- Published cells: {len(data['filter_cells'])}",
+              f"- Omitted posts: {data['filter_cells_omitted_posts']}",
+              "",
+              "## Limitations",
+              ""
+          ])
+
+          for item in data["limitations"]:
+              lines.append(f"- {item}")
+
+          markdown = "\n".join(lines)
+
+          Path("regional-intelligence-summary.md").write_text(
+              markdown,
+              encoding="utf-8"
+          )
+
+          with open(
+              os.environ["GITHUB_STEP_SUMMARY"],
+              "a",
+              encoding="utf-8"
+          ) as f:
+              f.write(markdown)
+
+          print("Analysis summary created.")
+          PY
+
+      - name: Upload analysis results
+        uses: actions/upload-artifact@v4
+        with:
+          name: regional-intelligence-v13-test
+          path: |
+            regional-intelligence.json
+            regional-intelligence-summary.md
+          retention-days: 7
+          if-no-files-found: error
