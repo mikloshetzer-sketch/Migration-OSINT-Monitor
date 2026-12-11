@@ -1,11 +1,10 @@
-
-name: Bot and Coordination Analysis V12
+name: Social Media Intelligence V14.2
 
 on:
   workflow_dispatch:
     inputs:
       days:
-        description: "Analysis period (0 = full history)"
+        description: "Analysis period (0 = since 2026-06-01)"
         required: true
         default: "0"
         type: choice
@@ -50,16 +49,11 @@ on:
           - "0.90"
           - "0.95"
 
-  schedule:
-    # UTC candidates for 13:00 and 20:00 Budapest time.
-    # The next step selects the correct seasonal schedule.
-    - cron: "0 11,12,18,19 * * *"
-
 permissions:
   contents: write
 
 concurrency:
-  group: migration-osint-monitor
+  group: social-media-intelligence
   cancel-in-progress: false
 
 jobs:
@@ -85,23 +79,8 @@ jobs:
           from zoneinfo import ZoneInfo
 
           now = datetime.now(ZoneInfo("Europe/Budapest"))
-
-          manual = os.environ["EVENT_NAME"] == "workflow_dispatch"
-
-          summer = bool(now.dst())
-
-          allowed_utc = {11, 18} if summer else {12, 19}
-
-          utc_hour = datetime.now(
-              ZoneInfo("UTC")
-          ).hour
-
-          allowed = manual or utc_hour in allowed_utc
-
-          evening = (
-              not manual
-              and utc_hour == (18 if summer else 19)
-          )
+          allowed = True
+          evening = False
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"allowed={str(allowed).lower()}\n")
@@ -145,7 +124,7 @@ jobs:
         if: steps.schedule.outputs.allowed == 'true'
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
 
       # ==================================================
       # TESTS
@@ -160,6 +139,7 @@ jobs:
         if: steps.schedule.outputs.allowed == 'true'
         run: |
           python -m analysis.bot_coordination --self-test
+          python -m unittest analysis.test_intelligence_enrichment -v
 
       # ==================================================
       # DATABASE VALIDATION
@@ -207,7 +187,19 @@ jobs:
       # ANALYSIS
       # ==================================================
 
-      - name: Run full history coordination analysis
+      - name: Install regional analysis dependencies
+        run: |
+          python -m pip install 'numpy<2' fasttext-wheel
+          mkdir -p models
+          curl --fail --location --retry 3 --max-time 300 \
+            https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.bin \
+            -o models/lid.176.bin
+          python -c 'import fasttext; m=fasttext.load_model("models/lid.176.bin"); print(m.predict("This is an English sentence."))'
+
+      - name: Record database checksum
+        run: sha256sum database/migration_osint_monitor.db > "$RUNNER_TEMP/intelligence-db.sha256"
+
+      - name: Run coordination analysis
         if: steps.schedule.outputs.allowed == 'true'
         env:
           ANALYSIS_DAYS: ${{ inputs.days || '0' }}
@@ -216,11 +208,25 @@ jobs:
           SIMILARITY_THRESHOLD: ${{ inputs.similarity_threshold || '0.85' }}
         run: |
           python -m analysis.bot_coordination \
+            --start-date 2026-06-01 \
             --days "$ANALYSIS_DAYS" \
             --window-minutes "$WINDOW_MINUTES" \
             --min-authors "$MIN_AUTHORS" \
             --similarity-threshold "$SIMILARITY_THRESHOLD" \
             --output bot-coordination.json
+
+      - name: Run regional intelligence analysis
+        run: |
+          python -m analysis.regional_intelligence \
+            --db database/migration_osint_monitor.db \
+            --rules analysis/intelligence_rules.json \
+            --model models/lid.176.bin \
+            --start-date 2026-06-01 \
+            --output regional-intelligence.json
+
+      - name: Verify unchanged database
+        if: always()
+        run: sha256sum -c "$RUNNER_TEMP/intelligence-db.sha256"
 
       # ==================================================
       # VALIDATE OUTPUT
@@ -515,6 +521,20 @@ jobs:
                       check_public(child)
 
           check_public(data)
+          regional = json.loads(Path("regional-intelligence.json").read_text(encoding="utf-8"))
+          assert regional["analysis_version"] == "13.3"
+          assert regional["rules_version"] == "13.3"
+          assert regional["start_date"] == "2026-06-01"
+          q = regional["quality"]
+          total = q["analyzed_posts"]
+          assert 0 < total <= q["database_posts"]
+          assert sum(regional["language_counts"].values()) == total
+          for key in ("region", "topic", "country", "location"):
+              assert 0 <= q.get(key + "_matched", 0) <= total
+          for key in ("region_topic", "platform_language", "daily_language", "filter_cells"):
+              assert key in regional
+          check_public(regional)
+          assert start.date().isoformat() >= "2026-06-01"
 
           # Only standard full-history analyses
           # may replace the public dashboard.
@@ -522,7 +542,8 @@ jobs:
           params = data["parameters"]
 
           publish = (
-              period["mode"] == "full_history"
+              period["mode"] == "since_start_date"
+              and period["configured_start_date"] == "2026-06-01"
               and params["days"] == 0
               and params["window_minutes"] == 120
               and params["min_authors"] == 2
@@ -530,11 +551,12 @@ jobs:
           )
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"publish={str(publish).lower()}\n")
+              f.write("publish=false\n")
 
           print("All analysis modules validated")
           print("Public export validation passed")
-          print("Publish dashboard:", publish)
+          print("Standard parameters:", publish)
+          print("V14.2 validation only: publication disabled")
           PY
 
       # ==================================================
@@ -551,6 +573,7 @@ jobs:
           with open("bot-coordination.json", encoding="utf-8") as f:
               d = json.load(f)
 
+          regional = json.load(open("regional-intelligence.json", encoding="utf-8"))
           p = d["analysis_period"]
           r = d["recurring_coordination"]
           s = d["similar_text_coordination"]
@@ -564,7 +587,7 @@ jobs:
               encoding="utf-8"
           ) as f:
 
-              f.write("# Social Media Intelligence V12\n\n")
+              f.write("# Social Media Intelligence V14.2\n\n")
 
               f.write(
                   "**Coordination indicators are not proof of bot activity.**\n\n"
@@ -594,6 +617,9 @@ jobs:
               for key, value in values.items():
                   f.write(f"| {key} | {value} |\n")
 
+              f.write("\n## Regional intelligence\n\n")
+              for key, value in regional["quality"].items():
+                  f.write(f"- {key}: {value}\n")
               f.write("\n## Historical comparison\n\n")
 
               f.write(
@@ -700,6 +726,14 @@ jobs:
               encoding="utf-8"
           )
 
+          regional = json.loads(Path("regional-intelligence.json").read_text(encoding="utf-8"))
+          snapshot["regional_intelligence"] = {
+              key: regional[key] for key in (
+                  "analysis_version", "rules_version", "start_date", "generated_at",
+                  "quality", "language_counts", "region_counts", "topic_counts", "country_counts"
+              )
+          }
+          path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
           print("Archive saved:", path)
           PY
 
@@ -711,8 +745,10 @@ jobs:
         if: steps.schedule.outputs.allowed == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: bot-coordination-analysis
-          path: bot-coordination.json
+          name: social-media-intelligence-v14.2
+          path: |
+            bot-coordination.json
+            regional-intelligence.json
           retention-days: 7
           if-no-files-found: error
 
@@ -726,7 +762,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
-          git add bot-coordination.json
+          git add bot-coordination.json regional-intelligence.json
 
           if [ -d bot-coordination-history ]; then
             git add bot-coordination-history/
@@ -754,4 +790,3 @@ jobs:
 
           echo "ERROR: Dashboard publication failed"
           exit 1
-
