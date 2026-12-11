@@ -1222,7 +1222,7 @@ td a {
 #regionalKpis { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 #regionalKpis .kpi-card { border-top-color: var(--blue); }
 #regionalMap { overflow: hidden; background: var(--card-soft); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px; }
-#regionalMap svg { display: block; width: 100%; height: auto; }
+
 #regionalMap circle { cursor: help; }
 #regionalMap circle:hover { stroke-width: 2; fill-opacity: 1; }
 #regionalMap p { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
@@ -1246,3 +1246,11 @@ td a {
 #regionalMap {height:480px; min-height:320px; padding:0; z-index:0;}
 #regionalMap .leaflet-container {font:inherit;}
 @media(max-width:600px){#regionalMap{height:360px;}}
+
+/* V16.2 */
+#regionalMap .leaflet-attribution-flag {display:none!important;}
+#regionalMap .leaflet-overlay-pane canvas {max-width:none;max-height:none;}
+.v162-map-legend {background:white;padding:8px;border-radius:6px;font-size:12px;color:#073a58;}
+.v162-details {margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px;}
+.v162-details summary {cursor:pointer;font-weight:600;color:var(--navy);padding:4px;}
+.v162-method {font-size:12px;line-height:1.6;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:12px 0 0;}
