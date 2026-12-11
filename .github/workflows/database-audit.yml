@@ -1,0 +1,767 @@
+
+name: Database Intelligence Audit V13
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Restore monitor database
+        uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: database-audit-${{ github.run_id }}
+          restore-keys: |
+            migration-osint-db-
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run database intelligence audit
+        run: |
+          python - <<'PY'
+          import sqlite3
+          import json
+          import os
+          from pathlib import Path
+          from datetime import datetime, timezone
+
+          db = Path("database/migration_osint_monitor.db")
+
+          if not db.is_file():
+              raise SystemExit("Database not found")
+
+          conn = sqlite3.connect(
+              db.resolve().as_uri() + "?mode=ro",
+              uri=True
+          )
+
+          conn.row_factory = sqlite3.Row
+          conn.execute("PRAGMA query_only = ON")
+
+          report = {
+              "audit_version": "13.0",
+              "generated_at": datetime.now(
+                  timezone.utc
+              ).isoformat(),
+              "database_size_bytes": db.stat().st_size,
+              "sections": {}
+          }
+
+          summary = [
+              "# Database Intelligence Audit V13",
+              "",
+              "Read-only database inspection.",
+              ""
+          ]
+
+          def section(name, sql):
+              print("\n" + "=" * 70)
+              print(name)
+              print("=" * 70)
+
+              try:
+                  cursor = conn.execute(sql)
+
+                  columns = [
+                      item[0]
+                      for item in cursor.description
+                  ]
+
+                  rows = [
+                      dict(row)
+                      for row in cursor.fetchall()
+                  ]
+
+                  report["sections"][name] = {
+                      "columns": columns,
+                      "rows": rows
+                  }
+
+                  summary.append(f"## {name}")
+                  summary.append("")
+
+                  if not rows:
+                      summary.append("No results.")
+                      summary.append("")
+                      return
+
+                  summary.append(
+                      "| " + " | ".join(columns) + " |"
+                  )
+
+                  summary.append(
+                      "| " + " | ".join(
+                          ["---"] * len(columns)
+                      ) + " |"
+                  )
+
+                  for row in rows:
+                      print(row)
+
+                      values = [
+                          str(
+                              row.get(column)
+                              if row.get(column) is not None
+                              else ""
+                          ).replace("|", "/").replace("\n", " ")
+                          for column in columns
+                      ]
+
+                      summary.append(
+                          "| " + " | ".join(values) + " |"
+                      )
+
+                  summary.append("")
+
+              except sqlite3.Error as exc:
+                  report["sections"][name] = {
+                      "error": str(exc)
+                  }
+
+                  summary.append(f"## {name}")
+                  summary.append("")
+                  summary.append(f"ERROR: {exc}")
+                  summary.append("")
+
+                  print("ERROR:", exc)
+
+          # ==========================================
+          # 1. DATABASE STRUCTURE
+          # ==========================================
+
+          section(
+              "Database tables",
+              """
+              SELECT name AS table_name
+              FROM sqlite_master
+              WHERE type = 'table'
+              ORDER BY name
+              """
+          )
+
+          section(
+              "Collected posts schema",
+              "PRAGMA table_info(collected_posts)"
+          )
+
+          section(
+              "Operational posts schema",
+              "PRAGMA table_info(posts)"
+          )
+
+          section(
+              "Influence signals schema",
+              "PRAGMA table_info(influence_signals)"
+          )
+
+          # ==========================================
+          # 2. MONITORING PERIOD
+          # ==========================================
+
+          section(
+              "Overall collection history",
+              """
+              SELECT
+                  COUNT(*) AS total_posts,
+                  MIN(published_at) AS earliest_publication,
+                  MAX(published_at) AS latest_publication,
+                  MIN(first_collected_at) AS first_collection,
+                  MAX(last_collected_at) AS latest_collection,
+                  COUNT(DISTINCT source) AS platforms
+              FROM collected_posts
+              """
+          )
+
+          section(
+              "Monitor run history",
+              """
+              SELECT
+                  COUNT(*) AS total_runs,
+                  MIN(started_at) AS first_recorded_run,
+                  MAX(started_at) AS latest_run,
+                  MIN(
+                      CASE WHEN status = 'COMPLETED'
+                      THEN started_at END
+                  ) AS first_completed_run
+              FROM monitor_runs
+              """
+          )
+
+          section(
+              "Monitoring history by platform",
+              """
+              SELECT
+                  source,
+                  COUNT(*) AS posts,
+                  MIN(published_at) AS earliest_publication,
+                  MAX(published_at) AS latest_publication,
+                  MIN(first_collected_at) AS first_collection,
+                  MAX(last_collected_at) AS latest_collection
+              FROM collected_posts
+              GROUP BY source
+              ORDER BY posts DESC
+              """
+          )
+
+          section(
+              "Monthly publication history",
+              """
+              SELECT
+                  strftime('%Y-%m', published_at) AS month,
+                  source,
+                  COUNT(*) AS posts
+              FROM collected_posts
+              GROUP BY month, source
+              ORDER BY month, source
+              """
+          )
+
+          section(
+              "Monthly collection history",
+              """
+              SELECT
+                  strftime(
+                      '%Y-%m',
+                      first_collected_at
+                  ) AS month,
+                  source,
+                  COUNT(*) AS posts
+              FROM collected_posts
+              GROUP BY month, source
+              ORDER BY month, source
+              """
+          )
+
+          # ==========================================
+          # 3. HISTORICAL DATA AND BACKFILL
+          # ==========================================
+
+          section(
+              "Publications before July 15 2026",
+              """
+              SELECT
+                  source,
+                  COUNT(*) AS posts,
+                  MIN(published_at) AS earliest,
+                  MAX(published_at) AS latest,
+                  MIN(first_collected_at) AS first_collection,
+                  MAX(first_collected_at) AS last_first_collection
+              FROM collected_posts
+              WHERE julianday(published_at)
+                    < julianday('2026-07-15')
+              GROUP BY source
+              ORDER BY posts DESC
+              """
+          )
+
+          section(
+              "Old publications by query group",
+              """
+              SELECT
+                  source,
+                  COALESCE(
+                      first_query_group,
+                      'UNKNOWN'
+                  ) AS query_group,
+                  COUNT(*) AS posts,
+                  MIN(published_at) AS earliest,
+                  MAX(published_at) AS latest
+              FROM collected_posts
+              WHERE julianday(published_at)
+                    < julianday('2026-07-15')
+              GROUP BY source, query_group
+              ORDER BY posts DESC
+              """
+          )
+
+          section(
+              "Collection delay by platform",
+              """
+              WITH delays AS (
+                  SELECT
+                      source,
+                      julianday(first_collected_at)
+                      - julianday(published_at) AS delay
+                  FROM collected_posts
+              )
+              SELECT
+                  source,
+                  COUNT(*) AS posts,
+                  SUM(CASE WHEN delay < 0
+                      THEN 1 ELSE 0 END) AS negative_delay,
+                  SUM(CASE WHEN delay >= 0 AND delay < 1
+                      THEN 1 ELSE 0 END) AS within_24h,
+                  SUM(CASE WHEN delay >= 1 AND delay < 7
+                      THEN 1 ELSE 0 END) AS days_1_to_7,
+                  SUM(CASE WHEN delay >= 7 AND delay < 30
+                      THEN 1 ELSE 0 END) AS days_7_to_30,
+                  SUM(CASE WHEN delay >= 30 AND delay < 365
+                      THEN 1 ELSE 0 END) AS days_30_to_365,
+                  SUM(CASE WHEN delay >= 365
+                      THEN 1 ELSE 0 END) AS over_one_year,
+                  SUM(CASE WHEN delay IS NULL
+                      THEN 1 ELSE 0 END) AS unknown
+              FROM delays
+              GROUP BY source
+              """
+          )
+
+          # ==========================================
+          # 4. DATE QUALITY
+          # ==========================================
+
+          section(
+              "Date quality by platform",
+              """
+              SELECT
+                  source,
+                  COUNT(*) AS posts,
+                  SUM(
+                      CASE WHEN julianday(published_at) IS NULL
+                      THEN 1 ELSE 0 END
+                  ) AS missing_or_invalid_publication,
+                  SUM(
+                      CASE WHEN julianday(first_collected_at)
+                      IS NULL THEN 1 ELSE 0 END
+                  ) AS missing_or_invalid_collection,
+                  SUM(
+                      CASE WHEN julianday(published_at)
+                      > julianday('now')
+                      THEN 1 ELSE 0 END
+                  ) AS future_publications,
+                  SUM(
+                      CASE WHEN julianday(published_at)
+                      < julianday('2020-01-01')
+                      THEN 1 ELSE 0 END
+                  ) AS before_2020
+              FROM collected_posts
+              GROUP BY source
+              """
+          )
+
+          # ==========================================
+          # 5. LANGUAGE INTELLIGENCE
+          # ==========================================
+
+          section(
+              "Language coverage by platform",
+              """
+              SELECT
+                  source,
+                  COUNT(*) AS total_posts,
+                  SUM(
+                      CASE WHEN language IS NOT NULL
+                      AND TRIM(language) <> ''
+                      AND LOWER(TRIM(language)) NOT IN (
+                          'unknown', 'und', 'none',
+                          'null', 'un', 'zxx'
+                      )
+                      THEN 1 ELSE 0 END
+                  ) AS language_present,
+                  SUM(
+                      CASE WHEN language IS NULL
+                      OR TRIM(language) = ''
+                      OR LOWER(TRIM(language)) IN (
+                          'unknown', 'und', 'none',
+                          'null', 'un', 'zxx'
+                      )
+                      THEN 1 ELSE 0 END
+                  ) AS language_unknown,
+                  ROUND(
+                      100.0 * SUM(
+                          CASE WHEN language IS NOT NULL
+                          AND TRIM(language) <> ''
+                          AND LOWER(TRIM(language)) NOT IN (
+                              'unknown', 'und', 'none',
+                              'null', 'un', 'zxx'
+                          )
+                          THEN 1 ELSE 0 END
+                      ) / COUNT(*),
+                      2
+                  ) AS coverage_percent
+              FROM collected_posts
+              GROUP BY source
+              ORDER BY total_posts DESC
+              """
+          )
+
+          section(
+              "Overall language distribution",
+              """
+              SELECT
+                  COALESCE(
+                      NULLIF(LOWER(TRIM(language)), ''),
+                      'unknown'
+                  ) AS language_code,
+                  COUNT(*) AS posts,
+                  ROUND(
+                      100.0 * COUNT(*) /
+                      (SELECT COUNT(*) FROM collected_posts),
+                      2
+                  ) AS share_percent
+              FROM collected_posts
+              GROUP BY language_code
+              ORDER BY posts DESC
+              """
+          )
+
+          section(
+              "Language distribution by platform",
+              """
+              SELECT
+                  source,
+                  COALESCE(
+                      NULLIF(LOWER(TRIM(language)), ''),
+                      'unknown'
+                  ) AS language_code,
+                  COUNT(*) AS posts
+              FROM collected_posts
+              GROUP BY source, language_code
+              ORDER BY source, posts DESC
+              """
+          )
+
+          # ==========================================
+          # 6. GEOGRAPHIC INTELLIGENCE
+          # ==========================================
+
+          section(
+              "Operational geographic coverage",
+              """
+              SELECT
+                  source,
+                  COUNT(*) AS posts,
+                  SUM(
+                      CASE WHEN locations IS NOT NULL
+                      AND TRIM(locations) NOT IN (
+                          '', '[]', '{}', 'null'
+                      )
+                      THEN 1 ELSE 0 END
+                  ) AS with_locations,
+                  SUM(
+                      CASE WHEN origin_location IS NOT NULL
+                      AND TRIM(origin_location) <> ''
+                      THEN 1 ELSE 0 END
+                  ) AS with_origin,
+                  SUM(
+                      CASE WHEN destination_location IS NOT NULL
+                      AND TRIM(destination_location) <> ''
+                      THEN 1 ELSE 0 END
+                  ) AS with_destination,
+                  SUM(
+                      CASE WHEN latitude BETWEEN -90 AND 90
+                      AND longitude BETWEEN -180 AND 180
+                      THEN 1 ELSE 0 END
+                  ) AS with_coordinates
+              FROM posts
+              GROUP BY source
+              """
+          )
+
+          section(
+              "Influence signal geographic coverage",
+              """
+              SELECT
+                  source,
+                  COUNT(*) AS signals,
+                  SUM(
+                      CASE WHEN primary_region IS NOT NULL
+                      AND TRIM(primary_region) <> ''
+                      THEN 1 ELSE 0 END
+                  ) AS with_region,
+                  SUM(
+                      CASE WHEN country IS NOT NULL
+                      AND TRIM(country) <> ''
+                      THEN 1 ELSE 0 END
+                  ) AS with_country,
+                  SUM(
+                      CASE WHEN primary_location IS NOT NULL
+                      AND TRIM(primary_location) <> ''
+                      THEN 1 ELSE 0 END
+                  ) AS with_location,
+                  SUM(
+                      CASE WHEN latitude BETWEEN -90 AND 90
+                      AND longitude BETWEEN -180 AND 180
+                      THEN 1 ELSE 0 END
+                  ) AS with_coordinates
+              FROM influence_signals
+              GROUP BY source
+              """
+          )
+
+          section(
+              "Existing geographic regions",
+              """
+              SELECT
+                  COALESCE(
+                      NULLIF(TRIM(primary_region), ''),
+                      'UNKNOWN'
+                  ) AS region,
+                  COUNT(*) AS signals,
+                  COUNT(
+                      DISTINCT collected_post_id
+                  ) AS linked_posts
+              FROM influence_signals
+              GROUP BY region
+              ORDER BY signals DESC
+              """
+          )
+
+          section(
+              "Existing country distribution",
+              """
+              SELECT
+                  COALESCE(
+                      NULLIF(TRIM(country), ''),
+                      'UNKNOWN'
+                  ) AS country_name,
+                  COUNT(*) AS signals
+              FROM influence_signals
+              GROUP BY country_name
+              ORDER BY signals DESC
+              """
+          )
+
+          section(
+              "Correlated event regions",
+              """
+              SELECT
+                  COALESCE(
+                      NULLIF(TRIM(primary_region), ''),
+                      'UNKNOWN'
+                  ) AS region,
+                  COUNT(*) AS event_groups
+              FROM event_groups
+              GROUP BY region
+              ORDER BY event_groups DESC
+              """
+          )
+
+          # ==========================================
+          # 7. DATA LINKAGE
+          # ==========================================
+
+          section(
+              "Raw post linkage coverage",
+              """
+              SELECT
+                  c.source,
+                  COUNT(*) AS raw_posts,
+                  SUM(
+                      CASE WHEN EXISTS (
+                          SELECT 1
+                          FROM posts p
+                          WHERE p.source = c.source
+                          AND p.post_id = c.source_post_id
+                      )
+                      THEN 1 ELSE 0 END
+                  ) AS linked_operational_posts,
+                  SUM(
+                      CASE WHEN EXISTS (
+                          SELECT 1
+                          FROM influence_signals i
+                          WHERE i.source = c.source
+                          AND i.source_post_id =
+                              c.source_post_id
+                      )
+                      THEN 1 ELSE 0 END
+                  ) AS linked_influence_posts,
+                  SUM(
+                      CASE WHEN EXISTS (
+                          SELECT 1
+                          FROM influence_signals i
+                          WHERE i.source = c.source
+                          AND i.source_post_id =
+                              c.source_post_id
+                          AND i.primary_region IS NOT NULL
+                          AND TRIM(i.primary_region) <> ''
+                      )
+                      THEN 1 ELSE 0 END
+                  ) AS linked_region_posts
+              FROM collected_posts c
+              GROUP BY c.source
+              """
+          )
+
+          # ==========================================
+          # 8. SEARCH QUERY INTELLIGENCE
+          # ==========================================
+
+          section(
+              "First query group distribution",
+              """
+              SELECT
+                  source,
+                  COALESCE(
+                      NULLIF(TRIM(first_query_group), ''),
+                      'UNKNOWN'
+                  ) AS query_group,
+                  COUNT(*) AS posts
+              FROM collected_posts
+              GROUP BY source, query_group
+              ORDER BY source, posts DESC
+              """
+          )
+
+          section(
+              "Latest query group distribution",
+              """
+              SELECT
+                  source,
+                  COALESCE(
+                      NULLIF(TRIM(last_query_group), ''),
+                      'UNKNOWN'
+                  ) AS query_group,
+                  COUNT(*) AS posts
+              FROM collected_posts
+              GROUP BY source, query_group
+              ORDER BY source, posts DESC
+              """
+          )
+
+          # ==========================================
+          # 9. TOPIC AND REGIONAL RELATIONSHIPS
+          # ==========================================
+
+          section(
+              "Existing influence topics by region",
+              """
+              SELECT
+                  COALESCE(
+                      NULLIF(TRIM(primary_region), ''),
+                      'UNKNOWN'
+                  ) AS region,
+                  primary_signal AS signal_type,
+                  COUNT(*) AS signals
+              FROM influence_signals
+              GROUP BY region, signal_type
+              ORDER BY region, signals DESC
+              """
+          )
+
+          section(
+              "Existing influence topics by language",
+              """
+              SELECT
+                  COALESCE(
+                      NULLIF(LOWER(TRIM(language)), ''),
+                      'unknown'
+                  ) AS language_code,
+                  primary_signal AS signal_type,
+                  COUNT(*) AS signals
+              FROM influence_signals
+              GROUP BY language_code, signal_type
+              ORDER BY language_code, signals DESC
+              """
+          )
+
+          # ==========================================
+          # 10. DATA FILTER STATES
+          # ==========================================
+
+          section(
+              "Filter states by platform",
+              """
+              SELECT
+                  source,
+                  COUNT(*) AS total_posts,
+                  SUM(CASE WHEN is_noise = 1
+                      THEN 1 ELSE 0 END) AS noise_posts,
+                  SUM(CASE WHEN is_operational = 1
+                      THEN 1 ELSE 0 END) AS operational_posts,
+                  SUM(CASE WHEN influence_detected = 1
+                      THEN 1 ELSE 0 END) AS influence_posts
+              FROM collected_posts
+              GROUP BY source
+              """
+          )
+
+          # ==========================================
+          # EXPORT AUDIT
+          # ==========================================
+
+          conn.close()
+
+          errors = [
+              name
+              for name, result in report["sections"].items()
+              if "error" in result
+          ]
+
+          report["section_count"] = len(
+              report["sections"]
+          )
+
+          report["failed_sections"] = errors
+
+          report["status"] = (
+              "PARTIAL" if errors else "SUCCESS"
+          )
+
+          Path("database-audit.json").write_text(
+              json.dumps(
+                  report,
+                  ensure_ascii=False,
+                  indent=2,
+                  allow_nan=False
+              ),
+              encoding="utf-8"
+          )
+
+          summary.append("## Audit status")
+          summary.append("")
+          summary.append(
+              f"Sections: {report['section_count']}"
+          )
+          summary.append("")
+          summary.append(
+              f"Failed sections: {len(errors)}"
+          )
+          summary.append("")
+          summary.append(
+              f"Status: {report['status']}"
+          )
+
+          markdown = "\n".join(summary)
+
+          Path("database-audit.md").write_text(
+              markdown,
+              encoding="utf-8"
+          )
+
+          with open(
+              os.environ["GITHUB_STEP_SUMMARY"],
+              "a",
+              encoding="utf-8"
+          ) as f:
+              f.write(markdown)
+
+          print("\nAudit status:", report["status"])
+          print("Failed sections:", errors)
+          print("Audit exports created.")
+
+          PY
+
+      - name: Upload database audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: database-intelligence-audit-v13
+          path: |
+            database-audit.json
+            database-audit.md
+          retention-days: 7
+          if-no-files-found: error
