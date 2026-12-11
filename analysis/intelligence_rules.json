@@ -1,0 +1,1613 @@
+{
+  "rules_version": "13.2",
+  "analysis_start_date": "2026-06-01",
+  "language_detection": {
+    "model": "fasttext-lid.176",
+    "minimum_confidence": 0.75,
+    "minimum_characters": 20,
+    "unknown_codes": [
+      "",
+      "unknown",
+      "und",
+      "none",
+      "null",
+      "un",
+      "zxx",
+      "qme",
+      "qam",
+      "qht"
+    ],
+    "priority_languages": [
+      "en",
+      "ar",
+      "ru",
+      "fr",
+      "es",
+      "de",
+      "it",
+      "tr",
+      "hu",
+      "sr",
+      "bs",
+      "sq",
+      "el",
+      "pl",
+      "be",
+      "uk",
+      "fa",
+      "ps",
+      "ur",
+      "bn",
+      "so",
+      "pt"
+    ]
+  },
+  "regions": {
+    "WESTERN_MEDITERRANEAN": {
+      "label_hu": "Nyugati Mediterráneum",
+      "label_en": "Western Mediterranean",
+      "parent": "MEDITERRANEAN",
+      "latitude": 35.89,
+      "longitude": -5.31,
+      "keywords": [
+        "western mediterranean",
+        "méditerranée occidentale",
+        "mediterráneo occidental",
+        "nyugati mediterráneum",
+        "ceuta",
+        "melilla",
+        "gibraltar",
+        "algeciras",
+        "nador",
+        "fnideq",
+        "سبتة",
+        "مليلية",
+        "جبل طارق",
+        "Сеута",
+        "Мелилья",
+        "Гибралтар",
+        "западное Средиземноморье",
+        "Сеўта",
+        "Сеута",
+        "Θέουτα",
+        "سبته",
+        "سئوتا",
+        "Ceuta ve Melilla"
+      ]
+    },
+    "CENTRAL_MEDITERRANEAN": {
+      "label_hu": "Középső Mediterráneum",
+      "label_en": "Central Mediterranean",
+      "parent": "MEDITERRANEAN",
+      "latitude": 35.5,
+      "longitude": 12.6,
+      "keywords": [
+        "central mediterranean",
+        "méditerranée centrale",
+        "mediterraneo centrale",
+        "mediterráneo central",
+        "középső mediterráneum",
+        "lampedusa",
+        "pantelleria",
+        "sfax",
+        "zuwara",
+        "zawiya",
+        "sabratha",
+        "libyan coast",
+        "tunisian coast",
+        "لامبيدوزا",
+        "صفاقس",
+        "زوارة",
+        "صبراتة",
+        "Лампедуза",
+        "центральное Средиземноморье",
+        "ливийское побережье",
+        "Λαμπεντούζα",
+        "لامپدوسا",
+        "لامپیڈوسا"
+      ]
+    },
+    "EASTERN_MEDITERRANEAN": {
+      "label_hu": "Keleti Mediterráneum",
+      "label_en": "Eastern Mediterranean",
+      "parent": "MEDITERRANEAN",
+      "latitude": 38.2,
+      "longitude": 26.1,
+      "keywords": [
+        "eastern mediterranean",
+        "méditerranée orientale",
+        "mediterráneo oriental",
+        "keleti mediterráneum",
+        "aegean sea",
+        "ege denizi",
+        "mer égée",
+        "mar egeo",
+        "égei-tenger",
+        "lesbos",
+        "lesvos",
+        "chios",
+        "samos",
+        "evros",
+        "meriç",
+        "بحر إيجة",
+        "ليسفوس",
+        "ساموس",
+        "Эгейское море",
+        "Лесбос",
+        "восточное Средиземноморье",
+        "Αιγαίο Πέλαγος",
+        "Λέσβος",
+        "Morze Egejskie",
+        "دریای اژه"
+      ]
+    },
+    "WESTERN_AFRICAN_ROUTE": {
+      "label_hu": "Nyugat-afrikai és kanári útvonal",
+      "label_en": "Western African Route",
+      "parent": "ATLANTIC",
+      "latitude": 28.3,
+      "longitude": -15.8,
+      "keywords": [
+        "western african route",
+        "west african route",
+        "atlantic migration route",
+        "ruta atlántica",
+        "route atlantique",
+        "canary islands",
+        "islas canarias",
+        "îles canaries",
+        "kanári-szigetek",
+        "gran canaria",
+        "tenerife",
+        "fuerteventura",
+        "lanzarote",
+        "el hierro",
+        "nouadhibou",
+        "nouakchott",
+        "جزر الكناري",
+        "تينيريفي",
+        "نواذيبو",
+        "Канарские острова",
+        "Тенерифе",
+        "Канарські острови",
+        "Wyspy Kanaryjskie",
+        "Ilhas Canárias",
+        "جزایر قناری",
+        "جزائر کناری"
+      ]
+    },
+    "WESTERN_BALKANS": {
+      "label_hu": "Nyugat-balkáni útvonal",
+      "label_en": "Western Balkan Route",
+      "parent": "BALKANS",
+      "latitude": 43.9,
+      "longitude": 20.4,
+      "keywords": [
+        "western balkans",
+        "western balkan route",
+        "balkan route",
+        "route des balkans",
+        "ruta de los balcanes",
+        "balkanroute",
+        "balkan rotası",
+        "nyugat-balkán",
+        "balkáni útvonal",
+        "serbia hungary border",
+        "szerb-magyar határ",
+        "subotica",
+        "szabadka",
+        "horgos",
+        "horgoš",
+        "röszke",
+        "tompa",
+        "bihac",
+        "bihać",
+        "velika kladuša",
+        "preševo",
+        "طريق البلقان",
+        "غرب البلقان",
+        "Западные Балканы",
+        "балканский маршрут",
+        "Западни Балкан",
+        "Западни Балкани",
+        "zapadni Balkan",
+        "balkanska ruta",
+        "Ballkani Perëndimor",
+        "rruga ballkanike",
+        "Δυτικά Βαλκάνια",
+        "Bałkany Zachodnie",
+        "Західні Балкани",
+        "Балканскі маршрут",
+        "مسیر بالکان"
+      ]
+    },
+    "EASTERN_LAND_BORDER": {
+      "label_hu": "EU keleti szárazföldi határa",
+      "label_en": "Eastern Land Border",
+      "parent": "EASTERN_EUROPE",
+      "latitude": 53.2,
+      "longitude": 23.7,
+      "keywords": [
+        "eastern land border",
+        "belarus poland border",
+        "poland belarus border",
+        "belarus lithuania border",
+        "belarus latvia border",
+        "polish belarusian border",
+        "granica polsko-białoruska",
+        "frontière polono-biélorusse",
+        "lengyel-belarusz határ",
+        "kuźnica",
+        "bruzgi",
+        "suwałki",
+        "الحدود البولندية البيلاروسية",
+        "польско-белорусская граница",
+        "граница Беларуси и Польши",
+        "белорусско-литовская граница",
+        "польска-беларуская мяжа",
+        "беларуска-польская мяжа",
+        "польсько-білоруський кордон",
+        "granica litewsko-białoruska",
+        "مرز لهستان و بلاروس"
+      ]
+    },
+    "ENGLISH_CHANNEL": {
+      "label_hu": "La Manche csatorna",
+      "label_en": "English Channel",
+      "parent": "WESTERN_EUROPE",
+      "latitude": 50.98,
+      "longitude": 1.55,
+      "keywords": [
+        "english channel",
+        "channel crossings",
+        "la manche",
+        "calais",
+        "dover",
+        "dunkirk",
+        "dunkerque",
+        "gravelines",
+        "dover strait",
+        "doveri-szoros",
+        "القنال الإنجليزي",
+        "كاليه",
+        "دوفر",
+        "Ла-Манш",
+        "Кале",
+        "Дувр",
+        "Ла-Маншський пролив",
+        "kanał La Manche",
+        "Canal da Mancha",
+        "کانال مانش"
+      ]
+    },
+    "SAHEL": {
+      "label_hu": "Száhel-övezet",
+      "label_en": "Sahel",
+      "parent": "AFRICA",
+      "latitude": 17,
+      "longitude": 7.99,
+      "keywords": [
+        "sahel",
+        "sahel region",
+        "száhel",
+        "száhel-övezet",
+        "agadez",
+        "arlit",
+        "tamanrasset",
+        "goudoumaria",
+        "منطقة الساحل",
+        "أغاديز",
+        "Сахель",
+        "Агадес",
+        "Сахельський регіон",
+        "Sahel bölgesi",
+        "منطقه ساحل"
+      ]
+    },
+    "HORN_OF_AFRICA": {
+      "label_hu": "Afrika szarva",
+      "label_en": "Horn of Africa",
+      "parent": "AFRICA",
+      "latitude": 9,
+      "longitude": 43,
+      "keywords": [
+        "horn of africa",
+        "corne de l’afrique",
+        "cuerno de áfrica",
+        "afrika szarva",
+        "djibouti",
+        "eritrea",
+        "ethiopia",
+        "somalia",
+        "bosaso",
+        "obock",
+        "القرن الأفريقي",
+        "جيبوتي",
+        "إريتريا",
+        "إثيوبيا",
+        "الصومال",
+        "Африканский Рог",
+        "Сомали",
+        "Ge es ka Afrika",
+        "Geeska Afrika",
+        "Soomaaliya",
+        "Jabuuti",
+        "Itoobiya",
+        "Eritreya",
+        "شاخ آفریقا",
+        "قرن افریقہ"
+      ]
+    },
+    "NORTH_AFRICA": {
+      "label_hu": "Észak-Afrika",
+      "label_en": "North Africa",
+      "parent": "AFRICA",
+      "latitude": 30,
+      "longitude": 15,
+      "keywords": [
+        "north africa",
+        "northern africa",
+        "afrique du nord",
+        "norte de áfrica",
+        "észak-afrika",
+        "morocco",
+        "maroc",
+        "marruecos",
+        "marokkó",
+        "algeria",
+        "algérie",
+        "algéria",
+        "tunisia",
+        "tunisie",
+        "tunézia",
+        "libya",
+        "libye",
+        "líbia",
+        "egypt",
+        "egypte",
+        "egyiptom",
+        "شمال أفريقيا",
+        "المغرب",
+        "الجزائر",
+        "تونس",
+        "ليبيا",
+        "مصر",
+        "Северная Африка",
+        "Марокко",
+        "Алжир",
+        "Тунис",
+        "Ливия",
+        "Египет",
+        "Kuzey Afrika",
+        "Fas",
+        "Libia",
+        "Afryka Północna",
+        "شمال آفریقا",
+        "شمالی افریقہ"
+      ]
+    },
+    "MIDDLE_EAST": {
+      "label_hu": "Közel-Kelet",
+      "label_en": "Middle East",
+      "parent": "ASIA",
+      "latitude": 33.3,
+      "longitude": 44.4,
+      "keywords": [
+        "middle east",
+        "moyen-orient",
+        "oriente medio",
+        "közel-kelet",
+        "syria",
+        "syrie",
+        "szíria",
+        "iraq",
+        "irak",
+        "lebanon",
+        "liban",
+        "libanon",
+        "jordan",
+        "jordánia",
+        "الشرق الأوسط",
+        "سوريا",
+        "العراق",
+        "لبنان",
+        "الأردن",
+        "Ближний Восток",
+        "Сирия",
+        "Ирак",
+        "Ливан",
+        "Orta Doğu",
+        "Suriye",
+        "Bliski Wschód",
+        "خاورمیانه",
+        "سوریه",
+        "عراق",
+        "مشرق وسطی",
+        "মধ্যপ্রাচ্য"
+      ]
+    },
+    "BLACK_SEA": {
+      "label_hu": "Fekete-tenger",
+      "label_en": "Black Sea",
+      "parent": "EASTERN_EUROPE",
+      "latitude": 43,
+      "longitude": 34,
+      "keywords": [
+        "black sea",
+        "mer noire",
+        "mar negro",
+        "karadeniz",
+        "fekete-tenger",
+        "constanta",
+        "constanța",
+        "البحر الأسود",
+        "Чёрное море",
+        "Черное море",
+        "Чорне море",
+        "Morze Czarne",
+        "Μαύρη Θάλασσα",
+        "دریای سیاه"
+      ]
+    },
+    "NORTH_AMERICA": {
+      "label_hu": "Észak-Amerika",
+      "label_en": "North America",
+      "parent": "AMERICAS",
+      "latitude": 31.7,
+      "longitude": -106.5,
+      "keywords": [
+        "us mexico border",
+        "mexico us border",
+        "u.s.-mexico border",
+        "southern us border",
+        "us southern border",
+        "mexican border",
+        "frontera con estados unidos",
+        "mexikói-amerikai határ",
+        "rio grande",
+        "tijuana",
+        "ciudad juárez",
+        "el paso",
+        "الحدود الأمريكية المكسيكية",
+        "граница США и Мексики",
+        "американо-мексиканская граница",
+        "fronteira entre México e Estados Unidos"
+      ]
+    },
+    "CENTRAL_SOUTH_AMERICA": {
+      "label_hu": "Közép- és Dél-Amerika",
+      "label_en": "Central and South America",
+      "parent": "AMERICAS",
+      "latitude": 7.8,
+      "longitude": -77.5,
+      "keywords": [
+        "darien gap",
+        "darién gap",
+        "tapón del darién",
+        "selva del darién",
+        "darien",
+        "darién",
+        "central american migration",
+        "venezuelan migration",
+        "migración venezolana",
+        "هجرة فنزويلا",
+        "فجوة دارين",
+        "Дарьенский пробел",
+        "Дарьенский перешеек",
+        "migração venezuelana"
+      ]
+    },
+    "ASIA_PACIFIC": {
+      "label_hu": "Ázsia és Csendes-óceán",
+      "label_en": "Asia Pacific",
+      "parent": "ASIA",
+      "latitude": 15,
+      "longitude": 100,
+      "keywords": [
+        "asia pacific",
+        "andaman sea",
+        "bay of bengal",
+        "rohingya",
+        "cox’s bazar",
+        "myanmar border",
+        "bangladesh border",
+        "indian ocean migration",
+        "بحر أندامان",
+        "خليج البنغال",
+        "الروهينغا",
+        "Андаманское море",
+        "Бенгальский залив",
+        "рохинджа",
+        "রোহিঙ্গা",
+        "কক্সবাজার",
+        "বঙ্গোপসাগর",
+        "روہنگیا",
+        "بحیرہ انڈمان"
+      ]
+    },
+    "SOUTH_ASIA": {
+      "label_hu": "Dél-Ázsia",
+      "label_en": "South Asia",
+      "parent": "ASIA",
+      "latitude": 30,
+      "longitude": 69,
+      "keywords": [
+        "south asia",
+        "afghan refugees",
+        "pakistan afghanistan border",
+        "اللاجئون الأفغان",
+        "афганские беженцы",
+        "граница Афганистана и Пакистана",
+        "پناهجویان افغان",
+        "مرز افغانستان و پاکستان",
+        "افغان کډوال",
+        "د افغانستان او پاکستان پوله",
+        "افغان پناہ گزین",
+        "پاکستان افغانستان سرحد",
+        "আফগান শরণার্থী",
+        "দক্ষিণ এশিয়া",
+        "Güney Asya"
+      ]
+    }
+  },
+  "topics": {
+    "migration_routes": {
+      "label_hu": "Migrációs útvonalak",
+      "label_en": "Migration routes",
+      "keywords": [
+        "migration route",
+        "طريق الهجرة",
+        "миграционный маршрут",
+        "route migratoire",
+        "ruta migratoria",
+        "Migrationsroute",
+        "rotta migratoria",
+        "göç rotası",
+        "migrációs útvonal",
+        "migrantska ruta",
+        "rruga e migrimit",
+        "μεταναστευτική διαδρομή",
+        "szlak migracyjny",
+        "міграцыйны маршрут",
+        "міграційний маршрут",
+        "مسیر مهاجرت",
+        "د کډوالۍ لار",
+        "ہجرت کا راستہ",
+        "অভিবাসন পথ",
+        "jidka socdaalka",
+        "rota migratória",
+        "border crossing",
+        "sea crossing",
+        "migration corridor",
+        "عبور الحدود",
+        "الهجرة غير النظامية",
+        "нелегальная миграция",
+        "пересечение границы"
+      ],
+      "keywords_by_language": {
+        "en": [
+          "migration route"
+        ],
+        "ar": [
+          "طريق الهجرة"
+        ],
+        "ru": [
+          "миграционный маршрут"
+        ],
+        "fr": [
+          "route migratoire"
+        ],
+        "es": [
+          "ruta migratoria"
+        ],
+        "de": [
+          "Migrationsroute"
+        ],
+        "it": [
+          "rotta migratoria"
+        ],
+        "tr": [
+          "göç rotası"
+        ],
+        "hu": [
+          "migrációs útvonal"
+        ],
+        "sr": [
+          "migrantska ruta"
+        ],
+        "bs": [
+          "migrantska ruta"
+        ],
+        "sq": [
+          "rruga e migrimit"
+        ],
+        "el": [
+          "μεταναστευτική διαδρομή"
+        ],
+        "pl": [
+          "szlak migracyjny"
+        ],
+        "be": [
+          "міграцыйны маршрут"
+        ],
+        "uk": [
+          "міграційний маршрут"
+        ],
+        "fa": [
+          "مسیر مهاجرت"
+        ],
+        "ps": [
+          "د کډوالۍ لار"
+        ],
+        "ur": [
+          "ہجرت کا راستہ"
+        ],
+        "bn": [
+          "অভিবাসন পথ"
+        ],
+        "so": [
+          "jidka socdaalka"
+        ],
+        "pt": [
+          "rota migratória"
+        ]
+      }
+    },
+    "border_security": {
+      "label_hu": "Határbiztonság",
+      "label_en": "Border security",
+      "keywords": [
+        "border security",
+        "أمن الحدود",
+        "пограничный контроль",
+        "contrôle des frontières",
+        "control fronterizo",
+        "Grenzschutz",
+        "controllo delle frontiere",
+        "sınır güvenliği",
+        "határvédelem",
+        "granična kontrola",
+        "kontrolli kufitar",
+        "έλεγχος συνόρων",
+        "kontrola graniczna",
+        "памежны кантроль",
+        "прикордонний контроль",
+        "کنترل مرز",
+        "د پولې امنیت",
+        "سرحدی نگرانی",
+        "সীমান্ত নিরাপত্তা",
+        "amniga xuduudaha",
+        "controlo fronteiriço",
+        "border patrol",
+        "border fence",
+        "frontex",
+        "guardia civil",
+        "охрана границы",
+        "пограничники",
+        "حرس الحدود",
+        "határbiztonság"
+      ],
+      "keywords_by_language": {
+        "en": [
+          "border security"
+        ],
+        "ar": [
+          "أمن الحدود"
+        ],
+        "ru": [
+          "пограничный контроль"
+        ],
+        "fr": [
+          "contrôle des frontières"
+        ],
+        "es": [
+          "control fronterizo"
+        ],
+        "de": [
+          "Grenzschutz"
+        ],
+        "it": [
+          "controllo delle frontiere"
+        ],
+        "tr": [
+          "sınır güvenliği"
+        ],
+        "hu": [
+          "határvédelem"
+        ],
+        "sr": [
+          "granična kontrola"
+        ],
+        "bs": [
+          "granična kontrola"
+        ],
+        "sq": [
+          "kontrolli kufitar"
+        ],
+        "el": [
+          "έλεγχος συνόρων"
+        ],
+        "pl": [
+          "kontrola graniczna"
+        ],
+        "be": [
+          "памежны кантроль"
+        ],
+        "uk": [
+          "прикордонний контроль"
+        ],
+        "fa": [
+          "کنترل مرز"
+        ],
+        "ps": [
+          "د پولې امنیت"
+        ],
+        "ur": [
+          "سرحدی نگرانی"
+        ],
+        "bn": [
+          "সীমান্ত নিরাপত্তা"
+        ],
+        "so": [
+          "amniga xuduudaha"
+        ],
+        "pt": [
+          "controlo fronteiriço"
+        ]
+      }
+    },
+    "human_smuggling": {
+      "label_hu": "Embercsempészet",
+      "label_en": "Migrant smuggling",
+      "keywords": [
+        "migrant smuggling",
+        "تهريب المهاجرين",
+        "незаконная переправка мигрантов",
+        "trafic de migrants",
+        "tráfico ilícito de migrantes",
+        "Schleusung von Migranten",
+        "traffico di migranti",
+        "göçmen kaçakçılığı",
+        "embercsempészet",
+        "krijumčarenje migranata",
+        "kontrabanda e migrantëve",
+        "διακίνηση μεταναστών",
+        "przemyt migrantów",
+        "кантрабанда мігрантаў",
+        "незаконне переправлення мігрантів",
+        "قاچاق مهاجران",
+        "د کډوالو قاچاق",
+        "تارکین وطن کی اسمگلنگ",
+        "অভিবাসী পাচার",
+        "tahriibinta muhaajiriinta",
+        "contrabando de migrantes",
+        "people smuggling",
+        "human smuggling",
+        "passeurs",
+        "schleuser",
+        "شبكات التهريب",
+        "контрабанда мигрантов"
+      ],
+      "keywords_by_language": {
+        "en": [
+          "migrant smuggling"
+        ],
+        "ar": [
+          "تهريب المهاجرين"
+        ],
+        "ru": [
+          "незаконная переправка мигрантов"
+        ],
+        "fr": [
+          "trafic de migrants"
+        ],
+        "es": [
+          "tráfico ilícito de migrantes"
+        ],
+        "de": [
+          "Schleusung von Migranten"
+        ],
+        "it": [
+          "traffico di migranti"
+        ],
+        "tr": [
+          "göçmen kaçakçılığı"
+        ],
+        "hu": [
+          "embercsempészet"
+        ],
+        "sr": [
+          "krijumčarenje migranata"
+        ],
+        "bs": [
+          "krijumčarenje migranata"
+        ],
+        "sq": [
+          "kontrabanda e migrantëve"
+        ],
+        "el": [
+          "διακίνηση μεταναστών"
+        ],
+        "pl": [
+          "przemyt migrantów"
+        ],
+        "be": [
+          "кантрабанда мігрантаў"
+        ],
+        "uk": [
+          "незаконне переправлення мігрантів"
+        ],
+        "fa": [
+          "قاچاق مهاجران"
+        ],
+        "ps": [
+          "د کډوالو قاچاق"
+        ],
+        "ur": [
+          "تارکین وطن کی اسمگلنگ"
+        ],
+        "bn": [
+          "অভিবাসী পাচার"
+        ],
+        "so": [
+          "tahriibinta muhaajiriinta"
+        ],
+        "pt": [
+          "contrabando de migrantes"
+        ]
+      }
+    },
+    "migration_policy": {
+      "label_hu": "Migrációs politika",
+      "label_en": "Migration policy",
+      "keywords": [
+        "migration policy",
+        "سياسة الهجرة",
+        "миграционная политика",
+        "politique migratoire",
+        "política migratoria",
+        "Migrationspolitik",
+        "politica migratoria",
+        "göç politikası",
+        "migrációs politika",
+        "migraciona politika",
+        "migracijska politika",
+        "politika e migracionit",
+        "μεταναστευτική πολιτική",
+        "polityka migracyjna",
+        "міграцыйная палітыка",
+        "міграційна політика",
+        "سیاست مهاجرت",
+        "د کډوالۍ پالیسي",
+        "امیگریشن پالیسی",
+        "অভিবাসন নীতি",
+        "siyaasadda socdaalka",
+        "política migratória",
+        "asylum policy",
+        "migration pact",
+        "deportation",
+        "политика убежища",
+        "депортация",
+        "سياسة اللجوء",
+        "kitoloncolás"
+      ],
+      "keywords_by_language": {
+        "en": [
+          "migration policy"
+        ],
+        "ar": [
+          "سياسة الهجرة"
+        ],
+        "ru": [
+          "миграционная политика"
+        ],
+        "fr": [
+          "politique migratoire"
+        ],
+        "es": [
+          "política migratoria"
+        ],
+        "de": [
+          "Migrationspolitik"
+        ],
+        "it": [
+          "politica migratoria"
+        ],
+        "tr": [
+          "göç politikası"
+        ],
+        "hu": [
+          "migrációs politika"
+        ],
+        "sr": [
+          "migraciona politika"
+        ],
+        "bs": [
+          "migracijska politika"
+        ],
+        "sq": [
+          "politika e migracionit"
+        ],
+        "el": [
+          "μεταναστευτική πολιτική"
+        ],
+        "pl": [
+          "polityka migracyjna"
+        ],
+        "be": [
+          "міграцыйная палітыка"
+        ],
+        "uk": [
+          "міграційна політика"
+        ],
+        "fa": [
+          "سیاست مهاجرت"
+        ],
+        "ps": [
+          "د کډوالۍ پالیسي"
+        ],
+        "ur": [
+          "امیگریشن پالیسی"
+        ],
+        "bn": [
+          "অভিবাসন নীতি"
+        ],
+        "so": [
+          "siyaasadda socdaalka"
+        ],
+        "pt": [
+          "política migratória"
+        ]
+      }
+    },
+    "humanitarian_situation": {
+      "label_hu": "Humanitárius helyzet",
+      "label_en": "Humanitarian situation",
+      "keywords": [
+        "humanitarian crisis",
+        "أزمة إنسانية",
+        "гуманитарный кризис",
+        "crise humanitaire",
+        "crisis humanitaria",
+        "humanitäre Krise",
+        "crisi umanitaria",
+        "insani kriz",
+        "humanitárius válság",
+        "humanitarna kriza",
+        "krizë humanitare",
+        "ανθρωπιστική κρίση",
+        "kryzys humanitarny",
+        "гуманітарны крызіс",
+        "гуманітарна криза",
+        "بحران انسانی",
+        "بشري بحران",
+        "انسانی بحران",
+        "মানবিক সংকট",
+        "dhibaato bani’aadamnimo",
+        "crise humanitária",
+        "search and rescue",
+        "migrant rescue",
+        "refugee camp",
+        "naufragio",
+        "seenotrettung",
+        "غرق المهاجرين",
+        "спасение мигрантов",
+        "лагерь беженцев"
+      ],
+      "keywords_by_language": {
+        "en": [
+          "humanitarian crisis"
+        ],
+        "ar": [
+          "أزمة إنسانية"
+        ],
+        "ru": [
+          "гуманитарный кризис"
+        ],
+        "fr": [
+          "crise humanitaire"
+        ],
+        "es": [
+          "crisis humanitaria"
+        ],
+        "de": [
+          "humanitäre Krise"
+        ],
+        "it": [
+          "crisi umanitaria"
+        ],
+        "tr": [
+          "insani kriz"
+        ],
+        "hu": [
+          "humanitárius válság"
+        ],
+        "sr": [
+          "humanitarna kriza"
+        ],
+        "bs": [
+          "humanitarna kriza"
+        ],
+        "sq": [
+          "krizë humanitare"
+        ],
+        "el": [
+          "ανθρωπιστική κρίση"
+        ],
+        "pl": [
+          "kryzys humanitarny"
+        ],
+        "be": [
+          "гуманітарны крызіс"
+        ],
+        "uk": [
+          "гуманітарна криза"
+        ],
+        "fa": [
+          "بحران انسانی"
+        ],
+        "ps": [
+          "بشري بحران"
+        ],
+        "ur": [
+          "انسانی بحران"
+        ],
+        "bn": [
+          "মানবিক সংকট"
+        ],
+        "so": [
+          "dhibaato bani’aadamnimo"
+        ],
+        "pt": [
+          "crise humanitária"
+        ]
+      }
+    },
+    "security_related": {
+      "label_hu": "Biztonsági kérdések",
+      "label_en": "Security-related issues",
+      "keywords": [
+        "hybrid threat",
+        "تهديد هجين",
+        "гибридная угроза",
+        "menace hybride",
+        "amenaza híbrida",
+        "hybride Bedrohung",
+        "minaccia ibrida",
+        "hibrit tehdit",
+        "hibrid fenyegetés",
+        "hibridna pretnja",
+        "hibridna prijetnja",
+        "kërcënim hibrid",
+        "υβριδική απειλή",
+        "zagrożenie hybrydowe",
+        "гібрыдная пагроза",
+        "гібридна загроза",
+        "تهدید ترکیبی",
+        "ګډ ګواښ",
+        "ہائبرڈ خطرہ",
+        "হাইব্রিড হুমকি",
+        "khatar isku dhafan",
+        "ameaça híbrida",
+        "weaponization of migration",
+        "weaponisation of migration",
+        "instrumentalisation of migration",
+        "использование миграции как оружия",
+        "инструментализация миграции",
+        "توظيف الهجرة"
+      ],
+      "keywords_by_language": {
+        "en": [
+          "hybrid threat"
+        ],
+        "ar": [
+          "تهديد هجين"
+        ],
+        "ru": [
+          "гибридная угроза"
+        ],
+        "fr": [
+          "menace hybride"
+        ],
+        "es": [
+          "amenaza híbrida"
+        ],
+        "de": [
+          "hybride Bedrohung"
+        ],
+        "it": [
+          "minaccia ibrida"
+        ],
+        "tr": [
+          "hibrit tehdit"
+        ],
+        "hu": [
+          "hibrid fenyegetés"
+        ],
+        "sr": [
+          "hibridna pretnja"
+        ],
+        "bs": [
+          "hibridna prijetnja"
+        ],
+        "sq": [
+          "kërcënim hibrid"
+        ],
+        "el": [
+          "υβριδική απειλή"
+        ],
+        "pl": [
+          "zagrożenie hybrydowe"
+        ],
+        "be": [
+          "гібрыдная пагроза"
+        ],
+        "uk": [
+          "гібридна загроза"
+        ],
+        "fa": [
+          "تهدید ترکیبی"
+        ],
+        "ps": [
+          "ګډ ګواښ"
+        ],
+        "ur": [
+          "ہائبرڈ خطرہ"
+        ],
+        "bn": [
+          "হাইব্রিড হুমকি"
+        ],
+        "so": [
+          "khatar isku dhafan"
+        ],
+        "pt": [
+          "ameaça híbrida"
+        ]
+      }
+    },
+    "pro_migration_messaging": {
+      "label_hu": "Migrációt támogató üzenetek",
+      "label_en": "Pro-migration messaging",
+      "keywords": [
+        "refugees welcome",
+        "الترحيب باللاجئين",
+        "добро пожаловать беженцам",
+        "bienvenue aux réfugiés",
+        "refugiados bienvenidos",
+        "Flüchtlinge willkommen",
+        "rifugiati benvenuti",
+        "mülteciler hoş geldiniz",
+        "menekülteket befogadni",
+        "izbeglice dobrodošle",
+        "izbjeglice dobrodošle",
+        "mirë se vini refugjatë",
+        "πρόσφυγες ευπρόσδεκτοι",
+        "uchodźcy mile widziani",
+        "вітаем бежанцаў",
+        "біженці ласкаво просимо",
+        "به پناهندگان خوش آمدید",
+        "کډوالو ته ښه راغلاست",
+        "پناہ گزینوں کو خوش آمدید",
+        "শরণার্থীদের স্বাগতম",
+        "qaxootiga soo dhowaada",
+        "refugiados bem-vindos",
+        "no human is illegal",
+        "migrants welcome",
+        "حقوق المهاجرين"
+      ],
+      "keywords_by_language": {
+        "en": [
+          "refugees welcome"
+        ],
+        "ar": [
+          "الترحيب باللاجئين"
+        ],
+        "ru": [
+          "добро пожаловать беженцам"
+        ],
+        "fr": [
+          "bienvenue aux réfugiés"
+        ],
+        "es": [
+          "refugiados bienvenidos"
+        ],
+        "de": [
+          "Flüchtlinge willkommen"
+        ],
+        "it": [
+          "rifugiati benvenuti"
+        ],
+        "tr": [
+          "mülteciler hoş geldiniz"
+        ],
+        "hu": [
+          "menekülteket befogadni"
+        ],
+        "sr": [
+          "izbeglice dobrodošle"
+        ],
+        "bs": [
+          "izbjeglice dobrodošle"
+        ],
+        "sq": [
+          "mirë se vini refugjatë"
+        ],
+        "el": [
+          "πρόσφυγες ευπρόσδεκτοι"
+        ],
+        "pl": [
+          "uchodźcy mile widziani"
+        ],
+        "be": [
+          "вітаем бежанцаў"
+        ],
+        "uk": [
+          "біженці ласкаво просимо"
+        ],
+        "fa": [
+          "به پناهندگان خوش آمدید"
+        ],
+        "ps": [
+          "کډوالو ته ښه راغلاست"
+        ],
+        "ur": [
+          "پناہ گزینوں کو خوش آمدید"
+        ],
+        "bn": [
+          "শরণার্থীদের স্বাগতম"
+        ],
+        "so": [
+          "qaxootiga soo dhowaada"
+        ],
+        "pt": [
+          "refugiados bem-vindos"
+        ]
+      }
+    },
+    "anti_migration_messaging": {
+      "label_hu": "Migrációellenes üzenetek",
+      "label_en": "Anti-migration messaging",
+      "keywords": [
+        "stop immigration",
+        "وقف الهجرة",
+        "остановить иммиграцию",
+        "stop à l’immigration",
+        "frenar la inmigración",
+        "Einwanderung stoppen",
+        "fermare l’immigrazione",
+        "göçü durdurun",
+        "állítsuk meg a migrációt",
+        "zaustaviti migraciju",
+        "zaustaviti migracije",
+        "ndaloni emigracionin",
+        "σταματήστε τη μετανάστευση",
+        "stop imigracji",
+        "спыніць міграцыю",
+        "зупинити імміграцію",
+        "توقف مهاجرت",
+        "کډوالي بنده کړئ",
+        "امیگریشن بند کرو",
+        "অভিবাসন বন্ধ করুন",
+        "jooji socdaalka",
+        "travar a imigração",
+        "stop the boats",
+        "stop mass immigration",
+        "anti immigration",
+        "против миграции",
+        "وقف الهجرة الجماعية"
+      ],
+      "keywords_by_language": {
+        "en": [
+          "stop immigration"
+        ],
+        "ar": [
+          "وقف الهجرة"
+        ],
+        "ru": [
+          "остановить иммиграцию"
+        ],
+        "fr": [
+          "stop à l’immigration"
+        ],
+        "es": [
+          "frenar la inmigración"
+        ],
+        "de": [
+          "Einwanderung stoppen"
+        ],
+        "it": [
+          "fermare l’immigrazione"
+        ],
+        "tr": [
+          "göçü durdurun"
+        ],
+        "hu": [
+          "állítsuk meg a migrációt"
+        ],
+        "sr": [
+          "zaustaviti migraciju"
+        ],
+        "bs": [
+          "zaustaviti migracije"
+        ],
+        "sq": [
+          "ndaloni emigracionin"
+        ],
+        "el": [
+          "σταματήστε τη μετανάστευση"
+        ],
+        "pl": [
+          "stop imigracji"
+        ],
+        "be": [
+          "спыніць міграцыю"
+        ],
+        "uk": [
+          "зупинити імміграцію"
+        ],
+        "fa": [
+          "توقف مهاجرت"
+        ],
+        "ps": [
+          "کډوالي بنده کړئ"
+        ],
+        "ur": [
+          "امیگریشن بند کرو"
+        ],
+        "bn": [
+          "অভিবাসন বন্ধ করুন"
+        ],
+        "so": [
+          "jooji socdaalka"
+        ],
+        "pt": [
+          "travar a imigração"
+        ]
+      }
+    },
+    "verification_related": {
+      "label_hu": "Információellenőrzés",
+      "label_en": "Verification-related",
+      "keywords": [
+        "disinformation",
+        "معلومات مضللة",
+        "дезинформация",
+        "désinformation",
+        "desinformación",
+        "Desinformation",
+        "disinformazione",
+        "dezenformasyon",
+        "dezinformáció",
+        "dezinformacije",
+        "dezinformim",
+        "παραπληροφόρηση",
+        "dezinformacja",
+        "дэзінфармацыя",
+        "дезінформація",
+        "اطلاعات نادرست",
+        "ناسم معلومات",
+        "غلط معلومات",
+        "ভুয়া তথ্য",
+        "warar been abuur ah",
+        "desinformação",
+        "fact check",
+        "fact-check",
+        "misinformation",
+        "fake news",
+        "проверка фактов",
+        "фейковые новости",
+        "أخبار كاذبة"
+      ],
+      "keywords_by_language": {
+        "en": [
+          "disinformation"
+        ],
+        "ar": [
+          "معلومات مضللة"
+        ],
+        "ru": [
+          "дезинформация"
+        ],
+        "fr": [
+          "désinformation"
+        ],
+        "es": [
+          "desinformación"
+        ],
+        "de": [
+          "Desinformation"
+        ],
+        "it": [
+          "disinformazione"
+        ],
+        "tr": [
+          "dezenformasyon"
+        ],
+        "hu": [
+          "dezinformáció"
+        ],
+        "sr": [
+          "dezinformacije"
+        ],
+        "bs": [
+          "dezinformacije"
+        ],
+        "sq": [
+          "dezinformim"
+        ],
+        "el": [
+          "παραπληροφόρηση"
+        ],
+        "pl": [
+          "dezinformacja"
+        ],
+        "be": [
+          "дэзінфармацыя"
+        ],
+        "uk": [
+          "дезінформація"
+        ],
+        "fa": [
+          "اطلاعات نادرست"
+        ],
+        "ps": [
+          "ناسم معلومات"
+        ],
+        "ur": [
+          "غلط معلومات"
+        ],
+        "bn": [
+          "ভুয়া তথ্য"
+        ],
+        "so": [
+          "warar been abuur ah"
+        ],
+        "pt": [
+          "desinformação"
+        ]
+      }
+    },
+    "human_trafficking": {
+      "label_hu": "Emberkereskedelem",
+      "label_en": "Human trafficking",
+      "keywords": [
+        "human trafficking",
+        "الاتجار بالبشر",
+        "торговля людьми",
+        "traite des êtres humains",
+        "trata de personas",
+        "Menschenhandel",
+        "tratta di esseri umani",
+        "insan ticareti",
+        "emberkereskedelem",
+        "trgovina ljudima",
+        "trafikimi i qenieve njerëzore",
+        "εμπορία ανθρώπων",
+        "handel ludźmi",
+        "гандаль людзьмі",
+        "торгівля людьми",
+        "قاچاق انسان",
+        "د انسانانو قاچاق",
+        "انسانی اسمگلنگ",
+        "মানব পাচার",
+        "ka ganacsiga dadka",
+        "tráfico de pessoas",
+        "forced labour",
+        "forced labor",
+        "принудительный труд",
+        "العمل القسري"
+      ],
+      "keywords_by_language": {
+        "en": [
+          "human trafficking"
+        ],
+        "ar": [
+          "الاتجار بالبشر"
+        ],
+        "ru": [
+          "торговля людьми"
+        ],
+        "fr": [
+          "traite des êtres humains"
+        ],
+        "es": [
+          "trata de personas"
+        ],
+        "de": [
+          "Menschenhandel"
+        ],
+        "it": [
+          "tratta di esseri umani"
+        ],
+        "tr": [
+          "insan ticareti"
+        ],
+        "hu": [
+          "emberkereskedelem"
+        ],
+        "sr": [
+          "trgovina ljudima"
+        ],
+        "bs": [
+          "trgovina ljudima"
+        ],
+        "sq": [
+          "trafikimi i qenieve njerëzore"
+        ],
+        "el": [
+          "εμπορία ανθρώπων"
+        ],
+        "pl": [
+          "handel ludźmi"
+        ],
+        "be": [
+          "гандаль людзьмі"
+        ],
+        "uk": [
+          "торгівля людьми"
+        ],
+        "fa": [
+          "قاچاق انسان"
+        ],
+        "ps": [
+          "د انسانانو قاچاق"
+        ],
+        "ur": [
+          "انسانی اسمگلنگ"
+        ],
+        "bn": [
+          "মানব পাচার"
+        ],
+        "so": [
+          "ka ganacsiga dadka"
+        ],
+        "pt": [
+          "tráfico de pessoas"
+        ]
+      }
+    }
+  },
+  "global_context_keywords": [
+    "global migration",
+    "international migration",
+    "world migration",
+    "migration mondiale",
+    "migración mundial",
+    "globale migration",
+    "globális migráció",
+    "الهجرة العالمية",
+    "الهجرة الدولية",
+    "глобальная миграция",
+    "международная миграция",
+    "міжнародна міграція",
+    "migração internacional"
+  ],
+  "classification": {
+    "allow_multiple_regions": true,
+    "allow_multiple_topics": true,
+    "use_word_boundaries": true,
+    "normalize_unicode": true,
+    "remove_urls_before_matching": true,
+    "separate_global_and_unknown": true,
+    "country_mention_is_not_route_proof": true,
+    "query_group_is_not_geographic_proof": true,
+    "topic_mention_is_not_endorsement": true,
+    "coordinates_are_region_centroids": true
+  },
+  "export": {
+    "include_language_distribution": true,
+    "include_platform_language_distribution": true,
+    "include_daily_language_distribution": true,
+    "include_region_distribution": true,
+    "include_platform_region_distribution": true,
+    "include_daily_region_distribution": true,
+    "include_region_topic_matrix": true,
+    "include_language_topic_matrix": true,
+    "include_language_region_matrix": true,
+    "include_coordination_context": true,
+    "include_coverage_metrics": true,
+    "include_author_identifiers": false,
+    "include_original_text": false,
+    "include_post_urls": false
+  }
+}
