@@ -1,6 +1,11 @@
-name: Social Media Intelligence V14.2
+name: Social Media Intelligence V16
 
 on:
+  schedule:
+    - cron: "0 13 * * *"
+      timezone: "Europe/Budapest"
+    - cron: "0 20 * * *"
+      timezone: "Europe/Budapest"
   workflow_dispatch:
     inputs:
       days:
@@ -51,6 +56,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency:
   group: social-media-intelligence
@@ -80,7 +86,7 @@ jobs:
 
           now = datetime.now(ZoneInfo("Europe/Budapest"))
           allowed = True
-          evening = False
+          evening = os.environ["EVENT_NAME"] == "schedule" and os.environ["EVENT_CRON"] == "0 20 * * *"
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"allowed={str(allowed).lower()}\n")
@@ -197,6 +203,7 @@ jobs:
           python -c 'import fasttext; m=fasttext.load_model("models/lid.176.bin"); print(m.predict("This is an English sentence."))'
 
       - name: Record database checksum
+        id: checksum
         run: sha256sum database/migration_osint_monitor.db > "$RUNNER_TEMP/intelligence-db.sha256"
 
       - name: Run coordination analysis
@@ -225,7 +232,7 @@ jobs:
             --output regional-intelligence.json
 
       - name: Verify unchanged database
-        if: always()
+        if: always() && steps.checksum.outcome == 'success'
         run: sha256sum -c "$RUNNER_TEMP/intelligence-db.sha256"
 
       # ==================================================
@@ -533,6 +540,8 @@ jobs:
               assert 0 <= q.get(key + "_matched", 0) <= total
           for key in ("region_topic", "platform_language", "daily_language", "filter_cells"):
               assert key in regional
+          assert sum(c["count"] for c in regional["filter_cells"]) + regional["filter_cells_omitted_posts"] == total
+          assert all(c["count"] >= 5 for c in regional["filter_cells"])
           check_public(regional)
           assert start.date().isoformat() >= "2026-06-01"
 
@@ -551,12 +560,12 @@ jobs:
           )
 
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write("publish=false\n")
+              f.write(f"publish={str(publish).lower()}\n")
 
           print("All analysis modules validated")
           print("Public export validation passed")
           print("Standard parameters:", publish)
-          print("V14.2 validation only: publication disabled")
+          print("Publication enabled:", publish)
           PY
 
       # ==================================================
@@ -587,7 +596,7 @@ jobs:
               encoding="utf-8"
           ) as f:
 
-              f.write("# Social Media Intelligence V14.2\n\n")
+              f.write("# Social Media Intelligence V16\n\n")
 
               f.write(
                   "**Coordination indicators are not proof of bot activity.**\n\n"
@@ -745,7 +754,7 @@ jobs:
         if: steps.schedule.outputs.allowed == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: social-media-intelligence-v14.2
+          name: social-media-intelligence-v16
           path: |
             bot-coordination.json
             regional-intelligence.json
@@ -762,10 +771,10 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
-          git add bot-coordination.json regional-intelligence.json
+          git add -f bot-coordination.json regional-intelligence.json
 
-          if [ -d bot-coordination-history ]; then
-            git add bot-coordination-history/
+          if [ "${{ steps.schedule.outputs.evening }}" = "true" ]; then
+            git add -f bot-coordination-history/"${{ steps.schedule.outputs.local_date }}.json"
           fi
 
           if git diff --cached --quiet; then
@@ -777,7 +786,7 @@ jobs:
 
           for attempt in 1 2 3; do
 
-            git pull --rebase origin main
+            git pull --rebase --autostash origin main || { git rebase --abort || true; exit 1; }
 
             if git push origin HEAD:main; then
               echo "Dashboard data published"
@@ -790,3 +799,33 @@ jobs:
 
           echo "ERROR: Dashboard publication failed"
           exit 1
+
+      - name: Request GitHub Pages build
+        if: steps.validate.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+
+      - name: Verify published dashboard data
+        if: steps.validate.outputs.publish == 'true'
+        run: |
+          python - <<'PY'
+          import json, time, urllib.request
+          from pathlib import Path
+          base = "https://mikloshetzer-sketch.github.io/Migration-OSINT-Monitor/"
+          names = ("bot-coordination.json", "regional-intelligence.json")
+          expected = {n: json.loads(Path(n).read_text(encoding="utf-8"))["generated_at"] for n in names}
+          for attempt in range(30):
+              try:
+                  for n in names:
+                      with urllib.request.urlopen(base + n + "?v=" + str(time.time_ns()), timeout=15) as response:
+                          assert json.load(response)["generated_at"] == expected[n], "Old snapshot"
+                  print("Both live dashboard JSON files verified")
+                  break
+              except Exception as exc:
+                  print("Waiting for Pages:", type(exc).__name__)
+                  time.sleep(20)
+          else:
+              raise SystemExit("Pages did not serve both new snapshots within the verification window")
+          PY
