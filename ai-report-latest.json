@@ -1,747 +1,239 @@
 {
+  "schema_version": "17.3",
   "date": "2026-12-11",
-  "generated_at": "2026-12-11T15:32:13.196136+00:00",
+  "generated_at": "2026-12-11T20:25:28.580174+00:00",
   "data_updated_at": "2026-12-11T11:16:53Z",
   "model": "gpt-4.1-mini",
   "status": "generated_unreviewed",
   "report": {
-    "title": "Migrációs helyzet és online narratívák elemzése - 2026. december 11.",
-    "lead": "Az elmúlt 24 órában 4 operatív migrációs eseményt regisztrált a rendszer, főként kelet-európai határszakaszokon. A legaktívabb platform az X közösségi oldal volt, ahol jelentős migrációs témájú posztok tűntek fel. Az információs aktivitás jelentősen emelkedett az előző héthez képest, bár a bizonyított események száma mérsékelt maradt. Számos online állítás és narratíva kering, de az állítások valóságtartalma nagy részben nem ellenőrzött.",
-    "overview": "Az OPSIN 4 operatív eseményt rögzített a kelet-európai határ térségében, főként határátlépésekkel kapcsolatos jelenségeket. Az eseménycsoportok száma 805, az átlagos konfidenciaszint alacsony (0,42). Az online térben az X volt a legaktívabb migrációs témákban, 85 egyedi, releváns poszttal. A regionális aktivitás főként az Eastern EU Borderre fókuszálódik, információs aktivitás 41%-kal nőtt a heti összevetés alapján.",
-    "routes": "A legfőbb migrációs útvonalak a kelet-európai szárazföldi határok, valamint az Atlanti-óceáni útvonal (Canary Islands) környéke. Ugyanakkor nincs elegendő bizonyíték új útvonalak növekedésére, az online állítások nem megerősítettek többek között új francia útvonalakról vagy halálesetekről az angol csatornánál.",
-    "online_narratives": "A monitorban rögzített, függetlenül nem ellenőrzött online bejegyzések közül az alábbi eredeti szövegrészletek azonosíthatók. Ezek a posztok tartalmát dokumentálják, nem a leírt események megtörténtét: S1 forráskivonat: „BREAKING: Two illegal migrants from Sierra Leone arrested in UK over death of 11-year-old Turkish girl on Channel dinghy British authorities have arrested two illegal migrants from Sierra Leone suspected of killing an 11” [S1]. S2 forráskivonat: „Police said two were arrested for manslaughter after an 11-year-old girl died in what's believed to be a migrant boat crossing in the English Channel. https://t.co/320HDeZaK6 https://t.co/4deQ98CIaq” [S2]. S3 forráskivonat: „📷Sea rescue NGO @SeaWatch_intl says it observed Libyan authorities ramming and sinking a migrant boat on December 5. Sea-Watch footage appears to show two Libyan patrol boats running it over. The migrants were returned t” [S3].",
-    "correlations": "Az új események között nincs korreláció, a monitorált eseménycsoportok egymástól függetlenek. A social media jelzések között ugyan vannak egyezések témákban, de koordináció vagy bottevékenység bizonyítása nem történt meg.",
-    "outlook": "Az információs aktivitás növekedése arra utal, hogy a migrációs helyzet továbbra is központi téma marad, különösen Kelet-Európában és az Atlanti-óceáni útvonalon. Az operatív események száma stabil, de az online narratívák esetében a dezinformáció és bizonyítatlan állítások terjedése jelent fenyegetést a helyzet pontos megítélésére.",
-    "limitations": "A forrásokból származó posztok dátuma nem egyezik szükségszerűen az események időpontjával, így időbeli értékelés esetén óvatosság szükséges. A monitorált adatok nem reprezentálják a teljes migrációs helyzetet, és a social media mintavétel sem reprezentatív. A bizonyítás nélküli állítások különösen nagy arányban vannak jelen, amelyeket nem szabad tényként kezelni.",
-    "language_intelligence": "A migrációs témák túlnyomó része angol nyelven jelenik meg (94,5%), más fontos nyelvek között az orosz, spanyol, francia és arab szerepelnek. Ez tükrözi a globális érintettséget, de a nyelvi megoszlás nem jelez migráns vagy szerzői nemzetiséget.",
-    "regional_intelligence": "Az Eastern EU Border a legaktívabb régió operatív események és social media posztok szerint egyaránt. Jelentős aktivitás figyelhető meg az Atlanti-óceáni útvonal (Canary Islands) térségében és a Közel-Keleten is, különösen humanitárius és biztonsági témákban.",
-    "topic_intelligence": "A social media témák között kiemelkednek a határbiztonság, migrációs utak, embercsempészet és emberkereskedelem, valamint migrációs politikák. Érezhető az anti-migrációs és pro-migrációs narratívák egyidejű jelenléte, ami megosztottságot tükröz.",
-    "coordination_intelligence": "A koordinációs elemzés jelez néhány hasonló tartalmú, egymáshoz közeli időben megjelent posztot, de ezek nem bizonyítanak bottevékenységet vagy szervezett manipulációt. A cross-platform koordináció minimális és nem erősíti meg összehangolt hatásgyakorlás tényét.",
-    "historical_trends": "Az adatbázisban 805 aktív eseménycsoport szerepel, amelyek közül 41 rendelkezik történeti referenciával. Az információs aktivitás emelkedő tendenciát mutat a legutóbbi heti összevetésben, de az operatív események száma nem mutat jelentős növekedést az előző időszakokhoz képest.",
-    "english_summary": "On December 11, 2026, the monitoring system recorded four operational migration events centered on the Eastern European land border, with a moderate information activity increase (+41.2%) compared to the previous week. The X social media platform showed the highest activity in migration topics with 85 unique posts. Numerous online claims circulate about various migration-related incidents, including deaths in the English Channel and migrant smuggling, but most lack independent verification. No proven coordination or bot activity was detected. The main migration routes remain consistent with previous periods. Data limitations include non-representative sampling and unverified online claims, requiring cautious interpretation."
+    "title": "Napi OSINT hírszerzési jelentés",
+    "lead": "Az elemzések szerint a migrációs helyzet 2026. december 11-én mérsékelten aktív, fókuszálva a Kelet-európai határ menti határátlépésekre, azonosított új eseménycsoport csak egy volt, mely alacsony bizonyossági szinten került regisztrálásra, így a helyzet óvatos értékelést igényel [D1]. A migrációs információs térben a közösségi média aktivitás emelkedett az előző hetekhez képest, főként az X platform dominanciája és jelentős aktivitása jegyezhető fel, miközben befolyásolási jelek csekély számban jelentkeztek, és koordinált műveletek nem mutatkoztak [D1][D2]. Időbeli vizsgálatok 2026 őszétől folyamatos csökkenő trendet mutatnak a posztok és koordinációs jelek volumenében, ám egy kisebb kilengés látható az utolsó elemzett héten, a platformok közötti koordináció hiányzik, az események fragmentáltak [D1][D2]. A közösségi média elemzés több tízezer bejegyzést érintett, kiemelve a platformonkénti eltéréseket mind aktivitásban, mind koordinációs mintákban, ahol az X platform kiemelkedő aktivitást és koordinációs jeleket mutatott, míg Mastodon, Reddit és Telegram kisebb, de releváns szereplők [D2][D3]. Koordinációs mintákra főként egyedi, rövid ideig tartó, platform-specifikus mintázatok utalnak, nem pedig nagy volumenű, szervezett botkampányra, a botkoordináció trendje inkább csökkenő [D2]. Nyelvileg az angol dominál kiemelten, miközben orosz, spanyol, német és más európai illetve közel-keleti nyelvek is jelen vannak, de magyar nyelvű poszt szinte nincs [D3]. Földrajzilag a közösségi média tartalmak főleg a mediterrán térségre, Észak-Afrikára, Közel-Keletre és bizonyos kulcsfontosságú városokra koncentrálódnak, de a helyszínadatok nagy arányban ismeretlenek, ami korlátozza a földrajzi elemzés pontosságát [D3]. Tematikailag a migrációs politika, útvonalak, határbiztonság és embercsempészet dominálnak, míg az anti- és pro-migrációs narratívák alulsúlyozottak [D2][D3]. Az adatok minősége megfelelő a jelen elemzési célokra, de módszertani korlátok és hiányosságok, így például az azonosítók hiánya és részleges lefedettség miatt az eredmények óvatos értékelést igényelnek [D1][D2][D3].",
+    "overview": "A jelen jelentés célja a migrációs és operatív helyzet elemzése az új eseményjelzések, átkelési jelzések, prioritások és aktív eseménycsoportok alapján a dashboard adatainak tükrében, 2026.12.11-én gyűjtött adatok szerint [D1]. Az elemzés során három forrásból származó, két földrajzi régióhoz kötött adatokat vizsgáltunk meg, összesen 132 bejegyzést a legutóbbi 24 órában, melyekből 85 volt egyedi poszt [D1]. A teljes időszakban 4 operatív eseményt rögzítettek, ebből a legfrissebb futás során 1 új eseményjelzés került azonosításra, azonban korrelált esemény nem volt [D1]. Az aktív eseménycsoportok száma jelentős, összesen 805, amely azt jelzi, hogy számos eseménysorozat van még nyitva és nyomon követés alatt [D1]. A domináns régió az Eastern EU Border, azaz a Kelet-európai határvidék, ahol az összes esemény 25%-a történt, míg a globális megfigyelések 75%-a más területekre koncentrálódott [D1].\n\nTovábbá a domináns eseménytípus a határátlépés (border crossing), mely közvetlenül érinti a migrációs folyamatokat és operatív helyzetet [D1]. Az elemzett bejegyzések között a leggyakoribb forrás az X platform volt, amely a teljes posztmennyiség 50%-át biztosította, és az új eseménycsoportokhoz is ebből származott leginkább adat [D1]. A beérkezett influencel kapcsolatos jelek száma 2 a vizsgált időszakban, míg az átkelést segítő és hozzáférési jelek nem voltak jelen, ami egyelőre korlátozott online befolyásoltságra utal [D1]. A rendszerszintű egészségügyi mutató egészséges állapotot mutat, ami a monitorozás stabilitását és megbízhatóságát erősíti meg [D1]. Az átlagos bizonyossági szint alacsony (0,424), amely figyelmeztet arra, hogy az összegyűjtött adatok azonosítása során a bizonytalanság mértéke jelentős, így a következtetések óvatos interpretációt igényelnek [D1].\n\nAz aktivitási szint mérsékelt, tehát nem figyelhető meg kiugróan magas eseményszám vagy intenzitás a megfigyelt időszakban, ami átmeneti stabilitásra utalhat [D1]. Az adatok alapján az újonnan megjelent egyetlen eseménycsoport még nem frissült korábban meglévő eseményekkel, és nem kapcsolódik egyéb korrelált eseményhez, ami arra enged következtetni, hogy új fejleményt jelent [D1]. Az átkelési jelzések jelenléte a kelet-európai határ mentén kiemelkedő operatív indikátornak tekinthető, ami továbbra is hangsúlyos terület marad a migrációs térképen [D1]. Az adatok tipológiájában többcímkés besorolás is előfordulhatott, ám ezek összegzése meghaladja a nyers eseményszámot, ezért a részletes kategóriaelemzés jelenleg nincs rendelkezésre álló formában [D1]. Hiányzó adatok vagy jelszintek nem csökkentették az elemzés megalapozottságát, ugyanakkor további hozzáférési és befolyásolási jelek hiánya korlátozza a beavatkozási pontok teljes körű azonosítását [D1].\n\nÖsszefoglalva, a migrációs és operatív helyzet 2026. december 11-én enyhén aktív állapotot tükröz, elsősorban a kelet-európai határ mentén megfigyelhető határátlépési események miatt, melyek alacsony bizonyossági szinten kerültek rögzítésre, így a monitoring további finomítása és adatok bővítése javasolt [D1].",
+    "routes": "A jelen jelentés célja a migrációs és operatív helyzet elemzése az új eseményjelzések, átkelési jelzések, prioritások és aktív eseménycsoportok alapján a dashboard adatainak tükrében, 2026.12.11-én gyűjtött adatok szerint [D1]. Az elemzés során három forrásból származó, két földrajzi régióhoz kötött adatokat vizsgáltunk meg, összesen 132 bejegyzést a legutóbbi 24 órában, melyekből 85 volt egyedi poszt [D1]. A teljes időszakban 4 operatív eseményt rögzítettek, ebből a legfrissebb futás során 1 új eseményjelzés került azonosításra, azonban korrelált esemény nem volt [D1]. Az aktív eseménycsoportok száma jelentős, összesen 805, amely azt jelzi, hogy számos eseménysorozat van még nyitva és nyomon követés alatt [D1]. A domináns régió az Eastern EU Border, azaz a Kelet-európai határvidék, ahol az összes esemény 25%-a történt, míg a globális megfigyelések 75%-a más területekre koncentrálódott [D1].\n\nTovábbá a domináns eseménytípus a határátlépés (border crossing), mely közvetlenül érinti a migrációs folyamatokat és operatív helyzetet [D1]. Az elemzett bejegyzések között a leggyakoribb forrás az X platform volt, amely a teljes posztmennyiség 50%-át biztosította, és az új eseménycsoportokhoz is ebből származott leginkább adat [D1]. A beérkezett influencel kapcsolatos jelek száma 2 a vizsgált időszakban, míg az átkelést segítő és hozzáférési jelek nem voltak jelen, ami egyelőre korlátozott online befolyásoltságra utal [D1]. A rendszerszintű egészségügyi mutató egészséges állapotot mutat, ami a monitorozás stabilitását és megbízhatóságát erősíti meg [D1]. Az átlagos bizonyossági szint alacsony (0,424), amely figyelmeztet arra, hogy az összegyűjtött adatok azonosítása során a bizonytalanság mértéke jelentős, így a következtetések óvatos interpretációt igényelnek [D1].\n\nAz aktivitási szint mérsékelt, tehát nem figyelhető meg kiugróan magas eseményszám vagy intenzitás a megfigyelt időszakban, ami átmeneti stabilitásra utalhat [D1]. Az adatok alapján az újonnan megjelent egyetlen eseménycsoport még nem frissült korábban meglévő eseményekkel, és nem kapcsolódik egyéb korrelált eseményhez, ami arra enged következtetni, hogy új fejleményt jelent [D1]. Az átkelési jelzések jelenléte a kelet-európai határ mentén kiemelkedő operatív indikátornak tekinthető, ami továbbra is hangsúlyos terület marad a migrációs térképen [D1]. Az adatok tipológiájában többcímkés besorolás is előfordulhatott, ám ezek összegzése meghaladja a nyers eseményszámot, ezért a részletes kategóriaelemzés jelenleg nincs rendelkezésre álló formában [D1]. Hiányzó adatok vagy jelszintek nem csökkentették az elemzés megalapozottságát, ugyanakkor további hozzáférési és befolyásolási jelek hiánya korlátozza a beavatkozási pontok teljes körű azonosítását [D1].\n\nÖsszefoglalva, a migrációs és operatív helyzet 2026. december 11-én enyhén aktív állapotot tükröz, elsősorban a kelet-európai határ mentén megfigyelhető határátlépési események miatt, melyek alacsony bizonyossági szinten kerültek rögzítésre, így a monitoring további finomítása és adatok bővítése javasolt [D1].",
+    "online_narratives": "A jelen elemzés célja a korai jelzések, forrásaktivitás és befolyásolási indikátorok vizsgálata a migrációs értesülések területén a 2026. december 7. és 11. között gyűjtött adatok alapján [D1]. A rendelkezésre álló adatok három fő platformról származnak: X, Mastodon és Telegram, amelyek összesen 132 bejegyzést generáltak az elemzett 24 órában [D1]. A legnagyobb aktivitást az X platform mutatta, amely az összes bejegyzés 67,42%-át tette ki, míg a Mastodon és a Telegram aránya rendre 19,7% és 12,88% volt [D1]. Az összes operatív események száma négy, emellett egy új esemény került azonosításra az elemzés idején [D1]. Az aktív eseménycsoportok száma jelentős, 805-öt számlálunk, amelyek két régióból származó adatokat fednek le [D1].\n\nAz egyedi bejegyzések száma 85 volt a jelenleg vizsgált futás során, melyből 48 az X platformról, 20 a Mastodonról származott, Redditről nem érkezett bejegyzés [D1]. Az adatgyűjtési ciklus sikeresen zárult, amit az is jelez, hogy nem volt semmilyen gyűjtőplatformon hiba [D1]. Az információs aktivitás a jelenlegi heti időszakban 562 bejegyzés, míg az előző hasonló periódusban 398 volt, ami 41,2%-os növekedést jelent [D1]. Ez a jelentős növekedés az információs aktivitásban a potenciálisan erősödő érdeklődést vagy intenzívebb kommunikációt jelez a migráció kapcsán [D1]. Befolyásolási jelekből kettő került detektálásra az elemzési időszakot megelőző adatok között, ugyanakkor az aktuális futás során ilyen jelek nem voltak azonosíthatók [D1].\n\nEz arra utal, hogy bár jelen vannak befolyásolási narratívák, azok erőssége vagy aktivitása az elemzett periódusban változó volt [D1]. Az elérési (access) jelzések egyike sem jelent meg az elemzett időszakban, ami korlátozza a hatékony forrásbővítés lehetőségét [D1]. Az online befolyásolás, döntési befolyás, toborzás vagy mozgósítás koordinációjára vonatkozó jelek hiányoznak az aktuális futás adataiból [D1]. Az operatív események között egyetlen új esemény áll rendelkezésre, amely kiemelendő a korai figyelmeztető jelzések rendszerében [D1]. Az elemzés során az adatok egyedi és összefüggő értékelése megmutatja, hogy a migrációs információs tér jelentős aktivitást mutat, ugyanakkor a befolyásolási jelzések korlátozottak és időszakosak [D1].",
+    "correlations": "A hétnapos aktivitás alapján megfigyelhető, hogy az információs tevékenység 2026. október végétől december elejéig folyamatosan csökkent, hiszen az egyes heti posztok száma az első vizsgált héten (W43) 2631-ről az utolsó előtti héten (W49) 827-re zsugorodott, majd a legfrissebb hét (W50) során 562-re esett vissza [D1]. Ez a csökkenő tendencia az operatív posztok számában is megmutatkozik, ami a W43 heti 104-ről W50-re 21-re mérséklődött, jelezve egy visszaesést az operációs jellegű bejegyzésekben [D1]. Az influencerek jeleinek (influence signals) számában szintén hasonló csökkenés tapasztalható, a W43 héten 149-ről W50-re 25-re apadt, ami a befolyásolási kísérletek mérséklődésére utalhat [D1]. A források szerinti bontásban X platform dominanciája figyelhető meg, amely a W43 héten 1920 bejegyzést adott, és bár csökkent, még mindig a legtöbb posztot szolgáltatta a W50 héten is, 395 poszttal [D1]. A Reddit aktivitása egyértelműen csökkent, a kezdeti 322-ről 53-ra zuhant a W46 héten, és a későbbi hetekben nem szerepel, ami a közösségi médiás aktivitás mérséklődésére utal ezen a csatornán [D1].\n\nA Mastodon és Telegram platformok aktivitása kissé kiegyensúlyozottabb volt, a Mastodon heti posztjai főként 200–300 között mozogtak, ám a Telegram esetében előfordult egy növekedési hullám a W44 héttől kezdve, ami bizonyos időszakokban növelt aktivitást jelez [D1]. Az eseménycsoportok száma 805 volt, amelyből mindegyik aktívnak minősült, azonban a korrelációs vizsgálatok nem mutattak összefüggést az események között, a korrelációs ráta 0,0% volt, ami arra utal, hogy a bejegyzések szétaprózottak és nem mutatnak közös irányt vagy koordinációt [D1]. A csoportosított források száma 4 volt, és a többforrásos eseménycsoportok száma 79, ami arra enged következtetni, hogy egyes események több különböző forrásból is megjelentek, de ez nem eredményezett jelentős korrelációt [D1]. Az operatív értékelés low (alacsony) konfidenciaszintet mutat, 0,424 átlagos értékkel, ami azt jelzi, hogy az információk megbízhatóságát óvatosan kell kezelni az elemzés során [D1]. A domináns régió az Eastern EU Border (Kelet-európai határ), ugyanakkor a korrelációhiány miatt a területen belüli események nem mutatnak közös vagy koordinált mintázatot [D1].\n\nA legjellemzőbb eseménytípus a határátlépés, tehát a vizsgált időszakban főleg a migrációs aktivitásokhoz kötődő bejegyzések voltak jelen, de ezek mellett a források diverzitása és csoportosulása nem vezetett összefüggésekhez [D1]. Az aktivitás időbeli lefolyása szerint megfigyelhető egy kezdeti csúcs, majd egy folyamatos csökkenés, amely megtört a W50 héten, amikor a posztok száma 41,2%-kal nőtt az előző heti azonos időszakhoz képest, ám ez még így is alacsonyabb az augusztus végétől október végéig tapasztalt értékeknél [D1]. A napi működési események alapján 24 órán belül 4 operatív esemény és 2 befolyásolási jel észlelhető, de korrelált esemény egy sem, ami tovább erősíti az összefüggések hiányát és a decentralizált vagy fragmentált információáramlást [D1]. Az adatok alapján tehát az események és források közötti időbeli összefüggések minimálisak vagy nem léteznek, ami megnehezíti az egységes információs műveletek vagy koordináció kiszűrését [D1]. Ennek következtében az elemzés fókuszában az egyes források aktivitásának, illetve az időszakos változásoknak az önálló vizsgálata állhat, mely nem támaszkodik a korrelációs mutatókra, mert ezek nem állnak rendelkezésre vagy nem relevánsak jelen esetben [D1].\n\nAz aktivitási trendek összességében arra utalnak, hogy az információáramlás erőteljes csökkenést mutat a vizsgált időszak végére, amelyet csak egy kisebb, időszakos növekedés szakít meg, és nem támasztja alá a források közötti direkt kapcsolódás vagy koordináció jelenlétét [D1]. Az elemzés során hiányzik az adatok között összefüggést mutató tényező, ami a megfigyelt kommunikációs hálózat vagy eseménysorozat decentralizált és fragmentált jellegére utal, ez pedig korlátozza a célzott operatív beavatkozások tervezését [D1].",
+    "outlook": "A migrációval kapcsolatos operatív és közösségi média intelligencia adatok 2026 második felében és különösen december elején decentralizált, alacsony koordinációjú képet mutatnak, amelyben az események és posztok fragmentáltan jelennek meg, fokozott aktivitás elsősorban az X platformon figyelhető meg [D1][D2]. Az aktivitás időbeli csökkenés mellett kisebb időszakos növekedések is megjelennek, de ezek nem járnak együtt a források vagy események közötti szoros összefüggésekkel, ami nehezíti a koordinált beavatkozások tervezését. A botkoordinációs jelek ritkák és fragmentáltak, a rendszeres vagy nagy volumenű automatizált tevékenység nem bizonyított, ugyanakkor néhány magas aktivitású szerző jelenléte az X és Mastodon platformokon további monitort igényel [D2]. A földrajzi fókusz a Kelet-európai határ területére és a mediterrán, valamint közel-keleti régiókra koncentrálódik, ugyanakkor az ismeretlen helyszínadatok magas aránya jelentős bizonytalanságot jelent az elemzésekben [D3]. Tematikusan a migrációs útvonalak, politika és biztonság kérdései dominálnak, a polarizált, szélsőséges migrációs narratívák viszonylag ritkák, ami a diskurzus viszonylagos mérsékelt megosztottságára utal [D2][D3]. Az adatok minősége összességében stabil, de az azonosítási és lefedettségi korlátok miatt a következtetések megkötöttségekkel bírnak. Összefoglalva, a jelenlegi monitorozás alapján a migrációs OSINT helyzet enyhén aktív, fragmentált és decentralizált jellegű, további adatbővítés, illetve módszertani fejlesztések nélkülözhetetlenek a pontosabb értékelés és beavatkozás érdekében [D1][D2][D3].",
+    "limitations": "Az elemzés során alkalmazott adatbázisok eltérő referenciaidőszakokat és nevezőket tartalmazhatnak, ami közvetlen összevetést nehezíthet, valamint a forráslinkek önmagukban nem bizonyítanak különálló állításokat, így elsődlegesen a kapott aggregált metrikákra építünk [D1][D2][D3]. Egyes hiányzó mezők nem feltétlenül jelentenek nullát, ezért azok hiánya korlátozza az adatok teljességét és pontosságát. Az elemzés nem tartalmaz személyes elérhetőségeket vagy szerzői adatokat, és a koordinációs indikátorok nem képeznek bizonyított bot- vagy manipulációs aktivitást, kizárólag lehetséges jeleket jelentenek. Hiányoznak az elérési (access) jelek és egyes platformokon alacsony a pontos földrajzi címkézés, különösen magyar nyelven gyakorlatilag nincs adat, ami korlátozza a célzott értékelést. Az adatok nem reprezentatív mintából származnak, így az általános érvényű következtetések levonása körültekintést igényel. Nem áll rendelkezésre ok-okozati összefüggés a koordinációs aktivitás és események között, így az eredmények inkább leíró, mint magyarázó jellegűek. A tartalmak nem feltétlenül tükrözik a helyszíni valóságot vagy szerzői személyazonosságot, ezért a narratívák és aktivitások értelmezésekor kerülni kell a túlzott általánosításokat.",
+    "language_intelligence": "Az elemzés célja a nyelvi megoszlások vizsgálata a social_media_intelligence dashboard adatai alapján, amely a 2026. június 1. és december 11. közötti időszakra terjed ki [D3]. A vizsgált adatkészletben összesen 31 121 bejegyzés található, melyek közül 30 581 került feldolgozásra, és ezek 94,54%-a azonosítható nyelvű [D3]. A leggyakrabban használt nyelv az angol, összesen 25 854 bejegyzéssel, amely a nyelvhez köthető bejegyzések túlnyomó többségét teszi ki [D3]. A második leggyakrabban előforduló nyelv az orosz 482 bejegyzéssel, majd a spanyol következik 768 bejegyzéssel, ezek közé tartoznak a főként Telegram és Reddit platformokról származó szövegek [D3]. A francia nyelv 515, a német 661, míg az arab 159 bejegyzéssel jelenik meg, ami a főbb európai és közel-keleti beszélt nyelvek közötti megoszlást tükrözi [D3].\n\nA nyelvek közti eltérés a platformok között is jól elkülönül: például a Mastodonon a német bejegyzések dominálnak (505), míg a Redditen az angol (2842) és a Telegramon az orosz (475) a legjellemzőbb [D3]. Ez a platform-specifikus nyelvi megoszlás arra utal, hogy a felhasználók nyelvi preferenciái szignifikánsan különböznek az egyes social media szolgáltatások között, ami fontos lehet a célzott információgyűjtés szempontjából [D3]. Az ismeretlen nyelvű bejegyzések száma 1669, amely az összes bejegyzés mintegy 5,4%-át teszi ki, ami a nyelvi azonosítás korlátaira utalhat [D3]. A napi bontású adatok alapján az angol nyelvű bejegyzések mennyisége viszonylag stabil, napi 18-20 körüli értéken mozog a vizsgált időszakban, néhány kiugró, nagyobb aktivitású nap kivételével [D3]. Az angol mellett kisebb, de folyamatos aktivitás figyelhető meg német, spanyol és francia nyelvű posztokban, amelyek időszakosan növekednek, például a német bejegyzések októberben és novemberben megugranak [D3].\n\nA téma vagy régió szerinti lefedettség 14-20% között mozog, amely a jelen elemzés nyelvi szempontú vizsgálatának korlátozottságára hívja fel a figyelmet, mivel a teljes minta nagy része nem fókuszál konkrét régióra vagy témára [D3]. A vizsgált nyelvek között több ritkább és regionálisan specifikus nyelv is megjelenik, például a japán (50), katalán (30), illetve kisebb nyelvi közösségekhez tartozó bejegyzések, például a makedón (1) vagy néhány más, egyedi előfordulású nyelv [D3]. Ezek a kisebb nyelvi csoportok alacsony száma miatt nem általánosíthatók, viszont jelzik az adatok nyelvi diverzitását és a többnyelvűség előfordulását a mintában [D3]. Az influencerek által generált bejegyzések túlnyomó többsége angol nyelvű (1509), míg az orosz nyelvű tartalmak 13, spanyol 22, francia 8 bejegyzéssel szerepelnek, ami az angol nyelvű tartalmak vezető szerepét erősíti [D3]. Összességében megállapítható, hogy az angol nyelv dominanciája mellett a social media tartalmak nyelvi megoszlása változatos, de erősen platformfüggő, ami kulcsfontosságú a célzott OSINT elemzések tervezéséhez és kivitelezéséhez [D3].\n\nAz ismeretlen nyelvű és a kisebb számú nyelvi kategóriák jelzik a további finomabb nyelvi azonosítás szükségességét, különösen a kevésbé gyakori nyelvek esetén, amely hiányosság befolyásolhatja az információk részletgazdagságát [D3].",
+    "regional_intelligence": "A földrajzi elemzés célja a közösségi média bejegyzések helyszínemlítéseinek feltérképezése és értékelése volt a 2026. június 1. és 2026. december 11. közötti időszakban, a regional-intelligence.json adatkészlet alapján [D3]. A vizsgált adatok regionális bontásban, országok és specifikus helyszínek szerint is rendelkezésre állnak, valamint napi bontásban is nyomon követhetők a helyszínemlítések számadatai. Az adatkészletből kiderül, hogy 31 121 bejegyzésből 30 581 elemzett poszt volt, melyek közül 6 291 kapcsolódott meghatározott országokhoz és 4 934 regionális besorolásúak voltak, a helyszínemlítések lefedettsége azonban csak 5,37 százalék, ami azt jelenti, hogy a pontos helyszínadatok viszonylag korlátozottan állnak rendelkezésre [D3]. A regionális helyszínemlítések közül a legkiemelkedőbb a MIDDLE_EAST (Közel-Kelet) 1 327 említéssel, valamint az UNKNOWN kategória, mely 25 616 említést foglal magában, vagyis a helyszín nem meghatározott vagy ismeretlen volt a legtöbb esetben [D3]. Más jelentősebb régiók a WESTERN_MEDITERRANEAN (Nyugati Mediterráneum) 1 043 és NORTH_AFRICA (Észak-Afrika) 927 említéssel, melyek a bejegyzésekben hangsúlyosabb földrajzi fókuszt jelölnek.\n\nA dél-ázsiai régió (SOUTH_ASIA) 735 említéssel rendelkezik, míg az AFRIKA SZARVA (HORN_OF_AFRICA) 423 említéssel rendelkezik, jelezve, hogy ezen területeken is jelentős szerepük van a témához kapcsolódó közösségi média bejegyzéseknek. Az egyes országok közül Spanyolország (ES) szerepel a legtöbbször 914 említéssel, ezt követik Franciaország (FR) 979, az Egyesült Államok (US) 904 és Oroszország (RU) 788 említéssel. Fontos megjegyezni, hogy az UNKNOWN kategória ország szerint is jelentős, 24 290 említést számlál, amely torzíthatja bizonyos adatelemzések pontosságát [D3]. Az egyedi helyszínek között kiemelkedik CEUTA (ES_CEUTA) 1 013 említéssel, amely Spanyolország autonóm városa Afrika partjainál, valamint a Canary-szigetek (ES_CANARY_ISLANDS) 194 említéssel, továbbá Moszkva (RU_MOSCOW) 200 említéssel [D3]. A napi bontású adatokból látható, hogy az UNKNOWN kategória napi szinten nagy számokat jelent, gyakran 100-300 körüli napi említéssel, ami azt sugallja, hogy az adatok jelentős része földrajzilag pontos helyhez nem köthető.\n\nA térbeli eloszlást tekintve a Nyugati Mediterráneum, Keleti Mediterráneum, Közel-Kelet és Észak-Afrika fokozott aktivitást mutatnak, ami összhangban áll a témakörök geopolitikai jelentőségével. A platformok szerinti megoszlásban a Mastodon, Reddit, Telegram és X felületeken is megjelennek ezek a helyszínemlítések, például a Nyugati Mediterráneumot X-en 456, Redditen 205 említés jellemzi, míg a Közel-Kelet X-en 940, Redditen 262 említésben szerepel [D3]. Annak ellenére, hogy a helyszínadatok lefedettsége korlátozott (mindössze 5,4%), a fókuszált térségek és városok alapján megállapítható, hogy a többség a mediterrán térség, Észak-Afrika és a Közel-Kelet környékén koncentrálódik. Az értékelés alapján fontos, hogy a helyszínadatok nagy aránya ismeretlen, ami korlátozza az elemzés földrajzi pontosságát és részletességét. Ennek ellenére a nagy forgalmú helyszínek és országok megjelölése alapján jól körvonalazhatóak a kitüntetett területek, melyek fokozott figyelmet érdemelnek az OSINT elemzések során.\n\nKövetkeztetésként megállapítható, hogy bár az ismeretlen helyszínemlítések magas aránya miatt az adatok teljes földrajzi lefedettsége nem garantált, a konkrét régiók és helyszínek kiemelt szerepe jelzi a fókuszpontokat a közösségi médiában megjelenő tartalmakban. Ez alapján javasolt a további elemzésekben ezeket a régiókat és kulcsfontosságú városokat részletesebben vizsgálni, miközben törekedni kell a helyszínadatok pontosságának növelésére a jövőbeni adatgyűjtési és feldolgozási folyamatok során. Az ismeretlen kategóriák jelenléte ugyanakkor hangsúlyozza az adatkészletek korlátozottságát és a potenciális adathiányt a földrajzi elemzés terén, amit figyelembe kell venni a stratégiai döntések előkészítésében.",
+    "topic_intelligence": "A regionális tematikus elemzés 2026 nyarától őszig terjedő időszak bejegyzéseit vizsgálja, fókuszálva különböző migrációval kapcsolatos témákra és azok megjelenésére a világ régióiban a közösségi média platformjain [D3]. Az adatbázisban 31 121 poszt található, melyből 30 581 került elemzésre; ebből 4 934-nek ismert a régió, 4 391-nek a témaköre, és 6 291-nek az országa is ismert [D3]. Az adatok szerint a „nem besorolható” kategóriába eső bejegyzések száma magas, 22 343, ami jelentős földrajzi-lokalizációs hiányosságot jelez az elemzés mintájában [D3]. A témák közül a migrációs politika a leggyakoribb (1 330 poszt), ezt követik a migrációs útvonalak (1 235), a határbiztonság (594), valamint az embercsempészet (443) és emberkereskedelem (482) [D3]. A régiók tekintetében a Közel-Kelet és Észak-Afrika a legaktívabbak a migrációs témák kapcsán, például a Közel-Keleten 1 097 besorolhatatlan poszt mellett 76 migrációs politika és 50 migrációs útvonal témájú bejegyzés található [D3].\n\nÉszak-Afrikában a határbiztonsággal kapcsolatos bejegyzések száma eléri a 65-öt, az emberkereskedelem pedig 48 posztot generált, ami a régió komplex migrációs és biztonsági kihívásaira utal [D3]. Az angol csatorna régióban kiemelkedő az aktivitás a migrációs útvonalak témakörében, 77 poszttal, miközben embercsempészettel kapcsolatosan 21, emberkereskedelemmel pedig 5 bejegyzés fordul elő [D3]. Az embercsempészet és emberkereskedelem témák koncentrálódása a kritikus migrációs tranzit régiókra, például az Észak-Afrikán és a Közel-Keleten kívül az Afrikai Szarv régióban is megfigyelhető, jelezve e fenyegetések földrajzi specifikumait [D3]. A befolyásolási mutatók szerint a nyugat-mediterrán régió és Észak-Afrika a legerősebb befolyásolási aktivitást mutatja 157, illetve 141 indikált poszttal, ami a térség információs harcának intenzitását jelzi [D3]. Platformok szintjén az X platform bizonyult a legaktívabbnak, ahol több mint 18 000 besorolhatatlan poszt mellett kiemelkedő számú migrációs politika, embercsempészet és emberkereskedelem témájú bejegyzések jelennek meg, jelezve az ottani diskurzus dominanciáját [D3].\n\nA Reddit és Mastodon platformokon is megfigyelhető jelentős volumenű aktivitás, bár kisebb, főként besorolhatatlan bejegyzések mellett, tovább bővítve a témák térbeli és platform szerinti megoszlását [D3]. A nyelvi elemzés az angol dominance-át tükrözi, mivel az elemzett bejegyzések 94,5%-a angol nyelven íródott, ez korlátozza a kevésbé reprezentált nyelvek és régiók valós megjelenését az adatbázisban [D3]. Az anti-migrációs üzenetek elsősorban angol nyelvű posztokban fordulnak elő nagyobb számban (119 darab), míg a pro-migrációs narratíva mérsékeltebb, mindössze 67 poszttal [D3]. Időbeli megfigyelés szerint a leggyakoribb témák a migrációs politika, útvonalak és határbiztonság, ami azt mutatja, hogy ezek a témák képezik a közbeszéd központi elemeit ebben az időszakban [D3]. A régiók közötti eltérések jól láthatóak: míg a Közel-Kelet és Észak-Afrika erősen fókuszál a migrációs politika és határbiztonság témáira, addig az angol csatorna inkább az útvonalak és embercsempészettel kapcsolatos kérdéskörökre koncentrál [D3].\n\nAz ismeretlen régiókhoz tartozó nagyszámú besorolhatatlan bejegyzés árnyalja a teljes kép pontosságát, ugyanis a földrajzi adatok hiánya korlátozza a régióspecifikus elemzés megbízhatóságát [D3]. Befolyásolási szempontból megfigyelhető, hogy a Nyugat-Mediterrán térség dominál a narratívák alakításában, melyhez köthető jelentős számú poszt és aktivitás [D3]. Összegzésként elmondható, hogy a migrációs diskurzus erősen területspecifikus, a régiók migrációs helyzete és politikája szerint változó prioritásokat és fókuszokat tükröznek, mely fontos az OSINT elemzések és befolyásolási mechanizmusok kialakításához [D3].",
+    "coordination_intelligence": "Az elemzés célja a közösségi médiában megjelenő koordinációs minták feltérképezése azonos és hasonló szövegek, valamint közös URL-ek alapján, a 2026. július és december közti időszakra vonatkozóan [D2]. Az adatforrás egy bot-koordinációra fókuszáló JSON állomány, amely részletes napi bontásban tartalmazza az észlelt koordinációs jeleket, szöveg- és URL-alapú egyezéseket, valamint visszatérő mintákat [D2]. A vizsgált időszakban összesen 137 különböző koordinációs jelcsoportot regisztráltak, amelyből 6 átfedés volt különböző platformok között [D2]. Napi bontásban a koordinációs jelenségek száma változó volt, de legtöbbször 1–5 között mozgott, egyes napokon azonban akár 5 vagy annál több jelet is észleltek, például 2026. augusztus 24-én 5, illetve 2026. szeptember 19-én szintén 5 jel volt regisztrálva [D2]. A szöveg-alapú koordináció vizsgálatánál 197 hasonló, de nem teljesen azonos szövegpár került detektálásra, amelyek legalább két különböző szerzőhöz tartoztak és 0,85 feletti karakter trigram Jaccard hasonlóságot mutattak [D2].\n\nAz ilyen szövegkoordinációk többsége Reddit és X (korábbi Twitter) platformokon jelentkezett, 132 illetve 72 párral, miközben Telegramon csak egyetlen hasonló esetet találtak [D2]. A napi páros egyezések között jelentős szóródás mutatkozott, de figyelemre méltó, hogy október 5-én 12 hasonló szövegkoordinációs párt észleltek, ami kiugróan magas az átlaghoz képest [D2]. Fontos megjegyezni, hogy ezek a párok nem feltétlenül egyedi eseményeket vagy botokat takarnak, hiszen előfordulhatnak közös hivatkozások vagy idézetek, továbbá az elemzés nem érzékeli a semantikus, valamint a többnyelvű parafrázisokat [D2]. Visszatérő koordinációs mintákat vizsgálva összesen 11 különböző szerzőpárról derült ki, hogy legalább két eltérő tartalmat osztottak meg közösen, de ezek kizárólag egyazon platformhoz kötődtek, nem mutattak keresztplatformos átfedést [D2]. A visszatérő minták többsége két-, illetve háromszoros ismétlődéseket tartalmazott, de volt olyan pár, amely akár nyolc közös tartalmat is megosztott [D2].\n\nURL-koordináció szempontjából 13 938 nyers URL előfordulásból mindössze 2 127 bizonyult elfogadhatónak, míg 84,74%-uk elutasításra került, túlnyomó részt érvénytelen vagy követhetetlen linkek miatt [D2]. Elemzés során 1 792 különböző beágyazott URL-t azonosítottak, ami viszonylag magas változatosságot jelez, ugyanakkor a megosztott URL-k közös előfordulása rendkívül ritka volt, mindössze egy nap (2026. október 31.) volt, amikor ilyet észleltek [D2]. A koordinációs minták tehát gyakran fellángolnak egy-egy napon, de nem tartósak vagy széleskörűek több platformra kiterjedően, amit az is jelez, hogy csak 6 keresztplatformos koordinációs esemény volt az egész időszakban [D2]. Az összegzett adatok alapján az észlelt koordinációs jelek inkább szórványos aktivitások, nem egy nagy volumenű, szervezett botkampány jelei, mert a visszatérő minták és az átfedések korlátozottak [D2]. Az elemzés hiányossága, hogy a szerzőazonosítókat nem exportálták, így a pontos bot- vagy emberi résztvevői összetétel nem állapítható meg, ami korlátozza az egyértelmű következtetések levonását [D2].\n\nA további kutatásokhoz ajánlott lenne a hosszabb időszak és a többlet metaadatok vizsgálata, valamint a nyelvi és tartalmi elemzések beemelése a koordináció jellegének pontosabb meghatározásához [D2].",
+    "historical_trends": "A historikus elemzés célja a botkoordináció jelenségének időbeli változásait vizsgálni a 2026. június 1-je és 2026. december 11-e között, az előre konfigurált 194 napos időszakban [D2]. Az elemzés azonos időszakokat hasonlít össze, egyformán hosszú intervallumokat vizsgál, és a tesztelt szövegmintákat normalizálja a posztok mennyiségéhez viszonyítva. Az egy napos összevetésben 2026. december 10-én 123 posztot regisztráltak, ami 15 poszttal több az előző nap 107-es mennyiségéhez képest, ám a botkoordinációra utaló jelek száma nulla volt, szemben az előző napi kettővel, ami 100 százalékos csökkenést jelent ezen a mutatón [D2]. Ez arra utal, hogy a napi szintű bottevékenység vagy koordináció anomáliái akut módon csökkentek az adott napra vonatkozóan. A hetes időszakban azonban az aktuális 917 poszt és az 5 koordinációs jel hárommal szemben, valamint a jelek 5,453 ezreléke a posztok között 50,85 százalékos növekedést jelzett az előző hét 3,614 ezrelékéhez képest.\n\nEz az érték növekedést jelez a botkoordináció relatív gyakoriságában a rövidtávú időszakban. A 30 napos időszak összehasonlítása azonban csökkenést mutat: 4623 poszt volt az aktuális periódusban a korábbi 9142-höz viszonyítva, és a koordinációs jelek száma 14-ről 42-re esett vissza. Ennek eredményeként a jelek 1000 posztra vetített aránya 3,028-ről 4,594-re csökkent 34,08 százalékkal, ami hosszabb távon csökkenő tendenciát jelez a koordinációs aktivitásban. A 90 napos időszakban pedig bár a posztok száma jelentősen nőtt 8565-ről 20581-re, a koordinációs jelek aránya 5,254 ezrelékről 4,47 ezrelékre csökkent, 14,92 százalékkal mérséklődve. Ezen belül új minták jelentek meg (90 darab), de a korábbi minták ismétlődése minimális volt egy esetben; a koordinációs aktív minták gyengülése is megfigyelhető volt egy esetben.\n\nÖsszességében a rövidtávon (1-7 napos periódusok) a koordinációs jelek aránya ingadozó képet mutat, míg hosszabb időtávon (30-90 nap) visszaesést tapasztalunk a jelenség relatív gyakoriságában. A folyamatos adatgyűjtés hiánya miatt nem tudható, hogy a megfigyelt időszakon belül valamely periódusban szünetek vagy adatvesztések történtek, ami megnehezíti a zavartalan trendazonosítást. Nem áll rendelkezésre információ a koordináció pontos természetéről, így a koordinációs indikátor jelentése csak statisztikai összefüggésként értékelhető, nem szabad szándék vagy személyazonosság sejtetésére használni. A posztok számának nagy ingadozása a különböző periódusok között is befolyásolja a koordináció jelzőszámainak értelmezését, emiatt a normalizálás lényeges az összehasonlítások során. A minták újdonsága és a gyengülő mintázatok aránya arra utal, hogy a botkoordináció ezen formája változik, esetleg alkalmazkodik a platform körülményeihez vagy a moderációhoz.\n\nEredményként megállapítható, hogy bár rövidtávon időszakos fokozódás érzékelhető, az összességében csökkenő tendencia valószínűsíti a botkoordináció visszaszorulását ezen a közösségi platformon az elemzett időszakban. Az adatok alapján további folyamatos monitorozás szükséges a bottevékenység dinamikájának pontosabb megértéséhez és az esetleges újabb minták azonosításához. A jelen elemzés nem teszi lehetővé, hogy ok-okozati összefüggéseket állapítsunk meg a koordinációs aktivitás változásai és esetleges események között az adatok korlátozott jellege miatt.",
+    "english_summary": "This report analyzes migration and social media open-source intelligence (OSINT) data for the period from June to December 2026, focusing on data as of December 11, 2026. The migration dashboard indicates a moderately active but fragmented operational situation, mainly at the Eastern EU border, with only one new low-confidence event identified. Social media activity shows increased volume, predominantly on the X platform, yet influence signals and coordinated campaigns remain limited and intermittent. Temporal trends reveal a general decline in post volume and coordination signs since autumn, interrupted by minor increases without cross-platform linkage. Platform comparison emphasizes X's dominant activity and coordination signals, while Mastodon, Reddit, and Telegram contribute smaller but pertinent participation. Coordination patterns are sparse, platform-specific, and transient rather than indicative of large-scale bot campaigns. Linguistically, English dominates the dataset, with notable presence of Russian, Spanish, German, and others; Hungarian content is negligible. Geographically, content concentrates around the Mediterranean, North Africa, and the Middle East, although a large share lacks precise location tagging, affecting spatial analysis reliability. Thematically, migration routes, policies, and border security prevail, while polarizing narratives are relatively rare. Data quality is generally robust, but limitations in identifiers, coverage, and representativeness prompt cautious interpretation. Overall, the migration OSINT environment in late 2026 is mildly active and decentralized, underscoring the need for further data enrichment and methodological advances to enable more precise assessments and interventions."
   },
+  "sections": [
+    {
+      "id": "operational",
+      "number": 1,
+      "title": "Migrációs és operatív helyzetkép",
+      "dashboard": "migration_intelligence",
+      "body": "A jelen jelentés célja a migrációs és operatív helyzet elemzése az új eseményjelzések, átkelési jelzések, prioritások és aktív eseménycsoportok alapján a dashboard adatainak tükrében, 2026.12.11-én gyűjtött adatok szerint [D1]. Az elemzés során három forrásból származó, két földrajzi régióhoz kötött adatokat vizsgáltunk meg, összesen 132 bejegyzést a legutóbbi 24 órában, melyekből 85 volt egyedi poszt [D1]. A teljes időszakban 4 operatív eseményt rögzítettek, ebből a legfrissebb futás során 1 új eseményjelzés került azonosításra, azonban korrelált esemény nem volt [D1]. Az aktív eseménycsoportok száma jelentős, összesen 805, amely azt jelzi, hogy számos eseménysorozat van még nyitva és nyomon követés alatt [D1]. A domináns régió az Eastern EU Border, azaz a Kelet-európai határvidék, ahol az összes esemény 25%-a történt, míg a globális megfigyelések 75%-a más területekre koncentrálódott [D1].\n\nTovábbá a domináns eseménytípus a határátlépés (border crossing), mely közvetlenül érinti a migrációs folyamatokat és operatív helyzetet [D1]. Az elemzett bejegyzések között a leggyakoribb forrás az X platform volt, amely a teljes posztmennyiség 50%-át biztosította, és az új eseménycsoportokhoz is ebből származott leginkább adat [D1]. A beérkezett influencel kapcsolatos jelek száma 2 a vizsgált időszakban, míg az átkelést segítő és hozzáférési jelek nem voltak jelen, ami egyelőre korlátozott online befolyásoltságra utal [D1]. A rendszerszintű egészségügyi mutató egészséges állapotot mutat, ami a monitorozás stabilitását és megbízhatóságát erősíti meg [D1]. Az átlagos bizonyossági szint alacsony (0,424), amely figyelmeztet arra, hogy az összegyűjtött adatok azonosítása során a bizonytalanság mértéke jelentős, így a következtetések óvatos interpretációt igényelnek [D1].\n\nAz aktivitási szint mérsékelt, tehát nem figyelhető meg kiugróan magas eseményszám vagy intenzitás a megfigyelt időszakban, ami átmeneti stabilitásra utalhat [D1]. Az adatok alapján az újonnan megjelent egyetlen eseménycsoport még nem frissült korábban meglévő eseményekkel, és nem kapcsolódik egyéb korrelált eseményhez, ami arra enged következtetni, hogy új fejleményt jelent [D1]. Az átkelési jelzések jelenléte a kelet-európai határ mentén kiemelkedő operatív indikátornak tekinthető, ami továbbra is hangsúlyos terület marad a migrációs térképen [D1]. Az adatok tipológiájában többcímkés besorolás is előfordulhatott, ám ezek összegzése meghaladja a nyers eseményszámot, ezért a részletes kategóriaelemzés jelenleg nincs rendelkezésre álló formában [D1]. Hiányzó adatok vagy jelszintek nem csökkentették az elemzés megalapozottságát, ugyanakkor további hozzáférési és befolyásolási jelek hiánya korlátozza a beavatkozási pontok teljes körű azonosítását [D1].\n\nÖsszefoglalva, a migrációs és operatív helyzet 2026. december 11-én enyhén aktív állapotot tükröz, elsősorban a kelet-európai határ mentén megfigyelhető határátlépési események miatt, melyek alacsony bizonyossági szinten kerültek rögzítésre, így a monitoring további finomítása és adatok bővítése javasolt [D1].",
+      "sentence_count": 16,
+      "source_ids": [
+        "D1"
+      ],
+      "revision_attempts": 0
+    },
+    {
+      "id": "information",
+      "number": 2,
+      "title": "Információs aktivitás és befolyásolás",
+      "dashboard": "migration_intelligence",
+      "body": "A jelen elemzés célja a korai jelzések, forrásaktivitás és befolyásolási indikátorok vizsgálata a migrációs értesülések területén a 2026. december 7. és 11. között gyűjtött adatok alapján [D1]. A rendelkezésre álló adatok három fő platformról származnak: X, Mastodon és Telegram, amelyek összesen 132 bejegyzést generáltak az elemzett 24 órában [D1]. A legnagyobb aktivitást az X platform mutatta, amely az összes bejegyzés 67,42%-át tette ki, míg a Mastodon és a Telegram aránya rendre 19,7% és 12,88% volt [D1]. Az összes operatív események száma négy, emellett egy új esemény került azonosításra az elemzés idején [D1]. Az aktív eseménycsoportok száma jelentős, 805-öt számlálunk, amelyek két régióból származó adatokat fednek le [D1].\n\nAz egyedi bejegyzések száma 85 volt a jelenleg vizsgált futás során, melyből 48 az X platformról, 20 a Mastodonról származott, Redditről nem érkezett bejegyzés [D1]. Az adatgyűjtési ciklus sikeresen zárult, amit az is jelez, hogy nem volt semmilyen gyűjtőplatformon hiba [D1]. Az információs aktivitás a jelenlegi heti időszakban 562 bejegyzés, míg az előző hasonló periódusban 398 volt, ami 41,2%-os növekedést jelent [D1]. Ez a jelentős növekedés az információs aktivitásban a potenciálisan erősödő érdeklődést vagy intenzívebb kommunikációt jelez a migráció kapcsán [D1]. Befolyásolási jelekből kettő került detektálásra az elemzési időszakot megelőző adatok között, ugyanakkor az aktuális futás során ilyen jelek nem voltak azonosíthatók [D1].\n\nEz arra utal, hogy bár jelen vannak befolyásolási narratívák, azok erőssége vagy aktivitása az elemzett periódusban változó volt [D1]. Az elérési (access) jelzések egyike sem jelent meg az elemzett időszakban, ami korlátozza a hatékony forrásbővítés lehetőségét [D1]. Az online befolyásolás, döntési befolyás, toborzás vagy mozgósítás koordinációjára vonatkozó jelek hiányoznak az aktuális futás adataiból [D1]. Az operatív események között egyetlen új esemény áll rendelkezésre, amely kiemelendő a korai figyelmeztető jelzések rendszerében [D1]. Az elemzés során az adatok egyedi és összefüggő értékelése megmutatja, hogy a migrációs információs tér jelentős aktivitást mutat, ugyanakkor a befolyásolási jelzések korlátozottak és időszakosak [D1].",
+      "sentence_count": 15,
+      "source_ids": [
+        "D1"
+      ],
+      "revision_attempts": 0
+    },
+    {
+      "id": "correlations",
+      "number": 3,
+      "title": "Időbeli változások és összefüggések",
+      "dashboard": "migration_intelligence",
+      "body": "A hétnapos aktivitás alapján megfigyelhető, hogy az információs tevékenység 2026. október végétől december elejéig folyamatosan csökkent, hiszen az egyes heti posztok száma az első vizsgált héten (W43) 2631-ről az utolsó előtti héten (W49) 827-re zsugorodott, majd a legfrissebb hét (W50) során 562-re esett vissza [D1]. Ez a csökkenő tendencia az operatív posztok számában is megmutatkozik, ami a W43 heti 104-ről W50-re 21-re mérséklődött, jelezve egy visszaesést az operációs jellegű bejegyzésekben [D1]. Az influencerek jeleinek (influence signals) számában szintén hasonló csökkenés tapasztalható, a W43 héten 149-ről W50-re 25-re apadt, ami a befolyásolási kísérletek mérséklődésére utalhat [D1]. A források szerinti bontásban X platform dominanciája figyelhető meg, amely a W43 héten 1920 bejegyzést adott, és bár csökkent, még mindig a legtöbb posztot szolgáltatta a W50 héten is, 395 poszttal [D1]. A Reddit aktivitása egyértelműen csökkent, a kezdeti 322-ről 53-ra zuhant a W46 héten, és a későbbi hetekben nem szerepel, ami a közösségi médiás aktivitás mérséklődésére utal ezen a csatornán [D1].\n\nA Mastodon és Telegram platformok aktivitása kissé kiegyensúlyozottabb volt, a Mastodon heti posztjai főként 200–300 között mozogtak, ám a Telegram esetében előfordult egy növekedési hullám a W44 héttől kezdve, ami bizonyos időszakokban növelt aktivitást jelez [D1]. Az eseménycsoportok száma 805 volt, amelyből mindegyik aktívnak minősült, azonban a korrelációs vizsgálatok nem mutattak összefüggést az események között, a korrelációs ráta 0,0% volt, ami arra utal, hogy a bejegyzések szétaprózottak és nem mutatnak közös irányt vagy koordinációt [D1]. A csoportosított források száma 4 volt, és a többforrásos eseménycsoportok száma 79, ami arra enged következtetni, hogy egyes események több különböző forrásból is megjelentek, de ez nem eredményezett jelentős korrelációt [D1]. Az operatív értékelés low (alacsony) konfidenciaszintet mutat, 0,424 átlagos értékkel, ami azt jelzi, hogy az információk megbízhatóságát óvatosan kell kezelni az elemzés során [D1]. A domináns régió az Eastern EU Border (Kelet-európai határ), ugyanakkor a korrelációhiány miatt a területen belüli események nem mutatnak közös vagy koordinált mintázatot [D1].\n\nA legjellemzőbb eseménytípus a határátlépés, tehát a vizsgált időszakban főleg a migrációs aktivitásokhoz kötődő bejegyzések voltak jelen, de ezek mellett a források diverzitása és csoportosulása nem vezetett összefüggésekhez [D1]. Az aktivitás időbeli lefolyása szerint megfigyelhető egy kezdeti csúcs, majd egy folyamatos csökkenés, amely megtört a W50 héten, amikor a posztok száma 41,2%-kal nőtt az előző heti azonos időszakhoz képest, ám ez még így is alacsonyabb az augusztus végétől október végéig tapasztalt értékeknél [D1]. A napi működési események alapján 24 órán belül 4 operatív esemény és 2 befolyásolási jel észlelhető, de korrelált esemény egy sem, ami tovább erősíti az összefüggések hiányát és a decentralizált vagy fragmentált információáramlást [D1]. Az adatok alapján tehát az események és források közötti időbeli összefüggések minimálisak vagy nem léteznek, ami megnehezíti az egységes információs műveletek vagy koordináció kiszűrését [D1]. Ennek következtében az elemzés fókuszában az egyes források aktivitásának, illetve az időszakos változásoknak az önálló vizsgálata állhat, mely nem támaszkodik a korrelációs mutatókra, mert ezek nem állnak rendelkezésre vagy nem relevánsak jelen esetben [D1].\n\nAz aktivitási trendek összességében arra utalnak, hogy az információáramlás erőteljes csökkenést mutat a vizsgált időszak végére, amelyet csak egy kisebb, időszakos növekedés szakít meg, és nem támasztja alá a források közötti direkt kapcsolódás vagy koordináció jelenlétét [D1]. Az elemzés során hiányzik az adatok között összefüggést mutató tényező, ami a megfigyelt kommunikációs hálózat vagy eseménysorozat decentralizált és fragmentált jellegére utal, ez pedig korlátozza a célzott operatív beavatkozások tervezését [D1].",
+      "sentence_count": 17,
+      "source_ids": [
+        "D1"
+      ],
+      "revision_attempts": 0
+    },
+    {
+      "id": "overview",
+      "number": 4,
+      "title": "Általános összkép",
+      "dashboard": "social_media_intelligence",
+      "body": "A 2026. június 1-jétől december 11-ig terjedő megfigyelési időszakban összesen 31 121 közösségi média bejegyzés került rögzítésre a vizsgált adatállományokban, amelyek közül 30 581 elemzhető volt további szűrések után [D2, D3]. A bot-koordinációs elemzés során 31 069 bejegyzést vizsgáltak meg, amelyekből 986 esetében hiányzott a szerzőazonosító, 681 pedig túl rövid szövegre hivatkozva került kizárásra, így 29 402 releváns bejegyzés maradt feldolgozásra [D2]. Az elemzett hozzászólók száma 17 770 volt, jelezve viszonylag széles szerzői bázist, amely több száz csoportba szerveződő koordinációs mintákat mutatott ki, összesen 137 koordinációs jelcsoportot azonosítva [D2]. A koordinációs tevékenység több platformot is átfogott, kiszűrve 6 keresztplatformos koordinációs jelet, amely többcsatornás összehangoltságot indikál a megfigyelt időszakban [D2]. A regionális intelligencia elemzés a bejegyzések helymeghatározási és tematikus illesztését is vizsgálta: a bejegyzések 20,6%-a illeszkedett ország szintű földrajzi vonatkozáshoz, míg a régió szintű egyezés 16,1%-os lefedettséget mutatott [D3].\n\nA témák szerinti illesztés az összes hozzászólás 14,4%-ánál volt pozitív, ami a monitorozott tartalom meghatározott fókuszú jellemzőjét tükrözi [D3]. A földrajzi lokalizáció szintén jelen volt, bár alacsonyabb mértékben, a bejegyzések 5,4%-ánál megerősítve konkrét helyszínhez kötöttségét [D3]. A vizsgált adatokban mindemellett 1 578 olyan bejegyzést jelöltek meg, amelyek befolyásoltságra utaló indikátorokat mutattak, jelezve potenciális célzott tartalommegosztási aktivitást [D3]. A nyelvi lefedettség magas, 94,5%-os volt, ami a megfigyelt bejegyzések zömének érthetőségét és a magyar nyelv dominanciáját mutatja [D3]. A bejegyzések közel 1%-a, 328 darab volt üres, illetve 160 zajnak vagy irreleváns tartalomnak minősített elem került kizárásra, amely csökkentheti az adatbázisban fellelhető érdemi információ mennyiségét [D3].\n\nA koordinációs jelcsoportok száma és a keresztplatformos jelek arra utal, hogy a közösségi média térben több dedikált szegmens létezhet, amely összehangolt vagy hasonló tartalmakat generál a vizsgált időszakban [D2]. A bejegyzések mennyisége és szerzőinek nagyszáma azt sugallja, hogy a megfigyelt online tér nem koncentrált, ugyanakkor az így azonosított koordinációs aktivitások specifikusabb jellegű csoporthatásokra utalnak [D2]. Az ország- és régió specifikus bejegyzések jelenléte támogatja a lokalizált folyamatok és esetleges regionális jelenségek figyelemmel kísérését, bár a részarányuk jelentősen elmarad a teljes aktivitás volumene mögött [D3]. Az elemzések alapján hiányzó adattípusok vagy részletes demográfiai paraméterek nem álltak rendelkezésre, ami korlátozhatja a további finomabb célzású következtetések levonását [D2, D3]. Az összkép szerint a vizsgált fél év alatt egy sokrétű, de nem feltétlenül homogén közösségi média állomány körvonalazódik, amelyben megjelenik az összehangolt tartalomgyártás klasszikus jelei, miközben a regionális jellemzők csak részben dominálnak.\n\nA megfigyelési adatok megfelelő alapot nyújtanak további, fókuszált elemzésekhez, ugyanakkor a minta nem reprezentatív, így az általános érvényű következtetéseket körültekintően kell kezelni.",
+      "sentence_count": 16,
+      "source_ids": [
+        "D2",
+        "D3"
+      ],
+      "revision_attempts": 0
+    },
+    {
+      "id": "platforms",
+      "number": 5,
+      "title": "Platformok összehasonlítása",
+      "dashboard": "social_media_intelligence",
+      "body": "Az elemzés célja a X (korábbi Twitter), Reddit, Mastodon és Telegram platformokon megjelenő bejegyzések összehasonlítása, különös tekintettel a bejegyzések számára, koordinációs indikátorokra és platformminőségi jellemzőkre [D2][D3]. A vizsgált időszakban a platformok lefedettsége eltérő volt, a legnagyobb aktivitást a X mutatta 21 960 bejegyzéssel, ezt követte Mastodon 4 450, Reddit 3 263 és Telegram 1 396 bejegyzéssel [D2]. Az elemzett bejegyzések száma valamelyest eltért a teljes bejegyzésszámtól, például Mastodonnál 4 450-ről 3 433-ra, X esetében pedig 21 960-ról 21 435-re csökkent [D2]. A koordinációs indikátorokat, melyek együttes irányításra vagy bottevékenységre utalhatnak, a X platformon találták a legtöbbet, 90 esetet, míg Redditen 39, Mastodonon és Telegramon 7-7 eset volt megfigyelhető [D2]. Megfigyelhető, hogy a Telegramon az egy szerző által generált központi aktivitás magasabb, mediánja 5 bejegyzés/felhasználó, míg a többi platformon ez 1, ami azt jelzi, hogy Telegramon aktívabb egy-egy szerző [D2].\n\nA maximális bejegyzésszám szerzőnként jelentősen különbözött, X-en 1416 volt, Telegramon 341, Mastodonon 276, Redditen pedig 154, ami a legerősebb aktorok aktivitásának részeként értékelhető [D2]. A nyelvi és regionális minőségvizsgálat alapján a X platformon jelent meg a legtöbb vizsgálható nyelvi tartalom (20 502 poszt), miközben a nyelvi eltérések száma alacsony (34), ami jó minőséget jelez [D3]. A regionális egyezések és konkrét földrajzi kapcsolatok a X platformon a legmagasabbak: 3 219 regionális, 3 784 országos és 731 helyszínhez kötött bejegyzés volt igazolható [D3]. Reddit és Mastodon platformokon alacsonyabb volt az adott régióhoz és témához rendelhető bejegyzések aránya, valamint magasabb az ismeretlen kategóriák száma, például Mastodon esetében 1 128 bejegyzés ismeretlen besorolású [D3]. Telegram platformon a bejegyzések száma kisebb volt, viszont a helyszínhez kötött bejegyzések aránya viszonylag magasabb (354), ami adott esetben pontosabb regionális tartalmat jelezhet [D3].\n\nA megfigyelések alapján a X kiemelkedő dominanciát mutat az aktivitás és koordinációs jelzések terén, ami bizonyos esetekben szervezettebb vagy erősebben koordinált tevékenységre utalhat [D2]. Ugyanakkor a többi platformon, különösen a Mastodonon és Telegramon is megtalálhatók koordinációs jelek, habár mérsékeltebb számban, ami arra utal, hogy azok sem teljesen mentesek ilyen tevékenységektől [D2]. A Telegramon a medián magasabb aktivitás és a viszonylag magas helyszínhez kötött bejegyzésszám arra enged következtetni, hogy kisebb, de intenzívebb és helyspecifikusabb közösségi diskurzus zajlik [D2][D3]. Az adatok alapján hiányosság vagy jelentős vagy eltérés nem tapasztalható a vizsgált paraméterek tekintetében, azonban a platformok lefedettsége és a bejegyzések minősége eltérő, amely befolyásolhatja az összehasonlíthatóságot [D2][D3]. Következtetésként levonható, hogy a X platformot a legnagyobb volumene és koordinációs jelei alapján kiemelt figyelemmel kell kezelni, míg a Mastodon, Reddit és Telegram fontos kiegészítő szereplők kisebb, de releváns aktivitással.\n\nAz elemzés rámutat arra, hogy a különböző platformok eltérő jellegű és intenzitású tartalmat tartalmaznak, ezért a komplex OSINT monitorozás többforrású megközelítést igényel. A vizsgált platformok összehangolt elemzése javíthatja a tényalapú értékelést és a potenciális manipulációs kísérletek korai felismerését [D2][D3].",
+      "sentence_count": 17,
+      "source_ids": [
+        "D2",
+        "D3"
+      ],
+      "revision_attempts": 0
+    },
+    {
+      "id": "coordination",
+      "number": 6,
+      "title": "Koordinációs minták",
+      "dashboard": "social_media_intelligence",
+      "body": "Az elemzés célja a közösségi médiában megjelenő koordinációs minták feltérképezése azonos és hasonló szövegek, valamint közös URL-ek alapján, a 2026. július és december közti időszakra vonatkozóan [D2]. Az adatforrás egy bot-koordinációra fókuszáló JSON állomány, amely részletes napi bontásban tartalmazza az észlelt koordinációs jeleket, szöveg- és URL-alapú egyezéseket, valamint visszatérő mintákat [D2]. A vizsgált időszakban összesen 137 különböző koordinációs jelcsoportot regisztráltak, amelyből 6 átfedés volt különböző platformok között [D2]. Napi bontásban a koordinációs jelenségek száma változó volt, de legtöbbször 1–5 között mozgott, egyes napokon azonban akár 5 vagy annál több jelet is észleltek, például 2026. augusztus 24-én 5, illetve 2026. szeptember 19-én szintén 5 jel volt regisztrálva [D2]. A szöveg-alapú koordináció vizsgálatánál 197 hasonló, de nem teljesen azonos szövegpár került detektálásra, amelyek legalább két különböző szerzőhöz tartoztak és 0,85 feletti karakter trigram Jaccard hasonlóságot mutattak [D2].\n\nAz ilyen szövegkoordinációk többsége Reddit és X (korábbi Twitter) platformokon jelentkezett, 132 illetve 72 párral, miközben Telegramon csak egyetlen hasonló esetet találtak [D2]. A napi páros egyezések között jelentős szóródás mutatkozott, de figyelemre méltó, hogy október 5-én 12 hasonló szövegkoordinációs párt észleltek, ami kiugróan magas az átlaghoz képest [D2]. Fontos megjegyezni, hogy ezek a párok nem feltétlenül egyedi eseményeket vagy botokat takarnak, hiszen előfordulhatnak közös hivatkozások vagy idézetek, továbbá az elemzés nem érzékeli a semantikus, valamint a többnyelvű parafrázisokat [D2]. Visszatérő koordinációs mintákat vizsgálva összesen 11 különböző szerzőpárról derült ki, hogy legalább két eltérő tartalmat osztottak meg közösen, de ezek kizárólag egyazon platformhoz kötődtek, nem mutattak keresztplatformos átfedést [D2]. A visszatérő minták többsége két-, illetve háromszoros ismétlődéseket tartalmazott, de volt olyan pár, amely akár nyolc közös tartalmat is megosztott [D2].\n\nURL-koordináció szempontjából 13 938 nyers URL előfordulásból mindössze 2 127 bizonyult elfogadhatónak, míg 84,74%-uk elutasításra került, túlnyomó részt érvénytelen vagy követhetetlen linkek miatt [D2]. Elemzés során 1 792 különböző beágyazott URL-t azonosítottak, ami viszonylag magas változatosságot jelez, ugyanakkor a megosztott URL-k közös előfordulása rendkívül ritka volt, mindössze egy nap (2026. október 31.) volt, amikor ilyet észleltek [D2]. A koordinációs minták tehát gyakran fellángolnak egy-egy napon, de nem tartósak vagy széleskörűek több platformra kiterjedően, amit az is jelez, hogy csak 6 keresztplatformos koordinációs esemény volt az egész időszakban [D2]. Az összegzett adatok alapján az észlelt koordinációs jelek inkább szórványos aktivitások, nem egy nagy volumenű, szervezett botkampány jelei, mert a visszatérő minták és az átfedések korlátozottak [D2]. Az elemzés hiányossága, hogy a szerzőazonosítókat nem exportálták, így a pontos bot- vagy emberi résztvevői összetétel nem állapítható meg, ami korlátozza az egyértelmű következtetések levonását [D2].\n\nA további kutatásokhoz ajánlott lenne a hosszabb időszak és a többlet metaadatok vizsgálata, valamint a nyelvi és tartalmi elemzések beemelése a koordináció jellegének pontosabb meghatározásához [D2].",
+      "sentence_count": 16,
+      "source_ids": [
+        "D2"
+      ],
+      "revision_attempts": 0
+    },
+    {
+      "id": "network",
+      "number": 7,
+      "title": "Kiterjesztett hálózatelemzés",
+      "dashboard": "social_media_intelligence",
+      "body": "A kiterjesztett hálózatelemzés célja a botkoordináció gyanúsító minták feltérképezése különböző közösségi média platformokon, melyhez a 2026. július 16. és december 9. közötti időszak bot-coordination.json adatait használtuk [D2]. Az elemzés során 24 egyedi node (felhasználó vagy szerző) kapcsolódását vizsgáltuk, amelyek között 17 él (kapcsolati pont) figyelhető meg, és összesen 10 komponensre bomlik a hálózat. A legnagyobb komponens mérete 5, ami azt jelzi, hogy a hálózatot viszonylag kis, lazán kapcsolódó csoportok alkotják. A komponensek méreteit tekintve az egyes egységek többsége 2-es méretű, tehát több kettős közötti kapcsolat figyelhető meg, de nagyobb csoportok ritkábban fordulnak elő. A platformok közötti átjárhatóságot vizsgálva kiderült, hogy nincs kimutatható keresztplatformos él, így a koordináció leginkább egy adott platformon belül történik.\n\nA platformok szerinti élmegoszlásban a Reddit dominál 11 éllel, amit a Twitter követ 4, a Mastodon és Telegram pedig egy-egy éllel képviseltetik magukat. A napi megfigyelések alapján a legmagasabb aktivitás 2026. október 18-án volt, amikor 20 szövegpáros megfigyelést regisztráltunk, ami váratlan aktivitási csúcsot jelez. Az esetek nagy részében napi 1-10 közötti megfigyelés fordult elő, ami folyamatos, de mérsékelt aktivitásra utal. Az elemzés módszere szerint szemantikus egyezéseket használtunk több napon előforduló, ismétlődő tartalmak alapján, azonban hangsúlyozzuk, hogy ez nem bizonyítja együttműködést, inkább feltáró jellegű. A minimálisan aktivitást mutató napok száma 2 volt a hálózaton belül, ami az aktív részvétel bizonyítékaként értékelhető.\n\nAz elemzett hálózat 268 kandidátus szerzőpárt tartalmaz, ami azt mutatja, hogy a vizsgált időszakban számos lehetséges kapcsolat merült fel, de közülük csak 17 bizonyult relevánsnak élként. Az elemzés során tapasztaltuk a metódus gyakorlati korlátait, így például az azonos hírcímek megosztása tévesen koordinációra utalhat, ezért az eredményeket óvatosan kell kezelni. Az adatforrás korlátozása, hogy nem áll rendelkezésre elérhető szerzőazonosító vagy gráf-adjacencia, így a hálózat pontos szerkezete bizonytalan marad. A komponenseken belüli viszonylag alacsony él- és komponensszám arra utal, hogy a bottevékenységek nem tömörülnek nagy, koherens csoportokba, hanem inkább több kisebb, szétosztott egységben jelennek meg. A platformok közötti hiányzó összeköttetés arra utal, hogy a botok jellemzően elkülönülten működnek, nem terjednek át a különböző közösségi hálózatokon.\n\nÖsszességében a kiterjesztett hálózatelemzés a bottevékenységek töredezett, de ismétlődő mintázatait tárta fel, amelyet folyamatos megfigyelés mellett érdemes mélyebben vizsgálni. Az eredmények alapján javasolt a további keresztplatformos vizsgálatok elvégzése, különösen a Reddit és Twitter viszonyában, tekintettel a magasabb él-számokra. Fontos a megadott korlátok figyelembevétele mellett az elemzés továbbfejlesztése pontosabb azonosítókkal és részletesebb struktúrafeltérképezéssel, hogy megkülönböztethessük a valódi koordinációt a véletlenszerű egyezésektől. Az összegzésként levont következtetés, hogy a jelenlegi hálózati adatokat óvatosan kell értelmezni, és további adatbővítés szükséges a megalapozottabb következtetésekhez.",
+      "sentence_count": 19,
+      "source_ids": [
+        "D2"
+      ],
+      "revision_attempts": 0
+    },
+    {
+      "id": "behavior",
+      "number": 8,
+      "title": "Viselkedéselemzés",
+      "dashboard": "social_media_intelligence",
+      "body": "A viselkedéselemzés célja a bot- és koordinált tevékenységek felismerése a közösségi média platformokon az óránkénti aktivitás és a minták alapján a megadott időszakban [D2]. Az elemzés során négy nagyobb platformot vizsgáltunk: X (korábbi nevén Twitter), Reddit, Mastodon és Telegram, amelyek között jelentős különbségek mutatkoztak a szerzők számában és aktivitási mintázataiban [D2]. Az X platformon 15 333 szerző volt megfigyelhető, de csak 66 felelt meg a mintázatelemzéshez szükséges tevékenységi küszöbnek, ebből kettő produkált nagy volumenű és szintén kettő időszakos aktivitási kitörési mintázatot [D2]. Redditen 1 858 szerző volt jelen, ám az aktivitásuk alapján elegendő 24 szerzőből egy sem mutatott rendszeres időközi aktivitást vagy nagy volumenű, illetve kitöréses mintázatot [D2]. Mastodonon 1 011 megfigyelt szerzőből 51 volt alkalmas viselkedéselemzésre, ebből egy szerző rendelkezett szabályos, ismétlődő időközökkel jellemzett aktivitási mintával, azonban nagy volumenű vagy burts aktivitás nem volt azonosítható [D2].\n\nA Telegram platform esetében 28 szerzőt követtek nyomon, ebből 10 volt alkalmas további vizsgálatra, de itt sem találtak rendszeres vagy kitörésszerű nagy aktivitást [D2]. Az óránkénti aktivitási adatok azt mutatják, hogy az X platformon a legnagyobb aktivitási csúcsok este 16:00 és 23:00 óra között koncentrálódnak, például 16:00-kor 1 390 posztot és 23:00-kor 1 327 posztot regisztráltak UTC idő szerint [D2]. Redditen a csúcs aktivitás délután 14:00 és 16:00 között jelentkezik, napi maximum 213 poszttal 16 órakor [D2]. Mastodon felhasználók legaktívabb órái szintén a délutáni órákra esnek, például 16:00-kor 231 posztot mértek [D2]. A Telegramon az aktivitás eloszlása kiegyenlítettebb, de jelentős növekedés tapasztalható reggel 7 és délután 17 óra között, ahol 81 és 106 bejegyzés között mozog az óránkénti forgalom [D2].\n\nAz elemzés szerint az X platformon és Mastodonon észlelt magas volumenű vagy kiugró aktivitásminták jelezhetnek koordinált vagy automatizált tevékenységet, de további adat szükséges a megerősítéshez [D2]. A rendszerességi mutató (CV küszöb 0,15) alapján csak egy szerzőt találtak Mastodonon szabályos ismétlődő posztolási gyakorlattal, ami ritka jelenség a mintában, ezért óvatosan kell értékelni ezt a lehetséges automatizációs jelet [D2]. Az X platformon kimutatott két magas volumenű és két kitörésszerű tevékenységmintázat arra utal, hogy néhány aktív szerző kiemelt posztolási intenzitással rendelkezik, amely adminisztratív, marketing vagy automatizált jellegű lehet [D2]. A Reddit és Telegram platformokon nem azonosítottak kiugró vagy rendszeres botjellegű mintákat, ami arra utal, hogy ezek a közösségek kevésbé érintettek a bot koordinációban a vizsgált időszakban [D2]. A posztolások medián értékei (X-en 1, Redditen 1, Mastodonon 1 és Telegramon 5) alapján az átlagos felhasználói aktivitás alacsony, ami jellemző lehet a sok inaktív vagy passzív szerző jelenlétére [D2].\n\nA maximális posztok száma szerzőként az X platformon kiemelkedően magas, 1 416 poszttal, ami további elemzést igényel az esetleges bottevékenység vagy szokatlan emberi produkció megkülönböztetésére [D2]. Az összegzett óránkénti aktivitási mintázatok ugyan jól tükrözik a platformhasználat időbeli sajátosságait, azonban az elemzés csak a megfigyelt mintára vonatkozik, ezért figyelembe kell venni a minta korlátait és a lehetséges legitim tevékenységeket is [D2]. Összességében az elemzés alacsony számú, de jellegzetes magas aktivitású és ismétlődő mintázatot azonosított az X és Mastodon platformokon, ami koordinált vagy automatizált tevékenységre utalhat, ugyanakkor a többi platformon ilyen jelek hiányoznak [D2].",
+      "sentence_count": 18,
+      "source_ids": [
+        "D2"
+      ],
+      "revision_attempts": 0
+    },
+    {
+      "id": "topics",
+      "number": 9,
+      "title": "Migrációs témák elemzése",
+      "dashboard": "social_media_intelligence",
+      "body": "A migrációs témák elemzésének célja a hangsúlyos narratívák, a többcímkés témák és azok időbeli változásainak feltárása a közösségi média intelligencia dashboard alapján a 2026. június és 2026. december közötti időszakban [D2]. Az adatok forrása egy többnyelvű kulcsszóalapú, többcímkés osztályozási módszerrel szűrt 29 402 bejegyzésből álló minta, amelyből 2 707 poszt került kategorizálásra migrációs témák szerint [D2]. A tematika alapján az elemzett posztok többsége a migrációs útvonalakkal (1 315) és a migrációs politikával (481) foglalkozik, jelentős számú poszt érinti a határbiztonságot (293) és az embercsempészetet (277) [D2]. A humanitárius helyzettel kapcsolatos témák kisebb arányban jelennek meg (187 poszt), ugyanakkor a biztonsági kérdéseket érintő posztok is figyelemre méltóak (177) [D2]. Az ellen-migrációs üzenetek ritkán fordulnak elő (16 poszt), míg a pro-migrációs tartalmak még ennél is kevesebben (52 poszt) vannak jelen az összes elemzett bejegyzés közül [D2].\n\nA platformonkénti megoszlás szerint az X platformon találhatók a legtöbb témakörrel rendelkező migrációs tartalmak, különösen a migrációs útvonalak és az embercsempészet kategóriákban [D2]. Redditen is meglehetősen sok poszt kapcsolatban van a migrációs útvonalakkal (264) és a migrációs politikával (167), valamint a kapcsolódó ellenőrzési témákkal (65) [D2]. A mastodon és a telegram platformokon viszonylag kevesebb kategorizált poszt található, főként migrációs útvonalak és politikák szerepelnek, kevesebb biztonsági témával [D2]. A napi bontású adatokból kiolvasható, hogy a migrációs témák posztjai időben hullámzó aktivitást mutatnak, de az adatok egyes napokon hiányosak vagy nullák, ami korlátozza a trendek pontos megítélését [D2]. A humanitárius helyzet és a migrációs útvonalak témái rendszeresen jelennek meg, míg az ellenőrzési és biztonsági témák a nyár végétől és az ősz folyamán felerősödnek [D2].\n\nA migrációs politika tartalmai is folyamatosan jelen vannak, a hónapok során inkább növekedő tendenciát mutatnak, különösen szeptember és október folyamán [D2]. Az embercsempészet témája viszonylagos állandóságot mutat, de az őszi hónapokban jelentősebben megnőtt a rájuk fókuszáló posztok száma [D2]. Az anti-migrációs és pro-migrációs narratívák ritkák, ami arra utalhat, hogy a közösségi média diskurzusában kevésbé dominálnak a polarizált álláspontok a vizsgált időszakban [D2]. A megfigyelt többcímkés kategóriák többszörösen átfedik egymást, ami tükrözi a migrációs témák komplexitását és a narratívák összefonódását [D2]. Az adathiányok és a nem teljes nyelvi lefedettség miatt az elemzés nem teljeskörű, így a teljes migrációs diskurzus árnyaltabb képe nem áll rendelkezésre [D2].\n\nA kapott adatok mérlegelése alapján a migrációs útvonalak és a kapcsolódó biztonsági kérdések dominálnak a témakörben, amely irányítja a közösségi média diskurzusát a vizsgált időszakban [D2]. Az elemzés rámutat, hogy a migrációs eredetű kihívások és a politikai válaszok kiemelt figyelmet kapnak a közösségi médiában, azonban a pro- és ellen-migrációs narratívák kevésbé aktivizáltak [D2]. Összességében az adatok alátámasztják, hogy a migrációs témák többrétegűek, és a narratívák időben változó intenzitással jelennek meg, ami fontos szempont a továbbfejlesztett OSINT elemzések és stratégiák kialakításához [D2].",
+      "sentence_count": 18,
+      "source_ids": [
+        "D2"
+      ],
+      "revision_attempts": 0
+    },
+    {
+      "id": "historical",
+      "number": 10,
+      "title": "Historikus elemzés",
+      "dashboard": "social_media_intelligence",
+      "body": "A historikus elemzés célja a botkoordináció jelenségének időbeli változásait vizsgálni a 2026. június 1-je és 2026. december 11-e között, az előre konfigurált 194 napos időszakban [D2]. Az elemzés azonos időszakokat hasonlít össze, egyformán hosszú intervallumokat vizsgál, és a tesztelt szövegmintákat normalizálja a posztok mennyiségéhez viszonyítva. Az egy napos összevetésben 2026. december 10-én 123 posztot regisztráltak, ami 15 poszttal több az előző nap 107-es mennyiségéhez képest, ám a botkoordinációra utaló jelek száma nulla volt, szemben az előző napi kettővel, ami 100 százalékos csökkenést jelent ezen a mutatón [D2]. Ez arra utal, hogy a napi szintű bottevékenység vagy koordináció anomáliái akut módon csökkentek az adott napra vonatkozóan. A hetes időszakban azonban az aktuális 917 poszt és az 5 koordinációs jel hárommal szemben, valamint a jelek 5,453 ezreléke a posztok között 50,85 százalékos növekedést jelzett az előző hét 3,614 ezrelékéhez képest.\n\nEz az érték növekedést jelez a botkoordináció relatív gyakoriságában a rövidtávú időszakban. A 30 napos időszak összehasonlítása azonban csökkenést mutat: 4623 poszt volt az aktuális periódusban a korábbi 9142-höz viszonyítva, és a koordinációs jelek száma 14-ről 42-re esett vissza. Ennek eredményeként a jelek 1000 posztra vetített aránya 3,028-ről 4,594-re csökkent 34,08 százalékkal, ami hosszabb távon csökkenő tendenciát jelez a koordinációs aktivitásban. A 90 napos időszakban pedig bár a posztok száma jelentősen nőtt 8565-ről 20581-re, a koordinációs jelek aránya 5,254 ezrelékről 4,47 ezrelékre csökkent, 14,92 százalékkal mérséklődve. Ezen belül új minták jelentek meg (90 darab), de a korábbi minták ismétlődése minimális volt egy esetben; a koordinációs aktív minták gyengülése is megfigyelhető volt egy esetben.\n\nÖsszességében a rövidtávon (1-7 napos periódusok) a koordinációs jelek aránya ingadozó képet mutat, míg hosszabb időtávon (30-90 nap) visszaesést tapasztalunk a jelenség relatív gyakoriságában. A folyamatos adatgyűjtés hiánya miatt nem tudható, hogy a megfigyelt időszakon belül valamely periódusban szünetek vagy adatvesztések történtek, ami megnehezíti a zavartalan trendazonosítást. Nem áll rendelkezésre információ a koordináció pontos természetéről, így a koordinációs indikátor jelentése csak statisztikai összefüggésként értékelhető, nem szabad szándék vagy személyazonosság sejtetésére használni. A posztok számának nagy ingadozása a különböző periódusok között is befolyásolja a koordináció jelzőszámainak értelmezését, emiatt a normalizálás lényeges az összehasonlítások során. A minták újdonsága és a gyengülő mintázatok aránya arra utal, hogy a botkoordináció ezen formája változik, esetleg alkalmazkodik a platform körülményeihez vagy a moderációhoz.\n\nEredményként megállapítható, hogy bár rövidtávon időszakos fokozódás érzékelhető, az összességében csökkenő tendencia valószínűsíti a botkoordináció visszaszorulását ezen a közösségi platformon az elemzett időszakban. Az adatok alapján további folyamatos monitorozás szükséges a bottevékenység dinamikájának pontosabb megértéséhez és az esetleges újabb minták azonosításához. A jelen elemzés nem teszi lehetővé, hogy ok-okozati összefüggéseket állapítsunk meg a koordinációs aktivitás változásai és esetleges események között az adatok korlátozott jellege miatt.",
+      "sentence_count": 18,
+      "source_ids": [
+        "D2"
+      ],
+      "revision_attempts": 0
+    },
+    {
+      "id": "quality",
+      "number": 11,
+      "title": "Adatminőség és módszertan",
+      "dashboard": "social_media_intelligence",
+      "body": "A jelentés célja a social_media_intelligence dashboard adatminőségének és módszertani korlátainak bemutatása, a 2026. június 1. és 2026. december 11. közötti időszakra fókuszálva [D1][D2][D3]. Az elemzés során kizárták azokat a posztokat, amelyek vagy hiányos szerzői adatokkal rendelkeznek (986 poszt) vagy túl rövid a szövegük (681 poszt), így ezek nem kerültek feldolgozásra [D2]. A botkoordináció elemzés nem tartalmaz profil szintű bot valószínűségi értékeket, illetve nem tesz lehetővé keresztplatformos identitás-összevetést, ami korlátozza a bottevékenység teljes körű azonosítását [D2]. A regionális intelligencia adatbázis 31 121 posztot tartalmaz, ezek közül 30 581 elemzésre került, és ezekből a regionális lefedettség 16,13%, a témakörök szerinti lefedettség 14,36%, az ország szerinti lefedettség 20,57%, míg a pontos helyszínek lefedettsége csupán 5,37% volt [D3]. A magas, 94,54%-os nyelvi lefedettség ellenére a különböző nyelvek szerinti részletes bontás kimutatja, hogy a magyar nyelvű posztok száma rendkívül alacsony, mindössze 1 poszt, ami jelentős hiányosságot jelez a magyar nyelvi adatgyűjtésben [D3].\n\nPlatformok szerint az X (korábbi Twitter) dominálja az adatbázist 21 483 poszttal, amelyeken a regionális címkézés 14,98%-os, a témacímkézés pedig 15,08%-os lefedettséget mutat [D3]. Reddit, Mastodon és Telegram adatok esetén a címkézés lefedettsége még alacsonyabb, különösen a Telegramon csak 20,60% a regionális és 6,46% a témacímkézés, ami csökkentheti ezen platformok relevanciáját az elemzésben [D3]. Az adatminőségi korlátozások közé tartozik, hogy az azonos tartalom keletkezhet legitim hírszindikáció, idézet vagy advocacy révén is, tehát nem feltétlenül utal manipulációra [D2]. Adatok kizárásra kerültek, ha nem álltak rendelkezésre szerző vagy időbélyeg, és a rövid szövegek is, ami szűkítheti a mintát és torzíthatja az eredményeket [D2][D3]. Az elemzés csak az összegyűjtött posztokra terjed ki, nem a teljes platform tartalmára, ami korlátozza a reprezentativitást és az általánosíthatóságot [D2].\n\nA Telegram csatornanevek gyakran kiadókhoz kötöttek, nem pedig egyéni felhasználókhoz, ami nehezíti a szerzői azonosítást és a hálózatelemzést [D2]. Az új, 13.3-as szabálykészlet alkalmazásával javult a regionális címkézés lefedettsége: a regionális kontroll előtti 10,91%-ról 16,13%-ra, a témakörök lefedettsége pedig 6,86%-ról 14,36%-ra nőtt [D3]. A címkézés fejlesztése ellenére ezek a javulások lefedettségbeli bővülést jelentenek, nem pedig az osztályozás pontosságának igazolt növekedését, ezért az óvatos értelmezés szükséges [D3]. Az eltérő nyelvek és platformok között jelentős különbségek vannak a címkézés hatékonyságában, a legjobb javulás az angol nyelvű posztok között látható, de például a magyar nyelvű posztok nem növekedtek meg [D3]. A platformok közötti összehasonlítás azt mutatja, hogy a Redditen és az X-en magasabb volt a regionális és tematikus címkézés növekedése, míg a Telegram esetében csak csekély javulás történt [D3].\n\nAz adatok minta nem reprezentatív a teljes közösségi média tartalomra nézve, ezért az elemzés eredményei nem általánosíthatók teljeskörű következtetésekre [D3]. Az elemzési keret és módszertan részletes korlátozásokat és fontossági figyelmeztetéseket tartalmaz, például hogy a kulcsszavas keresés nem bizonyítja az események vagy szerzők tényleges helyét vagy szándékát [D3]. A technikai egészség indikátorok szerint a rendszer és adatgyűjtő modulok egészségesen működnek, hibák nem fordultak elő a legutóbbi futtatás során, ami biztosítja az adatok frissességét és feldolgozásának megbízhatóságát [D1]. Összességében az adatminőség elsődleges kihívása a kontextus, a minta korlátozottsága, és a címkézés pontosságának megkülönböztetése a lefedettségtől, amelyeket figyelembe kell venni az elemzések értelmezésekor [D2][D3].",
+      "sentence_count": 19,
+      "source_ids": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "revision_attempts": 0
+    },
+    {
+      "id": "languages",
+      "number": 12,
+      "title": "Nyelvi elemzés",
+      "dashboard": "social_media_intelligence",
+      "body": "Az elemzés célja a nyelvi megoszlások vizsgálata a social_media_intelligence dashboard adatai alapján, amely a 2026. június 1. és december 11. közötti időszakra terjed ki [D3]. A vizsgált adatkészletben összesen 31 121 bejegyzés található, melyek közül 30 581 került feldolgozásra, és ezek 94,54%-a azonosítható nyelvű [D3]. A leggyakrabban használt nyelv az angol, összesen 25 854 bejegyzéssel, amely a nyelvhez köthető bejegyzések túlnyomó többségét teszi ki [D3]. A második leggyakrabban előforduló nyelv az orosz 482 bejegyzéssel, majd a spanyol következik 768 bejegyzéssel, ezek közé tartoznak a főként Telegram és Reddit platformokról származó szövegek [D3]. A francia nyelv 515, a német 661, míg az arab 159 bejegyzéssel jelenik meg, ami a főbb európai és közel-keleti beszélt nyelvek közötti megoszlást tükrözi [D3].\n\nA nyelvek közti eltérés a platformok között is jól elkülönül: például a Mastodonon a német bejegyzések dominálnak (505), míg a Redditen az angol (2842) és a Telegramon az orosz (475) a legjellemzőbb [D3]. Ez a platform-specifikus nyelvi megoszlás arra utal, hogy a felhasználók nyelvi preferenciái szignifikánsan különböznek az egyes social media szolgáltatások között, ami fontos lehet a célzott információgyűjtés szempontjából [D3]. Az ismeretlen nyelvű bejegyzések száma 1669, amely az összes bejegyzés mintegy 5,4%-át teszi ki, ami a nyelvi azonosítás korlátaira utalhat [D3]. A napi bontású adatok alapján az angol nyelvű bejegyzések mennyisége viszonylag stabil, napi 18-20 körüli értéken mozog a vizsgált időszakban, néhány kiugró, nagyobb aktivitású nap kivételével [D3]. Az angol mellett kisebb, de folyamatos aktivitás figyelhető meg német, spanyol és francia nyelvű posztokban, amelyek időszakosan növekednek, például a német bejegyzések októberben és novemberben megugranak [D3].\n\nA téma vagy régió szerinti lefedettség 14-20% között mozog, amely a jelen elemzés nyelvi szempontú vizsgálatának korlátozottságára hívja fel a figyelmet, mivel a teljes minta nagy része nem fókuszál konkrét régióra vagy témára [D3]. A vizsgált nyelvek között több ritkább és regionálisan specifikus nyelv is megjelenik, például a japán (50), katalán (30), illetve kisebb nyelvi közösségekhez tartozó bejegyzések, például a makedón (1) vagy néhány más, egyedi előfordulású nyelv [D3]. Ezek a kisebb nyelvi csoportok alacsony száma miatt nem általánosíthatók, viszont jelzik az adatok nyelvi diverzitását és a többnyelvűség előfordulását a mintában [D3]. Az influencerek által generált bejegyzések túlnyomó többsége angol nyelvű (1509), míg az orosz nyelvű tartalmak 13, spanyol 22, francia 8 bejegyzéssel szerepelnek, ami az angol nyelvű tartalmak vezető szerepét erősíti [D3]. Összességében megállapítható, hogy az angol nyelv dominanciája mellett a social media tartalmak nyelvi megoszlása változatos, de erősen platformfüggő, ami kulcsfontosságú a célzott OSINT elemzések tervezéséhez és kivitelezéséhez [D3].\n\nAz ismeretlen nyelvű és a kisebb számú nyelvi kategóriák jelzik a további finomabb nyelvi azonosítás szükségességét, különösen a kevésbé gyakori nyelvek esetén, amely hiányosság befolyásolhatja az információk részletgazdagságát [D3].",
+      "sentence_count": 16,
+      "source_ids": [
+        "D3"
+      ],
+      "revision_attempts": 0
+    },
+    {
+      "id": "geography",
+      "number": 13,
+      "title": "Földrajzi elemzés",
+      "dashboard": "social_media_intelligence",
+      "body": "A földrajzi elemzés célja a közösségi média bejegyzések helyszínemlítéseinek feltérképezése és értékelése volt a 2026. június 1. és 2026. december 11. közötti időszakban, a regional-intelligence.json adatkészlet alapján [D3]. A vizsgált adatok regionális bontásban, országok és specifikus helyszínek szerint is rendelkezésre állnak, valamint napi bontásban is nyomon követhetők a helyszínemlítések számadatai. Az adatkészletből kiderül, hogy 31 121 bejegyzésből 30 581 elemzett poszt volt, melyek közül 6 291 kapcsolódott meghatározott országokhoz és 4 934 regionális besorolásúak voltak, a helyszínemlítések lefedettsége azonban csak 5,37 százalék, ami azt jelenti, hogy a pontos helyszínadatok viszonylag korlátozottan állnak rendelkezésre [D3]. A regionális helyszínemlítések közül a legkiemelkedőbb a MIDDLE_EAST (Közel-Kelet) 1 327 említéssel, valamint az UNKNOWN kategória, mely 25 616 említést foglal magában, vagyis a helyszín nem meghatározott vagy ismeretlen volt a legtöbb esetben [D3]. Más jelentősebb régiók a WESTERN_MEDITERRANEAN (Nyugati Mediterráneum) 1 043 és NORTH_AFRICA (Észak-Afrika) 927 említéssel, melyek a bejegyzésekben hangsúlyosabb földrajzi fókuszt jelölnek.\n\nA dél-ázsiai régió (SOUTH_ASIA) 735 említéssel rendelkezik, míg az AFRIKA SZARVA (HORN_OF_AFRICA) 423 említéssel rendelkezik, jelezve, hogy ezen területeken is jelentős szerepük van a témához kapcsolódó közösségi média bejegyzéseknek. Az egyes országok közül Spanyolország (ES) szerepel a legtöbbször 914 említéssel, ezt követik Franciaország (FR) 979, az Egyesült Államok (US) 904 és Oroszország (RU) 788 említéssel. Fontos megjegyezni, hogy az UNKNOWN kategória ország szerint is jelentős, 24 290 említést számlál, amely torzíthatja bizonyos adatelemzések pontosságát [D3]. Az egyedi helyszínek között kiemelkedik CEUTA (ES_CEUTA) 1 013 említéssel, amely Spanyolország autonóm városa Afrika partjainál, valamint a Canary-szigetek (ES_CANARY_ISLANDS) 194 említéssel, továbbá Moszkva (RU_MOSCOW) 200 említéssel [D3]. A napi bontású adatokból látható, hogy az UNKNOWN kategória napi szinten nagy számokat jelent, gyakran 100-300 körüli napi említéssel, ami azt sugallja, hogy az adatok jelentős része földrajzilag pontos helyhez nem köthető.\n\nA térbeli eloszlást tekintve a Nyugati Mediterráneum, Keleti Mediterráneum, Közel-Kelet és Észak-Afrika fokozott aktivitást mutatnak, ami összhangban áll a témakörök geopolitikai jelentőségével. A platformok szerinti megoszlásban a Mastodon, Reddit, Telegram és X felületeken is megjelennek ezek a helyszínemlítések, például a Nyugati Mediterráneumot X-en 456, Redditen 205 említés jellemzi, míg a Közel-Kelet X-en 940, Redditen 262 említésben szerepel [D3]. Annak ellenére, hogy a helyszínadatok lefedettsége korlátozott (mindössze 5,4%), a fókuszált térségek és városok alapján megállapítható, hogy a többség a mediterrán térség, Észak-Afrika és a Közel-Kelet környékén koncentrálódik. Az értékelés alapján fontos, hogy a helyszínadatok nagy aránya ismeretlen, ami korlátozza az elemzés földrajzi pontosságát és részletességét. Ennek ellenére a nagy forgalmú helyszínek és országok megjelölése alapján jól körvonalazhatóak a kitüntetett területek, melyek fokozott figyelmet érdemelnek az OSINT elemzések során.\n\nKövetkeztetésként megállapítható, hogy bár az ismeretlen helyszínemlítések magas aránya miatt az adatok teljes földrajzi lefedettsége nem garantált, a konkrét régiók és helyszínek kiemelt szerepe jelzi a fókuszpontokat a közösségi médiában megjelenő tartalmakban. Ez alapján javasolt a további elemzésekben ezeket a régiókat és kulcsfontosságú városokat részletesebben vizsgálni, miközben törekedni kell a helyszínadatok pontosságának növelésére a jövőbeni adatgyűjtési és feldolgozási folyamatok során. Az ismeretlen kategóriák jelenléte ugyanakkor hangsúlyozza az adatkészletek korlátozottságát és a potenciális adathiányt a földrajzi elemzés terén, amit figyelembe kell venni a stratégiai döntések előkészítésében.",
+      "sentence_count": 18,
+      "source_ids": [
+        "D3"
+      ],
+      "revision_attempts": 0
+    },
+    {
+      "id": "regional_topics",
+      "number": 14,
+      "title": "Regionális tematikus elemzés",
+      "dashboard": "social_media_intelligence",
+      "body": "A regionális tematikus elemzés 2026 nyarától őszig terjedő időszak bejegyzéseit vizsgálja, fókuszálva különböző migrációval kapcsolatos témákra és azok megjelenésére a világ régióiban a közösségi média platformjain [D3]. Az adatbázisban 31 121 poszt található, melyből 30 581 került elemzésre; ebből 4 934-nek ismert a régió, 4 391-nek a témaköre, és 6 291-nek az országa is ismert [D3]. Az adatok szerint a „nem besorolható” kategóriába eső bejegyzések száma magas, 22 343, ami jelentős földrajzi-lokalizációs hiányosságot jelez az elemzés mintájában [D3]. A témák közül a migrációs politika a leggyakoribb (1 330 poszt), ezt követik a migrációs útvonalak (1 235), a határbiztonság (594), valamint az embercsempészet (443) és emberkereskedelem (482) [D3]. A régiók tekintetében a Közel-Kelet és Észak-Afrika a legaktívabbak a migrációs témák kapcsán, például a Közel-Keleten 1 097 besorolhatatlan poszt mellett 76 migrációs politika és 50 migrációs útvonal témájú bejegyzés található [D3].\n\nÉszak-Afrikában a határbiztonsággal kapcsolatos bejegyzések száma eléri a 65-öt, az emberkereskedelem pedig 48 posztot generált, ami a régió komplex migrációs és biztonsági kihívásaira utal [D3]. Az angol csatorna régióban kiemelkedő az aktivitás a migrációs útvonalak témakörében, 77 poszttal, miközben embercsempészettel kapcsolatosan 21, emberkereskedelemmel pedig 5 bejegyzés fordul elő [D3]. Az embercsempészet és emberkereskedelem témák koncentrálódása a kritikus migrációs tranzit régiókra, például az Észak-Afrikán és a Közel-Keleten kívül az Afrikai Szarv régióban is megfigyelhető, jelezve e fenyegetések földrajzi specifikumait [D3]. A befolyásolási mutatók szerint a nyugat-mediterrán régió és Észak-Afrika a legerősebb befolyásolási aktivitást mutatja 157, illetve 141 indikált poszttal, ami a térség információs harcának intenzitását jelzi [D3]. Platformok szintjén az X platform bizonyult a legaktívabbnak, ahol több mint 18 000 besorolhatatlan poszt mellett kiemelkedő számú migrációs politika, embercsempészet és emberkereskedelem témájú bejegyzések jelennek meg, jelezve az ottani diskurzus dominanciáját [D3].\n\nA Reddit és Mastodon platformokon is megfigyelhető jelentős volumenű aktivitás, bár kisebb, főként besorolhatatlan bejegyzések mellett, tovább bővítve a témák térbeli és platform szerinti megoszlását [D3]. A nyelvi elemzés az angol dominance-át tükrözi, mivel az elemzett bejegyzések 94,5%-a angol nyelven íródott, ez korlátozza a kevésbé reprezentált nyelvek és régiók valós megjelenését az adatbázisban [D3]. Az anti-migrációs üzenetek elsősorban angol nyelvű posztokban fordulnak elő nagyobb számban (119 darab), míg a pro-migrációs narratíva mérsékeltebb, mindössze 67 poszttal [D3]. Időbeli megfigyelés szerint a leggyakoribb témák a migrációs politika, útvonalak és határbiztonság, ami azt mutatja, hogy ezek a témák képezik a közbeszéd központi elemeit ebben az időszakban [D3]. A régiók közötti eltérések jól láthatóak: míg a Közel-Kelet és Észak-Afrika erősen fókuszál a migrációs politika és határbiztonság témáira, addig az angol csatorna inkább az útvonalak és embercsempészettel kapcsolatos kérdéskörökre koncentrál [D3].\n\nAz ismeretlen régiókhoz tartozó nagyszámú besorolhatatlan bejegyzés árnyalja a teljes kép pontosságát, ugyanis a földrajzi adatok hiánya korlátozza a régióspecifikus elemzés megbízhatóságát [D3]. Befolyásolási szempontból megfigyelhető, hogy a Nyugat-Mediterrán térség dominál a narratívák alakításában, melyhez köthető jelentős számú poszt és aktivitás [D3]. Összegzésként elmondható, hogy a migrációs diskurzus erősen területspecifikus, a régiók migrációs helyzete és politikája szerint változó prioritásokat és fókuszokat tükröznek, mely fontos az OSINT elemzések és befolyásolási mechanizmusok kialakításához [D3].",
+      "sentence_count": 18,
+      "source_ids": [
+        "D3"
+      ],
+      "revision_attempts": 1
+    }
+  ],
+  "introduction": "Jelen jelentés célja a migrációs és közösségi média OSINT (nyílt forrású hírszerzés) adatainak elemzése, különös tekintettel a 2026. június 1. és december 11. közötti időszakra, valamint 2026. december 11-re vonatkozó, részletes napi adatokra. Az elemzés két fő dashboardra épül: a migration_intelligence, amely migrációs események és kapcsolódó operatív helyzetjelzések adatait tartalmazza, valamint a social_media_intelligence, mely a közösségi médiás aktivitás, koordináció, nyelvi és tematikus megoszlás, valamint földrajzi fókusz alapján szolgáltat információkat. Az adatok forrásai többek között a GitHub adattárházban elérhető dashboard-data.json, bot-coordination.json és regional-intelligence.json állományok. Az elemzésben kiemelt figyelmet kapnak az egyes platformok közötti különbségek, a koordinációs minták, valamint az időbeli és térbeli dinamikák. Az alapadatok a 2026. december 11-én frissített forrásokra épülnek, az egyes szekciók a releváns adatállományokra hivatkoznak [D1][D2][D3].",
+  "executive_summary": "Az elemzések szerint a migrációs helyzet 2026. december 11-én mérsékelten aktív, fókuszálva a Kelet-európai határ menti határátlépésekre, azonosított új eseménycsoport csak egy volt, mely alacsony bizonyossági szinten került regisztrálásra, így a helyzet óvatos értékelést igényel [D1]. A migrációs információs térben a közösségi média aktivitás emelkedett az előző hetekhez képest, főként az X platform dominanciája és jelentős aktivitása jegyezhető fel, miközben befolyásolási jelek csekély számban jelentkeztek, és koordinált műveletek nem mutatkoztak [D1][D2]. Időbeli vizsgálatok 2026 őszétől folyamatos csökkenő trendet mutatnak a posztok és koordinációs jelek volumenében, ám egy kisebb kilengés látható az utolsó elemzett héten, a platformok közötti koordináció hiányzik, az események fragmentáltak [D1][D2]. A közösségi média elemzés több tízezer bejegyzést érintett, kiemelve a platformonkénti eltéréseket mind aktivitásban, mind koordinációs mintákban, ahol az X platform kiemelkedő aktivitást és koordinációs jeleket mutatott, míg Mastodon, Reddit és Telegram kisebb, de releváns szereplők [D2][D3]. Koordinációs mintákra főként egyedi, rövid ideig tartó, platform-specifikus mintázatok utalnak, nem pedig nagy volumenű, szervezett botkampányra, a botkoordináció trendje inkább csökkenő [D2]. Nyelvileg az angol dominál kiemelten, miközben orosz, spanyol, német és más európai illetve közel-keleti nyelvek is jelen vannak, de magyar nyelvű poszt szinte nincs [D3]. Földrajzilag a közösségi média tartalmak főleg a mediterrán térségre, Észak-Afrikára, Közel-Keletre és bizonyos kulcsfontosságú városokra koncentrálódnak, de a helyszínadatok nagy arányban ismeretlenek, ami korlátozza a földrajzi elemzés pontosságát [D3]. Tematikailag a migrációs politika, útvonalak, határbiztonság és embercsempészet dominálnak, míg az anti- és pro-migrációs narratívák alulsúlyozottak [D2][D3]. Az adatok minősége megfelelő a jelen elemzési célokra, de módszertani korlátok és hiányosságok, így például az azonosítók hiánya és részleges lefedettség miatt az eredmények óvatos értékelést igényelnek [D1][D2][D3].",
+  "overall_conclusions": "A migrációval kapcsolatos operatív és közösségi média intelligencia adatok 2026 második felében és különösen december elején decentralizált, alacsony koordinációjú képet mutatnak, amelyben az események és posztok fragmentáltan jelennek meg, fokozott aktivitás elsősorban az X platformon figyelhető meg [D1][D2]. Az aktivitás időbeli csökkenés mellett kisebb időszakos növekedések is megjelennek, de ezek nem járnak együtt a források vagy események közötti szoros összefüggésekkel, ami nehezíti a koordinált beavatkozások tervezését. A botkoordinációs jelek ritkák és fragmentáltak, a rendszeres vagy nagy volumenű automatizált tevékenység nem bizonyított, ugyanakkor néhány magas aktivitású szerző jelenléte az X és Mastodon platformokon további monitort igényel [D2]. A földrajzi fókusz a Kelet-európai határ területére és a mediterrán, valamint közel-keleti régiókra koncentrálódik, ugyanakkor az ismeretlen helyszínadatok magas aránya jelentős bizonytalanságot jelent az elemzésekben [D3]. Tematikusan a migrációs útvonalak, politika és biztonság kérdései dominálnak, a polarizált, szélsőséges migrációs narratívák viszonylag ritkák, ami a diskurzus viszonylagos mérsékelt megosztottságára utal [D2][D3]. Az adatok minősége összességében stabil, de az azonosítási és lefedettségi korlátok miatt a következtetések megkötöttségekkel bírnak. Összefoglalva, a jelenlegi monitorozás alapján a migrációs OSINT helyzet enyhén aktív, fragmentált és decentralizált jellegű, további adatbővítés, illetve módszertani fejlesztések nélkülözhetetlenek a pontosabb értékelés és beavatkozás érdekében [D1][D2][D3].",
+  "limitations": "Az elemzés során alkalmazott adatbázisok eltérő referenciaidőszakokat és nevezőket tartalmazhatnak, ami közvetlen összevetést nehezíthet, valamint a forráslinkek önmagukban nem bizonyítanak különálló állításokat, így elsődlegesen a kapott aggregált metrikákra építünk [D1][D2][D3]. Egyes hiányzó mezők nem feltétlenül jelentenek nullát, ezért azok hiánya korlátozza az adatok teljességét és pontosságát. Az elemzés nem tartalmaz személyes elérhetőségeket vagy szerzői adatokat, és a koordinációs indikátorok nem képeznek bizonyított bot- vagy manipulációs aktivitást, kizárólag lehetséges jeleket jelentenek. Hiányoznak az elérési (access) jelek és egyes platformokon alacsony a pontos földrajzi címkézés, különösen magyar nyelven gyakorlatilag nincs adat, ami korlátozza a célzott értékelést. Az adatok nem reprezentatív mintából származnak, így az általános érvényű következtetések levonása körültekintést igényel. Nem áll rendelkezésre ok-okozati összefüggés a koordinációs aktivitás és események között, így az eredmények inkább leíró, mint magyarázó jellegűek. A tartalmak nem feltétlenül tükrözik a helyszíni valóságot vagy szerzői személyazonosságot, ezért a narratívák és aktivitások értelmezésekor kerülni kell a túlzott általánosításokat.",
+  "english_summary": "This report analyzes migration and social media open-source intelligence (OSINT) data for the period from June to December 2026, focusing on data as of December 11, 2026. The migration dashboard indicates a moderately active but fragmented operational situation, mainly at the Eastern EU border, with only one new low-confidence event identified. Social media activity shows increased volume, predominantly on the X platform, yet influence signals and coordinated campaigns remain limited and intermittent. Temporal trends reveal a general decline in post volume and coordination signs since autumn, interrupted by minor increases without cross-platform linkage. Platform comparison emphasizes X's dominant activity and coordination signals, while Mastodon, Reddit, and Telegram contribute smaller but pertinent participation. Coordination patterns are sparse, platform-specific, and transient rather than indicative of large-scale bot campaigns. Linguistically, English dominates the dataset, with notable presence of Russian, Spanish, German, and others; Hungarian content is negligible. Geographically, content concentrates around the Mediterranean, North Africa, and the Middle East, although a large share lacks precise location tagging, affecting spatial analysis reliability. Thematically, migration routes, policies, and border security prevail, while polarizing narratives are relatively rare. Data quality is generally robust, but limitations in identifiers, coverage, and representativeness prompt cautious interpretation. Overall, the migration OSINT environment in late 2026 is mildly active and decentralized, underscoring the need for further data enrichment and methodological advances to enable more precise assessments and interventions.",
   "sources": [
     {
-      "id": "S1",
-      "url": "https://x.com/SagivEnduser/status/2129748671428210715",
-      "platform": "X",
-      "excerpt": "BREAKING: Two illegal migrants from Sierra Leone arrested in UK over death of 11-year-old Turkish girl on Channel dinghy\n\nBritish authorities have arrested two illegal migrants from Sierra Leone suspected of killing an 11-year-old Turkish girl aboard a dinghy crossing the English https://t.co/G0FfBJNCOn",
-      "published_at": "2026-12-07T01:23:46Z"
+      "id": "D1",
+      "dataset": "dashboard-data.json",
+      "url": "https://github.com/mikloshetzer-sketch/Migration-OSINT-Monitor/blob/main/dashboard-data.json",
+      "snapshot_timestamp": "2026-12-11T11:16:53Z",
+      "sha256": "320bd8f0c62866b812fafdb91296419d72b160f4a85d7ccc85ed7cc3262f9a88",
+      "age_hours": 9.14
     },
     {
-      "id": "S2",
-      "url": "https://x.com/ABC30/status/2129746517934195033",
-      "platform": "X",
-      "excerpt": "Police said two were arrested for manslaughter after an 11-year-old girl died in what's believed to be a migrant boat crossing in the English Channel. https://t.co/320HDeZaK6 https://t.co/4deQ98CIaq",
-      "published_at": "2026-12-07T01:15:13Z"
+      "id": "D2",
+      "dataset": "bot-coordination.json",
+      "url": "https://github.com/mikloshetzer-sketch/Migration-OSINT-Monitor/blob/main/bot-coordination.json",
+      "snapshot_timestamp": "2026-12-11T14:00:46.416565+00:00",
+      "sha256": "3dbd48ad98f9ec4b51951a0bb386df4e39db8453f32983a278da593b6aa985c6",
+      "age_hours": 6.41
     },
     {
-      "id": "S3",
-      "url": "https://x.com/InfoMigrants/status/2131009233785127257",
-      "platform": "X",
-      "excerpt": "📷Sea rescue NGO @SeaWatch_intl says it observed Libyan authorities ramming and sinking a migrant boat on December 5.\n\nSea-Watch footage appears to show two Libyan patrol boats running it over. The migrants were returned to Libya, the NGO said.\n\nRead more: https://t.co/vSqWxgYSRB https://t.co/npzZ2PzbNF",
-      "published_at": "2026-12-10T12:52:48Z"
+      "id": "D3",
+      "dataset": "regional-intelligence.json",
+      "url": "https://github.com/mikloshetzer-sketch/Migration-OSINT-Monitor/blob/main/regional-intelligence.json",
+      "snapshot_timestamp": "2026-12-11T14:00:56.202084+00:00",
+      "sha256": "eee9ffbd4992d7512f3e86884826c561a69597351cbd505ff92e83a5bc9df6e3",
+      "age_hours": 6.41
     }
   ],
-  "evidence_claims": [
-    {
-      "statement": "BREAKING: Two illegal migrants from Sierra Leone arrested in UK over death of 11-year-old Turkish girl on Channel dinghy\n\nBritish authorities have arrested two illegal migrants from Sierra Leone suspected of killing an 11-year-old Turkish girl aboard a dinghy crossing the English https://t.co/G0FfBJNCOn",
-      "kind": "online_claim",
-      "source_ids": [
-        "S1"
-      ],
-      "caveat": "Forráskivonat; az állítás valóságtartalma és az esemény ideje nincs függetlenül ellenőrizve.",
-      "published_at": "2026-12-07T01:23:46Z"
-    },
-    {
-      "statement": "Police said two were arrested for manslaughter after an 11-year-old girl died in what's believed to be a migrant boat crossing in the English Channel. https://t.co/320HDeZaK6 https://t.co/4deQ98CIaq",
-      "kind": "online_claim",
-      "source_ids": [
-        "S2"
-      ],
-      "caveat": "Forráskivonat; az állítás valóságtartalma és az esemény ideje nincs függetlenül ellenőrizve.",
-      "published_at": "2026-12-07T01:15:13Z"
-    },
-    {
-      "statement": "📷Sea rescue NGO @SeaWatch_intl says it observed Libyan authorities ramming and sinking a migrant boat on December 5.\n\nSea-Watch footage appears to show two Libyan patrol boats running it over. The migrants were returned to Libya, the NGO said.\n\nRead more: https://t.co/vSqWxgYSRB https://t.co/npzZ2PzbNF",
-      "kind": "online_claim",
-      "source_ids": [
-        "S3"
-      ],
-      "caveat": "Forráskivonat; az állítás valóságtartalma és az esemény ideje nincs függetlenül ellenőrizve.",
-      "published_at": "2026-12-10T12:52:48Z"
-    }
-  ],
-  "monitor_metrics": {
-    "kpis": {
-      "operational_events": 4,
-      "new_events": 1,
-      "correlated_events": 0,
-      "active_event_groups": 805,
-      "sources": 3,
-      "regions": 2,
-      "collected_posts_24h": 132,
-      "influence_signals": 2,
-      "access_signals": 0,
-      "high_priority": 0,
-      "current_run_operational_events": 1,
-      "current_run_unique_posts": 85,
-      "access_signals_raw": 0,
-      "influence_signals_raw": 2,
-      "influence_narratives": 2
-    },
-    "current_run": {
-      "available": true,
-      "id": 494,
-      "run_uuid": "7bd7c07d-c926-4a78-85bf-8400ea0af377",
-      "started_at": "2026-12-11T11:14:06Z",
-      "completed_at": "2026-12-11T11:16:51Z",
-      "status": "SUCCESS",
-      "posts_returned": 122,
-      "unique_posts_collected": 85,
-      "x_posts_returned": 50,
-      "reddit_posts_returned": 0,
-      "mastodon_posts_returned": 50,
-      "unique_x_posts": 48,
-      "unique_reddit_posts": 0,
-      "unique_mastodon_posts": 20,
-      "noise_filtered": 0,
-      "non_operational_filtered": 84,
-      "historical_references_filtered": 0,
-      "influence_signals": 0,
-      "influence_signals_detected": 0,
-      "crossing_facilitation_signals": 0,
-      "legal_migration_signals": 0,
-      "policy_signals": 0,
-      "recruitment_coordination_signals": 0,
-      "mobilization_coordination_signals": 0,
-      "mobilization_report_signals": 0,
-      "decision_influence_signals": 0,
-      "online_influence_report_signals": 0,
-      "operational_events": 1,
-      "operational_events_analyzed": 1,
-      "historical_events_available": 41,
-      "new_correlations": 0,
-      "correlated_events": 0,
-      "new_correlation_groups": 1,
-      "database_correlations": 0,
-      "current_run_correlations": 0,
-      "new_events": 1,
-      "new_events_saved": 1,
-      "events_already_existing": 0,
-      "new_event_groups": 1,
-      "updated_event_groups": 0,
-      "bootstrapped_event_groups": 0,
-      "existing_event_groups_reused": 0,
-      "event_group_sources_linked": 1,
-      "x_collector_errors": 0,
-      "reddit_collector_errors": 0,
-      "mastodon_collector_errors": 0,
-      "error_message": null
-    },
-    "operational_assessment": {
-      "operational_events_24h": 4,
-      "influence_signals_24h": 2,
-      "access_signals_24h": 0,
-      "correlated_events_24h": 0,
-      "active_event_groups": 805,
-      "dominant_region": "EASTERN_EU_BORDER",
-      "hotspot": "EASTERN_EU_BORDER",
-      "dominant_event_type": "BORDER_CROSSING",
-      "dominant_source": "X",
-      "average_confidence": 0.424,
-      "confidence_level": "LOW",
-      "correlation_rate": 0.0,
-      "activity_level": "MODERATE",
-      "system_health": "HEALTHY",
-      "summary": "Az elmúlt 24 órában a rendszer 4 operatív migrációs eseményt, 2 influence/early-warning jelzést és 0 átkelési vagy bejutási jelzést tart nyilván. 0 friss eseményforrás korrelált más forrással. Jelenleg 805 aktív eseménycsoport szerepel az adatbázisban. A legerősebb regionális aktivitás: Eastern Eu Border. A domináns operatív eseménytípus: Border Crossing. A legaktívabb adatforrás: X. Az aktív eseménycsoportok átlagos konfidenciája 0.42. A jelenlegi aktivitási szint: MODERATE.",
-      "historical_review_status": "PROVISIONAL_UNRECALCULATED",
-      "historical_review_warning": "Before 2026-10-17: historical, not AI-reviewed. Only newly ingested candidates from cutoff onward are AI gated. REVIEW/EXCLUDE are withheld, not deleted from database. Legacy KPI/risk metrics remain provisional; no independent fact-checking."
-    },
-    "information_activity_summary": {
-      "current_week": 562,
-      "previous_week": 398,
-      "current_week_to_date": 562,
-      "previous_week_same_period": 398,
-      "previous_week_full": 827,
-      "comparison_basis": "WEEK_TO_DATE_SAME_PERIOD",
-      "change_percent": 41.21,
-      "change_label": "+41.2%",
-      "direction": "UP",
-      "comparable": true,
-      "elapsed_hours": 107.3,
-      "current_period_start": "2026-12-07T00:00:00Z",
-      "previous_period_start": "2026-11-30T00:00:00Z",
-      "previous_period_end": "2026-12-04T11:16:52Z"
-    },
-    "social_media_intelligence": {
-      "regional": {
-        "analysis_version": "13.3",
-        "rules_version": "13.3",
-        "start_date": "2026-06-01",
-        "generated_at": "2026-12-11T14:00:56.202084+00:00",
-        "quality": {
-          "database_posts": 31121,
-          "analyzed_posts": 30581,
-          "region_matched": 4934,
-          "topic_matched": 4391,
-          "before_start": 52,
-          "country_matched": 6291,
-          "location_matched": 1641,
-          "influence_flagged_posts": 1578,
-          "empty_text": 328,
-          "excluded_noise": 160,
-          "global_context_posts": 31,
-          "region_coverage_percent": 16.1342,
-          "topic_coverage_percent": 14.3586,
-          "country_coverage_percent": 20.5716,
-          "location_coverage_percent": 5.3661,
-          "language_coverage_percent": 94.5424
-        },
-        "language_counts": {
-          "en": 25854,
-          "ja": 50,
-          "es": 768,
-          "zh": 35,
-          "tl": 26,
-          "fr": 515,
-          "ko": 6,
-          "pt": 38,
-          "unknown": 1669,
-          "ca": 30,
-          "de": 661,
-          "sv": 31,
-          "ro": 13,
-          "lv": 1,
-          "nl": 12,
-          "fi": 1,
-          "in": 11,
-          "tr": 3,
-          "cs": 4,
-          "ru": 482,
-          "hi": 16,
-          "uk": 115,
-          "ar": 159,
-          "pl": 25,
-          "th": 2,
-          "no": 4,
-          "it": 21,
-          "et": 4,
-          "ur": 2,
-          "ht": 2,
-          "da": 5,
-          "el": 3,
-          "cy": 1,
-          "hu": 1,
-          "ml": 1,
-          "mk": 1,
-          "bg": 1,
-          "fa": 1,
-          "sl": 1,
-          "bn": 1,
-          "or": 1,
-          "ta": 1,
-          "tg": 2,
-          "ky": 1
-        },
-        "region_counts": {
-          "MIDDLE_EAST": 1327,
-          "UNKNOWN": 25616,
-          "SOUTH_ASIA": 735,
-          "NORTH_AFRICA": 927,
-          "WESTERN_MEDITERRANEAN": 1043,
-          "BLACK_SEA": 46,
-          "EASTERN_MEDITERRANEAN": 185,
-          "ASIA_PACIFIC": 321,
-          "HORN_OF_AFRICA": 423,
-          "NORTH_AMERICA": 150,
-          "WESTERN_AFRICAN_ROUTE": 264,
-          "ENGLISH_CHANNEL": 429,
-          "CENTRAL_MEDITERRANEAN": 56,
-          "EASTERN_LAND_BORDER": 7,
-          "SAHEL": 73,
-          "GLOBAL": 31,
-          "WESTERN_BALKANS": 17,
-          "CENTRAL_SOUTH_AMERICA": 18
-        },
-        "topic_counts": {
-          "uncategorized": 26190,
-          "migration_policy": 1330,
-          "border_security": 594,
-          "migration_routes": 1235,
-          "human_smuggling": 443,
-          "human_trafficking": 482,
-          "verification_related": 163,
-          "humanitarian_situation": 348,
-          "anti_migration_messaging": 122,
-          "security_related": 25,
-          "pro_migration_messaging": 76
-        },
-        "country_counts": {
-          "UNKNOWN": 24290,
-          "AL": 31,
-          "ES": 914,
-          "FR": 979,
-          "IT": 314,
-          "MA": 441,
-          "DZ": 55,
-          "GR": 268,
-          "LY": 222,
-          "DE": 521,
-          "AF": 162,
-          "IQ": 119,
-          "SY": 130,
-          "UA": 357,
-          "US": 904,
-          "IR": 383,
-          "RU": 788,
-          "RS": 15,
-          "MX": 416,
-          "GB": 108,
-          "PK": 222,
-          "PL": 267,
-          "BY": 155,
-          "TR": 161,
-          "EG": 148,
-          "TN": 77,
-          "MR": 53,
-          "HU": 49,
-          "UZ": 52,
-          "TJ": 15,
-          "KZ": 16,
-          "KG": 16,
-          "BA": 16,
-          "HR": 15,
-          "MK": 3,
-          "SN": 118
-        },
-        "location_counts": {
-          "ES_CEUTA": 1013,
-          "ES_MELILLA": 33,
-          "GR_CRETE": 95,
-          "MA_FNIDEQ": 13,
-          "ES_CANARY_ISLANDS": 194,
-          "RU_MOSCOW": 200,
-          "DJ_DJIBOUTI": 94,
-          "US_BROOKLYN": 15,
-          "MA_TANGIER": 1,
-          "ES_EL_HIERRO": 90,
-          "MA_NADOR": 2,
-          "RU_KHABAROVSK": 2,
-          "ES_LA_RESTINGA": 10,
-          "RU_KOTELNIKI": 1
-        },
-        "region_topic": {
-          "ASIA_PACIFIC": {
-            "anti_migration_messaging": 1,
-            "border_security": 3,
-            "human_smuggling": 7,
-            "human_trafficking": 19,
-            "humanitarian_situation": 17,
-            "migration_policy": 24,
-            "migration_routes": 5,
-            "security_related": 1,
-            "uncategorized": 252,
-            "verification_related": 3
-          },
-          "BLACK_SEA": {
-            "border_security": 1,
-            "humanitarian_situation": 1,
-            "migration_routes": 4,
-            "security_related": 2,
-            "uncategorized": 37,
-            "verification_related": 2
-          },
-          "CENTRAL_MEDITERRANEAN": {
-            "border_security": 4,
-            "human_smuggling": 1,
-            "human_trafficking": 3,
-            "humanitarian_situation": 5,
-            "migration_policy": 3,
-            "migration_routes": 13,
-            "security_related": 1,
-            "uncategorized": 34
-          },
-          "CENTRAL_SOUTH_AMERICA": {
-            "anti_migration_messaging": 1,
-            "migration_policy": 1,
-            "migration_routes": 3,
-            "uncategorized": 14
-          },
-          "EASTERN_LAND_BORDER": {
-            "uncategorized": 7
-          },
-          "EASTERN_MEDITERRANEAN": {
-            "border_security": 6,
-            "human_smuggling": 10,
-            "human_trafficking": 2,
-            "humanitarian_situation": 9,
-            "migration_policy": 2,
-            "migration_routes": 30,
-            "uncategorized": 131,
-            "verification_related": 1
-          },
-          "ENGLISH_CHANNEL": {
-            "anti_migration_messaging": 15,
-            "border_security": 11,
-            "human_smuggling": 21,
-            "human_trafficking": 5,
-            "humanitarian_situation": 5,
-            "migration_policy": 18,
-            "migration_routes": 77,
-            "pro_migration_messaging": 2,
-            "uncategorized": 290,
-            "verification_related": 4
-          },
-          "GLOBAL": {
-            "human_smuggling": 1,
-            "migration_policy": 1,
-            "uncategorized": 29
-          },
-          "HORN_OF_AFRICA": {
-            "anti_migration_messaging": 1,
-            "border_security": 1,
-            "human_smuggling": 5,
-            "human_trafficking": 11,
-            "humanitarian_situation": 38,
-            "migration_policy": 31,
-            "migration_routes": 30,
-            "pro_migration_messaging": 1,
-            "security_related": 1,
-            "uncategorized": 313,
-            "verification_related": 7
-          },
-          "MIDDLE_EAST": {
-            "anti_migration_messaging": 14,
-            "border_security": 37,
-            "human_smuggling": 14,
-            "human_trafficking": 28,
-            "humanitarian_situation": 40,
-            "migration_policy": 76,
-            "migration_routes": 50,
-            "pro_migration_messaging": 2,
-            "security_related": 6,
-            "uncategorized": 1097,
-            "verification_related": 33
-          },
-          "NORTH_AFRICA": {
-            "anti_migration_messaging": 4,
-            "border_security": 65,
-            "human_smuggling": 31,
-            "human_trafficking": 48,
-            "humanitarian_situation": 32,
-            "migration_policy": 49,
-            "migration_routes": 107,
-            "pro_migration_messaging": 1,
-            "security_related": 2,
-            "uncategorized": 639,
-            "verification_related": 21
-          },
-          "NORTH_AMERICA": {
-            "anti_migration_messaging": 1,
-            "border_security": 34,
-            "human_smuggling": 8,
-            "human_trafficking": 5,
-            "humanitarian_situation": 1,
-            "migration_policy": 19,
-            "migration_routes": 5,
-            "uncategorized": 90,
-            "verification_related": 2
-          },
-          "SAHEL": {
-            "border_security": 3,
-            "human_smuggling": 2,
-            "human_trafficking": 4,
-            "humanitarian_situation": 5,
-            "migration_policy": 9,
-            "migration_routes": 8,
-            "uncategorized": 49,
-            "verification_related": 1
-          },
-          "SOUTH_ASIA": {
-            "anti_migration_messaging": 9,
-            "border_security": 11,
-            "human_smuggling": 9,
-            "human_trafficking": 18,
-            "humanitarian_situation": 10,
-            "migration_policy": 48,
-            "migration_routes": 24,
-            "pro_migration_messaging": 1,
-            "security_related": 2,
-            "uncategorized": 623,
-            "verification_related": 12
-          },
-          "UNKNOWN": {
-            "anti_migration_messaging": 89,
-            "border_security": 380,
-            "human_smuggling": 346,
-            "human_trafficking": 363,
-            "humanitarian_situation": 195,
-            "migration_policy": 1114,
-            "migration_routes": 823,
-            "pro_migration_messaging": 71,
-            "security_related": 17,
-            "uncategorized": 22343,
-            "verification_related": 98
-          },
-          "WESTERN_AFRICAN_ROUTE": {
-            "border_security": 7,
-            "human_smuggling": 1,
-            "humanitarian_situation": 11,
-            "migration_policy": 7,
-            "migration_routes": 96,
-            "uncategorized": 151,
-            "verification_related": 1
-          },
-          "WESTERN_BALKANS": {
-            "anti_migration_messaging": 1,
-            "border_security": 2,
-            "human_smuggling": 6,
-            "human_trafficking": 3,
-            "migration_policy": 2,
-            "migration_routes": 1,
-            "pro_migration_messaging": 1,
-            "uncategorized": 7,
-            "verification_related": 1
-          },
-          "WESTERN_MEDITERRANEAN": {
-            "anti_migration_messaging": 2,
-            "border_security": 105,
-            "human_smuggling": 11,
-            "human_trafficking": 7,
-            "humanitarian_situation": 12,
-            "migration_policy": 48,
-            "migration_routes": 67,
-            "pro_migration_messaging": 2,
-            "security_related": 1,
-            "uncategorized": 819,
-            "verification_related": 19
-          }
-        },
-        "platform_quality": {
-          "x": {
-            "posts": 21483,
-            "stored": 21459,
-            "comparable_languages": 20502,
-            "language_disagreements": 34,
-            "region_matched": 3219,
-            "topic_matched": 3240,
-            "country_matched": 3784,
-            "location_matched": 731,
-            "unknown": 17,
-            "detected": 7
-          },
-          "reddit": {
-            "posts": 3258,
-            "detected": 3033,
-            "region_matched": 913,
-            "topic_matched": 667,
-            "country_matched": 1104,
-            "location_matched": 317,
-            "unknown": 225
-          },
-          "mastodon": {
-            "posts": 4447,
-            "detected": 3319,
-            "country_matched": 857,
-            "unknown": 1128,
-            "region_matched": 515,
-            "location_matched": 239,
-            "topic_matched": 394
-          },
-          "telegram": {
-            "posts": 1393,
-            "detected": 1094,
-            "country_matched": 546,
-            "location_matched": 354,
-            "unknown": 299,
-            "topic_matched": 90,
-            "region_matched": 287
-          }
-        },
-        "limitations": [
-          "Keyword mentions are not verified routes, events or endorsements.",
-          "Country mentions do not prove migration-route activity.",
-          "Country mentions do not establish author nationality.",
-          "Language does not establish author nationality or location.",
-          "Multiple regions, countries and topics per post are possible.",
-          "Stored language takes precedence over model predictions.",
-          "Influence flags are not bot coordination evidence.",
-          "Location coordinates represent configured places, not verified events.",
-          "Region coordinates are illustrative anchors.",
-          "Filter cells below five posts are omitted.",
-          "Other aggregate tables can contain small counts.",
-          "Collected posts are not a representative social media sample.",
-          "Keyword expansion requires manual accuracy validation."
-        ]
-      },
-      "coordination": {
-        "analysis_version": "11.0",
-        "generated_at": "2026-12-11T14:00:46.416565+00:00",
-        "reference_at": "2026-12-11T11:15:36+00:00",
-        "status": "SIGNALS_ONLY_NOT_BOT_PROOF",
-        "parameters": {
-          "window_minutes": 120,
-          "min_chars": 45,
-          "min_authors": 2,
-          "start_date": "2026-06-01",
-          "days": 0,
-          "analysis_mode": "since_start_date",
-          "similarity_threshold": 0.85
-        },
-        "analysis_period": {
-          "mode": "since_start_date",
-          "configured_start_date": "2026-06-01",
-          "requested_days": null,
-          "start_at": "2026-06-01T23:37:06+00:00",
-          "end_at": "2026-12-11T11:15:36+00:00",
-          "reference_at": "2026-12-11T11:15:36+00:00",
-          "observed_days": 194,
-          "selected_posts": 31069,
-          "historical_posts": 31069,
-          "continuous_coverage_confirmed": false
-        },
-        "total_posts": 31069,
-        "analyzed_posts": 29402,
-        "excluded_posts": {
-          "short_text": 681,
-          "missing_author": 986
-        },
-        "distinct_authors": 17770,
-        "coordination_signal_groups": 137,
-        "cross_platform_signals": 6,
-        "platform_counts": {
-          "MASTODON": 4450,
-          "REDDIT": 3263,
-          "TELEGRAM": 1396,
-          "X": 21960
-        },
-        "analyzed_platform_counts": {
-          "MASTODON": 3433,
-          "REDDIT": 3147,
-          "TELEGRAM": 1387,
-          "X": 21435
-        },
-        "historical_analysis": {
-          "reference_at": "2026-12-11T11:15:36+00:00",
-          "earliest_observed_post": "2026-06-01T23:37:06+00:00",
-          "periods_days": {
-            "1": {
-              "current_posts": 123,
-              "previous_posts": 107,
-              "current_signals": 0,
-              "previous_signals": 2,
-              "current_signals_per_1000_posts": 0.0,
-              "previous_signals_per_1000_posts": 18.692,
-              "comparison_available": true,
-              "new_in_current_period": 0,
-              "recurring_patterns": 0,
-              "strengthening_patterns": 0,
-              "weakening_patterns": 0,
-              "rate_change_percent": -100.0
-            },
-            "7": {
-              "current_posts": 917,
-              "previous_posts": 830,
-              "current_signals": 5,
-              "previous_signals": 3,
-              "current_signals_per_1000_posts": 5.453,
-              "previous_signals_per_1000_posts": 3.614,
-              "comparison_available": true,
-              "new_in_current_period": 5,
-              "recurring_patterns": 0,
-              "strengthening_patterns": 0,
-              "weakening_patterns": 0,
-              "rate_change_percent": 50.85
-            },
-            "30": {
-              "current_posts": 4623,
-              "previous_posts": 9142,
-              "current_signals": 14,
-              "previous_signals": 42,
-              "current_signals_per_1000_posts": 3.028,
-              "previous_signals_per_1000_posts": 4.594,
-              "comparison_available": true,
-              "new_in_current_period": 14,
-              "recurring_patterns": 0,
-              "strengthening_patterns": 0,
-              "weakening_patterns": 0,
-              "rate_change_percent": -34.08
-            },
-            "90": {
-              "current_posts": 20581,
-              "previous_posts": 8565,
-              "current_signals": 92,
-              "previous_signals": 45,
-              "current_signals_per_1000_posts": 4.47,
-              "previous_signals_per_1000_posts": 5.254,
-              "comparison_available": true,
-              "new_in_current_period": 90,
-              "recurring_patterns": 1,
-              "strengthening_patterns": 0,
-              "weakening_patterns": 1,
-              "rate_change_percent": -14.92
-            }
-          },
-          "method": "Equal-length periods, exact text windows, volume normalized",
-          "limitations": [
-            "Observed date span does not prove continuous collection; new means absent from previous period."
-          ]
-        },
-        "limitations": [
-          "Identical content can result from legitimate news syndication, quotation or advocacy.",
-          "No profile-level bot probability or attribution.",
-          "No cross-platform identity matching.",
-          "Posts without author, timestamp or sufficient text are excluded.",
-          "The analysis covers collected posts only, not the entire platform.",
-          "Telegram channel names may represent publishers rather than individual users."
-        ],
-        "extended_network": {
-          "edge_count": 17,
-          "node_count": 24,
-          "component_count": 10,
-          "largest_component": 5,
-          "cross_platform_edges": 0,
-          "minimum_active_days": 2
-        },
-        "behavior_platforms": {
-          "x": {
-            "observed_authors": 15333,
-            "eligible_authors": 66,
-            "regular_interval_patterns": 0,
-            "high_volume_patterns": 2,
-            "burst_patterns": 2
-          },
-          "reddit": {
-            "observed_authors": 1858,
-            "eligible_authors": 24,
-            "regular_interval_patterns": 0,
-            "high_volume_patterns": 0,
-            "burst_patterns": 0
-          },
-          "mastodon": {
-            "observed_authors": 1011,
-            "eligible_authors": 51,
-            "regular_interval_patterns": 1,
-            "high_volume_patterns": 0,
-            "burst_patterns": 0
-          },
-          "telegram": {
-            "observed_authors": 28,
-            "eligible_authors": 10,
-            "regular_interval_patterns": 0,
-            "high_volume_patterns": 0,
-            "burst_patterns": 0
-          }
-        }
-      }
-    }
-  },
+  "source_links": [],
+  "evidence_claims": [],
   "quality_review": {
     "automated_pass": true,
-    "revised_once": false,
+    "scope": "Section structure and AI content audit only; final PDF checks pending",
     "issues": [],
-    "note": "AI audit cannot independently verify source URLs."
+    "human_review_completed": false,
+    "pdf_checks_passed": true
   },
-  "methodology": "Monitor metrics and social posts are separate evidence classes. All online claims unverified; human editorial review required."
+  "methodology": "Aggregate monitor metrics; no independently verified physical events or bot attribution."
 }
