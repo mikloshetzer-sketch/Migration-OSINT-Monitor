@@ -1,5 +1,4 @@
-
-"""V13.4 Content Quality Audit.
+"""V13.5 Content Quality Audit.
 
 Read-only database analysis, reproducible stratified sampling,
 human review processing and automated self-tests.
@@ -16,7 +15,7 @@ import sqlite3
 import unittest
 
 from collections import Counter, defaultdict
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from analysis.intelligence_enrichment import IntelligenceEnrichment
@@ -31,7 +30,7 @@ from analysis.regional_intelligence import (
 
 ROOT = Path(__file__).resolve().parent
 
-VERSION = "13.4"
+VERSION = "13.5"
 
 DEFAULT_SEED = 20261211
 
@@ -378,6 +377,42 @@ def select_samples(
     return selected, statistics
 
 
+def safe_date(value):
+    try: return timestamp(value)
+    except (ValueError,TypeError,OverflowError): return None
+
+def query_key(value):
+    # Never publish arbitrary query strings or identifiers.
+    if value is None or not str(value).strip(): return 'unknown'
+    return 'Q-'+hashlib.sha256(str(value).encode()).hexdigest()[:20]
+
+def collection_summary(first,last,now):
+    days=sorted(last); first_days=sorted(first)
+    gaps=[]
+    for a,b in zip(days,days[1:]):
+        gap=(date.fromisoformat(b)-date.fromisoformat(a)).days-1
+        if gap>0: gaps.append(dict(after=a,before=b,days=gap))
+    return dict(first_observed_day=first_days[0] if first_days else None,
+        last_observed_day=days[-1] if days else None,
+        days_since_last_observation=(now.date()-date.fromisoformat(days[-1])).days if days else None,
+        daily_first_collection=dict(sorted(first.items())),daily_last_observation=dict(sorted(last.items())),
+        gaps_between_last_observation_days=gaps,
+        limitation='Last observation per stored record only; gaps do not prove failed collector runs.')
+
+def coordination_check(path):
+    if not Path(path).is_file(): return {'status':'NOT_AVAILABLE'}
+    try:
+        d=json.loads(Path(path).read_text(encoding='utf-8'))
+        n=d['analyzed_posts']; total=d['total_posts']; e=d['extended_network']
+        checks={'signal_status':d.get('status')=='SIGNALS_ONLY_NOT_BOT_PROOF',
+            'post_totals':isinstance(n,int) and 0<=n<=total,
+            'edge_totals':0<=e['cross_platform_edges']<=e['edge_count']<=e['candidate_author_pairs'],
+            'platform_edge_totals':sum(e['platform_edges'].values())==e['edge_count']}
+        return dict(status='PASS' if all(checks.values()) else 'CHECK_REQUIRED',checks=checks,
+            analyzed_posts=n,edge_count=e['edge_count'],
+            limitation='Published snapshot may use a different dataset; structural checks only.')
+    except (KeyError,ValueError,TypeError,OSError): return {'status':'INVALID_OR_UNSUPPORTED'}
+
 def analyze_database(
     db,
     rules,
@@ -425,6 +460,14 @@ def analyze_database(
     candidates = Counter()
 
     records = []
+    first = defaultdict(Counter)
+    last = defaultdict(Counter)
+    collection = defaultdict(Counter)
+    authors = defaultdict(Counter)
+    confidence = defaultdict(Counter)
+    queries = defaultdict(Counter)
+    first_queries = defaultdict(Counter)
+    last_ids = defaultdict(Counter)
 
     conn = sqlite3.connect(
         Path(db).resolve().as_uri() + "?mode=ro",
@@ -470,6 +513,9 @@ def analyze_database(
             else "NULL AS first_query_group"
         )
 
+        optional = ["first_query_id", "last_query_id", "last_search_query",
+                    "first_collected_at", "last_collected_at", "collection_count", "author"]
+        extra_columns = ", ".join(c if c in columns else "NULL AS " + c for c in optional)
         query = f"""
             SELECT
                 id,
@@ -479,7 +525,7 @@ def analyze_database(
                 published_at,
                 is_noise,
                 influence_detected,
-                {query_group_column}
+                {query_group_column}, {extra_columns}
             FROM collected_posts
             ORDER BY id
         """
@@ -491,6 +537,34 @@ def analyze_database(
             dt = timestamp(
                 row["published_at"]
             )
+
+            p = safe_platform(row["source"])
+            c = collection[p]
+            c["stored_records"] += 1
+            f = safe_date(row["first_collected_at"])
+            l = safe_date(row["last_collected_at"])
+            if f and f <= now:
+                first[p][f.date().isoformat()] += 1
+            else:
+                c["missing_or_invalid_first_collection"] += 1
+            if l and l <= now:
+                last[p][l.date().isoformat()] += 1
+            else:
+                c["missing_or_invalid_last_collection"] += 1
+            if f and dt and f <= now and dt <= now:
+                delay = (f-dt).total_seconds()/86400
+                bucket = ("negative" if delay < 0 else "under_1_day" if delay < 1
+                          else "1_to_7_days" if delay < 7 else "7_to_30_days" if delay < 30
+                          else "30_days_or_more")
+                c["publication_delay_" + bucket] += 1
+            try:
+                count = int(row["collection_count"])
+                if count < 1:
+                    raise ValueError()
+                c["repeat_records"] += int(count > 1)
+                c["recorded_collection_count_sum"] += count
+            except (TypeError, ValueError):
+                c["missing_or_invalid_collection_count"] += 1
 
             if dt is None or dt > now:
 
@@ -566,6 +640,15 @@ def analyze_database(
                 or "unknown"
             )
 
+            if query_group != "Global Migration Monitoring":
+                query_group = query_key(query_group)
+            if row["author"] and str(row["author"]).strip():
+                authors[platform][str(row["author"]).strip()] += 1
+            prob = lang_info["confidence"]
+            confidence[platform]["not_evaluated" if prob is None else
+                "below_threshold" if prob < rules["language_detection"]["minimum_confidence"] else
+                "accepted_below_090" if prob < .9 else "090_or_more"] += 1
+
             influence = bool(
                 row["influence_detected"]
             )
@@ -580,7 +663,10 @@ def analyze_database(
                 quality,
                 platforms[platform],
                 language_quality[lang],
-                query_quality[query_group]
+                query_quality[query_group],
+                queries[(platform, query_key(row["last_search_query"]))],
+                first_queries[(platform, query_key(row["first_query_id"]))],
+                last_ids[(platform, query_key(row["last_query_id"]))]
             ):
 
                 target["posts"] += 1
@@ -694,10 +780,9 @@ def analyze_database(
 
                 candidates[group] += 1
 
-            if collect_samples and groups:
-
-                record["text"] = raw_text
-
+            if groups:
+                if collect_samples:
+                    record["text"] = raw_text
                 records.append(record)
 
     finally:
@@ -793,6 +878,46 @@ def analyze_database(
         ]
     }
 
+    def query_rows(data):
+        rows = []
+        suppressed = Counter()
+        for (platform, key), counts in sorted(data.items()):
+            if counts["posts"] < 5:
+                suppressed[platform] += counts["posts"]
+            else:
+                rows.append(dict(platform=platform, query_key=key, **summarize(counts)))
+        return dict(rows=rows, suppressed_posts=dict(suppressed), minimum_posts=5)
+
+    report["collection_activity"] = {
+        p: dict(collection_summary(first[p], last[p], now), **dict(c))
+        for p, c in collection.items()
+    }
+    report["first_query_quality"] = query_rows(first_queries)
+    report["last_query_quality"] = query_rows(queries)
+    report["last_query_id_quality"] = query_rows(last_ids)
+    report["language_confidence"] = {p: dict(c) for p, c in confidence.items()}
+    report["source_concentration"] = {}
+    for p, c in platforms.items():
+        a = authors[p]
+        known = sum(a.values())
+        top = sorted(a.values(), reverse=True)
+        report["source_concentration"][p] = dict(
+            known_author_posts=known, unknown_author_posts=c["posts"]-known,
+            distinct_authors=len(a),
+            top_one_share_percent=percent(sum(top[:1]), known) if len(a)>=5 else None,
+            top_ten_share_percent=percent(sum(top[:10]), known) if len(a)>=5 else None)
+    selected, stats = select_samples(records, seed=seed)
+    report["sample_plan"] = dict(seed=seed, requested=sum(SAMPLE_TARGETS.values()),
+        selected=len(selected), groups=stats,
+        by_platform=dict(Counter(r["platform"] for r in selected)),
+        by_language=dict(Counter(r["language"] for r in selected)),
+        human_review_completed=False)
+    report["coordination_check"] = coordination_check(ROOT.parent / "bot-coordination.json")
+    report["limitations"].extend([
+        "Collection timestamps describe stored records, not all collector attempts.",
+        "Query attribution is not causal; hashed keys are not anonymous against guessing.",
+        "Coordination checks are structural and do not establish bot activity."
+    ])
     samples = []
 
     if collect_samples:
@@ -1504,10 +1629,24 @@ class AuditSelfTests(unittest.TestCase):
         )
 
 
+class ExtendedAuditSelfTests(AuditSelfTests):
+    def test_collection_gap(self):
+        result = collection_summary(Counter({"2026-12-01": 1}),
+            Counter({"2026-12-01": 1, "2026-12-04": 2}),
+            datetime(2026, 12, 5, tzinfo=timezone.utc))
+        self.assertEqual(result["gaps_between_last_observation_days"][0]["days"], 2)
+        self.assertEqual(result["days_since_last_observation"], 1)
+
+    def test_query_key(self):
+        self.assertEqual(query_key(None), "unknown")
+        self.assertEqual(query_key("example"), query_key("example"))
+        self.assertNotIn("example", query_key("example"))
+
+
 def run_self_tests():
 
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(
-        AuditSelfTests
+        ExtendedAuditSelfTests
     )
 
     result = unittest.TextTestRunner(
