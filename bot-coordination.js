@@ -2219,7 +2219,7 @@ function renderDashboard() {
 
   setText(
     "footerVersion",
-    `Dashboard V16.1 | Analysis V${DATA.analysis_version}`
+    `Dashboard V16.2 | Analysis V${DATA.analysis_version}`
   );
 
   if (typeof Chart === "undefined") {
@@ -2367,7 +2367,7 @@ function initialize() {
 
 }
 
-/* V16.1: independent regional intelligence module */
+/* V16.2: independent regional intelligence module */
 let REGIONAL = null, regionalLoading = false, regionalError = null;
 const regionalCharts = ['regionalLanguageChart','regionalLanguageTrend','regionalRegionChart','regionalCountryChart','regionalTopicChart','regionalTopicTrend'];
 function regionalName(kind,k) {
@@ -2402,18 +2402,18 @@ function regionalTrend(id,daily,counts,kind) {
 }
 let regionalLeaflet=null;
 function regionalMap(counts) {
-  const el=$('regionalMap');if(!el)return;
-  if(regionalLeaflet){regionalLeaflet.remove();regionalLeaflet=null;}
-  el.replaceChildren();
-  if(!window.L){el.textContent=tr('A térképkönyvtár nem tölthető be.','Map library unavailable.');return;}
-  if(!Object.keys(counts).length){el.textContent=tr('Nincs elérhető helyszínadat ehhez a szűréshez.','No location data for this filter.');return;}
-  const map=regionalLeaflet=L.map(el).setView([35,15],3);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-  for(const [k,n] of rankedEntries(counts)){const m=REGIONAL.location_metadata[k];if(!m||!validNumber(m.latitude)||!validNumber(m.longitude))continue;
-    const popup=document.createElement('div');popup.textContent=`${m.name} (${m.country||''}): ${num(n)} ${tr('említés','mentions')}`;
-    L.circleMarker([m.latitude,m.longitude],{radius:Math.min(24,4+Math.sqrt(n)/2),color:COLORS.navy,fillColor:COLORS.blue,fillOpacity:.65}).bindPopup(popup).addTo(map);
-  }
-  requestAnimationFrame(()=>map.invalidateSize());
+ const el=$('regionalMap');if(!el)return;
+ if(regionalLeaflet){regionalLeaflet.remove();regionalLeaflet=null;} el.replaceChildren();
+ if(!window.L){el.textContent=tr('A térképkönyvtár nem érhető el.','Map library unavailable.');return;}
+ const rows=rankedEntries(counts).map(([k,n])=>({m:REGIONAL.location_metadata[k],n})).filter(({m,n})=>m&&validNumber(m.latitude)&&validNumber(m.longitude)&&n>0);
+ if(!rows.length){el.textContent=tr('Nincs helyszínadat.','No location data.');return;}
+ const map=regionalLeaflet=L.map(el,{preferCanvas:true}).setView([35,15],3);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+ const color=n=>n>=100?'#d94a45':n>=20?'#e78a00':'#1199d3';
+ const total=rows.reduce((s,r)=>s+r.n,0);
+ for(const {m,n} of rows){const popup=document.createElement('div');popup.textContent=`${m.name} (${m.country||''}): ${num(n)} ${tr('említés','mentions')} · ${pct(ratio(n,total))}`;L.circleMarker([m.latitude,m.longitude],{radius:Math.min(25,4+Math.sqrt(n)/2),color:'#073a58',weight:1.5,fillColor:color(n),fillOpacity:.8}).bindPopup(popup).addTo(map);}
+ const legend=L.control({position:'bottomleft'});legend.onAdd=()=>{const x=L.DomUtil.create('div','v162-map-legend');x.textContent=tr('Említések: kék 1–19 · narancs 20–99 · piros 100+','Mentions: blue 1–19 · orange 20–99 · red 100+');return x;};legend.addTo(map);
+ requestAnimationFrame(()=>{if(regionalLeaflet!==map)return;map.invalidateSize();map.fitBounds(rows.map(({m})=>[m.latitude,m.longitude]),{padding:[35,35],maxZoom:6});});
 }
 function renderRegional(){
   setText('regionalStatus',regionalLoading?tr('Betöltés…','Loading…'):regionalError?tr('Betöltési hiba','Loading error'):REGIONAL?formatDate(REGIONAL.generated_at):tr('Adatokra vár','Awaiting data'));
@@ -2457,3 +2457,4 @@ if (document.readyState === "loading") {
   initialize();
 
 }
+
