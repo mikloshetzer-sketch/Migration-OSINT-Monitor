@@ -1,36 +1,152 @@
 name: Daily Migration AI Report
+
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '30 6 * * *'
+  workflow_run:
+    workflows:
+      - Social Media Intelligence V16
+    types:
+      - completed
+    branches:
+      - main
+
 permissions:
   contents: write
+  pages: write
+
 concurrency:
   group: migration-ai-report
   cancel-in-progress: false
+
 jobs:
   generate:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'schedule'
+      )
+
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
+
+      - name: Check evening archive
+        id: schedule
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          now = datetime.now(ZoneInfo("Europe/Budapest"))
+          day = now.date().isoformat()
+
+          archive = Path("bot-coordination-history") / f"{day}.json"
+          pdf = Path("ai-reports") / f"{day}.pdf"
+
+          manual = os.environ["EVENT_NAME"] == "workflow_dispatch"
+          allowed = manual or (archive.exists() and not pdf.exists())
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"allowed={str(allowed).lower()}\n")
+
+          print("Budapest date:", day)
+          print("Evening archive exists:", archive.exists())
+          print("PDF already exists:", pdf.exists())
+          print("Generate report:", allowed)
+          PY
+
       - uses: actions/setup-python@v5
+        if: steps.schedule.outputs.allowed == 'true'
         with:
           python-version: '3.12'
-      - run: pip install 'requests>=2.32.0'
-      - name: Generate report
+
+      - name: Install dependencies
+        if: steps.schedule.outputs.allowed == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install 'requests>=2.32.0' 'reportlab>=4.2,<5'
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core
+
+      - name: Generate AI report
+        if: steps.schedule.outputs.allowed == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_REPORT_MODEL: gpt-4.1-mini
         run: python -m analysis.daily_ai_report
+
+      - name: Generate PDF report
+        if: steps.schedule.outputs.allowed == 'true'
+        run: python -m analysis.pdf_report
+
+      - name: Validate report files
+        if: steps.schedule.outputs.allowed == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path(".")
+          data = json.loads(
+              (root / "ai-report-latest.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          assert data["quality_review"]["automated_pass"] is True
+
+          day = data["date"]
+
+          files = [
+              root / "ai-report-latest.pdf",
+              root / "ai-reports" / f"{day}.pdf"
+          ]
+
+          for path in files:
+              assert path.exists(), f"Missing file: {path}"
+              assert path.stat().st_size > 1000
+              assert path.read_bytes().startswith(b"%PDF-")
+              print(path, path.stat().st_size, "bytes")
+
+          archive_json = root / "ai-reports" / f"{day}.json"
+          assert archive_json.exists()
+          assert json.loads(
+              archive_json.read_text(encoding="utf-8")
+          ) == data
+
+          assert files[0].read_bytes() == files[1].read_bytes()
+
+          print("Report validation successful")
+          PY
+
       - name: Commit report and history
+        if: steps.schedule.outputs.allowed == 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add ai-report-latest.json ai-reports/
+
+          git add ai-report-latest.json ai-report-latest.pdf ai-reports/
+
           if ! git diff --cached --quiet; then
-            git commit -m 'Publish daily migration AI report'
+            git commit -m 'Publish daily AI intelligence report and PDF'
             git pull --rebase origin main
             git push origin HEAD:main
           fi
+
+      - name: Request GitHub Pages build
+        if: steps.schedule.outputs.allowed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+
