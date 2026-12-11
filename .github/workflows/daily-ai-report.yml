@@ -28,13 +28,19 @@ jobs:
       )
 
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
       - name: Check evening archive
         id: schedule
@@ -47,8 +53,9 @@ jobs:
           from datetime import datetime
           from zoneinfo import ZoneInfo
 
-          now = datetime.now(ZoneInfo("Europe/Budapest"))
-          day = now.date().isoformat()
+          day = datetime.now(
+              ZoneInfo("Europe/Budapest")
+          ).date().isoformat()
 
           archive = Path("bot-coordination-history") / f"{day}.json"
           pdf = Path("ai-reports") / f"{day}.pdf"
@@ -59,94 +66,257 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"allowed={str(allowed).lower()}\n")
 
-          print("Budapest date:", day)
-          print("Evening archive exists:", archive.exists())
-          print("PDF already exists:", pdf.exists())
-          print("Generate report:", allowed)
+          print("Report date:", day)
+          print("Evening archive:", archive.exists())
+          print("PDF exists:", pdf.exists())
+          print("Generation allowed:", allowed)
           PY
 
-      - uses: actions/setup-python@v5
-        if: steps.schedule.outputs.allowed == 'true'
-        with:
-          python-version: '3.12'
-
-      - name: Install dependencies
+      - name: Install report dependencies
         if: steps.schedule.outputs.allowed == 'true'
         run: |
           python -m pip install --upgrade pip
-          pip install 'requests>=2.32.0' 'reportlab>=4.2,<5'
+          pip install 'requests>=2.32.0' 'reportlab>=4.2,<5' 'pypdf>=5,<7'
           sudo apt-get update
-          sudo apt-get install -y fonts-dejavu-core
+          sudo apt-get install -y fonts-dejavu-core poppler-utils
 
-      - name: Generate AI report
+      - name: Validate Python modules
+        if: steps.schedule.outputs.allowed == 'true'
+        run: |
+          python -m py_compile \
+            analysis/report_data.py \
+            analysis/daily_ai_report.py \
+            analysis/report_quality.py \
+            analysis/pdf_report.py
+
+      - name: Validate cover and configuration
+        if: steps.schedule.outputs.allowed == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          import hashlib
+          from pathlib import Path
+
+          rules = json.loads(
+              Path("config/ai_report_rules.json").read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          cover = Path(rules["cover"]["path"])
+
+          assert cover.is_file(), "Missing cover template"
+
+          actual = hashlib.sha256(
+              cover.read_bytes()
+          ).hexdigest()
+
+          assert actual == rules["cover"]["sha256"], \
+              "Cover checksum mismatch"
+
+          assert len(rules["sections"]) == 14
+
+          assert sum(
+              s["dashboard"] == "migration_intelligence"
+              for s in rules["sections"]
+          ) == 3
+
+          assert sum(
+              s["dashboard"] == "social_media_intelligence"
+              for s in rules["sections"]
+          ) == 11
+
+          print("Cover and configuration validated")
+          PY
+
+      - name: Validate both dashboard inputs
+        if: steps.schedule.outputs.allowed == 'true'
+        run: python -m analysis.report_data
+
+      - name: Generate 14-section AI report
         if: steps.schedule.outputs.allowed == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_REPORT_MODEL: gpt-4.1-mini
         run: python -m analysis.daily_ai_report
 
-      - name: Generate PDF report
+      - name: Run deterministic quality validation
+        if: steps.schedule.outputs.allowed == 'true'
+        run: python -m analysis.report_quality
+
+      - name: Generate branded PDF
         if: steps.schedule.outputs.allowed == 'true'
         run: python -m analysis.pdf_report
 
-      - name: Validate report files
+      - name: Validate generated PDF
         if: steps.schedule.outputs.allowed == 'true'
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
+          from datetime import date
+          from pypdf import PdfReader
 
-          root = Path(".")
-          data = json.loads(
-              (root / "ai-report-latest.json").read_text(
+          report = json.loads(
+              Path("ai-report-staged.json").read_text(
                   encoding="utf-8"
               )
           )
 
-          assert data["quality_review"]["automated_pass"] is True
+          pdf = Path("ai-report-staged.pdf")
 
-          day = data["date"]
+          assert pdf.is_file(), "PDF missing"
+          assert pdf.stat().st_size > 1000
+          assert pdf.read_bytes().startswith(b"%PDF-")
 
-          files = [
-              root / "ai-report-latest.pdf",
-              root / "ai-reports" / f"{day}.pdf"
+          reader = PdfReader(str(pdf))
+
+          assert len(reader.pages) >= 16
+          assert len(report["sections"]) == 14
+          assert report["quality_review"]["automated_pass"] is True
+
+          for page in reader.pages:
+              assert abs(float(page.mediabox.width) - 595.28) < 2
+              assert abs(float(page.mediabox.height) - 841.89) < 2
+
+          months = [
+              "január", "február", "március",
+              "április", "május", "június",
+              "július", "augusztus", "szeptember",
+              "október", "november", "december"
           ]
 
-          for path in files:
-              assert path.exists(), f"Missing file: {path}"
-              assert path.stat().st_size > 1000
-              assert path.read_bytes().startswith(b"%PDF-")
-              print(path, path.stat().st_size, "bytes")
+          day = date.fromisoformat(report["date"])
+          expected = f"{day.year}. {months[day.month-1]} {day.day}."
 
-          archive_json = root / "ai-reports" / f"{day}.json"
-          assert archive_json.exists()
-          assert json.loads(
-              archive_json.read_text(encoding="utf-8")
-          ) == data
+          first_page = reader.pages[0].extract_text() or ""
+          assert expected in first_page, "Cover date missing"
+          assert len(reader.pages[0].images) >= 1, "Cover image missing"
 
-          assert files[0].read_bytes() == files[1].read_bytes()
+          text = " ".join(
+              page.extract_text() or ""
+              for page in reader.pages
+          )
+          text = " ".join(text.split())
 
-          print("Report validation successful")
+          for section in report["sections"]:
+              title = " ".join(section["title"].split())
+              assert title in text, f"Missing section: {title}"
+
+          for title in [
+              "Tartalomjegyzék",
+              "Bevezetés",
+              "Vezetői összefoglaló",
+              "Forrásjegyzék",
+              "English Summary"
+          ]:
+              assert title in text, f"Missing: {title}"
+
+          print("PDF pages:", len(reader.pages))
+          print("PDF bytes:", pdf.stat().st_size)
+          print("PDF validation passed")
           PY
 
-      - name: Commit report and history
+      - name: Render PDF preview
+        if: steps.schedule.outputs.allowed == 'true'
+        run: |
+          mkdir -p report-preview
+          pdftoppm -f 1 -l 4 -r 120 -png \
+            ai-report-staged.pdf report-preview/page
+
+      - name: Prepare validated publication
+        if: steps.schedule.outputs.allowed == 'true'
+        run: |
+          python - <<'PY'
+          import json
+          import shutil
+          from pathlib import Path
+
+          staged = Path("ai-report-staged.json")
+          report = json.loads(staged.read_text(encoding="utf-8"))
+
+          day = report["date"]
+          archive = Path("ai-reports")
+          archive.mkdir(exist_ok=True)
+
+          report["quality_review"]["pdf_checks_passed"] = True
+          report["quality_review"]["human_review_completed"] = False
+
+          # Do not publish the internal generation payload.
+          report.pop("report_data", None)
+
+          output = json.dumps(
+              report,
+              ensure_ascii=False,
+              indent=2,
+              allow_nan=False
+          )
+
+          Path("ai-report-latest.json").write_text(
+              output, encoding="utf-8"
+          )
+
+          (archive / f"{day}.json").write_text(
+              output, encoding="utf-8"
+          )
+
+          shutil.copyfile(
+              "ai-report-staged.pdf",
+              "ai-report-latest.pdf"
+          )
+
+          shutil.copyfile(
+              "ai-report-staged.pdf",
+              archive / f"{day}.pdf"
+          )
+
+          assert Path("ai-report-latest.pdf").read_bytes() == (
+              archive / f"{day}.pdf"
+          ).read_bytes()
+
+          print("Publication prepared:", day)
+          PY
+
+      - name: Upload report preview
+        if: steps.schedule.outputs.allowed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: intelligence-report-preview
+          path: |
+            ai-report-staged.pdf
+            report-preview/
+          retention-days: 7
+
+      - name: Commit validated report
         if: steps.schedule.outputs.allowed == 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
-          git add ai-report-latest.json ai-report-latest.pdf ai-reports/
+          git add ai-report-latest.json
+          git add ai-report-latest.pdf
+          git add ai-reports/
 
           if ! git diff --cached --quiet; then
-            git commit -m 'Publish daily AI intelligence report and PDF'
+            git commit -m 'Publish validated V17 intelligence report'
             git pull --rebase origin main
             git push origin HEAD:main
           fi
 
-      - name: Request GitHub Pages build
+      - name: Refresh GitHub Pages
         if: steps.schedule.outputs.allowed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
 
+      - name: Report generation summary
+        if: steps.schedule.outputs.allowed == 'true'
+        run: |
+          echo "## V17 Intelligence Report" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Both dashboard inputs validated" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Approved cover checksum validated" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 14 analytical sections generated" >> "$GITHUB_STEP_SUMMARY"
+          echo "- AI and deterministic checks completed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- PDF generated and archived" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Human review still required" >> "$GITHUB_STEP_SUMMARY"
