@@ -1,0 +1,580 @@
+
+name: Content Quality Audit V13.4
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  content-quality-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check Python syntax
+        run: |
+          python -m py_compile \
+            analysis/content_quality_audit.py \
+            analysis/regional_intelligence.py \
+            analysis/intelligence_enrichment.py
+
+      - name: Run content quality self-tests
+        run: |
+          python -m analysis.content_quality_audit \
+            --self-test
+
+      - name: Run V13.3 regression tests
+        run: |
+          python -m unittest \
+            analysis.test_intelligence_enrichment -v
+
+      - name: Restore monitor database
+        uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: content-quality-readonly-${{ github.run_id }}
+          restore-keys: |
+            migration-osint-db-
+
+      - name: Verify database
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from pathlib import Path
+
+          db = Path(
+              "database/migration_osint_monitor.db"
+          )
+
+          assert db.is_file(), "Database not found"
+
+          conn = sqlite3.connect(
+              db.resolve().as_uri() + "?mode=ro",
+              uri=True
+          )
+
+          conn.execute("PRAGMA query_only=ON")
+
+          columns = {
+              row[1]
+              for row in conn.execute(
+                  "PRAGMA table_info(collected_posts)"
+              )
+          }
+
+          required = {
+              "id",
+              "source",
+              "text",
+              "language",
+              "published_at",
+              "is_noise",
+              "influence_detected"
+          }
+
+          missing = required - columns
+
+          assert not missing, (
+              f"Missing columns: {missing}"
+          )
+
+          count = conn.execute(
+              "SELECT COUNT(*) FROM collected_posts"
+          ).fetchone()[0]
+
+          assert count > 0, "Empty database"
+
+          print("Database posts:", count)
+          print(
+              "Query group available:",
+              "first_query_group" in columns
+          )
+
+          conn.close()
+          PY
+
+          sha256sum database/migration_osint_monitor.db \
+            > database-before.sha256
+
+      - name: Install language detection dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "numpy<2" fasttext-wheel
+
+      - name: Download FastText language model
+        run: |
+          mkdir -p models
+
+          curl --fail --location --retry 3 \
+            https://dl.fbaipublicfiles.com/fasttext/supervised-models/lid.176.bin \
+            --output models/lid.176.bin
+
+          test -s models/lid.176.bin
+
+      - name: Verify language detection model
+        run: |
+          python - <<'PY'
+          import fasttext
+
+          model = fasttext.load_model(
+              "models/lid.176.bin"
+          )
+
+          samples = {
+              "en": "Migration policy and border security in Europe.",
+              "ru": "Миграционная политика и безопасность границ Европы.",
+              "ar": "سياسة الهجرة وأمن الحدود في أوروبا.",
+              "es": "La política migratoria y la seguridad fronteriza.",
+              "uk": "Міграційна політика та безпека кордонів України.",
+              "hu": "Migrációs politika és határbiztonság Európában."
+          }
+
+          for expected, sample in samples.items():
+
+              labels, scores = model.predict(
+                  sample,
+                  k=1
+              )
+
+              detected = labels[0].removeprefix(
+                  "__label__"
+              )
+
+              confidence = float(scores[0])
+
+              print(
+                  f"Expected: {expected} | "
+                  f"Detected: {detected} | "
+                  f"Confidence: {confidence:.4f}"
+              )
+
+              assert detected == expected, (
+                  f"Language model failed: {expected}"
+              )
+
+          print("Language model test passed.")
+          PY
+
+      - name: Run V13.4 content quality audit
+        run: |
+          python -m analysis.content_quality_audit \
+            --mode audit \
+            --db database/migration_osint_monitor.db \
+            --rules analysis/intelligence_rules.json \
+            --model models/lid.176.bin \
+            --output content-quality-audit.json
+
+      - name: Verify database unchanged
+        if: always()
+        run: |
+          if [ -f database-before.sha256 ]; then
+            sha256sum --check database-before.sha256
+          fi
+
+      - name: Validate audit results
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          data = json.loads(
+              Path("content-quality-audit.json")
+              .read_text(encoding="utf-8")
+          )
+
+          assert data["analysis_version"] == "13.4"
+          assert data["rules_version"] == "13.3"
+          assert data["database_unchanged"] is True
+
+          required = [
+              "quality",
+              "language_counts",
+              "region_counts",
+              "topic_counts",
+              "country_counts",
+              "platform_quality",
+              "language_quality",
+              "query_group_quality",
+              "platform_language",
+              "sample_candidates",
+              "limitations"
+          ]
+
+          for key in required:
+
+              assert key in data, (
+                  f"Missing field: {key}"
+              )
+
+          quality = data["quality"]
+          total = quality["analyzed_posts"]
+
+          assert total > 0
+          assert quality["posts"] == total
+
+          assert sum(
+              data["language_counts"].values()
+          ) == total
+
+          assert sum(
+              quality.get(key, 0)
+              for key in [
+                  "analyzed_posts",
+                  "before_start",
+                  "invalid_or_future_date",
+                  "excluded_noise",
+                  "empty_text"
+              ]
+          ) == quality["database_posts"]
+
+          for dimension in [
+              "platform_quality",
+              "language_quality",
+              "query_group_quality"
+          ]:
+
+              groups = data[dimension]
+
+              assert sum(
+                  item.get("posts", 0)
+                  for item in groups.values()
+              ) == total, dimension
+
+              for key, item in groups.items():
+
+                  posts = item.get("posts", 0)
+
+                  assert (
+                      item.get("topic_matched", 0)
+                      + item.get("topic_unmatched", 0)
+                      == posts
+                  ), key
+
+                  assert (
+                      item.get("region_matched", 0)
+                      + item.get("region_unmatched", 0)
+                      == posts
+                  ), key
+
+                  assert sum(
+                      item.get(field, 0)
+                      for field in [
+                          "language_stored",
+                          "language_detected",
+                          "language_unknown"
+                      ]
+                  ) == posts, key
+
+          assert (
+              quality["topic_matched"]
+              + quality["topic_unmatched"]
+              == total
+          )
+
+          assert (
+              quality["region_matched"]
+              + quality["region_unmatched"]
+              == total
+          )
+
+          assert (
+              data["topic_counts"].get(
+                  "uncategorized", 0
+              )
+              == quality["topic_unmatched"]
+          )
+
+          assert (
+              total
+              - data["country_counts"].get("UNKNOWN", 0)
+              == quality["country_matched"]
+          )
+
+          assert (
+              data["region_counts"].get("UNKNOWN", 0)
+              + data["region_counts"].get("GLOBAL", 0)
+              == quality["region_unmatched"]
+          )
+
+          candidates = data["sample_candidates"]
+
+          assert sum(
+              item["target"]
+              for item in candidates.values()
+          ) == 500
+
+          for key, item in candidates.items():
+
+              assert (
+                  0 <= item["eligible_posts"] <= total
+              ), key
+
+          forbidden = {
+              "id",
+              "audit_id",
+              "author",
+              "author_id",
+              "username",
+              "text",
+              "raw_text",
+              "source_post_id",
+              "url",
+              "source_url",
+              "text_hash",
+              "evidence",
+              "samples",
+              "notes"
+          }
+
+          def check_privacy(obj):
+
+              if isinstance(obj, dict):
+
+                  for key, value in obj.items():
+
+                      assert key not in forbidden, (
+                          f"Forbidden field: {key}"
+                      )
+
+                      check_privacy(value)
+
+              elif isinstance(obj, list):
+
+                  for value in obj:
+
+                      check_privacy(value)
+
+          check_privacy(data)
+
+          assert "sampling" not in data
+
+          print("Analyzed posts:", total)
+          print("Data consistency checks passed.")
+          print("Aggregate export checks passed.")
+          print("V13.4 validation completed.")
+          PY
+
+      - name: Generate content quality summary
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          data = json.loads(
+              Path("content-quality-audit.json")
+              .read_text(encoding="utf-8")
+          )
+
+          q = data["quality"]
+          total = q["analyzed_posts"]
+
+          def pct(value):
+
+              if value is None:
+                  return "N/A"
+
+              return f"{value:.2f}%"
+
+          def escape(value):
+
+              return str(value).replace(
+                  "|", "&#124;"
+              ).replace(
+                  "\n", " "
+              ).replace(
+                  "\r", " "
+              ).replace(
+                  "<", "&lt;"
+              ).replace(
+                  ">", "&gt;"
+              )
+
+          lines = [
+              "# Content Quality Audit V13.4",
+              "",
+              "## Analysis overview",
+              "",
+              f"- Analysis version: {data['analysis_version']}",
+              f"- Rules version: {data['rules_version']}",
+              f"- Start date: {data['start_date']}",
+              f"- Database posts: {q['database_posts']}",
+              f"- Analyzed posts: {total}",
+              "- Database unchanged: YES",
+              "- Raw sample export: DISABLED",
+              "- Human review: NOT PERFORMED",
+              "",
+              "## Overall classification coverage",
+              "",
+              "| Metric | Posts | Coverage |",
+              "|---|---:|---:|"
+          ]
+
+          for label, field in [
+              ("Geographic", "region"),
+              ("Thematic", "topic"),
+              ("Country", "country")
+          ]:
+
+              lines.append(
+                  f"| {label} "
+                  f"| {q.get(field + '_matched', 0)} "
+                  f"| {pct(q.get(field + '_coverage_percent'))} |"
+              )
+
+          lines.extend([
+              "",
+              "## Language quality",
+              "",
+              f"- Stored language: {q.get('language_stored', 0)}",
+              f"- Model detected: {q.get('language_detected', 0)}",
+              f"- Unknown: {q.get('language_unknown', 0)}",
+              f"- Disagreements: {q.get('language_disagreements', 0)}",
+              f"- Short texts: {q.get('short_text', 0)}",
+              ""
+          ])
+
+          def quality_table(title, groups):
+
+              lines.extend([
+                  "",
+                  f"## {title}",
+                  "",
+                  "| Category | Posts | Region coverage | Topic coverage | Unclassified topics | Unknown language |",
+                  "|---|---:|---:|---:|---:|---:|"
+              ])
+
+              for key, item in sorted(
+                  groups.items(),
+                  key=lambda pair: -pair[1]["posts"]
+              ):
+
+                  lines.append(
+                      f"| {escape(key)} "
+                      f"| {item['posts']} "
+                      f"| {pct(item.get('region_coverage_percent'))} "
+                      f"| {pct(item.get('topic_coverage_percent'))} "
+                      f"| {item.get('topic_unmatched', 0)} "
+                      f"| {item.get('language_unknown', 0)} |"
+                  )
+
+          quality_table(
+              "Platform quality",
+              data["platform_quality"]
+          )
+
+          quality_table(
+              "Quality by language",
+              data["language_quality"]
+          )
+
+          quality_table(
+              "Quality by first query group",
+              data["query_group_quality"]
+          )
+
+          lines.extend([
+              "",
+              "## V13.3 classification changes",
+              "",
+              "| Category | Newly matched | Lost matches |",
+              "|---|---:|---:|",
+              f"| Region | {q.get('new_region_match', 0)} | {q.get('lost_region_match', 0)} |",
+              f"| Topic | {q.get('new_topic_match', 0)} | {q.get('lost_topic_match', 0)} |",
+              "",
+              "## Sample availability",
+              "",
+              "| Sample group | Target | Eligible posts | Maximum before deduplication |",
+              "|---|---:|---:|---:|"
+          ])
+
+          for key, item in sorted(
+              data["sample_candidates"].items()
+          ):
+
+              target = item["target"]
+              eligible = item["eligible_posts"]
+
+              lines.append(
+                  f"| {escape(key)} "
+                  f"| {target} "
+                  f"| {eligible} "
+                  f"| {min(target, eligible)} |"
+              )
+
+          lines.extend([
+              "",
+              "Candidate groups can overlap.",
+              "Actual unique sample size is not yet established.",
+              "",
+              "## Data quality counters",
+              ""
+          ])
+
+          for key, value in sorted(q.items()):
+
+              lines.append(
+                  f"- {escape(key)}: {escape(value)}"
+              )
+
+          lines.extend([
+              "",
+              "## Limitations",
+              ""
+          ])
+
+          for item in data["limitations"]:
+
+              lines.append(
+                  f"- {escape(item)}"
+              )
+
+          lines.extend([
+              "",
+              "## Interpretation",
+              "",
+              "This audit measures classification coverage.",
+              "It does not establish human-reviewed accuracy.",
+              "No raw posts or sample records are included."
+          ])
+
+          markdown = "\n".join(lines)
+
+          Path(
+              "content-quality-summary.md"
+          ).write_text(
+              markdown,
+              encoding="utf-8"
+          )
+
+          with open(
+              os.environ["GITHUB_STEP_SUMMARY"],
+              "a",
+              encoding="utf-8"
+          ) as file:
+
+              file.write(markdown)
+
+          print("Content quality summary created.")
+          PY
+
+      - name: Upload aggregate audit results
+        uses: actions/upload-artifact@v4
+        with:
+          name: content-quality-audit-v13.4
+          path: |
+            content-quality-audit.json
+            content-quality-summary.md
+          retention-days: 7
+          if-no-files-found: error
