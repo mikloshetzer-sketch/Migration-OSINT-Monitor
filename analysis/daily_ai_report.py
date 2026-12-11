@@ -1,16 +1,19 @@
-"""Migration OSINT daily report v5: deterministic evidence, metric provenance and guarded publication."""
+"""Migration OSINT daily report v6: deterministic evidence, metric provenance and guarded publication."""
 import json
 import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from urllib.parse import urlparse
 import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = os.getenv("OPENAI_REPORT_MODEL", "gpt-4.1-mini")
 FIELDS = ("title", "lead", "overview", "routes", "online_narratives",
-          "correlations", "outlook", "limitations", "english_summary")
+          "correlations", "outlook", "limitations", "language_intelligence",
+          "regional_intelligence", "topic_intelligence", "coordination_intelligence",
+          "historical_trends", "english_summary")
 URL_KEYS = ("url", "link", "post_url", "source_url", "permalink", "original_url")
 TEXT_KEYS = ("text", "content", "excerpt", "title", "description")
 METRIC_KEYS = ("kpis", "current_run", "operational_assessment", "information_activity_summary")
@@ -82,7 +85,7 @@ def source_claims(evidence):
             "published_at": item["published_at"]})
     return claims
 
-def call_model(instructions, payload, response_schema, name, tokens=4200):
+def call_model(instructions, payload, response_schema, name, tokens=6500):
     secret = os.environ.get("OPENAI_API_KEY")
     if not secret:
         raise RuntimeError("Missing OPENAI_API_KEY GitHub secret")
@@ -90,7 +93,7 @@ def call_model(instructions, payload, response_schema, name, tokens=4200):
         "https://api.openai.com/v1/responses",
         headers={"Authorization": f"Bearer {secret}", "Content-Type": "application/json"},
         json={"model": MODEL, "instructions": instructions,
-              "input": json.dumps(payload, ensure_ascii=False, default=str)[:105000],
+              "input": json.dumps(payload, ensure_ascii=False, default=str),
               "max_output_tokens": tokens,
               "text": {"format": {"type": "json_schema", "name": name,
                                   "strict": True, "schema": response_schema}}},
@@ -151,6 +154,39 @@ def ensure_source_section(report, claims):
     return report
 
 
+def intelligence_metrics(now):
+    """Allowlisted aggregate snapshots; never send author or post-level networks."""
+    selections = {
+        "regional": ("regional-intelligence.json", (
+            "analysis_version", "rules_version", "start_date", "generated_at", "quality",
+            "language_counts", "region_counts", "topic_counts", "country_counts",
+            "location_counts", "region_topic", "platform_quality", "limitations")),
+        "coordination": ("bot-coordination.json", (
+            "analysis_version", "generated_at", "reference_at", "status", "parameters",
+            "analysis_period", "total_posts", "analyzed_posts", "excluded_posts",
+            "distinct_authors", "coordination_signal_groups", "cross_platform_signals",
+            "platform_counts", "analyzed_platform_counts", "historical_analysis", "limitations")),
+    }
+    result = {}
+    for name, (filename, keys) in selections.items():
+        data = read_json(ROOT / filename)
+        stamp = utc_time(data.get("generated_at"))
+        if stamp is None or not -1 <= (now - stamp).total_seconds()/3600 <= 30:
+            raise RuntimeError(f"Missing or stale snapshot: {filename}")
+        if name == "regional" and not isinstance(data.get("quality"), dict):
+            raise RuntimeError("Invalid regional snapshot")
+        if name == "coordination" and data.get("status") != "SIGNALS_ONLY_NOT_BOT_PROOF":
+            raise RuntimeError("Invalid coordination snapshot")
+        result[name] = {k: data[k] for k in keys if k in data}
+        if name == "coordination":
+            network = data.get("extended_network", {})
+            result[name]["extended_network"] = {k: network[k] for k in (
+                "edge_count", "node_count", "component_count", "largest_component",
+                "cross_platform_edges", "minimum_active_days") if k in network}
+            result[name]["behavior_platforms"] = data.get("behavior_analysis", {}).get("platforms", {})
+    return result
+
+
 def main():
     dashboard = read_json(ROOT / "dashboard-data.json")
     intel_file = ROOT / "source-intelligence.json"
@@ -162,6 +198,8 @@ def main():
         raise RuntimeError("No usable source claims or dashboard metrics: report not generated")
     ids = {s["id"][1:] for s in evidence}
     now = datetime.now(timezone.utc)
+    metrics["social_media_intelligence"] = intelligence_metrics(now)
+    report_date = now.astimezone(ZoneInfo("Europe/Budapest")).date().isoformat()
     updated = utc_time(dashboard.get("updated_at"))
     age_hours = (now - updated).total_seconds() / 3600 if updated else None
     if age_hours is not None and age_hours < -1:
@@ -191,12 +229,20 @@ Ne állíts növekvő migrációs nyomást, oksági kapcsolatot, trendet vagy hi
 döntést alátámasztás nélkül. Ne használj az adatokon kívüli háttértényeket.
 A 'confidence' osztályozási mutató, nem a valóságtartalom valószínűsége.
 Ha nincs elég alátámasztás egy útvonalhoz vagy korrelációhoz, ezt mondd ki.
+A social_media_intelligence összesített mutatóit külön fejezetekben értékeld.
+A language_intelligence nyelvi, regional_intelligence földrajzi, topic_intelligence
+ tematikus, coordination_intelligence koordinációs, historical_trends időbeli értékelés.
+A teljes megfigyelési időszak számai nem napi számok. A két modul eltérő mintáját
+és időszakát ne vond össze. A helynév említése nem eseményhely vagy szerzői hely.
+A kategóriák átfedhetnek, a lefedettség nem pontosság. A koordinációs jelzés
+nem bizonyított bot, szervezettség vagy manipuláció. Történeti változást csak
+comparison_available=true esetén, a megadott időablak és nevező mellett értékelj.
 A lead kb. öt rövid mondat, english_summary angol. Kizárólag a JSON sémát add."""
-    payload = {"report_date_utc": now.date().isoformat(),
+    payload = {"report_date_utc": now.date().isoformat(), "report_date_budapest": report_date,
                "dashboard_updated_at": dashboard.get("updated_at"),
                "monitor_metrics": metrics, "source_claims": claims,
                "coverage_note": coverage}
-    report = call_model(instructions, payload, report_schema, "migration_report_v5")
+    report = call_model(instructions, payload, report_schema, "migration_report_v6")
     report = ensure_source_section(report, claims)
 
     audit_schema = schema({"pass": {"type": "boolean"},
@@ -208,12 +254,13 @@ megfelelő [S] kell. Az [S] kivonat nem független igazolás.
 Csak VALÓDI hibákat jelölj: rossz hivatkozás, megalapozatlan esemény,
 téves időbeliség, kitalált mutató, indokolatlan trend vagy okság.
 Ne tekintsd hibának, ha a jelentés helyesen jelzi egy poszt bizonytalanságát.
+Ellenőrizd a social_media_intelligence mutatók időszakát, nevezőit és a botbizonyítékra vonatkozó korlátokat is.
 Kizárólag JSON: pass boolean és issues string lista."""
     def audit(current):
         issues = validate(current, ids, bool(evidence))
         check = call_model(audit_instruction, {"report": current,
             "monitor_metrics": metrics, "source_claims": claims,
-            "coverage_note": coverage}, audit_schema, "migration_audit_v5", 1800)
+            "coverage_note": coverage}, audit_schema, "migration_audit_v6", 1800)
         if not isinstance(check.get("pass"), bool) or not isinstance(check.get("issues"), list):
             raise RuntimeError("Invalid audit response")
         issues += [str(item) for item in check["issues"]]
@@ -227,12 +274,14 @@ Kizárólag JSON: pass boolean és issues string lista."""
             instructions + "\nJAVÍTÁS: az audit által kifogásolt konkrét részeket "
             "töröld vagy írd át, új tényt ne találj ki.",
             {**payload, "previous_draft": report, "audit_issues": issues},
-            report_schema, "migration_revision_v5")
+            report_schema, "migration_revision_v6")
         report = ensure_source_section(report, claims)
         passed, issues = audit(report)
 
     used = set(re.findall(r"\[S(\d+)\]", " ".join(str(report.get(k, "")) for k in FIELDS)))
-    output = {"date": now.date().isoformat(), "generated_at": now.isoformat(),
+    if not passed:
+        raise RuntimeError("Report audit failed; previous published report retained")
+    output = {"date": report_date, "generated_at": now.isoformat(),
               "data_updated_at": dashboard.get("updated_at"), "model": MODEL,
               "status": "generated_unreviewed" if passed else "needs_revision",
               "report": report,
