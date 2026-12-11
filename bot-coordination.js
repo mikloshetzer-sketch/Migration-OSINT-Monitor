@@ -2219,7 +2219,7 @@ function renderDashboard() {
 
   setText(
     "footerVersion",
-    `Dashboard V15.2 | Analysis V${DATA.analysis_version}`
+    `Dashboard V16.1 | Analysis V${DATA.analysis_version}`
   );
 
   if (typeof Chart === "undefined") {
@@ -2344,6 +2344,7 @@ function initialize() {
   );
 
   for (const id of ["regionalFrom", "regionalTo", "regionalPlatform"]) $(id)?.addEventListener("change", renderRegional);
+  $("regionalEnglishTrend")?.addEventListener("change", renderRegional);
   $("regionalReset")?.addEventListener("click", () => { for(const id of ["regionalFrom","regionalTo"]) if($(id)) $(id).value=""; if($("regionalPlatform")) $("regionalPlatform").value="all"; renderRegional(); });
   initializeNavigation();
 
@@ -2366,7 +2367,7 @@ function initialize() {
 
 }
 
-/* V15.2: independent regional intelligence module */
+/* V16.1: independent regional intelligence module */
 let REGIONAL = null, regionalLoading = false, regionalError = null;
 const regionalCharts = ['regionalLanguageChart','regionalLanguageTrend','regionalRegionChart','regionalCountryChart','regionalTopicChart','regionalTopicTrend'];
 function regionalName(kind,k) {
@@ -2377,27 +2378,42 @@ function regionalName(kind,k) {
   return k;
 }
 function regionalMatrix(id, matrix, kind, rowName) {
-  const keys=[...new Set(Object.values(matrix).flatMap(Object.keys))].sort();
+  const keys=[...new Set(Object.values(matrix).flatMap(Object.keys))].sort((a,b)=>Object.values(matrix).reduce((s,v)=>s+(v[b]||0)-(v[a]||0),0));
   renderTable(id,[tr('Csoport','Group'),...keys.map(k=>regionalName(kind,k))],sortedEntries(matrix).map(([k,v])=>[rowName(k),...keys.map(c=>num(v[c]||0))]));
 }
+const regionalExcluded = k => ['unknown','uncategorized'].includes(k.toLowerCase());
+function regionalNote(id,counts,kind){
+  const canvas=$(id); if(!canvas)return;
+  const panel=canvas.closest('.panel'); if(!panel)return;
+  let note=$(id+'Note'); if(!note){note=document.createElement('div');note.id=id+'Note';note.className='regional-chart-note';panel.insertBefore(note,panel.querySelector('.chart-container'));}
+  const n=entries(counts).filter(([k])=>regionalExcluded(k)).reduce((s,[k,v])=>s+v,0);
+  note.textContent=(kind==='topic'?tr('Besorolatlan','Uncategorized'):tr('Ismeretlen','Unknown'))+': '+num(n);
+  if(kind==='language')note.textContent+=' · '+tr('Angol','English')+': '+num(counts.en||0);
+}
 function regionalRank(id,counts,kind) {
-  const rows=rankedEntries(counts).slice(0,15);
-  barChart(id,rows.map(([k])=>regionalName(kind,k)),rows.map(r=>r[1]),tr('Bejegyzések','Posts'),COLORS.blue,true);
+  regionalNote(id,counts,kind);
+  const rows=rankedEntries(counts).filter(([k])=>!regionalExcluded(k)&&!(kind==='language'&&k==='en')).slice(0,15);
+  barChart(id,rows.map(([k])=>regionalName(kind,k)),rows.map(r=>r[1]),tr('Bejegyzések','Posts'),rows.map((_,i)=>PALETTE[i%PALETTE.length]),true);
 }
 function regionalTrend(id,daily,counts,kind) {
-  const rows=sortedEntries(daily), keys=rankedEntries(counts).slice(0,6).map(r=>r[0]);
+  regionalNote(id,counts,kind);
+  const rows=sortedEntries(daily), keys=rankedEntries(counts).filter(([k])=>!regionalExcluded(k)&&!(kind==='language'&&k==='en'&&!$('regionalEnglishTrend')?.checked)).slice(0,6).map(r=>r[0]);
   createChart(id,'line',rows.map(r=>r[0]),keys.map((k,i)=>chartDataset(regionalName(kind,k),rows.map(r=>r[1][k]||0),PALETTE[i],{pointRadius:0,borderWidth:2,fill:false})));
 }
+let regionalLeaflet=null;
 function regionalMap(counts) {
-  const el=$('regionalMap'); if(!el)return; el.replaceChildren();
-  const ns='http://www.w3.org/2000/svg';
-  const svg=document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 720 360'); svg.setAttribute('width','100%'); svg.setAttribute('role','img'); svg.setAttribute('aria-label',tr('Helyszínek koordinátarácsa','Location coordinate grid'));
-  function shape(tag,attrs){const n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));svg.appendChild(n);return n;}
-  shape('rect',{width:720,height:360,fill:'#edf4f7'});
-  for(let x=0;x<=720;x+=60)shape('line',{x1:x,x2:x,y1:0,y2:360,stroke:'#b7cbd6'});
-  for(let y=0;y<=360;y+=60)shape('line',{x1:0,x2:720,y1:y,y2:y,stroke:'#b7cbd6'});
-  for(const [k,n] of rankedEntries(counts)){const m=REGIONAL.location_metadata[k];if(!m||!validNumber(m.latitude)||!validNumber(m.longitude))continue;const c=shape('circle',{cx:(m.longitude+180)*2,cy:(90-m.latitude)*2,r:Math.min(15,3+Math.sqrt(n)/3),fill:COLORS.blue,'fill-opacity':.65,stroke:COLORS.navy});const t=document.createElementNS(ns,'title');t.textContent=`${m.name}: ${num(n)}`;c.appendChild(t);}
-  el.appendChild(svg);const p=document.createElement('p');p.textContent=tr('Koordinátarács, országhatárok nélkül. A pontok mérete az említések számát jelzi.','Coordinate grid without country boundaries. Point size represents mentions.');el.appendChild(p);
+  const el=$('regionalMap');if(!el)return;
+  if(regionalLeaflet){regionalLeaflet.remove();regionalLeaflet=null;}
+  el.replaceChildren();
+  if(!window.L){el.textContent=tr('A térképkönyvtár nem tölthető be.','Map library unavailable.');return;}
+  if(!Object.keys(counts).length){el.textContent=tr('Nincs elérhető helyszínadat ehhez a szűréshez.','No location data for this filter.');return;}
+  const map=regionalLeaflet=L.map(el).setView([35,15],3);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  for(const [k,n] of rankedEntries(counts)){const m=REGIONAL.location_metadata[k];if(!m||!validNumber(m.latitude)||!validNumber(m.longitude))continue;
+    const popup=document.createElement('div');popup.textContent=`${m.name} (${m.country||''}): ${num(n)} ${tr('említés','mentions')}`;
+    L.circleMarker([m.latitude,m.longitude],{radius:Math.min(24,4+Math.sqrt(n)/2),color:COLORS.navy,fillColor:COLORS.blue,fillOpacity:.65}).bindPopup(popup).addTo(map);
+  }
+  requestAnimationFrame(()=>map.invalidateSize());
 }
 function renderRegional(){
   setText('regionalStatus',regionalLoading?tr('Betöltés…','Loading…'):regionalError?tr('Betöltési hiba','Loading error'):REGIONAL?formatDate(REGIONAL.generated_at):tr('Adatokra vár','Awaiting data'));
