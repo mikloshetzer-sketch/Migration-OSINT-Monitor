@@ -1240,3 +1240,9 @@ td a {
 }
 @media (max-width: 380px) { #regionalKpis { grid-template-columns: 1fr; } }
 @media print { #regional-languages .panel-heading:has(#regionalFrom) { display: none; } #regionalMap { break-inside: avoid; } }
+
+.regional-chart-note {text-align:right;color:var(--muted);font-size:12px;font-weight:600;margin:6px 0 12px;}
+.regional-toggle {display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0;}
+#regionalMap {height:480px; min-height:320px; padding:0; z-index:0;}
+#regionalMap .leaflet-container {font:inherit;}
+@media(max-width:600px){#regionalMap{height:360px;}}
