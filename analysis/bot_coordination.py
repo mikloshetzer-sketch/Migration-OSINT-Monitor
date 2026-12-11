@@ -1,4 +1,3 @@
-
 """
 Migration OSINT Monitor
 Bot & Coordination Analysis V11.0
@@ -126,7 +125,7 @@ def author_key(row):
 # FULL HISTORY SUPPORT
 # ==========================================================
 
-def load_posts(db_path: Path, days: int = 0, as_of=None):
+def load_posts(db_path: Path, days: int = 0, as_of=None, start_date=None):
 
     db_path = Path(db_path)
 
@@ -201,6 +200,16 @@ def load_posts(db_path: Path, days: int = 0, as_of=None):
         default=datetime.now(timezone.utc)
     )
 
+    # Optional lower bound shared with regional intelligence.
+    if start_date is not None:
+        start = as_utc(start_date)
+        if start is None:
+            raise ValueError("Invalid start date")
+        if as_of is None:
+            reference = min(reference, datetime.now(timezone.utc))
+    else:
+        start = datetime.min.replace(tzinfo=timezone.utc)
+
     # days = 0 means the complete available history.
 
     cutoff = (
@@ -208,6 +217,8 @@ def load_posts(db_path: Path, days: int = 0, as_of=None):
         if days > 0
         else datetime.min.replace(tzinfo=timezone.utc)
     )
+
+    cutoff = max(cutoff, start)
 
     filtered = []
 
@@ -2701,7 +2712,8 @@ def add_period_metadata(
 
     requested_days,
 
-    similarity_threshold
+    similarity_threshold,
+    start_date=None
 
 ):
 
@@ -2759,7 +2771,11 @@ def add_period_metadata(
 
     )
 
+    if start_date is not None and requested_days == 0:
+        mode = "since_start_date"
+
     result["parameters"].update({
+        "start_date": start_date,
 
         "days": requested_days,
 
@@ -2772,6 +2788,7 @@ def add_period_metadata(
     result["analysis_period"] = {
 
         "mode": mode,
+        "configured_start_date": start_date,
 
         "requested_days": (
 
@@ -3281,6 +3298,18 @@ def run_self_tests():
 
         )
 
+        bounded, bounded_ref = load_posts(test_db, 0, as_of=reference,
+                                         start_date="2026-06-13")
+        assert len(bounded) == 3
+        assert min(row["_date"] for row in bounded).date().isoformat() == "2026-06-13"
+        bounded_recent, _ = load_posts(test_db, 90, as_of=reference,
+                                      start_date="2026-12-01")
+        assert len(bounded_recent) == 1
+        bounded_result = analyze_v11(bounded, bounded_ref)
+        add_period_metadata(bounded_result, bounded, bounded, bounded_ref,
+                            0, 0.85, start_date="2026-06-13")
+        assert bounded_result["analysis_period"]["mode"] == "since_start_date"
+        assert bounded_result["analysis_period"]["configured_start_date"] == "2026-06-13"
         assert len(full_rows) == 4
 
         assert len(recent_rows) == 2
@@ -3466,7 +3495,17 @@ def main(argv=None):
 
     )
 
+    parser.add_argument("--start-date", default=None,
+                        help="Inclusive UTC publication date (YYYY-MM-DD)")
+
     args = parser.parse_args(argv)
+    if args.start_date is not None:
+        try:
+            parsed = datetime.strptime(args.start_date, "%Y-%m-%d")
+            if parsed.date().isoformat() != args.start_date:
+                raise ValueError("Noncanonical date")
+        except ValueError:
+            parser.error("--start-date must be YYYY-MM-DD")
 
     if (
 
@@ -3498,7 +3537,8 @@ def main(argv=None):
 
         args.db,
 
-        args.days
+        args.days,
+        start_date=args.start_date
 
     )
 
@@ -3525,7 +3565,7 @@ def main(argv=None):
 
             max(180, args.days),
 
-            as_of=reference
+            as_of=reference, start_date=args.start_date
 
         )
 
@@ -3549,6 +3589,7 @@ def main(argv=None):
 
         "Analysis mode:",
 
+        "SINCE_START_DATE" if args.start_date and args.days == 0 else
         "FULL_HISTORY"
 
         if args.days == 0
@@ -3649,7 +3690,8 @@ def main(argv=None):
 
         args.days,
 
-        args.similarity_threshold
+        args.similarity_threshold,
+        start_date=args.start_date
 
     )
 
