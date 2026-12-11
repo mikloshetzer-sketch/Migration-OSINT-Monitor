@@ -1,887 +1,575 @@
 <!DOCTYPE html>
+
 <html lang="hu">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>Bot and Coordination Analysis | Törésvonalak.blog</title>
-
-  <meta name="description"
-        content="Social media intelligence, coordination analysis, behavioral patterns and migration topic monitoring.">
-
-  <link rel="stylesheet" href="bot-coordination.css">
-
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
-  
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
-<script src="bot-coordination.js" defer></script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Bot and Coordination Analysis | Törésvonalak.blog</title>
+<meta content="Social media intelligence, coordination analysis, behavioral patterns and migration topic monitoring." name="description"/>
+<link href="bot-coordination.css" rel="stylesheet"/>
+<script defer="" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
+<script defer="" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script defer="" src="bot-coordination.js"></script>
 </head>
-
 <body>
-
 <header class="topbar">
-  <div class="shell topbar-grid">
-
-    <div>
-      <div class="brand-eyebrow">
+<div class="shell topbar-grid">
+<div>
+<div class="brand-eyebrow">
         TÖRÉSVONALAK.BLOG | MIGRATION OSINT MONITOR
       </div>
-
-      <h1>Social Media Intelligence</h1>
-
-      <p class="subtitle"
-         data-hu="Bot- és koordinációelemzés, viselkedési minták és migrációs témák monitoringja."
-         data-en="Bot and coordination analysis, behavioral patterns and migration topic monitoring.">
+<h1>Social Media Intelligence</h1>
+<p class="subtitle" data-en="Bot and coordination analysis, behavioral patterns and migration topic monitoring." data-hu="Bot- és koordinációelemzés, viselkedési minták és migrációs témák monitoringja.">
         Bot- és koordinációelemzés, viselkedési minták és migrációs témák monitoringja.
       </p>
-    </div>
-
-    <div class="header-actions">
-
-      <div class="action-row">
-
-        <a href="index.html"
-           class="header-btn"
-           data-hu="← Vissza a fő dashboardra"
-           data-en="← Back to main dashboard">
+</div>
+<div class="header-actions">
+<div class="action-row">
+<a class="header-btn" data-en="← Back to main dashboard" data-hu="← Vissza a fő dashboardra" href="index.html">
           ← Vissza a fő dashboardra
         </a>
-
-        <button id="langHu"
-                class="header-btn active"
-                type="button"
-                aria-pressed="true">
+<button aria-pressed="true" class="header-btn active" id="langHu" type="button">
           HU
         </button>
-
-        <button id="langEn"
-                class="header-btn"
-                type="button"
-                aria-pressed="false">
+<button aria-pressed="false" class="header-btn" id="langEn" type="button">
           EN
         </button>
-
-      </div>
-
-      <div class="header-meta">
-
-        <span id="analysisVersion">V11.0</span>
-
-        <span id="dataStatus"
-              role="status"
-              data-hu="Adatok betöltése..."
-              data-en="Loading data...">
+</div>
+<div class="header-meta">
+<span id="analysisVersion">V11.0</span>
+<span data-en="Loading data..." data-hu="Adatok betöltése..." id="dataStatus" role="status">
           Adatok betöltése...
         </span>
-
-      </div>
-
-    </div>
-
-  </div>
+</div>
+</div>
+</div>
 </header>
-
 <main class="shell dashboard">
-
-  <!-- STATUS BAR -->
-
-  <section class="status-bar">
-
-    <div>
-      <span data-hu="Utolsó adatfrissítés"
-            data-en="Last data update">
+<!-- STATUS BAR -->
+<section class="status-bar">
+<div>
+<span data-en="Last data update" data-hu="Utolsó adatfrissítés">
         Utolsó adatfrissítés
       </span>
-      <strong id="referenceDate">—</strong>
-    </div>
-
-    <div>
-      <span data-hu="Elemzési időszak"
-            data-en="Analysis period">
+<strong id="referenceDate">—</strong>
+</div>
+<div>
+<span data-en="Analysis period" data-hu="Elemzési időszak">
         Elemzési időszak
       </span>
-      <strong id="analysisPeriod">—</strong>
-    </div>
-
-    <div>
-      <span data-hu="Koordinációs időablak"
-            data-en="Coordination window">
+<strong id="analysisPeriod">—</strong>
+</div>
+<div>
+<span data-en="Coordination window" data-hu="Koordinációs időablak">
         Koordinációs időablak
       </span>
-      <strong id="timeWindow">—</strong>
-    </div>
-
-    <div>
-      <span data-hu="Hasonlósági küszöb"
-            data-en="Similarity threshold">
+<strong id="timeWindow">—</strong>
+</div>
+<div>
+<span data-en="Similarity threshold" data-hu="Hasonlósági küszöb">
         Hasonlósági küszöb
       </span>
-      <strong id="similarityThreshold">—</strong>
-    </div>
-
-    <button id="refreshButton"
-            class="primary-btn"
-            type="button"
-            data-hu="Frissítés"
-            data-en="Refresh">
+<strong id="similarityThreshold">—</strong>
+</div>
+<button class="primary-btn" data-en="Refresh" data-hu="Frissítés" id="refreshButton" type="button">
       Frissítés
     </button>
-
-  </section>
-
-  <div id="errorBox"
-       class="error-box"
-       role="alert"
-       hidden>
-  </div>
-
-  <!-- METHODOLOGY NOTICE -->
-
-  <section class="notice">
-
-    <strong data-hu="Módszertani figyelmeztetés"
-            data-en="Methodological notice">
+</section>
+<div class="error-box" hidden="" id="errorBox" role="alert">
+</div>
+<!-- METHODOLOGY NOTICE -->
+<section class="notice">
+<strong data-en="Methodological notice" data-hu="Módszertani figyelmeztetés">
       Módszertani figyelmeztetés
     </strong>
-
-    <p data-hu="A koordinációs jelzések önmagukban nem bizonyítják a bottevékenységet, a manipulációt vagy a közös irányítást."
-       data-en="Coordination indicators alone do not prove bot activity, manipulation or common control.">
+<p data-en="Coordination indicators alone do not prove bot activity, manipulation or common control." data-hu="A koordinációs jelzések önmagukban nem bizonyítják a bottevékenységet, a manipulációt vagy a közös irányítást.">
       A koordinációs jelzések önmagukban nem bizonyítják a bottevékenységet, a manipulációt vagy a közös irányítást.
     </p>
-
-  </section>
-
-  <!-- INTERNAL NAVIGATION -->
-
-  <nav class="section-nav"
-       aria-label="Dashboard sections">
-
-    <a href="#overview"
-       data-hu="Összkép"
-       data-en="Overview">Összkép</a>
-
-    <a href="#platforms"
-       data-hu="Platformok"
-       data-en="Platforms">Platformok</a>
-
-    <a href="#coordination"
-       data-hu="Koordináció"
-       data-en="Coordination">Koordináció</a>
-
-    <a href="#network"
-       data-hu="Hálózat"
-       data-en="Network">Hálózat</a>
-
-    <a href="#behavior"
-       data-hu="Viselkedés"
-       data-en="Behavior">Viselkedés</a>
-
-    <a href="#topics"
-       data-hu="Migrációs témák"
-       data-en="Migration topics">Migrációs témák</a>
-
-    <a href="#historical"
-       data-hu="Historikus elemzés"
-       data-en="Historical analysis">Historikus elemzés</a>
-
-    <a href="#quality"
-       data-hu="Adatminőség"
-       data-en="Data quality">Adatminőség</a>
-
-  <a href="#regional-languages" data-hu="Nyelvek" data-en="Languages">Nyelvek</a>
-<a href="#regional-geography" data-hu="Földrajz" data-en="Geography">Földrajz</a>
-<a href="#regional-topics" data-hu="Regionális témák" data-en="Regional topics">Regionális témák</a>
+</section>
+<!-- INTERNAL NAVIGATION -->
+<nav aria-label="Dashboard sections" class="section-nav">
+<a data-en="Overview" data-hu="Összkép" href="#overview">Összkép</a>
+<a data-en="Platforms" data-hu="Platformok" href="#platforms">Platformok</a>
+<a data-en="Coordination" data-hu="Koordináció" href="#coordination">Koordináció</a>
+<a data-en="Network" data-hu="Hálózat" href="#network">Hálózat</a>
+<a data-en="Behavior" data-hu="Viselkedés" href="#behavior">Viselkedés</a>
+<a data-en="Migration topics" data-hu="Migrációs témák" href="#topics">Migrációs témák</a>
+<a data-en="Historical analysis" data-hu="Historikus elemzés" href="#historical">Historikus elemzés</a>
+<a data-en="Data quality" data-hu="Adatminőség" href="#quality">Adatminőség</a>
+<a data-en="Languages" data-hu="Nyelvek" href="#regional-languages">Nyelvek</a>
+<a data-en="Geography" data-hu="Földrajz" href="#regional-geography">Földrajz</a>
+<a data-en="Regional topics" data-hu="Regionális témák" href="#regional-topics">Regionális témák</a>
 </nav>
-
-  <!-- 01 OVERVIEW -->
-
-  <section id="overview" class="dashboard-section">
-
-    <div class="section-heading">
-      <span class="section-number">01</span>
-      <h2 data-hu="Általános összkép"
-          data-en="General overview">
+<!-- 01 OVERVIEW -->
+<section class="dashboard-section" id="overview">
+<div class="section-heading">
+<span class="section-number">01</span>
+<h2 data-en="General overview" data-hu="Általános összkép">
         Általános összkép
       </h2>
-    </div>
-
-    <div class="kpi-grid">
-
-      <article class="kpi-card">
-        <span data-hu="Összegyűjtött bejegyzések"
-              data-en="Collected posts">
+</div>
+<div class="kpi-grid">
+<article class="kpi-card">
+<span data-en="Collected posts" data-hu="Összegyűjtött bejegyzések">
           Összegyűjtött bejegyzések
         </span>
-        <strong id="kpiCollected">—</strong>
-      </article>
-
-      <article class="kpi-card">
-        <span data-hu="Elemzett bejegyzések"
-              data-en="Analyzed posts">
+<strong id="kpiCollected">—</strong>
+</article>
+<article class="kpi-card">
+<span data-en="Analyzed posts" data-hu="Elemzett bejegyzések">
           Elemzett bejegyzések
         </span>
-        <strong id="kpiAnalyzed">—</strong>
-      </article>
-
-      <article class="kpi-card">
-        <span data-hu="Megfigyelt szerzők"
-              data-en="Observed authors">
+<strong id="kpiAnalyzed">—</strong>
+</article>
+<article class="kpi-card">
+<span data-en="Observed authors" data-hu="Megfigyelt szerzők">
           Megfigyelt szerzők
         </span>
-        <strong id="kpiAuthors">—</strong>
-      </article>
-
-      <article class="kpi-card accent-blue">
-        <span data-hu="Azonos szövegcsoportok"
-              data-en="Exact text groups">
+<strong id="kpiAuthors">—</strong>
+</article>
+<article class="kpi-card accent-blue">
+<span data-en="Exact text groups" data-hu="Azonos szövegcsoportok">
           Azonos szövegcsoportok
         </span>
-        <strong id="kpiExact">—</strong>
-      </article>
-
-      <article class="kpi-card accent-purple">
-        <span data-hu="Hasonló szövegpárok"
-              data-en="Similar text pairs">
+<strong id="kpiExact">—</strong>
+</article>
+<article class="kpi-card accent-purple">
+<span data-en="Similar text pairs" data-hu="Hasonló szövegpárok">
           Hasonló szövegpárok
         </span>
-        <strong id="kpiSimilar">—</strong>
-      </article>
-
-      <article class="kpi-card">
-        <span data-hu="Platformközi jelzések"
-              data-en="Cross-platform signals">
+<strong id="kpiSimilar">—</strong>
+</article>
+<article class="kpi-card">
+<span data-en="Cross-platform signals" data-hu="Platformközi jelzések">
           Platformközi jelzések
         </span>
-        <strong id="kpiCrossPlatform">—</strong>
-      </article>
-
-      <article class="kpi-card">
-        <span data-hu="Visszatérő szerzőpárok"
-              data-en="Recurring author pairs">
+<strong id="kpiCrossPlatform">—</strong>
+</article>
+<article class="kpi-card">
+<span data-en="Recurring author pairs" data-hu="Visszatérő szerzőpárok">
           Visszatérő szerzőpárok
         </span>
-        <strong id="kpiRecurring">—</strong>
-      </article>
-
-      <article class="kpi-card accent-orange">
-        <span data-hu="Hálózati kapcsolatok"
-              data-en="Network edges">
+<strong id="kpiRecurring">—</strong>
+</article>
+<article class="kpi-card accent-orange">
+<span data-en="Network edges" data-hu="Hálózati kapcsolatok">
           Hálózati kapcsolatok
         </span>
-        <strong id="kpiEdges">—</strong>
-      </article>
-
-      <article class="kpi-card">
-        <span data-hu="Hálózati szereplők"
-              data-en="Network nodes">
+<strong id="kpiEdges">—</strong>
+</article>
+<article class="kpi-card">
+<span data-en="Network nodes" data-hu="Hálózati szereplők">
           Hálózati szereplők
         </span>
-        <strong id="kpiNodes">—</strong>
-      </article>
-
-      <article class="kpi-card">
-        <span data-hu="Kapcsolati csoportok"
-              data-en="Connected components">
+<strong id="kpiNodes">—</strong>
+</article>
+<article class="kpi-card">
+<span data-en="Connected components" data-hu="Kapcsolati csoportok">
           Kapcsolati csoportok
         </span>
-        <strong id="kpiComponents">—</strong>
-      </article>
-
-      <article class="kpi-card">
-        <span data-hu="Közös URL-időablakok"
-              data-en="Shared URL windows">
+<strong id="kpiComponents">—</strong>
+</article>
+<article class="kpi-card">
+<span data-en="Shared URL windows" data-hu="Közös URL-időablakok">
           Közös URL-időablakok
         </span>
-        <strong id="kpiUrls">—</strong>
-      </article>
-
-      <article class="kpi-card">
-        <span data-hu="Tematikus lefedettség"
-              data-en="Topic classification coverage">
+<strong id="kpiUrls">—</strong>
+</article>
+<article class="kpi-card">
+<span data-en="Topic classification coverage" data-hu="Tematikus lefedettség">
           Tematikus lefedettség
         </span>
-        <strong id="kpiCoverage">—</strong>
-      </article>
-
-    </div>
-
-    <article class="panel">
-      <h3 data-hu="Elemzői összefoglaló"
-          data-en="Analytical summary">
+<strong id="kpiCoverage">—</strong>
+</article>
+</div>
+<article class="panel">
+<h3 data-en="Analytical summary" data-hu="Elemzői összefoglaló">
         Elemzői összefoglaló
       </h3>
-      <div id="analyticalSummary"
-           class="analytical-summary">
-      </div>
-    </article>
-
-  </section>
-
-  <!-- 02 PLATFORMS -->
-
-  <section id="platforms" class="dashboard-section">
-
-    <div class="section-heading">
-      <span class="section-number">02</span>
-      <h2 data-hu="Platformok összehasonlítása"
-          data-en="Platform comparison">
+<div class="analytical-summary" id="analyticalSummary">
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Summary of coordination and activity indicators; signals do not prove automated accounts." data-hu="Elemzői értelmezés és módszertan: A koordinációs és aktivitási mutatók összesített értelmezése; a jelzések nem bizonyítják automatizált fiókok jelenlétét.">Elemzői értelmezés és módszertan: A koordinációs és aktivitási mutatók összesített értelmezése; a jelzések nem bizonyítják automatizált fiókok jelenlétét.</p></article>
+</section>
+<!-- 02 PLATFORMS -->
+<section class="dashboard-section" id="platforms">
+<div class="section-heading">
+<span class="section-number">02</span>
+<h2 data-en="Platform comparison" data-hu="Platformok összehasonlítása">
         Platformok összehasonlítása
       </h2>
-    </div>
-
-    <div class="grid-2">
-
-      <article class="panel">
-        <h3 data-hu="Bejegyzések platformonként"
-            data-en="Posts by platform">
+</div>
+<div class="grid-2">
+<article class="panel">
+<h3 data-en="Posts by platform" data-hu="Bejegyzések platformonként">
           Bejegyzések platformonként
         </h3>
-        <div class="chart-container">
-          <canvas id="platformPostsChart"></canvas>
-        </div>
-      </article>
-
-      <article class="panel">
-        <h3 data-hu="Koordinációs jelzések 1000 bejegyzésre"
-            data-en="Coordination signals per 1,000 posts">
+<div class="chart-container">
+<canvas id="platformPostsChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Collected and eligible posts by platform; collection capacity affects differences." data-hu="Elemzői értelmezés és módszertan: A gyűjtött és elemzésre alkalmas bejegyzések platformonkénti volumene; a különbségeket a gyűjtési kapacitás is befolyásolja.">Elemzői értelmezés és módszertan: A gyűjtött és elemzésre alkalmas bejegyzések platformonkénti volumene; a különbségeket a gyűjtési kapacitás is befolyásolja.</p></article>
+<article class="panel">
+<h3 data-en="Coordination signals per 1,000 posts" data-hu="Koordinációs jelzések 1000 bejegyzésre">
           Koordinációs jelzések 1000 bejegyzésre
         </h3>
-        <div class="chart-container">
-          <canvas id="platformRateChart"></canvas>
-        </div>
-      </article>
-
-    </div>
-
-    <article class="panel">
-      <div id="platformTable" class="table-wrap"></div>
-    </article>
-
-  </section>
-
-  <!-- 03 COORDINATION -->
-
-  <section id="coordination" class="dashboard-section">
-
-    <div class="section-heading">
-      <span class="section-number">03</span>
-      <h2 data-hu="Koordinációs minták"
-          data-en="Coordination patterns">
+<div class="chart-container">
+<canvas id="platformRateChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Coordination signals per thousand posts support comparison across sample sizes." data-hu="Elemzői értelmezés és módszertan: Az ezer bejegyzésre normalizált koordinációs jelzések a különböző mintanagyságok összevetését segítik.">Elemzői értelmezés és módszertan: Az ezer bejegyzésre normalizált koordinációs jelzések a különböző mintanagyságok összevetését segítik.</p></article>
+</div>
+<article class="panel">
+<details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="platformTable"></div></details>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Details of aggregated monitor indicators and analysis conditions. Results apply to the observed sample." data-hu="Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.">Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.</p></article>
+</section>
+<!-- 03 COORDINATION -->
+<section class="dashboard-section" id="coordination">
+<div class="section-heading">
+<span class="section-number">03</span>
+<h2 data-en="Coordination patterns" data-hu="Koordinációs minták">
         Koordinációs minták
       </h2>
-    </div>
-
-    <div class="grid-2">
-
-      <article class="panel">
-        <h3 data-hu="Azonos szövegek napi alakulása"
-            data-en="Daily exact text signals">
+</div>
+<div class="grid-2">
+<article class="panel">
+<h3 data-en="Daily exact text signals" data-hu="Azonos szövegek napi alakulása">
           Azonos szövegek napi alakulása
         </h3>
-        <div class="chart-container">
-          <canvas id="exactDailyChart"></canvas>
-        </div>
-      </article>
-
-      <article class="panel">
-        <h3 data-hu="Hasonló szövegpárok napi alakulása"
-            data-en="Daily similar text pairs">
+<div class="chart-container">
+<canvas id="exactDailyChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Daily frequency of identical normalized texts from distinct authors within the time window." data-hu="Elemzői értelmezés és módszertan: Az időablakon belül különböző szerzőknél megjelenő azonos normalizált szövegek napi gyakorisága.">Elemzői értelmezés és módszertan: Az időablakon belül különböző szerzőknél megjelenő azonos normalizált szövegek napi gyakorisága.</p></article>
+<article class="panel">
+<h3 data-en="Daily similar text pairs" data-hu="Hasonló szövegpárok napi alakulása">
           Hasonló szövegpárok napi alakulása
         </h3>
-        <div class="chart-container">
-          <canvas id="similarDailyChart"></canvas>
-        </div>
-      </article>
-
-      <article class="panel">
-        <h3 data-hu="Visszatérő koordináció"
-            data-en="Recurring coordination">
+<div class="chart-container">
+<canvas id="similarDailyChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Temporal distribution of text pairs meeting the character-trigram similarity threshold; not semantic equivalence." data-hu="Elemzői értelmezés és módszertan: A karaktertrigram-alapú hasonlósági küszöböt elérő szövegpárok időbeli eloszlása; nem szemantikai azonosság.">Elemzői értelmezés és módszertan: A karaktertrigram-alapú hasonlósági küszöböt elérő szövegpárok időbeli eloszlása; nem szemantikai azonosság.</p></article>
+<article class="panel">
+<h3 data-en="Recurring coordination" data-hu="Visszatérő koordináció">
           Visszatérő koordináció
         </h3>
-        <div class="chart-container">
-          <canvas id="recurringChart"></canvas>
-        </div>
-      </article>
-
-      <article class="panel">
-        <h3 data-hu="Közös hivatkozások és domainek"
-            data-en="Shared URLs and domains">
+<div class="chart-container">
+<canvas id="recurringChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Frequency of recurring coordination patterns; recurrence alone does not establish intent." data-hu="Elemzői értelmezés és módszertan: Az ismétlődő koordinációs minták gyakorisága; a visszatérés önmagában nem bizonyít szándékosságot.">Elemzői értelmezés és módszertan: Az ismétlődő koordinációs minták gyakorisága; a visszatérés önmagában nem bizonyít szándékosságot.</p></article>
+<article class="panel">
+<h3 data-en="Shared URLs and domains" data-hu="Közös hivatkozások és domainek">
           Közös hivatkozások és domainek
         </h3>
-        <div id="urlTable" class="table-wrap"></div>
-      </article>
-
-    </div>
-
-    <article class="panel">
-      <h3 data-hu="Visszatérő szerzőpárok"
-          data-en="Recurring author pairs">
+<details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="urlTable"></div></details>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Shared normalized URLs and domains; redirect destinations are not verified." data-hu="Elemzői értelmezés és módszertan: A normalizált közös URL-ek és domainek előfordulása; az átirányítások célja nincs ellenőrizve.">Elemzői értelmezés és módszertan: A normalizált közös URL-ek és domainek előfordulása; az átirányítások célja nincs ellenőrizve.</p></article>
+</div>
+<article class="panel">
+<h3 data-en="Recurring author pairs" data-hu="Visszatérő szerzőpárok">
         Visszatérő szerzőpárok
       </h3>
-      <div id="recurringTable" class="table-wrap"></div>
-    </article>
-
-  </section>
-
-  <!-- 04 NETWORK -->
-
-  <section id="network" class="dashboard-section">
-
-    <div class="section-heading">
-      <span class="section-number">04</span>
-      <h2 data-hu="Kiterjesztett hálózatelemzés"
-          data-en="Extended network analysis">
+<details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="recurringTable"></div></details>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Aggregated patterns of repeatedly co-observed author pairs, without identification." data-hu="Elemzői értelmezés és módszertan: Ismételten együtt megfigyelt szerzőpárok aggregált mintázatai, személyazonosítás nélkül.">Elemzői értelmezés és módszertan: Ismételten együtt megfigyelt szerzőpárok aggregált mintázatai, személyazonosítás nélkül.</p></article>
+</section>
+<!-- 04 NETWORK -->
+<section class="dashboard-section" id="network">
+<div class="section-heading">
+<span class="section-number">04</span>
+<h2 data-en="Extended network analysis" data-hu="Kiterjesztett hálózatelemzés">
         Kiterjesztett hálózatelemzés
       </h2>
-    </div>
-
-    <div id="networkKpis"
-         class="kpi-grid compact">
-    </div>
-
-    <div class="grid-2">
-
-      <article class="panel">
-        <h3 data-hu="Hálózati kapcsolatok platformonként"
-            data-en="Network edges by platform">
+</div>
+<div class="kpi-grid compact" id="networkKpis">
+</div>
+<div class="grid-2">
+<article class="panel">
+<h3 data-en="Network edges by platform" data-hu="Hálózati kapcsolatok platformonként">
           Hálózati kapcsolatok platformonként
         </h3>
-        <div class="chart-container">
-          <canvas id="networkPlatformChart"></canvas>
-        </div>
-      </article>
-
-      <article class="panel">
-        <h3 data-hu="Kapcsolati csoportok mérete"
-            data-en="Connected component sizes">
+<div class="chart-container">
+<canvas id="networkPlatformChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Observed coordination edges by platform; not a complete social network." data-hu="Elemzői értelmezés és módszertan: A megfigyelt koordinációs kapcsolatok platform szerinti eloszlása; nem teljes kapcsolati háló.">Elemzői értelmezés és módszertan: A megfigyelt koordinációs kapcsolatok platform szerinti eloszlása; nem teljes kapcsolati háló.</p></article>
+<article class="panel">
+<h3 data-en="Connected component sizes" data-hu="Kapcsolati csoportok mérete">
           Kapcsolati csoportok mérete
         </h3>
-        <div class="chart-container">
-          <canvas id="componentChart"></canvas>
-        </div>
-      </article>
-
-    </div>
-
-    <article class="panel">
-
-      <div class="panel-heading">
-
-        <h3 data-hu="Kiterjesztett koordinációs minták"
-            data-en="Extended coordination patterns">
+<div class="chart-container">
+<canvas id="componentChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Size distribution of connected author groups based on observed edges." data-hu="Elemzői értelmezés és módszertan: Az összekapcsolt szerzőcsoportok méreteloszlása a megfigyelt kapcsolatok alapján.">Elemzői értelmezés és módszertan: Az összekapcsolt szerzőcsoportok méreteloszlása a megfigyelt kapcsolatok alapján.</p></article>
+</div>
+<article class="panel">
+<div class="panel-heading">
+<h3 data-en="Extended coordination patterns" data-hu="Kiterjesztett koordinációs minták">
           Kiterjesztett koordinációs minták
         </h3>
-
-        <select id="networkPlatformFilter"
-                aria-label="Network platform filter">
-
-          <option value="all"
-                  data-hu="Összes platform"
-                  data-en="All platforms">
+<select aria-label="Network platform filter" id="networkPlatformFilter">
+<option data-en="All platforms" data-hu="Összes platform" value="all">
             Összes platform
           </option>
-
-          <option value="reddit">Reddit</option>
-          <option value="telegram">Telegram</option>
-          <option value="mastodon">Mastodon</option>
-          <option value="x">X</option>
-
-        </select>
-
-      </div>
-
-      <div id="extendedNetworkTable"
-           class="table-wrap">
-      </div>
-
-    </article>
-
-    <article class="panel">
-      <h3 data-hu="Prioritási sorrend"
-          data-en="Priority ranking">
+<option value="reddit">Reddit</option>
+<option value="telegram">Telegram</option>
+<option value="mastodon">Mastodon</option>
+<option value="x">X</option>
+</select>
+</div>
+<details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="extendedNetworkTable">
+</div></details>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Text and URL matching patterns observed across multiple days; require further validation." data-hu="Elemzői értelmezés és módszertan: Több napon megfigyelt szöveg- és URL-egyezési mintázatok; további validálást igényelnek.">Elemzői értelmezés és módszertan: Több napon megfigyelt szöveg- és URL-egyezési mintázatok; további validálást igényelnek.</p></article>
+<article class="panel">
+<h3 data-en="Priority ranking" data-hu="Prioritási sorrend">
         Prioritási sorrend
       </h3>
-      <div id="priorityTable" class="table-wrap"></div>
-    </article>
-
-  </section>
-
-  <!-- 05 BEHAVIOR -->
-
-  <section id="behavior" class="dashboard-section">
-
-    <div class="section-heading">
-      <span class="section-number">05</span>
-      <h2 data-hu="Viselkedéselemzés"
-          data-en="Behavioral analysis">
+<details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="priorityTable"></div></details>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Heuristic prioritization for further review, not a probabilistic bot classification." data-hu="Elemzői értelmezés és módszertan: Heurisztikus prioritási sorrend a további elemzői vizsgálathoz, nem valószínűségi botbesorolás.">Elemzői értelmezés és módszertan: Heurisztikus prioritási sorrend a további elemzői vizsgálathoz, nem valószínűségi botbesorolás.</p></article>
+</section>
+<!-- 05 BEHAVIOR -->
+<section class="dashboard-section" id="behavior">
+<div class="section-heading">
+<span class="section-number">05</span>
+<h2 data-en="Behavioral analysis" data-hu="Viselkedéselemzés">
         Viselkedéselemzés
       </h2>
-    </div>
-
-    <div id="behaviorKpis"
-         class="kpi-grid compact">
-    </div>
-
-    <div class="grid-2">
-
-      <article class="panel">
-        <h3 data-hu="Viselkedési jelzések platformonként"
-            data-en="Behavioral indicators by platform">
+</div>
+<div class="kpi-grid compact" id="behaviorKpis">
+</div>
+<div class="grid-2">
+<article class="panel">
+<h3 data-en="Behavioral indicators by platform" data-hu="Viselkedési jelzések platformonként">
           Viselkedési jelzések platformonként
         </h3>
-        <div class="chart-container">
-          <canvas id="behaviorChart"></canvas>
-        </div>
-      </article>
-
-      <article class="panel">
-        <h3 data-hu="Óránkénti aktivitás (UTC)"
-            data-en="Hourly activity (UTC)">
+<div class="chart-container">
+<canvas id="behaviorChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Rule-based indicators of regular intervals, high volume and activity bursts." data-hu="Elemzői értelmezés és módszertan: A rendszeres időközökre, nagy volumenre és aktivitási csúcsokra vonatkozó szabályalapú jelzések.">Elemzői értelmezés és módszertan: A rendszeres időközökre, nagy volumenre és aktivitási csúcsokra vonatkozó szabályalapú jelzések.</p></article>
+<article class="panel">
+<h3 data-en="Hourly activity (UTC)" data-hu="Óránkénti aktivitás (UTC)">
           Óránkénti aktivitás (UTC)
         </h3>
-        <div class="chart-container">
-          <canvas id="hourlyChart"></canvas>
-        </div>
-      </article>
-
-    </div>
-
-    <article class="panel">
-      <h3 data-hu="Aktivitási mutatók"
-          data-en="Activity indicators">
+<div class="chart-container">
+<canvas id="hourlyChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Observed publication activity by UTC hour; not authors’ local time zones." data-hu="Elemzői értelmezés és módszertan: A megfigyelt publikációk UTC szerinti óránkénti eloszlása; nem a szerzők helyi időzónája.">Elemzői értelmezés és módszertan: A megfigyelt publikációk UTC szerinti óránkénti eloszlása; nem a szerzők helyi időzónája.</p></article>
+</div>
+<article class="panel">
+<h3 data-en="Activity indicators" data-hu="Aktivitási mutatók">
         Aktivitási mutatók
       </h3>
-      <div id="behaviorTable" class="table-wrap"></div>
-    </article>
-
-    <article class="panel">
-      <h3 data-hu="Viselkedéselemzési küszöbértékek"
-          data-en="Behavior analysis thresholds">
+<details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="behaviorTable"></div></details>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Aggregate indicators of observed authors and authors eligible for behavioral analysis." data-hu="Elemzői értelmezés és módszertan: A megfigyelt és a viselkedéselemzéshez elegendő aktivitású szerzők aggregált mutatói.">Elemzői értelmezés és módszertan: A megfigyelt és a viselkedéselemzéshez elegendő aktivitású szerzők aggregált mutatói.</p></article>
+<article class="panel">
+<h3 data-en="Behavior analysis thresholds" data-hu="Viselkedéselemzési küszöbértékek">
         Viselkedéselemzési küszöbértékek
       </h3>
-      <div id="behaviorThresholdTable"
-           class="table-wrap">
-      </div>
-    </article>
-
-  </section>
-
-  <!-- 06 MIGRATION TOPICS -->
-
-  <section id="topics" class="dashboard-section">
-
-    <div class="section-heading">
-      <span class="section-number">06</span>
-      <h2 data-hu="Migrációs témák elemzése"
-          data-en="Migration topic analysis">
+<details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="behaviorThresholdTable">
+</div></details>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Rules and thresholds defining behavioral signals; not validated diagnostic cutoffs." data-hu="Elemzői értelmezés és módszertan: A viselkedési jelzéseket meghatározó szabályok és küszöbök; nem validált diagnosztikai határok.">Elemzői értelmezés és módszertan: A viselkedési jelzéseket meghatározó szabályok és küszöbök; nem validált diagnosztikai határok.</p></article>
+</section>
+<!-- 06 MIGRATION TOPICS -->
+<section class="dashboard-section" id="topics">
+<div class="section-heading">
+<span class="section-number">06</span>
+<h2 data-en="Migration topic analysis" data-hu="Migrációs témák elemzése">
         Migrációs témák elemzése
       </h2>
-    </div>
-
-    <div id="topicKpis"
-         class="kpi-grid compact">
-    </div>
-
-    <div class="grid-2">
-
-      <article class="panel">
-        <h3 data-hu="Tematikus megoszlás"
-            data-en="Topic distribution">
+</div>
+<div class="kpi-grid compact" id="topicKpis">
+</div>
+<div class="grid-2">
+<article class="panel">
+<h3 data-en="Topic distribution" data-hu="Tematikus megoszlás">
           Tematikus megoszlás
         </h3>
-        <div class="chart-container chart-tall">
-          <canvas id="topicChart"></canvas>
-        </div>
-      </article>
-
-      <article class="panel">
-        <h3 data-hu="Tematikus besorolás lefedettsége"
-            data-en="Topic classification coverage">
+<div class="chart-container chart-tall">
+<canvas id="topicChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Frequency of rule-based topic labels in monitored content. Posts may belong to multiple topics." data-hu="Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.">Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.</p></article>
+<article class="panel">
+<h3 data-en="Topic classification coverage" data-hu="Tematikus besorolás lefedettsége">
           Tematikus besorolás lefedettsége
         </h3>
-        <div class="chart-container chart-tall">
-          <canvas id="coverageChart"></canvas>
-        </div>
-      </article>
-
-    </div>
-
-    <article class="panel">
-
-      <div class="panel-heading">
-
-        <h3 data-hu="Témák időbeli alakulása"
-            data-en="Topic trends over time">
+<div class="chart-container chart-tall">
+<canvas id="coverageChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Keyword classification coverage; not classification accuracy." data-hu="Elemzői értelmezés és módszertan: A kulcsszavas tematikus besorolás lefedettsége; nem a besorolás pontossága.">Elemzői értelmezés és módszertan: A kulcsszavas tematikus besorolás lefedettsége; nem a besorolás pontossága.</p></article>
+</div>
+<article class="panel">
+<div class="panel-heading">
+<h3 data-en="Topic trends over time" data-hu="Témák időbeli alakulása">
           Témák időbeli alakulása
         </h3>
-
-        <select id="topicFilter"
-                aria-label="Topic filter">
-          <option value="all"
-                  data-hu="Összes téma"
-                  data-en="All topics">
+<select aria-label="Topic filter" id="topicFilter">
+<option data-en="All topics" data-hu="Összes téma" value="all">
             Összes téma
           </option>
-        </select>
-
-      </div>
-
-      <div class="chart-container chart-wide">
-        <canvas id="topicTrendChart"></canvas>
-      </div>
-
-    </article>
-
-    <article class="panel">
-      <h3 data-hu="Témák platformonként"
-          data-en="Topics by platform">
+</select>
+</div>
+<div class="chart-container chart-wide">
+<canvas id="topicTrendChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Frequency of rule-based topic labels in monitored content. Posts may belong to multiple topics." data-hu="Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.">Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.</p></article>
+<article class="panel">
+<h3 data-en="Topics by platform" data-hu="Témák platformonként">
         Témák platformonként
       </h3>
-      <div id="topicPlatformTable"
-           class="table-wrap">
-      </div>
-    </article>
-
-    <article class="panel">
-      <h3 data-hu="Tematikus megoszlás részletesen"
-          data-en="Detailed topic distribution">
+<details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="topicPlatformTable">
+</div></details>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Frequency of rule-based topic labels in monitored content. Posts may belong to multiple topics." data-hu="Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.">Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.</p></article>
+<article class="panel">
+<h3 data-en="Detailed topic distribution" data-hu="Tematikus megoszlás részletesen">
         Tematikus megoszlás részletesen
       </h3>
-      <div id="topicTable" class="table-wrap"></div>
-    </article>
-
-    <div class="notice">
-      <p data-hu="A tematikus besorolás kulcsszóalapú. Egy bejegyzés több témához is tartozhat. A téma említése nem jelenti annak támogatását."
-         data-en="Topic classification is keyword-based. A post may belong to multiple topics. Mentioning a topic does not imply endorsement.">
+<details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="topicTable"></div></details>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Frequency of rule-based topic labels in monitored content. Posts may belong to multiple topics." data-hu="Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.">Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.</p></article>
+<div class="notice">
+<p data-en="Topic classification is keyword-based. A post may belong to multiple topics. Mentioning a topic does not imply endorsement." data-hu="A tematikus besorolás kulcsszóalapú. Egy bejegyzés több témához is tartozhat. A téma említése nem jelenti annak támogatását.">
         A tematikus besorolás kulcsszóalapú. Egy bejegyzés több témához is tartozhat. A téma említése nem jelenti annak támogatását.
       </p>
-    </div>
-
-  </section>
-
-  <!-- 07 HISTORICAL ANALYSIS -->
-
-  <section id="historical" class="dashboard-section">
-
-    <div class="section-heading">
-      <span class="section-number">07</span>
-      <h2 data-hu="Historikus elemzés"
-          data-en="Historical analysis">
+</div>
+</section>
+<!-- 07 HISTORICAL ANALYSIS -->
+<section class="dashboard-section" id="historical">
+<div class="section-heading">
+<span class="section-number">07</span>
+<h2 data-en="Historical analysis" data-hu="Historikus elemzés">
         Historikus elemzés
       </h2>
-    </div>
-
-    <div class="historical-grid">
-
-      <article class="historical-card">
-        <span data-hu="24 órás változás"
-              data-en="24-hour change">
+</div>
+<div class="historical-grid">
+<article class="historical-card">
+<span data-en="24-hour change" data-hu="24 órás változás">
           24 órás változás
         </span>
-        <strong id="change1d">—</strong>
-        <small id="detail1d">—</small>
-      </article>
-
-      <article class="historical-card">
-        <span data-hu="7 napos változás"
-              data-en="7-day change">
+<strong id="change1d">—</strong>
+<small id="detail1d">—</small>
+</article>
+<article class="historical-card">
+<span data-en="7-day change" data-hu="7 napos változás">
           7 napos változás
         </span>
-        <strong id="change7d">—</strong>
-        <small id="detail7d">—</small>
-      </article>
-
-      <article class="historical-card">
-        <span data-hu="30 napos változás"
-              data-en="30-day change">
+<strong id="change7d">—</strong>
+<small id="detail7d">—</small>
+</article>
+<article class="historical-card">
+<span data-en="30-day change" data-hu="30 napos változás">
           30 napos változás
         </span>
-        <strong id="change30d">—</strong>
-        <small id="detail30d">—</small>
-      </article>
-
-      <article class="historical-card">
-        <span data-hu="90 napos változás"
-              data-en="90-day change">
+<strong id="change30d">—</strong>
+<small id="detail30d">—</small>
+</article>
+<article class="historical-card">
+<span data-en="90-day change" data-hu="90 napos változás">
           90 napos változás
         </span>
-        <strong id="change90d">—</strong>
-        <small id="detail90d">—</small>
-      </article>
-
-    </div>
-
-    <div class="grid-2">
-
-      <article class="panel">
-        <h3 data-hu="Normalizált koordinációs intenzitás"
-            data-en="Normalized coordination rates">
+<strong id="change90d">—</strong>
+<small id="detail90d">—</small>
+</article>
+</div>
+<div class="grid-2">
+<article class="panel">
+<h3 data-en="Normalized coordination rates" data-hu="Normalizált koordinációs intenzitás">
           Normalizált koordinációs intenzitás
         </h3>
-        <div class="chart-container">
-          <canvas id="historicalRateChart"></canvas>
-        </div>
-      </article>
-
-      <article class="panel">
-        <h3 data-hu="Új és visszatérő minták"
-            data-en="New and recurring patterns">
+<div class="chart-container">
+<canvas id="historicalRateChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Normalized coordination intensity across windows; incomplete historical coverage limits comparison." data-hu="Elemzői értelmezés és módszertan: Az időablakok normalizált koordinációs intenzitása; hiányos történeti lefedettség korlátozza az összevetést.">Elemzői értelmezés és módszertan: Az időablakok normalizált koordinációs intenzitása; hiányos történeti lefedettség korlátozza az összevetést.</p></article>
+<article class="panel">
+<h3 data-en="New and recurring patterns" data-hu="Új és visszatérő minták">
           Új és visszatérő minták
         </h3>
-        <div class="chart-container">
-          <canvas id="historicalPatternChart"></canvas>
-        </div>
-      </article>
-
-    </div>
-
-    <article class="panel">
-      <h3 data-hu="Időszakok összehasonlítása"
-          data-en="Period comparison">
+<div class="chart-container">
+<canvas id="historicalPatternChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Newly observed and recurring patterns across windows; not necessarily newly formed networks." data-hu="Elemzői értelmezés és módszertan: Az időablakokban újonnan megfigyelt és visszatérő minták; nem feltétlenül újonnan létrejött hálózatok.">Elemzői értelmezés és módszertan: Az időablakokban újonnan megfigyelt és visszatérő minták; nem feltétlenül újonnan létrejött hálózatok.</p></article>
+</div>
+<article class="panel">
+<h3 data-en="Period comparison" data-hu="Időszakok összehasonlítása">
         Időszakok összehasonlítása
       </h3>
-      <div id="historicalTable"
-           class="table-wrap">
-      </div>
-    </article>
-
-    <article class="panel">
-      <h3 data-hu="Historikus mintaváltozások"
-          data-en="Historical pattern changes">
+<details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="historicalTable">
+</div></details>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Details of aggregated monitor indicators and analysis conditions. Results apply to the observed sample." data-hu="Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.">Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.</p></article>
+<article class="panel">
+<h3 data-en="Historical pattern changes" data-hu="Historikus mintaváltozások">
         Historikus mintaváltozások
       </h3>
-      <div id="historicalPatternTable"
-           class="table-wrap">
-      </div>
-    </article>
-
-    <div class="notice">
-      <p data-hu="Az összehasonlítás azonos hosszúságú időszakokon alapul. Hiányos adatok esetén a változás nem értékelhető megbízhatóan."
-         data-en="Comparisons use equal-length periods. Changes cannot be reliably assessed when historical data is incomplete.">
+<details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="historicalPatternTable">
+</div></details>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Details of aggregated monitor indicators and analysis conditions. Results apply to the observed sample." data-hu="Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.">Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.</p></article>
+<div class="notice">
+<p data-en="Comparisons use equal-length periods. Changes cannot be reliably assessed when historical data is incomplete." data-hu="Az összehasonlítás azonos hosszúságú időszakokon alapul. Hiányos adatok esetén a változás nem értékelhető megbízhatóan.">
         Az összehasonlítás azonos hosszúságú időszakokon alapul. Hiányos adatok esetén a változás nem értékelhető megbízhatóan.
       </p>
-    </div>
-
-  </section>
-
-  <!-- 08 DATA QUALITY -->
-
-  <section id="quality" class="dashboard-section">
-
-    <div class="section-heading">
-      <span class="section-number">08</span>
-      <h2 data-hu="Adatminőség és módszertan"
-          data-en="Data quality and methodology">
+</div>
+</section>
+<!-- 08 DATA QUALITY -->
+<section class="dashboard-section" id="quality">
+<div class="section-heading">
+<span class="section-number">08</span>
+<h2 data-en="Data quality and methodology" data-hu="Adatminőség és módszertan">
         Adatminőség és módszertan
       </h2>
-    </div>
-
-    <div id="qualityKpis"
-         class="kpi-grid compact">
-    </div>
-
-    <div class="grid-2">
-
-      <article class="panel">
-        <h3 data-hu="URL-validáció"
-            data-en="URL validation">
+</div>
+<div class="kpi-grid compact" id="qualityKpis">
+</div>
+<div class="grid-2">
+<article class="panel">
+<h3 data-en="URL validation" data-hu="URL-validáció">
           URL-validáció
         </h3>
-        <div class="chart-container">
-          <canvas id="urlValidationChart"></canvas>
-        </div>
-      </article>
-
-      <article class="panel">
-        <h3 data-hu="Adatminőségi mutatók"
-            data-en="Data quality indicators">
+<div class="chart-container">
+<canvas id="urlValidationChart"></canvas>
+</div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: URL syntax processing results; does not verify destination content." data-hu="Elemzői értelmezés és módszertan: Az URL-ek szintaktikai feldolgozásának eredménye; nem igazolja a céloldalak tartalmát.">Elemzői értelmezés és módszertan: Az URL-ek szintaktikai feldolgozásának eredménye; nem igazolja a céloldalak tartalmát.</p></article>
+<article class="panel">
+<h3 data-en="Data quality indicators" data-hu="Adatminőségi mutatók">
           Adatminőségi mutatók
         </h3>
-        <div id="qualityTable"
-             class="table-wrap">
-        </div>
-      </article>
-
-    </div>
-
-    <article class="panel">
-
-      <h3 data-hu="Módszertani leírás"
-          data-en="Methodology">
+<details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="qualityTable">
+</div></details>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Details of aggregated monitor indicators and analysis conditions. Results apply to the observed sample." data-hu="Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.">Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.</p></article>
+</div>
+<article class="panel">
+<h3 data-en="Methodology" data-hu="Módszertani leírás">
         Módszertani leírás
       </h3>
-
-      <div id="methodologyContent"></div>
-
-    </article>
-
-    <article class="panel">
-
-      <h3 data-hu="Elemzési korlátok"
-          data-en="Analysis limitations">
+<div id="methodologyContent"></div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Details of aggregated monitor indicators and analysis conditions. Results apply to the observed sample." data-hu="Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.">Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.</p></article>
+<article class="panel">
+<h3 data-en="Analysis limitations" data-hu="Elemzési korlátok">
         Elemzési korlátok
       </h3>
-
-      <div id="limitationsContent"></div>
-
-    </article>
-
-  </section>
-
-  <section id="regional-languages" class="dashboard-section"><div class="section-heading"><span class="section-number">09</span><h2  data-hu="Nyelvi elemzés" data-en="Language analysis">Nyelvi elemzés</h2></div><article class="panel"><div id="regionalStatus" role="status"><span  data-hu="Regionális adatok betöltése…" data-en="Loading regional data…">Regionális adatok betöltése…</span></div><div id="regionalError" role="alert" hidden></div><div class="panel-heading"><label for="regionalFrom" data-hu="Kezdődátum" data-en="Start date">Kezdődátum</label><input type="date" id="regionalFrom"><label for="regionalTo" data-hu="Záródátum" data-en="End date">Záródátum</label><input type="date" id="regionalTo"><label for="regionalPlatform" data-hu="Platform" data-en="Platform">Platform</label><select id="regionalPlatform"><option value="all" data-hu="Összes" data-en="All">Összes</option><option value="x">X</option><option value="reddit">Reddit</option><option value="mastodon">Mastodon</option><option value="telegram">Telegram</option></select><button class="secondary-btn" id="regionalReset" type="button" data-hu="Szűrők törlése" data-en="Reset filters">Szűrők törlése</button></div><div id="regionalFilterNote"></div></article><div id="regionalKpis" class="kpi-grid compact"></div><div class="grid-2"><article class="panel"><h3  data-hu="Nyelvi megoszlás" data-en="Language distribution">Nyelvi megoszlás</h3><div class="chart-container chart-tall"><canvas id="regionalLanguageChart"></canvas></div></article><article class="panel"><h3  data-hu="Nyelvek platformonként" data-en="Languages by platform">Nyelvek platformonként</h3><div id="regionalLanguagePlatform" class="table-wrap"></div></article></div><article class="panel"><h3  data-hu="Nyelvek időbeli alakulása" data-en="Language trends">Nyelvek időbeli alakulása</h3><label class="regional-toggle"><input type="checkbox" id="regionalEnglishTrend"> <span data-hu="Angol idősor megjelenítése" data-en="Show English trend">Angol idősor megjelenítése</span></label><div class="chart-container chart-tall"><canvas id="regionalLanguageTrend"></canvas></div></article><article class="panel"><h3  data-hu="Részletes nyelvi megoszlás" data-en="Detailed language distribution">Részletes nyelvi megoszlás</h3><div id="regionalLanguageTable" class="table-wrap"></div></article></section>
-<section id="regional-geography" class="dashboard-section"><div class="section-heading"><span class="section-number">10</span><h2  data-hu="Földrajzi elemzés" data-en="Geographic analysis">Földrajzi elemzés</h2></div><div class="grid-2"><article class="panel"><h3  data-hu="Régiók" data-en="Regions">Régiók</h3><div class="chart-container chart-tall"><canvas id="regionalRegionChart"></canvas></div></article><article class="panel"><h3  data-hu="Országemlítések" data-en="Country mentions">Országemlítések</h3><div class="chart-container chart-tall"><canvas id="regionalCountryChart"></canvas></div></article></div><article class="panel"><h3  data-hu="Azonosított helyszínek térképe" data-en="Map of identified locations">Azonosított helyszínek térképe</h3><div id="regionalMap" style="min-height:320px"></div></article><article class="panel"><h3  data-hu="Helyszínek" data-en="Locations">Helyszínek</h3><div id="regionalLocationTable" class="table-wrap"></div></article><article class="panel"><h3  data-hu="Régiók részletesen" data-en="Detailed regions">Régiók részletesen</h3><div id="regionalRegionTable" class="table-wrap"></div></article><div class="notice"><p  data-hu="A földrajzi említés nem a szerző tartózkodási helye és nem igazolt migrációs esemény." data-en="Geographic mentions are not author locations or verified migration events.">A földrajzi említés nem a szerző tartózkodási helye és nem igazolt migrációs esemény.</p></div></section>
-<section id="regional-topics" class="dashboard-section"><div class="section-heading"><span class="section-number">11</span><h2  data-hu="Regionális tematikus elemzés" data-en="Regional topic analysis">Regionális tematikus elemzés</h2></div><div class="grid-2"><article class="panel"><h3  data-hu="Témák megoszlása" data-en="Topic distribution">Témák megoszlása</h3><div class="chart-container chart-tall"><canvas id="regionalTopicChart"></canvas></div></article><article class="panel"><h3  data-hu="Témák időbeli alakulása" data-en="Topic trends">Témák időbeli alakulása</h3><div class="chart-container chart-tall"><canvas id="regionalTopicTrend"></canvas></div></article></div><article class="panel"><h3  data-hu="Témák régiónként" data-en="Topics by region">Témák régiónként</h3><div id="regionalRegionTopic" class="table-wrap"></div></article><article class="panel"><h3  data-hu="Témák platformonként" data-en="Topics by platform">Témák platformonként</h3><div id="regionalPlatformTopic" class="table-wrap"></div></article><article class="panel"><h3  data-hu="Befolyásolási jelzések megoszlása" data-en="Influence indicator distribution">Befolyásolási jelzések megoszlása</h3><div id="regionalInfluenceTable" class="table-wrap"></div></article><article class="panel"><h3  data-hu="Besorolási lefedettség és adatminőség" data-en="Classification coverage and data quality">Besorolási lefedettség és adatminőség</h3><div id="regionalQualityTable" class="table-wrap"></div></article><div class="notice"><p  data-hu="A kategóriák átfedhetnek. A lefedettség nem igazolt pontosság. A befolyásolási jelzés nem bizonyított manipuláció." data-en="Categories may overlap. Coverage is not verified accuracy. Influence indicators are not proof of manipulation.">A kategóriák átfedhetnek. A lefedettség nem igazolt pontosság. A befolyásolási jelzés nem bizonyított manipuláció.</p></div></section>
-  <!-- BOTTOM NAVIGATION -->
-
-  <div class="bottom-actions">
-
-    <a href="index.html"
-       class="primary-btn"
-       data-hu="← Vissza a fő dashboardra"
-       data-en="← Back to main dashboard">
+<div id="limitationsContent"></div>
+<p class="v162-method" data-en="Analytical interpretation and methodology: Details of aggregated monitor indicators and analysis conditions. Results apply to the observed sample." data-hu="Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.">Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.</p></article>
+</section>
+<section class="dashboard-section" id="regional-languages"><div class="section-heading"><span class="section-number">09</span><h2 data-en="Language analysis" data-hu="Nyelvi elemzés">Nyelvi elemzés</h2></div><article class="panel"><div id="regionalStatus" role="status"><span data-en="Loading regional data…" data-hu="Regionális adatok betöltése…">Regionális adatok betöltése…</span></div><div hidden="" id="regionalError" role="alert"></div><div class="panel-heading"><label data-en="Start date" data-hu="Kezdődátum" for="regionalFrom">Kezdődátum</label><input id="regionalFrom" type="date"/><label data-en="End date" data-hu="Záródátum" for="regionalTo">Záródátum</label><input id="regionalTo" type="date"/><label data-en="Platform" data-hu="Platform" for="regionalPlatform">Platform</label><select id="regionalPlatform"><option data-en="All" data-hu="Összes" value="all">Összes</option><option value="x">X</option><option value="reddit">Reddit</option><option value="mastodon">Mastodon</option><option value="telegram">Telegram</option></select><button class="secondary-btn" data-en="Reset filters" data-hu="Szűrők törlése" id="regionalReset" type="button">Szűrők törlése</button></div><div id="regionalFilterNote"></div><p class="v162-method" data-en="Analytical interpretation and methodology: Details of aggregated monitor indicators and analysis conditions. Results apply to the observed sample." data-hu="Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.">Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.</p></article><div class="kpi-grid compact" id="regionalKpis"></div><div class="grid-2"><article class="panel"><h3 data-en="Language distribution" data-hu="Nyelvi megoszlás">Nyelvi megoszlás</h3><div class="chart-container chart-tall"><canvas id="regionalLanguageChart"></canvas></div><p class="v162-method" data-en="Analytical interpretation and methodology: Distribution of identified non-English languages using platform metadata and FastText. English and unknown are shown separately." data-hu="Elemzői értelmezés és módszertan: A platformmetaadatok és FastText alapján azonosított nem angol nyelvek eloszlása. Az angol és ismeretlen kategória külön szerepel.">Elemzői értelmezés és módszertan: A platformmetaadatok és FastText alapján azonosított nem angol nyelvek eloszlása. Az angol és ismeretlen kategória külön szerepel.</p></article><article class="panel"><h3 data-en="Languages by platform" data-hu="Nyelvek platformonként">Nyelvek platformonként</h3><details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="regionalLanguagePlatform"></div></details><p class="v162-method" data-en="Analytical interpretation and methodology: Aggregation by language metadata and FastText classification; the sample is not representative." data-hu="Elemzői értelmezés és módszertan: Nyelvi metaadatok és FastText besorolás szerinti összesítés; a minta nem reprezentatív.">Elemzői értelmezés és módszertan: Nyelvi metaadatok és FastText besorolás szerinti összesítés; a minta nem reprezentatív.</p></article></div><article class="panel"><h3 data-en="Language trends" data-hu="Nyelvek időbeli alakulása">Nyelvek időbeli alakulása</h3><label class="regional-toggle"><input id="regionalEnglishTrend" type="checkbox"/> <span data-en="Show English trend" data-hu="Angol idősor megjelenítése">Angol idősor megjelenítése</span></label><div class="chart-container chart-tall"><canvas id="regionalLanguageTrend"></canvas></div><p class="v162-method" data-en="Analytical interpretation and methodology: Daily publication frequency by language; collection intensity also shapes trends." data-hu="Elemzői értelmezés és módszertan: A nyelvi kategóriák napi publikációs gyakorisága; a gyűjtési intenzitás változása is alakítja az idősorokat.">Elemzői értelmezés és módszertan: A nyelvi kategóriák napi publikációs gyakorisága; a gyűjtési intenzitás változása is alakítja az idősorokat.</p></article><article class="panel"><h3 data-en="Detailed language distribution" data-hu="Részletes nyelvi megoszlás">Részletes nyelvi megoszlás</h3><details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="regionalLanguageTable"></div></details><p class="v162-method" data-en="Analytical interpretation and methodology: Aggregation by language metadata and FastText classification; the sample is not representative." data-hu="Elemzői értelmezés és módszertan: Nyelvi metaadatok és FastText besorolás szerinti összesítés; a minta nem reprezentatív.">Elemzői értelmezés és módszertan: Nyelvi metaadatok és FastText besorolás szerinti összesítés; a minta nem reprezentatív.</p></article></section>
+<section class="dashboard-section" id="regional-geography"><div class="section-heading"><span class="section-number">10</span><h2 data-en="Geographic analysis" data-hu="Földrajzi elemzés">Földrajzi elemzés</h2></div><div class="grid-2"><article class="panel"><h3 data-en="Regions" data-hu="Régiók">Régiók</h3><div class="chart-container chart-tall"><canvas id="regionalRegionChart"></canvas></div><p class="v162-method" data-en="Analytical interpretation and methodology: Frequency of geographic references identified in text; not actual migration volume." data-hu="Elemzői értelmezés és módszertan: A szövegekben felismert földrajzi hivatkozások gyakorisága; nem a migráció tényleges volumene.">Elemzői értelmezés és módszertan: A szövegekben felismert földrajzi hivatkozások gyakorisága; nem a migráció tényleges volumene.</p></article><article class="panel"><h3 data-en="Country mentions" data-hu="Országemlítések">Országemlítések</h3><div class="chart-container chart-tall"><canvas id="regionalCountryChart"></canvas></div><p class="v162-method" data-en="Analytical interpretation and methodology: Frequency of geographic references identified in text; not actual migration volume." data-hu="Elemzői értelmezés és módszertan: A szövegekben felismert földrajzi hivatkozások gyakorisága; nem a migráció tényleges volumene.">Elemzői értelmezés és módszertan: A szövegekben felismert földrajzi hivatkozások gyakorisága; nem a migráció tényleges volumene.</p></article></div><article class="panel"><h3 data-en="Map of identified locations" data-hu="Azonosított helyszínek térképe">Azonosított helyszínek térképe</h3><div id="regionalMap" style="min-height:320px"></div><p class="v162-method" data-en="Analytical interpretation and methodology: Geographic references identified by place-name matching. Circle size and color indicate mention frequency, not verified events or author locations." data-hu="Elemzői értelmezés és módszertan: A helynévfelismeréssel azonosított földrajzi hivatkozások. A körméret és szín az említési gyakoriságot jelzi, nem igazolt eseményeket vagy szerzői helyzetet.">Elemzői értelmezés és módszertan: A helynévfelismeréssel azonosított földrajzi hivatkozások. A körméret és szín az említési gyakoriságot jelzi, nem igazolt eseményeket vagy szerzői helyzetet.</p></article><article class="panel"><h3 data-en="Locations" data-hu="Helyszínek">Helyszínek</h3><details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="regionalLocationTable"></div></details><p class="v162-method" data-en="Analytical interpretation and methodology: Frequency of geographic references identified in text; not actual migration volume." data-hu="Elemzői értelmezés és módszertan: A szövegekben felismert földrajzi hivatkozások gyakorisága; nem a migráció tényleges volumene.">Elemzői értelmezés és módszertan: A szövegekben felismert földrajzi hivatkozások gyakorisága; nem a migráció tényleges volumene.</p></article><article class="panel"><h3 data-en="Detailed regions" data-hu="Régiók részletesen">Régiók részletesen</h3><details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="regionalRegionTable"></div></details><p class="v162-method" data-en="Analytical interpretation and methodology: Frequency of geographic references identified in text; not actual migration volume." data-hu="Elemzői értelmezés és módszertan: A szövegekben felismert földrajzi hivatkozások gyakorisága; nem a migráció tényleges volumene.">Elemzői értelmezés és módszertan: A szövegekben felismert földrajzi hivatkozások gyakorisága; nem a migráció tényleges volumene.</p></article><div class="notice"><p data-en="Geographic mentions are not author locations or verified migration events." data-hu="A földrajzi említés nem a szerző tartózkodási helye és nem igazolt migrációs esemény.">A földrajzi említés nem a szerző tartózkodási helye és nem igazolt migrációs esemény.</p></div></section>
+<section class="dashboard-section" id="regional-topics"><div class="section-heading"><span class="section-number">11</span><h2 data-en="Regional topic analysis" data-hu="Regionális tematikus elemzés">Regionális tematikus elemzés</h2></div><div class="grid-2"><article class="panel"><h3 data-en="Topic distribution" data-hu="Témák megoszlása">Témák megoszlása</h3><div class="chart-container chart-tall"><canvas id="regionalTopicChart"></canvas></div><p class="v162-method" data-en="Analytical interpretation and methodology: Frequency of rule-based topic labels in monitored content. Posts may belong to multiple topics." data-hu="Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.">Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.</p></article><article class="panel"><h3 data-en="Topic trends" data-hu="Témák időbeli alakulása">Témák időbeli alakulása</h3><div class="chart-container chart-tall"><canvas id="regionalTopicTrend"></canvas></div><p class="v162-method" data-en="Analytical interpretation and methodology: Frequency of rule-based topic labels in monitored content. Posts may belong to multiple topics." data-hu="Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.">Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.</p></article></div><article class="panel"><h3 data-en="Topics by region" data-hu="Témák régiónként">Témák régiónként</h3><details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="regionalRegionTopic"></div></details><p class="v162-method" data-en="Analytical interpretation and methodology: Co-occurrence of region and topic labels based on multilingual keywords. Multi-label counts cannot be summed into unique post totals." data-hu="Elemzői értelmezés és módszertan: A régió- és témacímkék együttes előfordulása többnyelvű kulcsszavak alapján. A többszörös besorolás miatt az értékek nem összeadhatók egyedi bejegyzésszámmá.">Elemzői értelmezés és módszertan: A régió- és témacímkék együttes előfordulása többnyelvű kulcsszavak alapján. A többszörös besorolás miatt az értékek nem összeadhatók egyedi bejegyzésszámmá.</p></article><article class="panel"><h3 data-en="Topics by platform" data-hu="Témák platformonként">Témák platformonként</h3><details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="regionalPlatformTopic"></div></details><p class="v162-method" data-en="Analytical interpretation and methodology: Frequency of rule-based topic labels in monitored content. Posts may belong to multiple topics." data-hu="Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.">Elemzői értelmezés és módszertan: A szabályalapú témacímkék gyakorisága a monitorozott tartalmakban. Egy bejegyzés több témához tartozhat.</p></article><article class="panel"><h3 data-en="Influence indicator distribution" data-hu="Befolyásolási jelzések megoszlása">Befolyásolási jelzések megoszlása</h3><details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="regionalInfluenceTable"></div></details><p class="v162-method" data-en="Analytical interpretation and methodology: Language, geographic and topic breakdown of influence-flagged posts; not proven influence operations." data-hu="Elemzői értelmezés és módszertan: A befolyásolási jelzéssel ellátott bejegyzések nyelvi, földrajzi és tematikus bontása; nem bizonyított befolyásolási műveletek.">Elemzői értelmezés és módszertan: A befolyásolási jelzéssel ellátott bejegyzések nyelvi, földrajzi és tematikus bontása; nem bizonyított befolyásolási műveletek.</p></article><article class="panel"><h3 data-en="Classification coverage and data quality" data-hu="Besorolási lefedettség és adatminőség">Besorolási lefedettség és adatminőség</h3><details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="regionalQualityTable"></div></details><p class="v162-method" data-en="Analytical interpretation and methodology: Classification coverage of the full dataset and filter-export limitations; coverage is not accuracy." data-hu="Elemzői értelmezés és módszertan: A teljes adatállomány besorolási lefedettsége és a szűrhető export korlátai; a lefedettség nem pontossági mérőszám.">Elemzői értelmezés és módszertan: A teljes adatállomány besorolási lefedettsége és a szűrhető export korlátai; a lefedettség nem pontossági mérőszám.</p></article><div class="notice"><p data-en="Categories may overlap. Coverage is not verified accuracy. Influence indicators are not proof of manipulation." data-hu="A kategóriák átfedhetnek. A lefedettség nem igazolt pontosság. A befolyásolási jelzés nem bizonyított manipuláció.">A kategóriák átfedhetnek. A lefedettség nem igazolt pontosság. A befolyásolási jelzés nem bizonyított manipuláció.</p></div></section>
+<!-- BOTTOM NAVIGATION -->
+<div class="bottom-actions">
+<a class="primary-btn" data-en="← Back to main dashboard" data-hu="← Vissza a fő dashboardra" href="index.html">
       ← Vissza a fő dashboardra
     </a>
-
-    <a href="#"
-       class="secondary-btn"
-       data-hu="↑ Vissza az oldal tetejére"
-       data-en="↑ Back to top">
+<a class="secondary-btn" data-en="↑ Back to top" data-hu="↑ Vissza az oldal tetejére" href="#">
       ↑ Vissza az oldal tetejére
     </a>
-
-  </div>
-
+</div>
 </main>
-
 <footer class="footer">
-
-  <div class="shell">
-
-    <strong>
+<div class="shell">
+<strong>
       TÖRÉSVONALAK.BLOG | MIGRATION OSINT MONITOR
     </strong>
-
-    <p>
+<p>
       Social Media Intelligence | Bot and Coordination Analysis
     </p>
-
-    <p data-hu="Nyílt forrású információkon alapuló elemzőrendszer."
-       data-en="Open-source intelligence analysis platform.">
+<p data-en="Open-source intelligence analysis platform." data-hu="Nyílt forrású információkon alapuló elemzőrendszer.">
       Nyílt forrású információkon alapuló elemzőrendszer.
     </p>
-
-    <p id="footerVersion">Dashboard V16.1</p>
-
-    <a href="https://toresvonalak.blog/"
-       target="_blank"
-       rel="noopener noreferrer">
+<p id="footerVersion">Dashboard V16.2</p>
+<a href="https://toresvonalak.blog/" rel="noopener noreferrer" target="_blank">
       toresvonalak.blog
     </a>
-
-  </div>
-
+</div>
 </footer>
-
 </body>
 </html>
