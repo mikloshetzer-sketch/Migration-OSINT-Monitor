@@ -1,9 +1,9 @@
-name: Narrative Incremental V18.6.1d - Test
+name: Narrative Incremental V18.6.5 - Integration Test
 on:
   workflow_dispatch:
     inputs:
       model_revision:
-        description: 'Immutable Hugging Face model commit SHA (blank resolves main on first run)'
+        description: 'Immutable Hugging Face model commit SHA (blank uses saved revision)'
         required: false
         type: string
 permissions:
@@ -49,6 +49,8 @@ jobs:
           sha256sum database/migration_osint_monitor.db > "$RUNNER_TEMP/source.sha256"
           python -m analysis.narrative_store --self-test
           python -m analysis.narrative_incremental --self-test
+          python -m analysis.narrative_clusters --self-test
+          python -m analysis.narrative_timeline --self-test
       - name: Prepare embeddings and compare incrementally
         run: |
           python - <<'PY'
@@ -79,10 +81,53 @@ jobs:
               new=fill(s,texts,key,factory)
               result=compare(s,keys,key)
               print(json.dumps({'new_embeddings':new,**result}),flush=True)
+              (Path(os.environ['RUNNER_TEMP'])/'algorithm-key.txt').write_text(result['algorithm_key'])
               assert s.db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
           finally:
               s.db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
               s.close()
+          PY
+      - name: Build narrative clusters
+        run: |
+          set -o pipefail
+          python -m analysis.narrative_clusters --store "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" | tee "$RUNNER_TEMP/clusters.log"
+      - name: Classify narratives
+        run: |
+          set -o pipefail
+          python -m analysis.narrative_labels --store "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" | tee "$RUNNER_TEMP/labels.log"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])
+          data=json.loads((p/'labels.log').read_text().splitlines()[-1])
+          (p/'rules-key.txt').write_text(data['rules_key'])
+          PY
+      - name: Build and validate timelines
+        run: |
+          python -m analysis.narrative_timeline --store "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" --rules-key "$(cat "$RUNNER_TEMP/rules-key.txt")" --output "$RUNNER_TEMP/narrative-timelines.json"
+          python - <<'PY'
+          import json, os, sqlite3
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])
+          d=json.loads((p/'narrative-timelines.json').read_text())
+          c=json.loads((p/'clusters.log').read_text().splitlines()[-1])
+          l=json.loads((p/'labels.log').read_text().splitlines()[-1])
+          rows=d['timelines']
+          assert d['schema_version']=='1.0'
+          assert len(rows)==d['clusters']==c['clusters']==l['clusters']
+          assert sum(r['posts'] for r in rows)==c['grouped_posts']
+          assert len({r['narrative_id'] for r in rows})==len(rows)
+          assert d['cross_platform_clusters']==c['cross_platform_clusters']
+          for r in rows:
+              assert r['posts']>=2 and r['posts']==r['label']['posts']
+              assert sum(r['daily_posts'].values())==r['posts']
+              assert sum(r['hourly_posts'].values())==r['posts']
+              assert 0<=r['first_repeat_seconds']<=r['observed_lifespan_seconds']
+          with sqlite3.connect(p/'narrative-state/narrative_intelligence.db') as db:
+              assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+              db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+          print('Integration checks PASS:',len(rows),'clusters')
+          (p/'narrative-integration-summary.json').write_text(json.dumps({'clusters':c,'labels':l,'timeline_count':len(rows)},indent=2))
           PY
       - name: Verify source unchanged
         if: always()
@@ -93,3 +138,13 @@ jobs:
         with:
           path: ${{ runner.temp }}/narrative-state
           key: narrative-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Upload aggregate integration results
+        uses: actions/upload-artifact@v4
+        with:
+          name: narrative-integration-results
+          path: |
+            ${{ runner.temp }}/narrative-timelines.json
+            ${{ runner.temp }}/narrative-integration-summary.json
+          retention-days: 7
+          if-no-files-found: error
+
