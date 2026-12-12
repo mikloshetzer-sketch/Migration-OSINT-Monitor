@@ -1,16 +1,12 @@
 {
-  "generated_at": "2026-12-12T06:25:05.980877+00:00",
+  "generated_at": "2026-12-12T12:20:10.632753+00:00",
   "version": "3.0",
-  "candidates": 608,
+  "candidates": 609,
   "new_ai_calls": 3,
   "conflicting_identity_ids": [
     "group:818"
   ],
   "decisions": {
-    "post:1039": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a concrete, contemporary migration-related event involving the arrest of two illegal migrants connected to an incident during a Channel crossing, which fits the DETENTION event type and migration context."
-    },
     "post:1045": {
       "decision": "REVIEW",
       "reason": "The post reports deaths during migrant crossings and mentions a coordinated rescue operation, but lacks specific details about the event's timing, location, or scope. The event type 'RESCUE_OPERATION' could be correct but cannot be confirmed as a concrete migration event based on the given information."
@@ -87,9 +83,9 @@
       "decision": "REVIEW",
       "reason": "Inconsistent approval: The post reports a concrete, contemporary migration-related event involving the repatriation of nearly 1,500 Myanmar migrants from Malaysia by sea, which aligns with the assigned event type 'DEPORTATION'."
     },
-    "signal:1610": {
-      "decision": "REVIEW",
-      "reason": "The post references multiple clusters of headlines related to migration topics but does not report a concrete, specific, and contemporaneous migration-related event or an explicit migration-specific early warning action. It is a summary of headlines without a clear singular event described, making it insufficient for PUBLISH at this moment."
+    "post:1064": {
+      "decision": "EXCLUDE",
+      "reason": "The event date is in the future relative to the knowledge cutoff of June 2024, so the information cannot be verified or assessed for current relevance."
     },
     "signal:1611": {
       "decision": "EXCLUDE",
@@ -98,6 +94,10 @@
     "signal:1612": {
       "decision": "REVIEW",
       "reason": "The post disputes a claim related to an ICE operation involving unaccompanied migrant children, which pertains to ongoing migration issues. However, the post is fragmented and primarily focuses on fact-checking an earlier claim rather than reporting a clear new event or a direct facilitation early warning. The exact nature and completeness of the e"
+    },
+    "signal:1613": {
+      "decision": "REVIEW",
+      "reason": "The post asserts forcible deportation of Afghan women refugees by Pakistan and violence against those remaining, which would be a migration-specific early warning if confirmed. However, the claims lack direct evidence, sources, or detailed information to verify the event currently. The event_type label 'MOVEMENT_EARLY_WARNING' is appropriate if the"
     },
     "group:818": {
       "decision": "REVIEW",
@@ -129,7 +129,7 @@
     },
     "group:825": {
       "decision": "PUBLISH",
-      "reason": "The post reports a concrete migration-related event: the repatriation (deportation) of nearly 1,500 Myanmar migrants by Malaysia, which is a direct and contemporary operational migration event. The event type DEPORTATION is correct for this described mass return by sea."
+      "reason": "The record reports a concrete and specific migration-related event involving the repatriation (deportation) of nearly 1,500 Myanmar migrants from Malaysia by sea, which is a contemporary migration event."
     },
     "group:826": {
       "decision": "EXCLUDE",
@@ -2438,6 +2438,10 @@
     "signal:1609": {
       "decision": "PUBLISH",
       "reason": "The record reports a concrete, contemporary migration-specific event involving the alleged ramming and sinking of a migrant boat by Libyan authorities on December 5, supported by an NGO eyewitness and video footage. This fits the criteria for a migration-related route early warning signal and is suitable for publication as a reported claim."
+    },
+    "signal:1610": {
+      "decision": "REVIEW",
+      "reason": "The post references multiple clusters of headlines related to migration topics but does not report a concrete, specific, and contemporaneous migration-related event or an explicit migration-specific early warning action. It is a summary of headlines without a clear singular event described, making it insufficient for PUBLISH at this moment."
     }
   }
 }
