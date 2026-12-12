@@ -1,23 +1,13 @@
 {
-  "generated_at": "2026-12-12T12:20:10.632753+00:00",
+  "generated_at": "2026-12-12T21:17:17.429886+00:00",
   "version": "3.0",
-  "candidates": 609,
-  "new_ai_calls": 3,
-  "conflicting_identity_ids": [
-    "group:818"
-  ],
+  "candidates": 612,
+  "new_ai_calls": 7,
+  "conflicting_identity_ids": [],
   "decisions": {
-    "post:1045": {
-      "decision": "REVIEW",
-      "reason": "The post reports deaths during migrant crossings and mentions a coordinated rescue operation, but lacks specific details about the event's timing, location, or scope. The event type 'RESCUE_OPERATION' could be correct but cannot be confirmed as a concrete migration event based on the given information."
-    },
     "post:1046": {
       "decision": "EXCLUDE",
       "reason": "The post describes historical events without reporting any contemporary migration-related event or border crossing. The 'BORDER_CROSSING' event type is not supported by the content."
-    },
-    "post:1047": {
-      "decision": "REVIEW",
-      "reason": "The post claims a specific and recent migration event (823 small-boat migrants arriving yesterday), but the source is a general social media post referencing a link; the event is recent but lacks verification from reliable or official sources. Further confirmation is needed to verify the event and its details."
     },
     "post:1048": {
       "decision": "REVIEW",
@@ -87,6 +77,14 @@
       "decision": "EXCLUDE",
       "reason": "The event date is in the future relative to the knowledge cutoff of June 2024, so the information cannot be verified or assessed for current relevance."
     },
+    "post:1065": {
+      "decision": "REVIEW",
+      "reason": "The report indicates a protest by migrants detained at ICE's Krome Center, which suggests a detention-related event. However, the location is unclear and the event date is not explicitly confirmed as contemporary. Further verification is needed to confirm the event and details."
+    },
+    "post:1066": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains a vague, unsubstantiated claim and inflammatory language but does not report a concrete, contemporary migration-related event such as an actual detention. The claimed event type 'DETENTION' is not supported by the content."
+    },
     "signal:1611": {
       "decision": "EXCLUDE",
       "reason": "The record is an opinion or general commentary about migration policy eligibility, not a concrete, contemporary migration-specific early warning, policy action, or event. The future-oriented or hypothetical aspects and lack of clear migration event make it unsuitable for publishing as a migration event or policy signal."
@@ -99,13 +97,17 @@
       "decision": "REVIEW",
       "reason": "The post asserts forcible deportation of Afghan women refugees by Pakistan and violence against those remaining, which would be a migration-specific early warning if confirmed. However, the claims lack direct evidence, sources, or detailed information to verify the event currently. The event_type label 'MOVEMENT_EARLY_WARNING' is appropriate if the"
     },
-    "group:818": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
+    "signal:1614": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains a speculative and opinionated statement about future migration events without reporting a concrete, contemporary migration-related event or specific early warning. The event type 'PRESSURE_EARLY_WARNING' is not supported by the content which is a general commentary rather than a signal of a specific migration pressure or policy ac"
     },
-    "group:819": {
-      "decision": "REVIEW",
-      "reason": "The post discusses migrants arriving in Tenerife and mentions charter workers stopping reporters, but it lacks a clear, concrete report of the migration event or specifics regarding timing and details. The event date is unclear, and the source is unspecified, making it difficult to verify and confirm it as a definitive migration-related event."
+    "signal:1615": {
+      "decision": "EXCLUDE",
+      "reason": "The content discusses historical events related to migration in the early 19th century, which are not contemporary migration-specific events or early warnings. The event_type FACILITATION_EARLY_WARNING is not supported by the text, which is a historical narrative, not a current migration signal."
+    },
+    "signal:1616": {
+      "decision": "EXCLUDE",
+      "reason": "The post discusses historical migration and makes political commentary but does not report a contemporary, concrete migration-related event or early warning. It is a general narrative without a specific migration operation or current policy change."
     },
     "group:820": {
       "decision": "REVIEW",
@@ -138,6 +140,14 @@
     "group:827": {
       "decision": "EXCLUDE",
       "reason": "The post discusses socioeconomic statistics and general commentary about Asian communities in NYC without reporting any concrete, contemporary migration-specific event such as border crossing, refugee arrival, or policy change. The assigned event type 'BORDER_CROSSING' is not supported by the content."
+    },
+    "group:828": {
+      "decision": "REVIEW",
+      "reason": "The text reports a protest by migrants detained at ICE's Krome Center, suggesting a detention-related event but lacks sufficient detail to confirm the concreteness and contemporaneity of the event or its precise date and location. The source is missing, and the 'last_seen' date is in the future, which is suspicious. Verification of event timing and"
+    },
+    "group:829": {
+      "decision": "EXCLUDE",
+      "reason": "The text is a generalized, speculative statement without a concrete, contemporary migration-related event or specific detention incident reported. It does not describe an actual event."
     },
     "signal:1034": {
       "decision": "REVIEW",
