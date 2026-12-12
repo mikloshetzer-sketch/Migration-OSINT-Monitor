@@ -1,4 +1,4 @@
-name: Narrative Incremental V18.6.5 - Integration Test
+name: Narrative Intelligence V18.8.1
 on:
   workflow_dispatch:
     inputs:
@@ -6,13 +6,19 @@ on:
         description: 'Immutable Hugging Face model commit SHA (blank uses saved revision)'
         required: false
         type: string
+  workflow_run:
+    workflows: [Social Media Intelligence V16]
+    types: [completed]
+    branches: [main]
 permissions:
-  contents: read
+  contents: write
+  pages: write
 concurrency:
   group: narrative-incremental-state
   cancel-in-progress: false
 jobs:
   incremental:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'schedule')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -23,13 +29,42 @@ jobs:
       MODEL_REVISION: ${{ inputs.model_revision }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Check evening archive
+        id: gate
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          UPSTREAM_STARTED: ${{ github.event.workflow_run.run_started_at }}
+        run: |
+          python - <<'PY'
+          import os, json
+          from pathlib import Path
+          from datetime import datetime, timezone
+          from zoneinfo import ZoneInfo
+          manual = os.environ['EVENT_NAME'] == 'workflow_dispatch'
+          started = datetime.fromisoformat(os.environ['UPSTREAM_STARTED'].replace('Z','+00:00')) if not manual else datetime.now(timezone.utc)
+          day = started.astimezone(ZoneInfo('Europe/Budapest')).date().isoformat()
+          archive = Path('bot-coordination-history') / (day + '.json')
+          allowed = manual or archive.is_file()
+          if allowed and not manual:
+              previous = Path('narrative-timelines.json')
+              if previous.exists():
+                  allowed = json.loads(previous.read_text()).get('evening_archive_date') != day
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f'allowed={str(allowed).lower()}\nmanual={str(manual).lower()}\nday={day}\n')
+          print('Evening archive:', day, 'Allowed:', allowed)
+          PY
       - uses: actions/cache/restore@v4
+        if: steps.gate.outputs.allowed == 'true'
         with:
           path: database/migration_osint_monitor.db
           key: narrative-source-readonly-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             migration-osint-db-
       - uses: actions/cache/restore@v4
+        if: steps.gate.outputs.allowed == 'true'
         id: state
         with:
           path: ${{ runner.temp }}/narrative-state
@@ -37,13 +72,16 @@ jobs:
           restore-keys: |
             narrative-state-v1-
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.allowed == 'true'
         with:
           python-version: '3.11'
       - name: Install dependencies
+        if: steps.gate.outputs.allowed == 'true'
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install 'sentence-transformers>=3,<6' 'numpy<3'
       - name: Verify source and test modules
+        if: steps.gate.outputs.allowed == 'true'
         run: |
           test -s database/migration_osint_monitor.db
           sha256sum database/migration_osint_monitor.db > "$RUNNER_TEMP/source.sha256"
@@ -52,6 +90,7 @@ jobs:
           python -m analysis.narrative_clusters --self-test
           python -m analysis.narrative_timeline --self-test
       - name: Prepare embeddings and compare incrementally
+        if: steps.gate.outputs.allowed == 'true'
         run: |
           python - <<'PY'
           import os, json, re
@@ -88,10 +127,12 @@ jobs:
               s.close()
           PY
       - name: Build narrative clusters
+        if: steps.gate.outputs.allowed == 'true'
         run: |
           set -o pipefail
           python -m analysis.narrative_clusters --store "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" | tee "$RUNNER_TEMP/clusters.log"
       - name: Classify narratives
+        if: steps.gate.outputs.allowed == 'true'
         run: |
           set -o pipefail
           python -m analysis.narrative_labels --store "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" | tee "$RUNNER_TEMP/labels.log"
@@ -103,6 +144,7 @@ jobs:
           (p/'rules-key.txt').write_text(data['rules_key'])
           PY
       - name: Build and validate timelines
+        if: steps.gate.outputs.allowed == 'true'
         run: |
           python -m analysis.narrative_timeline --store "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" --rules-key "$(cat "$RUNNER_TEMP/rules-key.txt")" --output "$RUNNER_TEMP/narrative-timelines.json"
           python - <<'PY'
@@ -130,15 +172,16 @@ jobs:
           (p/'narrative-integration-summary.json').write_text(json.dumps({'clusters':c,'labels':l,'timeline_count':len(rows)},indent=2))
           PY
       - name: Verify source unchanged
-        if: always()
+        if: always() && steps.gate.outputs.allowed == 'true'
         run: sha256sum -c "$RUNNER_TEMP/source.sha256"
       - name: Save checkpoint cache
-        if: always() && !cancelled()
+        if: success() && steps.gate.outputs.allowed == 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/narrative-state
           key: narrative-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Upload aggregate integration results
+        if: steps.gate.outputs.allowed == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: narrative-integration-results
@@ -147,4 +190,36 @@ jobs:
             ${{ runner.temp }}/narrative-integration-summary.json
           retention-days: 7
           if-no-files-found: error
-
+      - name: Publish validated narrative data
+        if: steps.gate.outputs.allowed == 'true'
+        env:
+          ARCHIVE_DATE: ${{ steps.gate.outputs.day }}
+          MANUAL: ${{ steps.gate.outputs.manual }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])
+          d=json.loads((p/'narrative-timelines.json').read_text())
+          target=Path('narrative-timelines.json')
+          old=json.loads(target.read_text()) if target.exists() else {}
+          assert d['generated_at'] >= old.get('generated_at',''), 'Older snapshot'
+          d['evening_archive_date']=os.environ['ARCHIVE_DATE'] if os.environ['MANUAL']=='false' else old.get('evening_archive_date')
+          target.write_text(json.dumps(d,ensure_ascii=False,allow_nan=False),encoding='utf-8')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f narrative-timelines.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Update narrative intelligence dashboard'
+          for attempt in 1 2 3; do
+            git pull --rebase origin main || { git rebase --abort || true; exit 1; }
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - name: Request GitHub Pages build
+        if: steps.gate.outputs.allowed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
