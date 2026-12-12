@@ -1,0 +1,58 @@
+name: Narrative Propagation V18.6 - Test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: narrative-readonly-${{ github.run_id }}
+          restore-keys: |
+            migration-osint-db-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify database and compile modules
+        run: |
+          test -s database/migration_osint_monitor.db
+          sha256sum database/migration_osint_monitor.db > "$RUNNER_TEMP/narrative.sha256"
+          python -m py_compile analysis/narrative_*.py
+      - name: Install CPU dependencies
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install 'sentence-transformers>=3,<6' 'numpy<3'
+      - name: Run historical analysis
+        run: |
+          mkdir -p narrative-test
+          for pair in propagation:propagation similarity:semantic lifecycle:lifecycle platform_flow:platform-flow regional_flow:regional-flow; do
+            python -m analysis.narrative_${pair%:*} --start-date 2026-06-01 --hours 72 --output narrative-test/narrative-${pair#*:}.json
+          done
+      - name: Verify database unchanged
+        if: always()
+        run: sha256sum -c "$RUNNER_TEMP/narrative.sha256"
+      - name: Validate aggregate outputs
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files=list(Path('narrative-test').glob('*.json'))
+          assert len(files)==5
+          for f in files:
+              d=json.loads(f.read_text())
+              assert d['schema_version']=='1.0'
+              assert d['start_date']=='2026-06-01'
+              assert d['quality']['eligible_posts']>0
+              print(f.name, d['quality'])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: narrative-backfill-test
+          path: narrative-test/*.json
+          retention-days: 7
