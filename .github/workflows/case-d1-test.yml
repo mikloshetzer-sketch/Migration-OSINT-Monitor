@@ -1,0 +1,40 @@
+name: Case D1 Connection Test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify D1 connection and schema
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_DATABASE: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+        run: |
+          python - <<'PY'
+          import os, json, urllib.request
+          token, account, database = (os.environ[k] for k in ('CF_TOKEN','CF_ACCOUNT','CF_DATABASE'))
+          if not all((token, account, database)):
+              raise SystemExit('Missing Cloudflare secret')
+          url = f'https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/{database}/query'
+          def query(sql):
+              req = urllib.request.Request(url, data=json.dumps({'sql':sql}).encode(), headers={'Authorization':'Bearer '+token,'Content-Type':'application/json'}, method='POST')
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      result = json.load(response)
+              except urllib.error.HTTPError as exc:
+                  raise SystemExit(f'Cloudflare HTTP error: {exc.code}') from None
+              if not result.get('success') or not result.get('result') or not result['result'][0].get('success'):
+                  raise SystemExit('D1 query failed')
+              return result['result'][0]['results']
+          columns = {r['name'] for r in query('PRAGMA table_info(case_posts)')}
+          expected = set('post_key platform published_at collected_at language text source_url fingerprint topic region narrative_id updated_at'.split())
+          if not expected <= columns:
+              raise SystemExit('Missing columns: '+', '.join(sorted(expected-columns)))
+          print('D1 connection: OK')
+          print('Schema: OK')
+          print('Existing posts:', query('SELECT COUNT(*) AS n FROM case_posts')[0]['n'])
+          PY
