@@ -1,0 +1,95 @@
+name: Narrative Incremental V18.6.1d - Test
+on:
+  workflow_dispatch:
+    inputs:
+      model_revision:
+        description: 'Immutable Hugging Face model commit SHA (blank resolves main on first run)'
+        required: false
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: narrative-incremental-state
+  cancel-in-progress: false
+jobs:
+  incremental:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      PYTHONUNBUFFERED: '1'
+      MODEL_REVISION: ${{ inputs.model_revision }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: narrative-source-readonly-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            migration-osint-db-
+      - uses: actions/cache/restore@v4
+        id: state
+        with:
+          path: ${{ runner.temp }}/narrative-state
+          key: narrative-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            narrative-state-v1-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install 'sentence-transformers>=3,<6' 'numpy<3'
+      - name: Verify source and test modules
+        run: |
+          test -s database/migration_osint_monitor.db
+          sha256sum database/migration_osint_monitor.db > "$RUNNER_TEMP/source.sha256"
+          python -m analysis.narrative_store --self-test
+          python -m analysis.narrative_incremental --self-test
+      - name: Prepare embeddings and compare incrementally
+        run: |
+          python - <<'PY'
+          import os, json, re
+          from pathlib import Path
+          from datetime import datetime, timezone
+          from importlib.metadata import version
+          from huggingface_hub import model_info
+          from analysis.narrative_store import NarrativeStore, digest
+          from analysis.narrative_embedding_cache import prepare, fill
+          from analysis.narrative_similarity import MODEL
+          from analysis.narrative_incremental import compare
+          state=Path(os.environ['RUNNER_TEMP'])/'narrative-state'
+          state.mkdir(exist_ok=True)
+          pin=state/'model-revision.txt'
+          revision=os.environ.get('MODEL_REVISION','').strip() or (pin.read_text().strip() if pin.exists() else model_info(MODEL).sha)
+          if not re.fullmatch('[0-9a-f]{40}',revision): raise ValueError('Invalid model revision')
+          pin.write_text(revision)
+          key=digest([MODEL,revision,'normalize-v18.2','unit-float32',version('sentence-transformers'),version('transformers'),version('torch')])
+          print('Model revision:',revision, 'Model key:',key,flush=True)
+          s=NarrativeStore(state/'narrative_intelligence.db')
+          try:
+              texts,keys=prepare(Path('database/migration_osint_monitor.db'),s,'2026-06-01',datetime.now(timezone.utc))
+              print('Eligible posts:',len(keys),flush=True)
+              def factory():
+                  from sentence_transformers import SentenceTransformer
+                  return SentenceTransformer(MODEL,revision=revision,device='cpu',trust_remote_code=False)
+              new=fill(s,texts,key,factory)
+              result=compare(s,keys,key)
+              print(json.dumps({'new_embeddings':new,**result}),flush=True)
+              assert s.db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          finally:
+              s.db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+              s.close()
+          PY
+      - name: Verify source unchanged
+        if: always()
+        run: sha256sum -c "$RUNNER_TEMP/source.sha256"
+      - name: Save checkpoint cache
+        if: always() && !cancelled()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/narrative-state
+          key: narrative-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
