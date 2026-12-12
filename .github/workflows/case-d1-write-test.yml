@@ -1,0 +1,38 @@
+name: Case D1 Write Test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CF_DB: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+    steps:
+      - name: Verify write access without importing posts
+        run: |
+          python - <<'PY'
+          import os, json, urllib.request, urllib.error, uuid
+          from datetime import datetime, timezone
+          url = 'https://api.cloudflare.com/client/v4/accounts/{}/d1/database/{}/query'.format(os.environ['CF_ACCOUNT'], os.environ['CF_DB'])
+          def query(sql, params):
+              req = urllib.request.Request(url, data=json.dumps({'sql':sql,'params':params}).encode(), headers={'Authorization':'Bearer '+os.environ['CF_TOKEN'].strip(),'Content-Type':'application/json'})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r: d=json.load(r)
+              except urllib.error.HTTPError as e:
+                  raise SystemExit('Cloudflare HTTP error: '+str(e.code))
+              if not d.get('success') or not all(x.get('success') for x in d['result']): raise SystemExit('D1 query failed')
+              return d['result'][0]['results']
+          key='synthetic-test-'+uuid.uuid4().hex
+          now=datetime.now(timezone.utc).isoformat()
+          try:
+              query('INSERT INTO case_posts(post_key,platform,published_at,text,updated_at) VALUES(?,?,?,?,?)',[key,'test',now,'Synthetic connection test',now])
+              assert query('SELECT post_key FROM case_posts WHERE post_key=?',[key]) == [{'post_key':key}]
+              print('D1 write and read: OK')
+          finally:
+              query('DELETE FROM case_posts WHERE post_key=?',[key])
+          assert not query('SELECT post_key FROM case_posts WHERE post_key=?',[key])
+          print('Test record removed: OK')
+          PY
