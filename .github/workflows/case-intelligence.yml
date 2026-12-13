@@ -1,0 +1,45 @@
+name: Case Intelligence V19.6
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        type: string
+        required: false
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: case-test-source-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            migration-osint-db-
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/narrative-state
+          key: case-test-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            narrative-state-v1-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install model dependencies
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install 'sentence-transformers>=3,<6' 'numpy<3'
+      - name: Run case intelligence
+        env:
+          CASE_JOB: ${{ inputs.job_id }}
+          CASE_WORKER_URL: https://migration-case-intelligence.mikloshetzer.workers.dev
+          CASE_BRIDGE_SECRET: ${{ secrets.CASE_BRIDGE_SECRET }}
+        run: |
+          sha256sum database/migration_osint_monitor.db "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" > "$RUNNER_TEMP/case-checksums"
+          python -m analysis.case_intelligence
+      - name: Verify databases unchanged
+        if: always()
+        run: sha256sum -c "$RUNNER_TEMP/case-checksums"
