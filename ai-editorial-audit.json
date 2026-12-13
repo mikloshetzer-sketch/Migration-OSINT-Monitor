@@ -1,18 +1,10 @@
 {
-  "generated_at": "2026-12-12T21:17:17.429886+00:00",
+  "generated_at": "2026-12-13T09:28:30.270306+00:00",
   "version": "3.0",
-  "candidates": 612,
-  "new_ai_calls": 7,
+  "candidates": 614,
+  "new_ai_calls": 6,
   "conflicting_identity_ids": [],
   "decisions": {
-    "post:1046": {
-      "decision": "EXCLUDE",
-      "reason": "The post describes historical events without reporting any contemporary migration-related event or border crossing. The 'BORDER_CROSSING' event type is not supported by the content."
-    },
-    "post:1048": {
-      "decision": "REVIEW",
-      "reason": "The post reports that dozens of migrants deported to third countries showed signs of trauma and abuse consistent with PTSD, referencing deportations under the Trump administration. However, the events described are historical or retrospective rather than a current deportation event. The source (Mastodon) links to a New York Times article dated 2026"
-    },
     "post:1049": {
       "decision": "EXCLUDE",
       "reason": "The text describes historical migration and cultural integration, not a contemporary or concrete migration event or border crossing. It is a historical narrative without a specific current operational event or early warning."
@@ -85,13 +77,13 @@
       "decision": "EXCLUDE",
       "reason": "The post contains a vague, unsubstantiated claim and inflammatory language but does not report a concrete, contemporary migration-related event such as an actual detention. The claimed event type 'DETENTION' is not supported by the content."
     },
-    "signal:1611": {
+    "post:1067": {
       "decision": "EXCLUDE",
-      "reason": "The record is an opinion or general commentary about migration policy eligibility, not a concrete, contemporary migration-specific early warning, policy action, or event. The future-oriented or hypothetical aspects and lack of clear migration event make it unsuitable for publishing as a migration event or policy signal."
+      "reason": "The post discusses general criticism over government handling of small boat crossings but does not report a concrete, contemporary migration-related event of interception. It lacks specifics on an actual interception event or operation."
     },
-    "signal:1612": {
-      "decision": "REVIEW",
-      "reason": "The post disputes a claim related to an ICE operation involving unaccompanied migrant children, which pertains to ongoing migration issues. However, the post is fragmented and primarily focuses on fact-checking an earlier claim rather than reporting a clear new event or a direct facilitation early warning. The exact nature and completeness of the e"
+    "post:1068": {
+      "decision": "EXCLUDE",
+      "reason": "The text does not describe a concrete, contemporary migration-related event; it is a commentary on statements related to migrant behavior and government pamphlets without reporting an actual border crossing or migration event."
     },
     "signal:1613": {
       "decision": "REVIEW",
@@ -109,13 +101,13 @@
       "decision": "EXCLUDE",
       "reason": "The post discusses historical migration and makes political commentary but does not report a contemporary, concrete migration-related event or early warning. It is a general narrative without a specific migration operation or current policy change."
     },
-    "group:820": {
+    "signal:1617": {
       "decision": "REVIEW",
-      "reason": "The post reports a Senate report alleging failure to track deported immigrants, but does not provide a concrete, contemporary migration event such as specific deportations or removals. The claim pertains to policy or administrative oversight rather than a direct operational event."
+      "reason": "The piece reports on a future planned initiative to open pop-up spaces for migrant workers beginning in December, which constitutes a migration-specific signal related to migrant welfare and integration efforts. However, the details are forward-looking and from a social support perspective rather than movement or access control. The event_type 'MOV"
     },
-    "group:821": {
-      "decision": "REVIEW",
-      "reason": "The event describes foreign nationals signing contracts for military service and military registration but does not match the 'DETENTION' event type. It concerns military recruitment related to migration but lacks explicit details about an actual migration event such as movement, arrest, or detention of migrants. Verification is needed due to event"
+    "signal:1618": {
+      "decision": "PUBLISH",
+      "reason": "The signal clearly reports a current migration-specific early warning about transport difficulties faced by migrant workers and requests facilitation to ease their journey, which is relevant and specific to migration."
     },
     "group:822": {
       "decision": "EXCLUDE",
@@ -148,6 +140,14 @@
     "group:829": {
       "decision": "EXCLUDE",
       "reason": "The text is a generalized, speculative statement without a concrete, contemporary migration-related event or specific detention incident reported. It does not describe an actual event."
+    },
+    "group:830": {
+      "decision": "EXCLUDE",
+      "reason": "The post discusses criticism of government policy regarding migrant interceptions but does not report a concrete, contemporary migration-specific event such as an actual interception or operational update. No verified event details or specifics are given."
+    },
+    "group:831": {
+      "decision": "EXCLUDE",
+      "reason": "The post discusses opinions on a government pamphlet and an officer's statement about behavior of migrants but does not report a specific, concrete migration-related event such as a border crossing or enforcement action. It is a general commentary without an actual operational event."
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -2452,6 +2452,14 @@
     "signal:1610": {
       "decision": "REVIEW",
       "reason": "The post references multiple clusters of headlines related to migration topics but does not report a concrete, specific, and contemporaneous migration-related event or an explicit migration-specific early warning action. It is a summary of headlines without a clear singular event described, making it insufficient for PUBLISH at this moment."
+    },
+    "signal:1611": {
+      "decision": "EXCLUDE",
+      "reason": "The record is an opinion or general commentary about migration policy eligibility, not a concrete, contemporary migration-specific early warning, policy action, or event. The future-oriented or hypothetical aspects and lack of clear migration event make it unsuitable for publishing as a migration event or policy signal."
+    },
+    "signal:1612": {
+      "decision": "REVIEW",
+      "reason": "The post disputes a claim related to an ICE operation involving unaccompanied migrant children, which pertains to ongoing migration issues. However, the post is fragmented and primarily focuses on fact-checking an earlier claim rather than reporting a clear new event or a direct facilitation early warning. The exact nature and completeness of the e"
     }
   }
 }
