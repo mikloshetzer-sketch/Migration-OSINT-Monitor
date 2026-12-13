@@ -1,4 +1,4 @@
-"""V19.3.1: resumable D1 import, source SQLite read-only."""
+"""V19.3.3: resumable D1 import with UTC normalization and diagnostics."""
 import argparse
 import hashlib
 import json
@@ -7,6 +7,7 @@ import sqlite3
 import urllib.request
 import urllib.error
 import time
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -16,10 +17,12 @@ def digest(value):
 
 
 def utc(value):
+    if not value:
+        return None
     try:
-        d = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+        d = datetime.fromisoformat(str(value).strip().replace('Z', '+00:00'))
         if d.tzinfo is None:
-            return None
+            d = d.replace(tzinfo=timezone.utc)
         return d.astimezone(timezone.utc).isoformat()
     except (ValueError, TypeError):
         return None
@@ -29,14 +32,29 @@ COLS = 'post_key platform published_at collected_at language text source_url fin
 
 
 def records(db):
+    counts = Counter()
     with sqlite3.connect(Path(db).resolve().as_uri()+'?mode=ro', uri=True) as con:
         con.row_factory = sqlite3.Row
-        for r in con.execute('SELECT source,source_post_id,published_at,first_collected_at,language,text,url FROM collected_posts WHERE is_noise=0 ORDER BY id'):
-            p = str(r['source'] or '').lower()
+        for r in con.execute('SELECT source,source_post_id,published_at,first_collected_at,language,text,url,is_noise FROM collected_posts ORDER BY id'):
+            counts['total'] += 1
+            p = str(r['source'] or '').strip().lower()
             t = utc(r['published_at'])
-            if p not in ('x','reddit','mastodon','telegram') or not t or t < '2026-06-01' or not r['source_post_id'] or not str(r['text'] or '').strip():
-                continue
-            yield [digest([p,str(r['source_post_id'])]),p,t,utc(r['first_collected_at']),r['language'],r['text'],r['url'],None,None,None,None]
+            if r['is_noise'] != 0:
+                counts['excluded_noise_or_unknown'] += 1
+            elif p not in ('x','reddit','mastodon','telegram'):
+                counts['excluded_platform'] += 1
+            elif not t:
+                counts['excluded_invalid_date'] += 1
+            elif t < '2026-06-01':
+                counts['excluded_before_start'] += 1
+            elif not r['source_post_id']:
+                counts['excluded_missing_id'] += 1
+            elif not str(r['text'] or '').strip():
+                counts['excluded_empty_text'] += 1
+            else:
+                counts['eligible'] += 1
+                yield [digest([p,str(r['source_post_id'])]),p,t,utc(r['first_collected_at']),r['language'],r['text'],r['url'],None,None,None,None]
+    print('Selection diagnostics:',json.dumps(dict(counts),sort_keys=True),flush=True)
 
 
 class D1:
@@ -66,12 +84,9 @@ class D1:
 
 
 def sync(rows, api):
-    # Compare content on D1 itself; no fragile local checkpoint required.
-    # Eight rows * twelve parameters stays below D1's 100 parameter limit.
     now=datetime.now(timezone.utc).isoformat()
     for i in range(0,len(rows),8):
         batch=rows[i:i+8]
-        # Do not overwrite future narrative enrichment on existing records.
         fields=COLS[1:7]
         update=','.join(f'{c}=excluded.{c}' for c in fields)+',updated_at=excluded.updated_at'
         changed=' OR '.join(f'case_posts.{c} IS NOT excluded.{c}' for c in fields)
