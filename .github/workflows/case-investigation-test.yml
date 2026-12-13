@@ -1,0 +1,59 @@
+name: Case Investigation V19.5.2
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: case-test-source-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            migration-osint-db-
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/narrative-state
+          key: case-test-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            narrative-state-v1-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify databases and run public article test
+        run: |
+          set -eu
+          DB=database/migration_osint_monitor.db
+          STATE="$RUNNER_TEMP/narrative-state/narrative_intelligence.db"
+          test -s "$DB"
+          test -s "$STATE"
+          sha256sum "$DB" "$STATE" > "$RUNNER_TEMP/case-checksums"
+          python -m py_compile analysis/case_investigation.py
+          printf '%s\n' 'La invasión y sus consecuencias: así se colaron dos inmigrantes en un barco desde Ceuta rumbo a la Península' 'https://elfarodeceuta.es/actualidad/frontera-inmigracion/invasion-consecuencias-asi-colaron-dos-inmigrantes-barco-ceuta-rumbo-peninsula/' > "$RUNNER_TEMP/case-input.txt"
+          python -m analysis.case_investigation --input "$RUNNER_TEMP/case-input.txt" --db "$DB" --store "$STATE" --output "$RUNNER_TEMP/case-result.json"
+      - name: Validate aggregate results only
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from collections import Counter
+          d=json.loads((Path(os.environ['RUNNER_TEMP'])/'case-result.json').read_text())
+          assert d['version']=='19.5.1'
+          assert len({p['post_key'] for p in d['posts']})==len(d['posts'])
+          print('Related posts:',len(d['posts']))
+          print('Missing source records:',d['missing_source_records'])
+          print('Platforms:',dict(Counter(p['source'] for p in d['posts'])))
+          print('Languages:',dict(Counter(p['language'] or 'unknown' for p in d['posts'])))
+          print('Match reasons:',dict(Counter(r for p in d['posts'] for r in p['reasons'])))
+          print('Validation: PASS (zero matches is possible)')
+          PY
+      - name: Verify databases unchanged and remove temporary results
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/case-input.txt" "$RUNNER_TEMP/case-result.json"
+          test -f "$RUNNER_TEMP/case-checksums"
+          sha256sum -c "$RUNNER_TEMP/case-checksums"
