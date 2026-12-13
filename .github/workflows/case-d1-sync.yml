@@ -1,0 +1,65 @@
+name: Case D1 Sync V19.3.2
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Feltöltendő posztok száma (0 = összes)"
+        required: true
+        default: "100"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: case-d1-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Restore migration database
+        uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: case-d1-readonly-${{ github.run_id }}
+          restore-keys: |
+            migration-osint-db-
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify source database
+        run: |
+          test -s database/migration_osint_monitor.db
+          sha256sum database/migration_osint_monitor.db > /tmp/source.sha256
+          python -m py_compile analysis/case_d1_sync.py
+
+      - name: Dry run
+        env:
+          SYNC_LIMIT: ${{ inputs.limit }}
+        run: |
+          python -m analysis.case_d1_sync --limit "$SYNC_LIMIT"
+
+      - name: Upload posts to Cloudflare D1
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_DATABASE: ${{ secrets.CLOUDFLARE_D1_DATABASE_ID }}
+          SYNC_LIMIT: ${{ inputs.limit }}
+        run: |
+          python -m analysis.case_d1_sync --apply --limit "$SYNC_LIMIT"
+
+      - name: Verify source database unchanged
+        if: always()
+        run: |
+          sha256sum -c /tmp/source.sha256
