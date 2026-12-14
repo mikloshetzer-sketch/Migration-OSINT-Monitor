@@ -1,4 +1,4 @@
-name: Case Intelligence V19.6
+name: Case Intelligence V19.7
 on:
   workflow_dispatch:
     inputs:
@@ -31,9 +31,10 @@ jobs:
       - name: Install model dependencies
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install 'sentence-transformers>=3,<6' 'numpy<3'
+          pip install 'sentence-transformers>=3,<6' 'numpy<3' langdetect==1.0.9
       - name: Run case intelligence
         env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           CASE_JOB: ${{ inputs.job_id }}
           CASE_WORKER_URL: https://migration-case-intelligence.mikloshetzer.workers.dev
           CASE_BRIDGE_SECRET: ${{ secrets.CASE_BRIDGE_SECRET }}
@@ -43,3 +44,4 @@ jobs:
       - name: Verify databases unchanged
         if: always()
         run: sha256sum -c "$RUNNER_TEMP/case-checksums"
+
