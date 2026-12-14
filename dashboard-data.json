@@ -1,24 +1,24 @@
 {
   "schema_version": "3.0",
-  "updated_at": "2026-12-13T09:26:57Z",
-  "generated_at": "2026-12-13T09:26:57Z",
+  "updated_at": "2026-12-14T01:29:07Z",
+  "generated_at": "2026-12-14T01:29:07Z",
   "current_run": {
     "available": true,
-    "id": 499,
-    "run_uuid": "b74d5da5-cd4a-468b-acb4-7d185e466936",
-    "started_at": "2026-12-13T09:20:27Z",
-    "completed_at": "2026-12-13T09:26:56Z",
+    "id": 500,
+    "run_uuid": "c5f6c167-3351-4634-a735-fed2545fe06f",
+    "started_at": "2026-12-14T01:26:33Z",
+    "completed_at": "2026-12-14T01:29:06Z",
     "status": "SUCCESS",
-    "posts_returned": 121,
-    "unique_posts_collected": 82,
+    "posts_returned": 111,
+    "unique_posts_collected": 76,
     "x_posts_returned": 49,
     "reddit_posts_returned": 0,
     "mastodon_posts_returned": 50,
     "unique_x_posts": 46,
     "unique_reddit_posts": 0,
-    "unique_mastodon_posts": 19,
+    "unique_mastodon_posts": 18,
     "noise_filtered": 0,
-    "non_operational_filtered": 80,
+    "non_operational_filtered": 75,
     "historical_references_filtered": 0,
     "influence_signals": 0,
     "influence_signals_detected": 0,
@@ -30,42 +30,42 @@
     "mobilization_report_signals": 0,
     "decision_influence_signals": 0,
     "online_influence_report_signals": 0,
-    "operational_events": 2,
-    "operational_events_analyzed": 2,
-    "historical_events_available": 35,
+    "operational_events": 1,
+    "operational_events_analyzed": 1,
+    "historical_events_available": 30,
     "new_correlations": 0,
     "correlated_events": 0,
-    "new_correlation_groups": 2,
+    "new_correlation_groups": 1,
     "database_correlations": 0,
     "current_run_correlations": 0,
-    "new_events": 2,
-    "new_events_saved": 2,
+    "new_events": 1,
+    "new_events_saved": 1,
     "events_already_existing": 0,
-    "new_event_groups": 2,
+    "new_event_groups": 1,
     "updated_event_groups": 0,
     "bootstrapped_event_groups": 0,
     "existing_event_groups_reused": 0,
-    "event_group_sources_linked": 2,
+    "event_group_sources_linked": 1,
     "x_collector_errors": 0,
     "reddit_collector_errors": 0,
     "mastodon_collector_errors": 0,
     "error_message": null
   },
   "kpis": {
-    "operational_events": 4,
-    "new_events": 2,
-    "correlated_events": 1,
-    "active_event_groups": 812,
+    "operational_events": 3,
+    "new_events": 1,
+    "correlated_events": 0,
+    "active_event_groups": 813,
     "sources": 3,
-    "regions": 2,
-    "collected_posts_24h": 177,
-    "influence_signals": 6,
+    "regions": 1,
+    "collected_posts_24h": 121,
+    "influence_signals": 7,
     "access_signals": 0,
     "high_priority": 0,
-    "current_run_operational_events": 2,
-    "current_run_unique_posts": 82,
+    "current_run_operational_events": 1,
+    "current_run_unique_posts": 76,
     "access_signals_raw": 0,
-    "influence_signals_raw": 6,
+    "influence_signals_raw": 7,
     "influence_narratives": 3
   },
   "live_events": [
@@ -133,37 +133,30 @@
       "region": "GLOBAL",
       "count": 3,
       "events": 3,
-      "percentage": 75.0
-    },
-    {
-      "name": "ASIA_PACIFIC",
-      "region": "ASIA_PACIFIC",
-      "count": 1,
-      "events": 1,
-      "percentage": 25.0
+      "percentage": 100.0
     }
   ],
   "sources": [
     {
       "source": "X",
       "name": "X",
-      "count": 133,
-      "posts": 133,
-      "percentage": 75.14
+      "count": 84,
+      "posts": 84,
+      "percentage": 69.42
     },
     {
       "source": "MASTODON",
       "name": "MASTODON",
-      "count": 26,
-      "posts": 26,
-      "percentage": 14.69
+      "count": 20,
+      "posts": 20,
+      "percentage": 16.53
     },
     {
       "source": "TELEGRAM",
       "name": "TELEGRAM",
-      "count": 18,
-      "posts": 18,
-      "percentage": 10.17
+      "count": 17,
+      "posts": 17,
+      "percentage": 14.05
     }
   ],
   "region_activity": [
@@ -172,48 +165,41 @@
       "region": "GLOBAL",
       "count": 3,
       "events": 3,
-      "percentage": 75.0
-    },
-    {
-      "name": "ASIA_PACIFIC",
-      "region": "ASIA_PACIFIC",
-      "count": 1,
-      "events": 1,
-      "percentage": 25.0
+      "percentage": 100.0
     }
   ],
   "source_activity": [
     {
       "source": "X",
       "name": "X",
-      "count": 133,
-      "posts": 133,
-      "percentage": 75.14
+      "count": 84,
+      "posts": 84,
+      "percentage": 69.42
     },
     {
       "source": "MASTODON",
       "name": "MASTODON",
-      "count": 26,
-      "posts": 26,
-      "percentage": 14.69
+      "count": 20,
+      "posts": 20,
+      "percentage": 16.53
     },
     {
       "source": "TELEGRAM",
       "name": "TELEGRAM",
-      "count": 18,
-      "posts": 18,
-      "percentage": 10.17
+      "count": 17,
+      "posts": 17,
+      "percentage": 14.05
     }
   ],
   "correlation": {
-    "correlated_events": 1,
-    "correlated_sources": 1,
-    "grouped_sources": 4,
-    "event_groups": 812,
-    "active_groups": 812,
+    "correlated_events": 0,
+    "correlated_sources": 0,
+    "grouped_sources": 3,
+    "event_groups": 813,
+    "active_groups": 813,
     "multi_source_groups": 80,
     "strongest_match": 1.0,
-    "correlation_rate": 25.0
+    "correlation_rate": 0.0
   },
   "technical_health": "HEALTHY",
   "collector_health": "HEALTHY",
@@ -226,44 +212,44 @@
     "reddit_collector_errors": 0,
     "mastodon_collector_errors": 0,
     "database": "AVAILABLE",
-    "last_run_id": 499,
-    "last_completed_at": "2026-12-13T09:26:56Z"
+    "last_run_id": 500,
+    "last_completed_at": "2026-12-14T01:29:06Z"
   },
   "operational_assessment": {
-    "operational_events_24h": 4,
-    "influence_signals_24h": 6,
+    "operational_events_24h": 3,
+    "influence_signals_24h": 7,
     "access_signals_24h": 0,
-    "correlated_events_24h": 1,
-    "active_event_groups": 812,
-    "dominant_region": "ASIA_PACIFIC",
-    "hotspot": "ASIA_PACIFIC",
+    "correlated_events_24h": 0,
+    "active_event_groups": 813,
+    "dominant_region": "GLOBAL",
+    "hotspot": "GLOBAL",
     "dominant_event_type": "INTERCEPTION",
     "dominant_source": "X",
     "average_confidence": 0.424,
     "confidence_level": "LOW",
-    "correlation_rate": 25.0,
+    "correlation_rate": 0.0,
     "activity_level": "MODERATE",
     "system_health": "HEALTHY",
-    "summary": "Az elmúlt 24 órában a rendszer 4 operatív migrációs eseményt, 6 influence/early-warning jelzést és 0 átkelési vagy bejutási jelzést tart nyilván. 1 friss eseményforrás korrelált más forrással. Jelenleg 812 aktív eseménycsoport szerepel az adatbázisban. A legerősebb regionális aktivitás: Asia Pacific. A domináns operatív eseménytípus: Interception. A legaktívabb adatforrás: X. Az aktív eseménycsoportok átlagos konfidenciája 0.42. A jelenlegi aktivitási szint: MODERATE.",
+    "summary": "Az elmúlt 24 órában a rendszer 3 operatív migrációs eseményt, 7 influence/early-warning jelzést és 0 átkelési vagy bejutási jelzést tart nyilván. 0 friss eseményforrás korrelált más forrással. Jelenleg 813 aktív eseménycsoport szerepel az adatbázisban. A legerősebb regionális aktivitás: Global. A domináns operatív eseménytípus: Interception. A legaktívabb adatforrás: X. Az aktív eseménycsoportok átlagos konfidenciája 0.42. A jelenlegi aktivitási szint: MODERATE.",
     "historical_review_status": "PROVISIONAL_UNRECALCULATED",
     "historical_review_warning": "Before 2026-10-17: historical, not AI-reviewed. Only newly ingested candidates from cutoff onward are AI gated. REVIEW/EXCLUDE are withheld, not deleted from database. Legacy KPI/risk metrics remain provisional; no independent fact-checking."
   },
   "analytical_assessment": {
-    "operational_events_24h": 4,
-    "influence_signals_24h": 6,
+    "operational_events_24h": 3,
+    "influence_signals_24h": 7,
     "access_signals_24h": 0,
-    "correlated_events_24h": 1,
-    "active_event_groups": 812,
-    "dominant_region": "ASIA_PACIFIC",
-    "hotspot": "ASIA_PACIFIC",
+    "correlated_events_24h": 0,
+    "active_event_groups": 813,
+    "dominant_region": "GLOBAL",
+    "hotspot": "GLOBAL",
     "dominant_event_type": "INTERCEPTION",
     "dominant_source": "X",
     "average_confidence": 0.424,
     "confidence_level": "LOW",
-    "correlation_rate": 25.0,
+    "correlation_rate": 0.0,
     "activity_level": "MODERATE",
     "system_health": "HEALTHY",
-    "summary": "Az elmúlt 24 órában a rendszer 4 operatív migrációs eseményt, 6 influence/early-warning jelzést és 0 átkelési vagy bejutási jelzést tart nyilván. 1 friss eseményforrás korrelált más forrással. Jelenleg 812 aktív eseménycsoport szerepel az adatbázisban. A legerősebb regionális aktivitás: Asia Pacific. A domináns operatív eseménytípus: Interception. A legaktívabb adatforrás: X. Az aktív eseménycsoportok átlagos konfidenciája 0.42. A jelenlegi aktivitási szint: MODERATE.",
+    "summary": "Az elmúlt 24 órában a rendszer 3 operatív migrációs eseményt, 7 influence/early-warning jelzést és 0 átkelési vagy bejutási jelzést tart nyilván. 0 friss eseményforrás korrelált más forrással. Jelenleg 813 aktív eseménycsoport szerepel az adatbázisban. A legerősebb regionális aktivitás: Global. A domináns operatív eseménytípus: Interception. A legaktívabb adatforrás: X. Az aktív eseménycsoportok átlagos konfidenciája 0.42. A jelenlegi aktivitási szint: MODERATE.",
     "historical_review_status": "PROVISIONAL_UNRECALCULATED",
     "historical_review_warning": "Before 2026-10-17: historical, not AI-reviewed. Only newly ingested candidates from cutoff onward are AI gated. REVIEW/EXCLUDE are withheld, not deleted from database. Legacy KPI/risk metrics remain provisional; no independent fact-checking."
   },
@@ -631,43 +617,274 @@
       "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
     },
     {
-      "id": 1618,
+      "id": 1619,
       "source": "X",
-      "source_post_id": "2132043217826906138",
-      "author": "RohitSpeakg",
+      "source_post_id": "2132246640383934525",
+      "author": "drogon_dracarys",
       "language": "en",
-      "published_at": "2026-12-13T09:21:29Z",
-      "first_detected_at": "2026-12-13T09:23:00Z",
-      "last_detected_at": "2026-12-13T09:23:00Z",
+      "published_at": "2026-12-13T22:49:48Z",
+      "first_detected_at": "2026-12-14T01:28:08Z",
+      "last_detected_at": "2026-12-14T01:28:08Z",
       "detection_count": 1,
-      "text": "Thousands of migrant workers from Unnao are forced to travel to Kanpur or Lucknow and arrange additional transport to reach home.\nA small stoppage can save them hours of hardship and extra expenses.\nPlease consider this genuine public-interest request.@drmljn",
-      "text_excerpt": "Thousands of migrant workers from Unnao are forced to travel to Kanpur or Lucknow and arrange additional transport to reach home.\nA small stoppage can save them hours of hardship and extra expenses.\nPlease consider this genuine public-interest request.@drmljn",
-      "url": "https://x.com/RohitSpeakg/status/2132043217826906138",
-      "source_url": "https://x.com/RohitSpeakg/status/2132043217826906138",
+      "text": "12/6: Greece’s Coast Guard said it had recovered the bodies of 17 migrants from a half-sunken boat off the island of Crete, as well as two survivors, in what appeared to be Greece’s deadliest smuggling boat wreck in more than two years. https://t.co/hjJrL10XNn",
+      "text_excerpt": "12/6: Greece’s Coast Guard said it had recovered the bodies of 17 migrants from a half-sunken boat off the island of Crete, as well as two survivors, in what appeared to be Greece’s deadliest smuggling boat wreck in more than two years. https://t.co/hjJrL10XNn",
+      "url": "https://x.com/drogon_dracarys/status/2132246640383934525",
+      "source_url": "https://x.com/drogon_dracarys/status/2132246640383934525",
+      "primary_signal": "ROUTE_EARLY_WARNING",
+      "signal_type": "ROUTE_EARLY_WARNING",
+      "signal_mode": "ANALYST_REVIEW",
+      "signal_intent": "ROUTE_REVIEW",
+      "priority": "MEDIUM",
+      "confidence": 0.72,
+      "score": 7.25,
+      "matched_signals": [
+        "ROUTE_EARLY_WARNING"
+      ],
+      "matched_phrases": [
+        [
+          "route",
+          "Coast"
+        ],
+        [
+          "route",
+          "boat"
+        ],
+        [
+          "enforcement",
+          "Coast Guard"
+        ]
+      ],
+      "matched_groups": [
+        "ROUTE",
+        "ENFORCEMENT"
+      ],
+      "context_matches": [
+        "migrants"
+      ],
+      "high_value_matches": [],
+      "signal_context_rejections": [],
+      "migration_context": true,
+      "human_migration_context": true,
+      "historical_reference": false,
+      "historical_reason": null,
+      "historical_reference_text": null,
+      "location": "Crete",
+      "primary_location": "Crete",
+      "country": "Greece",
+      "region": "EASTERN_MEDITERRANEAN",
+      "primary_region": "EASTERN_MEDITERRANEAN",
+      "latitude": 35.2401,
+      "longitude": 24.8093,
+      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
+      "priority_score": 36.2,
+      "analyst_priority": "LOW",
+      "related_posts_count": 1,
+      "related_post_ids": [
+        "2132246640383934525"
+      ],
+      "related_authors": [
+        "drogon_dracarys"
+      ],
+      "related_urls": [
+        "https://x.com/drogon_dracarys/status/2132246640383934525"
+      ],
+      "related_sources": [
+        "X"
+      ],
+      "independent_author_count": 1,
+      "platform_count": 1,
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
+    }
+  ],
+  "influence_signals": [
+    {
+      "id": 1621,
+      "source": "X",
+      "source_post_id": "2132083960951820363",
+      "author": "CivicPulseh6nc",
+      "language": "en",
+      "published_at": "2026-12-13T12:03:23Z",
+      "first_detected_at": "2026-12-14T01:28:09Z",
+      "last_detected_at": "2026-12-14T01:28:09Z",
+      "detection_count": 1,
+      "text": "#Somalia | Over 600 Ethiopian migrants dropped off along the coast of Puntland State of Somalia\n\nMore than 600 Ethiopian migrants reportedly arrived along the coast of Puntland overnight after being transported from Saudi Arabia and Yemen. Puntland security forces intercepted 300 https://t.co/nV8MiehrQF",
+      "text_excerpt": "#Somalia | Over 600 Ethiopian migrants dropped off along the coast of Puntland State of Somalia\n\nMore than 600 Ethiopian migrants reportedly arrived along the coast of Puntland overnight after being transported from Saudi Arabia and Yemen. Puntland security forces intercepted 300 https://t.co/nV8MiehrQF",
+      "url": "https://x.com/CivicPulseh6nc/status/2132083960951820363",
+      "source_url": "https://x.com/CivicPulseh6nc/status/2132083960951820363",
       "primary_signal": "FACILITATION_EARLY_WARNING",
       "signal_type": "FACILITATION_EARLY_WARNING",
       "signal_mode": "ANALYST_REVIEW",
       "signal_intent": "FACILITATION_REVIEW",
       "priority": "MEDIUM",
-      "confidence": 0.62,
-      "score": 5.75,
+      "confidence": 0.9,
+      "score": 16.25,
       "matched_signals": [
         "FACILITATION_EARLY_WARNING"
       ],
       "matched_phrases": [
         [
+          "movement",
+          "migrants reportedly arrived"
+        ],
+        [
+          "route",
+          "coast"
+        ],
+        [
           "facilitation",
-          "migrant workers from Unnao are forced to travel to Kanpur or Lucknow and arrange additional transport"
+          "migrants reportedly arrived along the coast of Puntland overnight after being transported"
+        ],
+        [
+          "enforcement",
+          "intercepted"
+        ],
+        [
+          "pressure",
+          "migrants dropped"
         ]
       ],
       "matched_groups": [
+        "MOVEMENT",
+        "ROUTE",
+        "FACILITATION",
+        "ENFORCEMENT",
+        "PRESSURE"
+      ],
+      "context_matches": [
+        "migrants"
+      ],
+      "high_value_matches": [
+        "migrants reportedly arrived",
+        "migrants reportedly arrived along the coast of Puntland overnight after being transported",
+        "migrants dropped"
+      ],
+      "signal_context_rejections": [],
+      "migration_context": true,
+      "human_migration_context": true,
+      "historical_reference": false,
+      "historical_reason": null,
+      "historical_reference_text": null,
+      "location": "-",
+      "primary_location": "-",
+      "country": "-",
+      "region": "HORN_OF_AFRICA",
+      "primary_region": "HORN_OF_AFRICA",
+      "latitude": null,
+      "longitude": null,
+      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
+      "priority_score": 35.5,
+      "analyst_priority": "LOW",
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
+    },
+    {
+      "id": 1622,
+      "source": "X",
+      "source_post_id": "2132283178320539930",
+      "author": "DavidJHarrisJr",
+      "language": "en",
+      "published_at": "2026-12-14T01:15:00Z",
+      "first_detected_at": "2026-12-14T01:28:38Z",
+      "last_detected_at": "2026-12-14T01:28:38Z",
+      "detection_count": 1,
+      "text": "Greece has introduced a 10-year prison sentence for NGO workers convicted of facilitating illegal immigration. The law targets people who help migrants enter or stay illegally rather than providing ordinary humanitarian aid. Greece has faced large numbers of arrivals and has https://t.co/C3MxeysslB",
+      "text_excerpt": "Greece has introduced a 10-year prison sentence for NGO workers convicted of facilitating illegal immigration. The law targets people who help migrants enter or stay illegally rather than providing ordinary humanitarian aid. Greece has faced large numbers of arrivals and has https://t.co/C3MxeysslB",
+      "url": "https://x.com/DavidJHarrisJr/status/2132283178320539930",
+      "source_url": "https://x.com/DavidJHarrisJr/status/2132283178320539930",
+      "primary_signal": "FACILITATION_EARLY_WARNING",
+      "signal_type": "FACILITATION_EARLY_WARNING",
+      "signal_mode": "ANALYST_REVIEW",
+      "signal_intent": "FACILITATION_REVIEW",
+      "priority": "MEDIUM",
+      "confidence": 0.8,
+      "score": 9.75,
+      "matched_signals": [
+        "FACILITATION_EARLY_WARNING"
+      ],
+      "matched_phrases": [
+        [
+          "movement",
+          "migrants enter"
+        ],
+        [
+          "facilitation",
+          "facilitating illegal immigration. The law targets people who help migrants"
+        ]
+      ],
+      "matched_groups": [
+        "MOVEMENT",
         "FACILITATION"
       ],
       "context_matches": [
-        "migrant"
+        "migrants"
       ],
       "high_value_matches": [
-        "migrant workers from Unnao are forced to travel to Kanpur or Lucknow and arrange additional transport"
+        "migrants enter",
+        "facilitating illegal immigration. The law targets people who help migrants"
+      ],
+      "signal_context_rejections": [],
+      "migration_context": true,
+      "human_migration_context": true,
+      "historical_reference": false,
+      "historical_reason": null,
+      "historical_reference_text": null,
+      "location": "-",
+      "primary_location": "-",
+      "country": "-",
+      "region": "EASTERN_MEDITERRANEAN",
+      "primary_region": "EASTERN_MEDITERRANEAN",
+      "latitude": null,
+      "longitude": null,
+      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
+      "priority_score": 32.0,
+      "analyst_priority": "LOW",
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
+    },
+    {
+      "id": 1623,
+      "source": "X",
+      "source_post_id": "2132280920937803847",
+      "author": "votedegrammont",
+      "language": "en",
+      "published_at": "2026-12-14T01:06:02Z",
+      "first_detected_at": "2026-12-14T01:28:38Z",
+      "last_detected_at": "2026-12-14T01:28:38Z",
+      "detection_count": 1,
+      "text": "A Miami federal judge denied bail Wednesday for Jorge Damien Martinez-Gonzalez, a Cuban man accused of smuggling 21 migrants from the Bahamas toward Biscayne National Park. Prosecutors say his boat carried 11 Chinese nationals and 10 Ecuadorians. https://t.co/XHzCpLpEIB",
+      "text_excerpt": "A Miami federal judge denied bail Wednesday for Jorge Damien Martinez-Gonzalez, a Cuban man accused of smuggling 21 migrants from the Bahamas toward Biscayne National Park. Prosecutors say his boat carried 11 Chinese nationals and 10 Ecuadorians. https://t.co/XHzCpLpEIB",
+      "url": "https://x.com/votedegrammont/status/2132280920937803847",
+      "source_url": "https://x.com/votedegrammont/status/2132280920937803847",
+      "primary_signal": "FACILITATION_EARLY_WARNING",
+      "signal_type": "FACILITATION_EARLY_WARNING",
+      "signal_mode": "ANALYST_REVIEW",
+      "signal_intent": "FACILITATION_REVIEW",
+      "priority": "MEDIUM",
+      "confidence": 0.8,
+      "score": 8.25,
+      "matched_signals": [
+        "FACILITATION_EARLY_WARNING"
+      ],
+      "matched_phrases": [
+        [
+          "route",
+          "boat"
+        ],
+        [
+          "facilitation",
+          "smuggling 21 migrants"
+        ]
+      ],
+      "matched_groups": [
+        "ROUTE",
+        "FACILITATION"
+      ],
+      "context_matches": [
+        "migrants"
+      ],
+      "high_value_matches": [
+        "smuggling 21 migrants"
       ],
       "signal_context_rejections": [],
       "migration_context": true,
@@ -683,28 +900,76 @@
       "latitude": null,
       "longitude": null,
       "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
-      "priority_score": 21.7,
+      "priority_score": 28.0,
       "analyst_priority": "LOW",
-      "related_posts_count": 1,
-      "related_post_ids": [
-        "2132043217826906138"
-      ],
-      "related_authors": [
-        "RohitSpeakg"
-      ],
-      "related_urls": [
-        "https://x.com/RohitSpeakg/status/2132043217826906138"
-      ],
-      "related_sources": [
-        "X"
-      ],
-      "independent_author_count": 1,
-      "platform_count": 1,
       "ai_review_status": "AI_REVIEWED",
       "ai_editorial_decision": "PUBLISH"
-    }
-  ],
-  "influence_signals": [
+    },
+    {
+      "id": 1619,
+      "source": "X",
+      "source_post_id": "2132246640383934525",
+      "author": "drogon_dracarys",
+      "language": "en",
+      "published_at": "2026-12-13T22:49:48Z",
+      "first_detected_at": "2026-12-14T01:28:08Z",
+      "last_detected_at": "2026-12-14T01:28:08Z",
+      "detection_count": 1,
+      "text": "12/6: Greece’s Coast Guard said it had recovered the bodies of 17 migrants from a half-sunken boat off the island of Crete, as well as two survivors, in what appeared to be Greece’s deadliest smuggling boat wreck in more than two years. https://t.co/hjJrL10XNn",
+      "text_excerpt": "12/6: Greece’s Coast Guard said it had recovered the bodies of 17 migrants from a half-sunken boat off the island of Crete, as well as two survivors, in what appeared to be Greece’s deadliest smuggling boat wreck in more than two years. https://t.co/hjJrL10XNn",
+      "url": "https://x.com/drogon_dracarys/status/2132246640383934525",
+      "source_url": "https://x.com/drogon_dracarys/status/2132246640383934525",
+      "primary_signal": "ROUTE_EARLY_WARNING",
+      "signal_type": "ROUTE_EARLY_WARNING",
+      "signal_mode": "ANALYST_REVIEW",
+      "signal_intent": "ROUTE_REVIEW",
+      "priority": "MEDIUM",
+      "confidence": 0.72,
+      "score": 7.25,
+      "matched_signals": [
+        "ROUTE_EARLY_WARNING"
+      ],
+      "matched_phrases": [
+        [
+          "route",
+          "Coast"
+        ],
+        [
+          "route",
+          "boat"
+        ],
+        [
+          "enforcement",
+          "Coast Guard"
+        ]
+      ],
+      "matched_groups": [
+        "ROUTE",
+        "ENFORCEMENT"
+      ],
+      "context_matches": [
+        "migrants"
+      ],
+      "high_value_matches": [],
+      "signal_context_rejections": [],
+      "migration_context": true,
+      "human_migration_context": true,
+      "historical_reference": false,
+      "historical_reason": null,
+      "historical_reference_text": null,
+      "location": "Crete",
+      "primary_location": "Crete",
+      "country": "Greece",
+      "region": "EASTERN_MEDITERRANEAN",
+      "primary_region": "EASTERN_MEDITERRANEAN",
+      "latitude": 35.2401,
+      "longitude": 24.8093,
+      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
+      "priority_score": 36.2,
+      "analyst_priority": "LOW",
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
+    },
     {
       "id": 1618,
       "source": "X",
@@ -766,6 +1031,278 @@
   ],
   "early_warning_signals": [
     {
+      "id": 1621,
+      "source": "X",
+      "source_post_id": "2132083960951820363",
+      "author": "CivicPulseh6nc",
+      "language": "en",
+      "published_at": "2026-12-13T12:03:23Z",
+      "first_detected_at": "2026-12-14T01:28:09Z",
+      "last_detected_at": "2026-12-14T01:28:09Z",
+      "detection_count": 1,
+      "text": "#Somalia | Over 600 Ethiopian migrants dropped off along the coast of Puntland State of Somalia\n\nMore than 600 Ethiopian migrants reportedly arrived along the coast of Puntland overnight after being transported from Saudi Arabia and Yemen. Puntland security forces intercepted 300 https://t.co/nV8MiehrQF",
+      "text_excerpt": "#Somalia | Over 600 Ethiopian migrants dropped off along the coast of Puntland State of Somalia\n\nMore than 600 Ethiopian migrants reportedly arrived along the coast of Puntland overnight after being transported from Saudi Arabia and Yemen. Puntland security forces intercepted 300 https://t.co/nV8MiehrQF",
+      "url": "https://x.com/CivicPulseh6nc/status/2132083960951820363",
+      "source_url": "https://x.com/CivicPulseh6nc/status/2132083960951820363",
+      "primary_signal": "FACILITATION_EARLY_WARNING",
+      "signal_type": "FACILITATION_EARLY_WARNING",
+      "signal_mode": "ANALYST_REVIEW",
+      "signal_intent": "FACILITATION_REVIEW",
+      "priority": "MEDIUM",
+      "confidence": 0.9,
+      "score": 16.25,
+      "matched_signals": [
+        "FACILITATION_EARLY_WARNING"
+      ],
+      "matched_phrases": [
+        [
+          "movement",
+          "migrants reportedly arrived"
+        ],
+        [
+          "route",
+          "coast"
+        ],
+        [
+          "facilitation",
+          "migrants reportedly arrived along the coast of Puntland overnight after being transported"
+        ],
+        [
+          "enforcement",
+          "intercepted"
+        ],
+        [
+          "pressure",
+          "migrants dropped"
+        ]
+      ],
+      "matched_groups": [
+        "MOVEMENT",
+        "ROUTE",
+        "FACILITATION",
+        "ENFORCEMENT",
+        "PRESSURE"
+      ],
+      "context_matches": [
+        "migrants"
+      ],
+      "high_value_matches": [
+        "migrants reportedly arrived",
+        "migrants reportedly arrived along the coast of Puntland overnight after being transported",
+        "migrants dropped"
+      ],
+      "signal_context_rejections": [],
+      "migration_context": true,
+      "human_migration_context": true,
+      "historical_reference": false,
+      "historical_reason": null,
+      "historical_reference_text": null,
+      "location": "-",
+      "primary_location": "-",
+      "country": "-",
+      "region": "HORN_OF_AFRICA",
+      "primary_region": "HORN_OF_AFRICA",
+      "latitude": null,
+      "longitude": null,
+      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
+      "priority_score": 35.5,
+      "analyst_priority": "LOW",
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
+    },
+    {
+      "id": 1622,
+      "source": "X",
+      "source_post_id": "2132283178320539930",
+      "author": "DavidJHarrisJr",
+      "language": "en",
+      "published_at": "2026-12-14T01:15:00Z",
+      "first_detected_at": "2026-12-14T01:28:38Z",
+      "last_detected_at": "2026-12-14T01:28:38Z",
+      "detection_count": 1,
+      "text": "Greece has introduced a 10-year prison sentence for NGO workers convicted of facilitating illegal immigration. The law targets people who help migrants enter or stay illegally rather than providing ordinary humanitarian aid. Greece has faced large numbers of arrivals and has https://t.co/C3MxeysslB",
+      "text_excerpt": "Greece has introduced a 10-year prison sentence for NGO workers convicted of facilitating illegal immigration. The law targets people who help migrants enter or stay illegally rather than providing ordinary humanitarian aid. Greece has faced large numbers of arrivals and has https://t.co/C3MxeysslB",
+      "url": "https://x.com/DavidJHarrisJr/status/2132283178320539930",
+      "source_url": "https://x.com/DavidJHarrisJr/status/2132283178320539930",
+      "primary_signal": "FACILITATION_EARLY_WARNING",
+      "signal_type": "FACILITATION_EARLY_WARNING",
+      "signal_mode": "ANALYST_REVIEW",
+      "signal_intent": "FACILITATION_REVIEW",
+      "priority": "MEDIUM",
+      "confidence": 0.8,
+      "score": 9.75,
+      "matched_signals": [
+        "FACILITATION_EARLY_WARNING"
+      ],
+      "matched_phrases": [
+        [
+          "movement",
+          "migrants enter"
+        ],
+        [
+          "facilitation",
+          "facilitating illegal immigration. The law targets people who help migrants"
+        ]
+      ],
+      "matched_groups": [
+        "MOVEMENT",
+        "FACILITATION"
+      ],
+      "context_matches": [
+        "migrants"
+      ],
+      "high_value_matches": [
+        "migrants enter",
+        "facilitating illegal immigration. The law targets people who help migrants"
+      ],
+      "signal_context_rejections": [],
+      "migration_context": true,
+      "human_migration_context": true,
+      "historical_reference": false,
+      "historical_reason": null,
+      "historical_reference_text": null,
+      "location": "-",
+      "primary_location": "-",
+      "country": "-",
+      "region": "EASTERN_MEDITERRANEAN",
+      "primary_region": "EASTERN_MEDITERRANEAN",
+      "latitude": null,
+      "longitude": null,
+      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
+      "priority_score": 32.0,
+      "analyst_priority": "LOW",
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
+    },
+    {
+      "id": 1623,
+      "source": "X",
+      "source_post_id": "2132280920937803847",
+      "author": "votedegrammont",
+      "language": "en",
+      "published_at": "2026-12-14T01:06:02Z",
+      "first_detected_at": "2026-12-14T01:28:38Z",
+      "last_detected_at": "2026-12-14T01:28:38Z",
+      "detection_count": 1,
+      "text": "A Miami federal judge denied bail Wednesday for Jorge Damien Martinez-Gonzalez, a Cuban man accused of smuggling 21 migrants from the Bahamas toward Biscayne National Park. Prosecutors say his boat carried 11 Chinese nationals and 10 Ecuadorians. https://t.co/XHzCpLpEIB",
+      "text_excerpt": "A Miami federal judge denied bail Wednesday for Jorge Damien Martinez-Gonzalez, a Cuban man accused of smuggling 21 migrants from the Bahamas toward Biscayne National Park. Prosecutors say his boat carried 11 Chinese nationals and 10 Ecuadorians. https://t.co/XHzCpLpEIB",
+      "url": "https://x.com/votedegrammont/status/2132280920937803847",
+      "source_url": "https://x.com/votedegrammont/status/2132280920937803847",
+      "primary_signal": "FACILITATION_EARLY_WARNING",
+      "signal_type": "FACILITATION_EARLY_WARNING",
+      "signal_mode": "ANALYST_REVIEW",
+      "signal_intent": "FACILITATION_REVIEW",
+      "priority": "MEDIUM",
+      "confidence": 0.8,
+      "score": 8.25,
+      "matched_signals": [
+        "FACILITATION_EARLY_WARNING"
+      ],
+      "matched_phrases": [
+        [
+          "route",
+          "boat"
+        ],
+        [
+          "facilitation",
+          "smuggling 21 migrants"
+        ]
+      ],
+      "matched_groups": [
+        "ROUTE",
+        "FACILITATION"
+      ],
+      "context_matches": [
+        "migrants"
+      ],
+      "high_value_matches": [
+        "smuggling 21 migrants"
+      ],
+      "signal_context_rejections": [],
+      "migration_context": true,
+      "human_migration_context": true,
+      "historical_reference": false,
+      "historical_reason": null,
+      "historical_reference_text": null,
+      "location": "-",
+      "primary_location": "-",
+      "country": "-",
+      "region": "GLOBAL",
+      "primary_region": "GLOBAL",
+      "latitude": null,
+      "longitude": null,
+      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
+      "priority_score": 28.0,
+      "analyst_priority": "LOW",
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
+    },
+    {
+      "id": 1619,
+      "source": "X",
+      "source_post_id": "2132246640383934525",
+      "author": "drogon_dracarys",
+      "language": "en",
+      "published_at": "2026-12-13T22:49:48Z",
+      "first_detected_at": "2026-12-14T01:28:08Z",
+      "last_detected_at": "2026-12-14T01:28:08Z",
+      "detection_count": 1,
+      "text": "12/6: Greece’s Coast Guard said it had recovered the bodies of 17 migrants from a half-sunken boat off the island of Crete, as well as two survivors, in what appeared to be Greece’s deadliest smuggling boat wreck in more than two years. https://t.co/hjJrL10XNn",
+      "text_excerpt": "12/6: Greece’s Coast Guard said it had recovered the bodies of 17 migrants from a half-sunken boat off the island of Crete, as well as two survivors, in what appeared to be Greece’s deadliest smuggling boat wreck in more than two years. https://t.co/hjJrL10XNn",
+      "url": "https://x.com/drogon_dracarys/status/2132246640383934525",
+      "source_url": "https://x.com/drogon_dracarys/status/2132246640383934525",
+      "primary_signal": "ROUTE_EARLY_WARNING",
+      "signal_type": "ROUTE_EARLY_WARNING",
+      "signal_mode": "ANALYST_REVIEW",
+      "signal_intent": "ROUTE_REVIEW",
+      "priority": "MEDIUM",
+      "confidence": 0.72,
+      "score": 7.25,
+      "matched_signals": [
+        "ROUTE_EARLY_WARNING"
+      ],
+      "matched_phrases": [
+        [
+          "route",
+          "Coast"
+        ],
+        [
+          "route",
+          "boat"
+        ],
+        [
+          "enforcement",
+          "Coast Guard"
+        ]
+      ],
+      "matched_groups": [
+        "ROUTE",
+        "ENFORCEMENT"
+      ],
+      "context_matches": [
+        "migrants"
+      ],
+      "high_value_matches": [],
+      "signal_context_rejections": [],
+      "migration_context": true,
+      "human_migration_context": true,
+      "historical_reference": false,
+      "historical_reason": null,
+      "historical_reference_text": null,
+      "location": "Crete",
+      "primary_location": "Crete",
+      "country": "Greece",
+      "region": "EASTERN_MEDITERRANEAN",
+      "primary_region": "EASTERN_MEDITERRANEAN",
+      "latitude": 35.2401,
+      "longitude": 24.8093,
+      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
+      "priority_score": 36.2,
+      "analyst_priority": "LOW",
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
+    },
+    {
       "id": 1618,
       "source": "X",
       "source_post_id": "2132043217826906138",
@@ -826,74 +1363,76 @@
   ],
   "influence_narratives": [
     {
-      "id": 1616,
+      "id": 1620,
       "source": "X",
-      "source_post_id": "2131851306457289043",
-      "author": "grok",
+      "source_post_id": "2132229071727738981",
+      "author": "dailyeurotimes",
       "language": "en",
-      "published_at": "2026-12-12T20:38:53Z",
-      "first_detected_at": "2026-12-12T21:15:53Z",
-      "last_detected_at": "2026-12-12T21:15:53Z",
+      "published_at": "2026-12-13T21:40:00Z",
+      "first_detected_at": "2026-12-14T01:28:09Z",
+      "last_detected_at": "2026-12-14T01:28:09Z",
       "detection_count": 1,
-      "text": "@huggi85070 @BasedSamParker @realstewpeters @RecTheRegime @jakeshieldsajj @ShieldsClips Genes transmit biological traits, not 20th-century political ideologies. Anglo-Saxon migrants from North Sea regions (now Germany/Denmark) arrived in Britain around 450 CE and became English long before modern Germany or Nazism existed. US founding stock was primarily English;",
-      "text_excerpt": "@huggi85070 @BasedSamParker @realstewpeters @RecTheRegime @jakeshieldsajj @ShieldsClips Genes transmit biological traits, not 20th-century political ideologies. Anglo-Saxon migrants from North Sea regions (now Germany/Denmark) arrived in Britain around 450 CE and became English long before modern Germany or Nazism existed. US founding stock was primarily English;",
-      "url": "https://x.com/grok/status/2131851306457289043",
-      "source_url": "https://x.com/grok/status/2131851306457289043",
-      "primary_signal": "MOVEMENT_EARLY_WARNING",
-      "signal_type": "MOVEMENT_EARLY_WARNING",
+      "text": "Spanish Authorities Rescue 73 Migrants off Lanzarote Coast\n\n#Spain's maritime rescue service rescued 73 people from an inflatable boat off Lanzarote on Sunday, ending an eight-day pause in arrivals across the Canary Islands as calmer seas raise expectations of further departures. https://t.co/VaSbjfXhkU",
+      "text_excerpt": "Spanish Authorities Rescue 73 Migrants off Lanzarote Coast\n\n#Spain's maritime rescue service rescued 73 people from an inflatable boat off Lanzarote on Sunday, ending an eight-day pause in arrivals across the Canary Islands as calmer seas raise expectations of further departures. https://t.co/VaSbjfXhkU",
+      "url": "https://x.com/dailyeurotimes/status/2132229071727738981",
+      "source_url": "https://x.com/dailyeurotimes/status/2132229071727738981",
+      "primary_signal": "ROUTE_EARLY_WARNING",
+      "signal_type": "ROUTE_EARLY_WARNING",
       "signal_mode": "ANALYST_REVIEW",
-      "signal_intent": "MOVEMENT_REVIEW",
+      "signal_intent": "ROUTE_REVIEW",
       "priority": "MEDIUM",
       "confidence": 0.8,
-      "score": 9.0,
+      "score": 9.25,
       "matched_signals": [
-        "MOVEMENT_EARLY_WARNING"
+        "ROUTE_EARLY_WARNING"
       ],
       "matched_phrases": [
         [
-          "movement",
-          "migrants from North Sea regions (now Germany/Denmark) arrived"
+          "route",
+          "Coast"
         ],
         [
           "route",
-          "Sea"
+          "boat"
+        ],
+        [
+          "enforcement",
+          "rescued"
         ]
       ],
       "matched_groups": [
-        "MOVEMENT",
-        "ROUTE"
+        "ROUTE",
+        "ENFORCEMENT"
       ],
       "context_matches": [
-        "migrants"
+        "Migrants"
       ],
-      "high_value_matches": [
-        "migrants from North Sea regions (now Germany/Denmark) arrived"
-      ],
+      "high_value_matches": [],
       "signal_context_rejections": [],
       "migration_context": true,
       "human_migration_context": true,
       "historical_reference": false,
       "historical_reason": null,
       "historical_reference_text": null,
-      "location": "-",
-      "primary_location": "-",
-      "country": "-",
-      "region": "GLOBAL",
-      "primary_region": "GLOBAL",
-      "latitude": null,
-      "longitude": null,
+      "location": "Canary Islands",
+      "primary_location": "Canary Islands",
+      "country": "Spain",
+      "region": "WESTERN_MEDITERRANEAN",
+      "primary_region": "WESTERN_MEDITERRANEAN",
+      "latitude": 28.2916,
+      "longitude": -16.6291,
       "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
-      "priority_score": 28.0,
+      "priority_score": 39.0,
       "analyst_priority": "LOW",
       "related_posts_count": 1,
       "related_post_ids": [
-        "2131851306457289043"
+        "2132229071727738981"
       ],
       "related_authors": [
-        "grok"
+        "dailyeurotimes"
       ],
       "related_urls": [
-        "https://x.com/grok/status/2131851306457289043"
+        "https://x.com/dailyeurotimes/status/2132229071727738981"
       ],
       "related_sources": [
         "X"
@@ -902,43 +1441,143 @@
       "platform_count": 1
     },
     {
-      "id": 1618,
+      "id": 1619,
       "source": "X",
-      "source_post_id": "2132043217826906138",
-      "author": "RohitSpeakg",
+      "source_post_id": "2132246640383934525",
+      "author": "drogon_dracarys",
       "language": "en",
-      "published_at": "2026-12-13T09:21:29Z",
-      "first_detected_at": "2026-12-13T09:23:00Z",
-      "last_detected_at": "2026-12-13T09:23:00Z",
+      "published_at": "2026-12-13T22:49:48Z",
+      "first_detected_at": "2026-12-14T01:28:08Z",
+      "last_detected_at": "2026-12-14T01:28:08Z",
       "detection_count": 1,
-      "text": "Thousands of migrant workers from Unnao are forced to travel to Kanpur or Lucknow and arrange additional transport to reach home.\nA small stoppage can save them hours of hardship and extra expenses.\nPlease consider this genuine public-interest request.@drmljn",
-      "text_excerpt": "Thousands of migrant workers from Unnao are forced to travel to Kanpur or Lucknow and arrange additional transport to reach home.\nA small stoppage can save them hours of hardship and extra expenses.\nPlease consider this genuine public-interest request.@drmljn",
-      "url": "https://x.com/RohitSpeakg/status/2132043217826906138",
-      "source_url": "https://x.com/RohitSpeakg/status/2132043217826906138",
+      "text": "12/6: Greece’s Coast Guard said it had recovered the bodies of 17 migrants from a half-sunken boat off the island of Crete, as well as two survivors, in what appeared to be Greece’s deadliest smuggling boat wreck in more than two years. https://t.co/hjJrL10XNn",
+      "text_excerpt": "12/6: Greece’s Coast Guard said it had recovered the bodies of 17 migrants from a half-sunken boat off the island of Crete, as well as two survivors, in what appeared to be Greece’s deadliest smuggling boat wreck in more than two years. https://t.co/hjJrL10XNn",
+      "url": "https://x.com/drogon_dracarys/status/2132246640383934525",
+      "source_url": "https://x.com/drogon_dracarys/status/2132246640383934525",
+      "primary_signal": "ROUTE_EARLY_WARNING",
+      "signal_type": "ROUTE_EARLY_WARNING",
+      "signal_mode": "ANALYST_REVIEW",
+      "signal_intent": "ROUTE_REVIEW",
+      "priority": "MEDIUM",
+      "confidence": 0.72,
+      "score": 7.25,
+      "matched_signals": [
+        "ROUTE_EARLY_WARNING"
+      ],
+      "matched_phrases": [
+        [
+          "route",
+          "Coast"
+        ],
+        [
+          "route",
+          "boat"
+        ],
+        [
+          "enforcement",
+          "Coast Guard"
+        ]
+      ],
+      "matched_groups": [
+        "ROUTE",
+        "ENFORCEMENT"
+      ],
+      "context_matches": [
+        "migrants"
+      ],
+      "high_value_matches": [],
+      "signal_context_rejections": [],
+      "migration_context": true,
+      "human_migration_context": true,
+      "historical_reference": false,
+      "historical_reason": null,
+      "historical_reference_text": null,
+      "location": "Crete",
+      "primary_location": "Crete",
+      "country": "Greece",
+      "region": "EASTERN_MEDITERRANEAN",
+      "primary_region": "EASTERN_MEDITERRANEAN",
+      "latitude": 35.2401,
+      "longitude": 24.8093,
+      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
+      "priority_score": 36.2,
+      "analyst_priority": "LOW",
+      "related_posts_count": 1,
+      "related_post_ids": [
+        "2132246640383934525"
+      ],
+      "related_authors": [
+        "drogon_dracarys"
+      ],
+      "related_urls": [
+        "https://x.com/drogon_dracarys/status/2132246640383934525"
+      ],
+      "related_sources": [
+        "X"
+      ],
+      "independent_author_count": 1,
+      "platform_count": 1
+    },
+    {
+      "id": 1621,
+      "source": "X",
+      "source_post_id": "2132083960951820363",
+      "author": "CivicPulseh6nc",
+      "language": "en",
+      "published_at": "2026-12-13T12:03:23Z",
+      "first_detected_at": "2026-12-14T01:28:09Z",
+      "last_detected_at": "2026-12-14T01:28:09Z",
+      "detection_count": 1,
+      "text": "#Somalia | Over 600 Ethiopian migrants dropped off along the coast of Puntland State of Somalia\n\nMore than 600 Ethiopian migrants reportedly arrived along the coast of Puntland overnight after being transported from Saudi Arabia and Yemen. Puntland security forces intercepted 300 https://t.co/nV8MiehrQF",
+      "text_excerpt": "#Somalia | Over 600 Ethiopian migrants dropped off along the coast of Puntland State of Somalia\n\nMore than 600 Ethiopian migrants reportedly arrived along the coast of Puntland overnight after being transported from Saudi Arabia and Yemen. Puntland security forces intercepted 300 https://t.co/nV8MiehrQF",
+      "url": "https://x.com/CivicPulseh6nc/status/2132083960951820363",
+      "source_url": "https://x.com/CivicPulseh6nc/status/2132083960951820363",
       "primary_signal": "FACILITATION_EARLY_WARNING",
       "signal_type": "FACILITATION_EARLY_WARNING",
       "signal_mode": "ANALYST_REVIEW",
       "signal_intent": "FACILITATION_REVIEW",
       "priority": "MEDIUM",
-      "confidence": 0.62,
-      "score": 5.75,
+      "confidence": 0.9,
+      "score": 16.25,
       "matched_signals": [
         "FACILITATION_EARLY_WARNING"
       ],
       "matched_phrases": [
         [
+          "movement",
+          "migrants reportedly arrived"
+        ],
+        [
+          "route",
+          "coast"
+        ],
+        [
           "facilitation",
-          "migrant workers from Unnao are forced to travel to Kanpur or Lucknow and arrange additional transport"
+          "migrants reportedly arrived along the coast of Puntland overnight after being transported"
+        ],
+        [
+          "enforcement",
+          "intercepted"
+        ],
+        [
+          "pressure",
+          "migrants dropped"
         ]
       ],
       "matched_groups": [
-        "FACILITATION"
+        "MOVEMENT",
+        "ROUTE",
+        "FACILITATION",
+        "ENFORCEMENT",
+        "PRESSURE"
       ],
       "context_matches": [
-        "migrant"
+        "migrants"
       ],
       "high_value_matches": [
-        "migrant workers from Unnao are forced to travel to Kanpur or Lucknow and arrange additional transport"
+        "migrants reportedly arrived",
+        "migrants reportedly arrived along the coast of Puntland overnight after being transported",
+        "migrants dropped"
       ],
       "signal_context_rejections": [],
       "migration_context": true,
@@ -949,96 +1588,27 @@
       "location": "-",
       "primary_location": "-",
       "country": "-",
-      "region": "GLOBAL",
-      "primary_region": "GLOBAL",
+      "region": "HORN_OF_AFRICA",
+      "primary_region": "HORN_OF_AFRICA",
       "latitude": null,
       "longitude": null,
       "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
-      "priority_score": 21.7,
+      "priority_score": 35.5,
       "analyst_priority": "LOW",
       "related_posts_count": 1,
       "related_post_ids": [
-        "2132043217826906138"
+        "2132083960951820363"
       ],
       "related_authors": [
-        "RohitSpeakg"
+        "CivicPulseh6nc"
       ],
       "related_urls": [
-        "https://x.com/RohitSpeakg/status/2132043217826906138"
+        "https://x.com/CivicPulseh6nc/status/2132083960951820363"
       ],
       "related_sources": [
         "X"
       ],
       "independent_author_count": 1,
-      "platform_count": 1
-    },
-    {
-      "id": 1617,
-      "source": "MASTODON",
-      "source_post_id": "mastodon_4b347e01274f84e53a3b",
-      "author": null,
-      "language": null,
-      "published_at": "2026-12-13T09:16:15Z",
-      "first_detected_at": "2026-12-13T09:20:56Z",
-      "last_detected_at": "2026-12-13T09:20:56Z",
-      "detection_count": 1,
-      "text": "Eight new pop-up spaces for migrant workers to be rolled out from December They are part of the Ministry of Manpower's ongoing efforts to provide more space for migrant workers and migrant domestic workers to socialise, learn and pursue their interests outside of work. #Immigration #Labour https://www.vublox.com/posts/eight-new-pop-up-spaces-for-migrant-workers-to-be-rolled-out-from-december-e33u1e",
-      "text_excerpt": "Eight new pop-up spaces for migrant workers to be rolled out from December They are part of the Ministry of Manpower's ongoing efforts to provide more space for migrant workers and migrant domestic workers to socialise, learn and pursue their interests outside of work. #Immigration #Labour https://www.vublox.com/posts/eight-new-pop-up-spaces-for-migrant-workers-to-be-rolled-out-from-december-e33u1e",
-      "url": "https://www.vublox.com/posts/eight-new-pop-up-spaces-for-migrant-workers-to-be-rolled-out-from-december-e33u1e",
-      "source_url": "https://www.vublox.com/posts/eight-new-pop-up-spaces-for-migrant-workers-to-be-rolled-out-from-december-e33u1e",
-      "primary_signal": "MOVEMENT_EARLY_WARNING",
-      "signal_type": "MOVEMENT_EARLY_WARNING",
-      "signal_mode": "ANALYST_REVIEW",
-      "signal_intent": "MOVEMENT_REVIEW",
-      "priority": "MEDIUM",
-      "confidence": 0.62,
-      "score": 5.75,
-      "matched_signals": [
-        "MOVEMENT_EARLY_WARNING"
-      ],
-      "matched_phrases": [
-        [
-          "movement",
-          "migrant workers to be rolled out from December They are part"
-        ]
-      ],
-      "matched_groups": [
-        "MOVEMENT"
-      ],
-      "context_matches": [
-        "migrant"
-      ],
-      "high_value_matches": [
-        "migrant workers to be rolled out from December They are part"
-      ],
-      "signal_context_rejections": [],
-      "migration_context": true,
-      "human_migration_context": true,
-      "historical_reference": false,
-      "historical_reason": null,
-      "historical_reference_text": null,
-      "location": "-",
-      "primary_location": "-",
-      "country": "-",
-      "region": "GLOBAL",
-      "primary_region": "GLOBAL",
-      "latitude": null,
-      "longitude": null,
-      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
-      "priority_score": 21.7,
-      "analyst_priority": "LOW",
-      "related_posts_count": 1,
-      "related_post_ids": [
-        "mastodon_4b347e01274f84e53a3b"
-      ],
-      "related_authors": [],
-      "related_urls": [
-        "https://www.vublox.com/posts/eight-new-pop-up-spaces-for-migrant-workers-to-be-rolled-out-from-december-e33u1e"
-      ],
-      "related_sources": [
-        "MASTODON"
-      ],
-      "independent_author_count": 0,
       "platform_count": 1
     }
   ],
@@ -1049,23 +1619,6 @@
   "information_activity_weekly": [
     {
       "year": 2026,
-      "week": 43,
-      "label": "W43",
-      "week_label": "W43",
-      "week_start": "2026-10-19T00:00:00Z",
-      "posts": 2631,
-      "post_count": 2631,
-      "operational_posts": 104,
-      "influence_signals": 149,
-      "source_counts": {
-        "X": 1920,
-        "REDDIT": 322,
-        "TELEGRAM": 83,
-        "MASTODON": 306
-      }
-    },
-    {
-      "year": 2026,
       "week": 44,
       "label": "W44",
       "week_label": "W44",
@@ -1169,37 +1722,35 @@
       "label": "W50",
       "week_label": "W50",
       "week_start": "2026-12-07T00:00:00Z",
-      "posts": 860,
-      "post_count": 860,
-      "operational_posts": 32,
-      "influence_signals": 33,
+      "posts": 888,
+      "post_count": 888,
+      "operational_posts": 33,
+      "influence_signals": 36,
       "source_counts": {
-        "X": 613,
-        "MASTODON": 152,
-        "TELEGRAM": 95
+        "X": 624,
+        "MASTODON": 159,
+        "TELEGRAM": 105
+      }
+    },
+    {
+      "year": 2026,
+      "week": 51,
+      "label": "W51",
+      "week_label": "W51",
+      "week_start": "2026-12-14T00:00:00Z",
+      "posts": 40,
+      "post_count": 40,
+      "operational_posts": 0,
+      "influence_signals": 2,
+      "source_counts": {
+        "X": 35,
+        "MASTODON": 5
       }
     }
   ],
   "weekly_post_activity": [
     {
       "year": 2026,
-      "week": 43,
-      "label": "W43",
-      "week_label": "W43",
-      "week_start": "2026-10-19T00:00:00Z",
-      "posts": 2631,
-      "post_count": 2631,
-      "operational_posts": 104,
-      "influence_signals": 149,
-      "source_counts": {
-        "X": 1920,
-        "REDDIT": 322,
-        "TELEGRAM": 83,
-        "MASTODON": 306
-      }
-    },
-    {
-      "year": 2026,
       "week": 44,
       "label": "W44",
       "week_label": "W44",
@@ -1303,32 +1854,47 @@
       "label": "W50",
       "week_label": "W50",
       "week_start": "2026-12-07T00:00:00Z",
-      "posts": 860,
-      "post_count": 860,
-      "operational_posts": 32,
-      "influence_signals": 33,
+      "posts": 888,
+      "post_count": 888,
+      "operational_posts": 33,
+      "influence_signals": 36,
       "source_counts": {
-        "X": 613,
-        "MASTODON": 152,
-        "TELEGRAM": 95
+        "X": 624,
+        "MASTODON": 159,
+        "TELEGRAM": 105
+      }
+    },
+    {
+      "year": 2026,
+      "week": 51,
+      "label": "W51",
+      "week_label": "W51",
+      "week_start": "2026-12-14T00:00:00Z",
+      "posts": 40,
+      "post_count": 40,
+      "operational_posts": 0,
+      "influence_signals": 2,
+      "source_counts": {
+        "X": 35,
+        "MASTODON": 5
       }
     }
   ],
   "information_activity_summary": {
-    "current_week": 860,
-    "previous_week": 734,
-    "current_week_to_date": 860,
-    "previous_week_same_period": 734,
-    "previous_week_full": 827,
+    "current_week": 40,
+    "previous_week": 31,
+    "current_week_to_date": 40,
+    "previous_week_same_period": 31,
+    "previous_week_full": 888,
     "comparison_basis": "WEEK_TO_DATE_SAME_PERIOD",
-    "change_percent": 17.17,
-    "change_label": "+17.2%",
+    "change_percent": 29.03,
+    "change_label": "+29.0%",
     "direction": "UP",
     "comparable": true,
-    "elapsed_hours": 153.4,
-    "current_period_start": "2026-12-07T00:00:00Z",
-    "previous_period_start": "2026-11-30T00:00:00Z",
-    "previous_period_end": "2026-12-06T09:26:56Z"
+    "elapsed_hours": 1.5,
+    "current_period_start": "2026-12-14T00:00:00Z",
+    "previous_period_start": "2026-12-07T00:00:00Z",
+    "previous_period_end": "2026-12-07T01:29:06Z"
   },
   "signal_timeline": {
     "schema_version": "2.0",
@@ -1340,50 +1906,186 @@
       72,
       168
     ],
-    "generated_at": "2026-12-13T09:26:57Z",
-    "total_items": 1730,
-    "information_count": 257,
-    "early_warning_count": 661,
-    "operational_count": 658,
-    "correlated_count": 154,
+    "generated_at": "2026-12-14T01:29:07Z",
+    "total_items": 1711,
+    "information_count": 249,
+    "early_warning_count": 653,
+    "operational_count": 657,
+    "correlated_count": 152,
     "layer_counts": {
-      "EARLY_WARNING": 661,
-      "INFORMATION": 257,
-      "CORRELATED": 154,
-      "OPERATIONAL": 658
+      "EARLY_WARNING": 653,
+      "INFORMATION": 249,
+      "CORRELATED": 152,
+      "OPERATIONAL": 657
     },
     "source_counts": {
-      "X": 1356,
-      "MASTODON": 94,
+      "X": 1341,
+      "MASTODON": 92,
       "TELEGRAM": 51,
-      "REDDIT": 229
+      "REDDIT": 227
     },
     "type_counts": {
-      "FACILITATION_EARLY_WARNING": 133,
-      "INFORMATION_SIGNAL": 257,
-      "DEPORTATION": 155,
-      "ROUTE_EARLY_WARNING": 105,
-      "MOVEMENT_EARLY_WARNING": 236,
-      "BORDER_CROSSING": 366,
+      "FACILITATION_EARLY_WARNING": 134,
+      "ROUTE_EARLY_WARNING": 106,
+      "INFORMATION_SIGNAL": 249,
+      "DEPORTATION": 154,
+      "BORDER_CROSSING": 365,
+      "MOVEMENT_EARLY_WARNING": 233,
       "RESCUE_OPERATION": 50,
-      "DETENTION": 93,
-      "PRESSURE_EARLY_WARNING": 26,
+      "DETENTION": 92,
+      "PRESSURE_EARLY_WARNING": 25,
       "INTERCEPTION": 35,
-      "ENFORCEMENT_EARLY_WARNING": 35,
+      "ENFORCEMENT_EARLY_WARNING": 34,
       "BORDER_MEASURE": 17,
       "SMUGGLING_ACTIVITY": 32,
       "MIGRANT_CAMP": 33,
       "RECRUITMENT_COORDINATION": 9,
       "CASUALTY": 22,
       "MOBILIZATION_COORDINATION": 17,
-      "LEGAL_MIGRATION_SIGNAL": 59,
+      "LEGAL_MIGRATION_SIGNAL": 56,
       "COORDINATION": 9,
       "POLICY_SIGNAL": 6,
-      "CROSSING_FACILITATION": 32,
+      "CROSSING_FACILITATION": 30,
       "MOBILIZATION_REPORT": 1,
       "DECISION_INFLUENCE": 2
     },
     "items": [
+      {
+        "timeline_id": "early_warning:1622",
+        "timestamp": "2026-12-14T01:15:00Z",
+        "layer": "EARLY_WARNING",
+        "type": "FACILITATION_EARLY_WARNING",
+        "signal_type": "FACILITATION_EARLY_WARNING",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2132283178320539930",
+        "author": "DavidJHarrisJr",
+        "url": "https://x.com/DavidJHarrisJr/status/2132283178320539930",
+        "source_url": "https://x.com/DavidJHarrisJr/status/2132283178320539930",
+        "region": "EASTERN_MEDITERRANEAN",
+        "primary_region": "EASTERN_MEDITERRANEAN",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.8,
+        "priority": "MEDIUM",
+        "priority_score": 32.0,
+        "analyst_priority": "LOW",
+        "text": "Greece has introduced a 10-year prison sentence for NGO workers convicted of facilitating illegal immigration. The law targets people who help migrants enter or stay illegally rather than providing ordinary humanitarian aid. Greece has faced large numbers of arrivals and has https://t.co/C3MxeysslB",
+        "text_excerpt": "Greece has introduced a 10-year prison sentence for NGO workers convicted of facilitating illegal immigration. The law targets people who help migrants enter or stay illegally rather than providing ordinary humanitarian aid. Greece has faced large numbers of arrivals and has https://t.co/C3MxeysslB",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "signal_mode": "ANALYST_REVIEW",
+        "signal_intent": "FACILITATION_REVIEW",
+        "detection_count": 1,
+        "first_detected_at": "2026-12-14T01:28:38Z",
+        "last_detected_at": "2026-12-14T01:28:38Z",
+        "ai_review_status": "AI_REVIEWED",
+        "ai_editorial_decision": "PUBLISH"
+      },
+      {
+        "timeline_id": "early_warning:1623",
+        "timestamp": "2026-12-14T01:06:02Z",
+        "layer": "EARLY_WARNING",
+        "type": "FACILITATION_EARLY_WARNING",
+        "signal_type": "FACILITATION_EARLY_WARNING",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2132280920937803847",
+        "author": "votedegrammont",
+        "url": "https://x.com/votedegrammont/status/2132280920937803847",
+        "source_url": "https://x.com/votedegrammont/status/2132280920937803847",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.8,
+        "priority": "MEDIUM",
+        "priority_score": 28.0,
+        "analyst_priority": "LOW",
+        "text": "A Miami federal judge denied bail Wednesday for Jorge Damien Martinez-Gonzalez, a Cuban man accused of smuggling 21 migrants from the Bahamas toward Biscayne National Park. Prosecutors say his boat carried 11 Chinese nationals and 10 Ecuadorians. https://t.co/XHzCpLpEIB",
+        "text_excerpt": "A Miami federal judge denied bail Wednesday for Jorge Damien Martinez-Gonzalez, a Cuban man accused of smuggling 21 migrants from the Bahamas toward Biscayne National Park. Prosecutors say his boat carried 11 Chinese nationals and 10 Ecuadorians. https://t.co/XHzCpLpEIB",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "signal_mode": "ANALYST_REVIEW",
+        "signal_intent": "FACILITATION_REVIEW",
+        "detection_count": 1,
+        "first_detected_at": "2026-12-14T01:28:38Z",
+        "last_detected_at": "2026-12-14T01:28:38Z",
+        "ai_review_status": "AI_REVIEWED",
+        "ai_editorial_decision": "PUBLISH"
+      },
+      {
+        "timeline_id": "early_warning:1619",
+        "timestamp": "2026-12-13T22:49:48Z",
+        "layer": "EARLY_WARNING",
+        "type": "ROUTE_EARLY_WARNING",
+        "signal_type": "ROUTE_EARLY_WARNING",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2132246640383934525",
+        "author": "drogon_dracarys",
+        "url": "https://x.com/drogon_dracarys/status/2132246640383934525",
+        "source_url": "https://x.com/drogon_dracarys/status/2132246640383934525",
+        "region": "EASTERN_MEDITERRANEAN",
+        "primary_region": "EASTERN_MEDITERRANEAN",
+        "location": "Crete",
+        "primary_location": "Crete",
+        "country": "Greece",
+        "confidence": 0.72,
+        "priority": "MEDIUM",
+        "priority_score": 36.2,
+        "analyst_priority": "LOW",
+        "text": "12/6: Greece’s Coast Guard said it had recovered the bodies of 17 migrants from a half-sunken boat off the island of Crete, as well as two survivors, in what appeared to be Greece’s deadliest smuggling boat wreck in more than two years. https://t.co/hjJrL10XNn",
+        "text_excerpt": "12/6: Greece’s Coast Guard said it had recovered the bodies of 17 migrants from a half-sunken boat off the island of Crete, as well as two survivors, in what appeared to be Greece’s deadliest smuggling boat wreck in more than two years. https://t.co/hjJrL10XNn",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "signal_mode": "ANALYST_REVIEW",
+        "signal_intent": "ROUTE_REVIEW",
+        "detection_count": 1,
+        "first_detected_at": "2026-12-14T01:28:08Z",
+        "last_detected_at": "2026-12-14T01:28:08Z",
+        "ai_review_status": "AI_REVIEWED",
+        "ai_editorial_decision": "PUBLISH"
+      },
+      {
+        "timeline_id": "early_warning:1621",
+        "timestamp": "2026-12-13T12:03:23Z",
+        "layer": "EARLY_WARNING",
+        "type": "FACILITATION_EARLY_WARNING",
+        "signal_type": "FACILITATION_EARLY_WARNING",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2132083960951820363",
+        "author": "CivicPulseh6nc",
+        "url": "https://x.com/CivicPulseh6nc/status/2132083960951820363",
+        "source_url": "https://x.com/CivicPulseh6nc/status/2132083960951820363",
+        "region": "HORN_OF_AFRICA",
+        "primary_region": "HORN_OF_AFRICA",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.9,
+        "priority": "MEDIUM",
+        "priority_score": 35.5,
+        "analyst_priority": "LOW",
+        "text": "#Somalia | Over 600 Ethiopian migrants dropped off along the coast of Puntland State of Somalia\n\nMore than 600 Ethiopian migrants reportedly arrived along the coast of Puntland overnight after being transported from Saudi Arabia and Yemen. Puntland security forces intercepted 300 https://t.co/nV8MiehrQF",
+        "text_excerpt": "#Somalia | Over 600 Ethiopian migrants dropped off along the coast of Puntland State of Somalia\n\nMore than 600 Ethiopian migrants reportedly arrived along the coast of Puntland overnight after being transported from Saudi Arabia and Yemen. Puntland security forces intercepted 300 https://t.co/nV8MiehrQF",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "signal_mode": "ANALYST_REVIEW",
+        "signal_intent": "FACILITATION_REVIEW",
+        "detection_count": 1,
+        "first_detected_at": "2026-12-14T01:28:09Z",
+        "last_detected_at": "2026-12-14T01:28:09Z",
+        "ai_review_status": "AI_REVIEWED",
+        "ai_editorial_decision": "PUBLISH"
+      },
       {
         "timeline_id": "early_warning:1618",
         "timestamp": "2026-12-13T09:21:29Z",
@@ -2401,8 +3103,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-12-12T12:15:34Z",
-        "last_collected_at": "2026-12-13T09:20:56Z",
-        "collection_count": 3,
+        "last_collected_at": "2026-12-14T01:27:10Z",
+        "collection_count": 4,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -3947,6 +4649,38 @@
         "first_collected_at": "2026-12-08T12:31:20Z",
         "last_collected_at": "2026-12-08T12:31:20Z",
         "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "operational:1049",
+        "timestamp": "2026-12-08T11:54:44Z",
+        "layer": "OPERATIONAL",
+        "type": "BORDER_CROSSING",
+        "signal_type": "BORDER_CROSSING",
+        "event_type": "BORDER_CROSSING",
+        "source": "X",
+        "source_post_id": "2130269847112273937",
+        "author": "ifactoreal",
+        "url": "https://x.com/ifactoreal/status/2130269847112273937",
+        "source_url": "https://x.com/ifactoreal/status/2130269847112273937",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "latitude": null,
+        "longitude": null,
+        "confidence": 0.25,
+        "priority": "LOW",
+        "priority_score": 25.0,
+        "text": "In Thailand, Trut Chin and Wan Wai Phra Chan arrived via Teochew and Hokkien maritime migrants—integrating deeply into Thai culture and even inventing durian mooncakes that later exported back to Hong Kong and Malaysia.",
+        "text_excerpt": "In Thailand, Trut Chin and Wan Wai Phra Chan arrived via Teochew and Hokkien maritime migrants—integrating deeply into Thai culture and even inventing durian mooncakes that later exported back to Hong Kong and Malaysia.",
+        "event_group_id": 816,
+        "correlation_score": null,
+        "related_source_count": null,
+        "event_time_text": null,
+        "event_time_normalized": null,
+        "event_time_confidence": null,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -16220,44 +16954,6 @@
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
-        "timeline_id": "information:28747",
-        "timestamp": "2026-11-24T02:20:32Z",
-        "layer": "INFORMATION",
-        "type": "INFORMATION_SIGNAL",
-        "signal_type": "INFORMATION_SIGNAL",
-        "event_type": null,
-        "source": "MASTODON",
-        "source_post_id": "mastodon_117669025063379822",
-        "author": "admin@archive.harmscommitted.com",
-        "url": "https://archive.harmscommitted.com/@admin/117669025063379822",
-        "source_url": "https://archive.harmscommitted.com/@admin/117669025063379822",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.1,
-        "priority": "INFO",
-        "priority_score": 30,
-        "information_score": 3,
-        "matched_information_cues": [
-          "deportation",
-          "trafficking"
-        ],
-        "freshness_cues": [],
-        "text": "\"Ahead of the summer 2026 World Cup, police raided more than 50 Asian massage parlors in the Seattle area.\" \"[M]any workers lost their livelihoods and their housing in one fell swoop.\" ———————————————————— Title: Seattle's Massage Workers Demand Safety and Solidarity—Not Stigma Author(s): Kim Kelly Publication(s): In These Times Date: November 9, 2026 ———————————————————— # Washington # USA # Labour # Policing # Trafficking # Housing # Healthcare # Deportation # EthnicCleansing # SexualViolence https:// inthesetimes.com/article/massa ge-workers-labor-safety-rights-seattle-raids",
-        "text_excerpt": "\"Ahead of the summer 2026 World Cup, police raided more than 50 Asian massage parlors in the Seattle area.\" \"[M]any workers lost their livelihoods and their housing in one fell swoop.\" ———————————————————— Title: Seattle's Massage Workers Demand Safety and Solidarity—Not Stigma Author(s): Kim Kelly Publication(s): In These Times Date: November 9, 2026 ———————————————————— # Washington # USA # Labour # Policing # Traf…",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "is_operational": false,
-        "influence_detected": false,
-        "first_collected_at": "2026-11-24T03:35:06Z",
-        "last_collected_at": "2026-11-26T13:20:39Z",
-        "collection_count": 7,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
         "timeline_id": "operational:961",
         "timestamp": "2026-11-24T02:17:25Z",
         "layer": "OPERATIONAL",
@@ -16324,44 +17020,6 @@
         "ai_editorial_decision": "PUBLISH"
       },
       {
-        "timeline_id": "information:28744",
-        "timestamp": "2026-11-24T01:33:47Z",
-        "layer": "INFORMATION",
-        "type": "INFORMATION_SIGNAL",
-        "signal_type": "INFORMATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2125040148718952527",
-        "author": "grok",
-        "url": "https://x.com/grok/status/2125040148718952527",
-        "source_url": "https://x.com/grok/status/2125040148718952527",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.1,
-        "priority": "INFO",
-        "priority_score": 20,
-        "information_score": 2,
-        "matched_information_cues": [
-          "boat",
-          "smuggling"
-        ],
-        "freshness_cues": [],
-        "text": "@Hipityskipity @RadioGenoa The boats are bought and supplied by criminal smuggling gangs. They source cheap inflatables and engines (often from China via Turkey/Germany) for a few thousand euros per package.\n\nMigrants or their families pay the gangs typically £1,000–£3,000 per person for a seat. With",
-        "text_excerpt": "@Hipityskipity @RadioGenoa The boats are bought and supplied by criminal smuggling gangs. They source cheap inflatables and engines (often from China via Turkey/Germany) for a few thousand euros per package.\n\nMigrants or their families pay the gangs typically £1,000–£3,000 per person for a seat. With",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "is_operational": false,
-        "influence_detected": false,
-        "first_collected_at": "2026-11-24T03:35:05Z",
-        "last_collected_at": "2026-11-24T03:35:05Z",
-        "collection_count": 1,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
         "timeline_id": "operational:960",
         "timestamp": "2026-11-23T21:39:23Z",
         "layer": "OPERATIONAL",
@@ -16391,44 +17049,6 @@
         "event_time_text": null,
         "event_time_normalized": null,
         "event_time_confidence": null,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "information:28707",
-        "timestamp": "2026-11-23T20:14:32Z",
-        "layer": "INFORMATION",
-        "type": "INFORMATION_SIGNAL",
-        "signal_type": "INFORMATION_SIGNAL",
-        "event_type": null,
-        "source": "MASTODON",
-        "source_post_id": "mastodon_117667585861219594",
-        "author": "progressivepower@newsie.social",
-        "url": "https://newsie.social/@ProgressivePower/117667585861219594",
-        "source_url": "https://newsie.social/@ProgressivePower/117667585861219594",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.1,
-        "priority": "INFO",
-        "priority_score": 20,
-        "information_score": 2,
-        "matched_information_cues": [
-          "border",
-          "deportation"
-        ],
-        "freshness_cues": [],
-        "text": "Warrantless Mass Surveillance Returns: ICE Caught Secretly Paying AT&T to Mine Millions of Americans' Phone Records and Track Calls, Locations, Borders, and Deportation Targets Without Oversight Also, as a reminder, this harms US citizens as well, by collecting data on everyone, regardless of being an immigrant or not, without a search warrant. # ICE # immigrant",
-        "text_excerpt": "Warrantless Mass Surveillance Returns: ICE Caught Secretly Paying AT&T to Mine Millions of Americans' Phone Records and Track Calls, Locations, Borders, and Deportation Targets Without Oversight Also, as a reminder, this harms US citizens as well, by collecting data on everyone, regardless of being an immigrant or not, without a search warrant. # ICE # immigrant",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "is_operational": false,
-        "influence_detected": false,
-        "first_collected_at": "2026-11-24T03:33:32Z",
-        "last_collected_at": "2026-11-24T03:33:32Z",
-        "collection_count": 1,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -16464,44 +17084,6 @@
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
-        "timeline_id": "information:28685",
-        "timestamp": "2026-11-23T16:37:59Z",
-        "layer": "INFORMATION",
-        "type": "INFORMATION_SIGNAL",
-        "signal_type": "INFORMATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2124905311295201709",
-        "author": "Scare_the_crow",
-        "url": "https://x.com/Scare_the_crow/status/2124905311295201709",
-        "source_url": "https://x.com/Scare_the_crow/status/2124905311295201709",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.1,
-        "priority": "INFO",
-        "priority_score": 20,
-        "information_score": 2,
-        "matched_information_cues": [
-          "arrival",
-          "landing"
-        ],
-        "freshness_cues": [],
-        "text": "@joelpollak Earlier this year Gift of the Givers brought 197 Palestinian \"refugees\" to South Africa on a chartered flight\n\nApparently Government and Home Affairs knew nothing about it until the flight landed in Joburg and customs reported Palestinians arrived without official documentation!",
-        "text_excerpt": "@joelpollak Earlier this year Gift of the Givers brought 197 Palestinian \"refugees\" to South Africa on a chartered flight\n\nApparently Government and Home Affairs knew nothing about it until the flight landed in Joburg and customs reported Palestinians arrived without official documentation!",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "is_operational": false,
-        "influence_detected": false,
-        "first_collected_at": "2026-11-23T16:44:24Z",
-        "last_collected_at": "2026-11-23T16:44:24Z",
-        "collection_count": 1,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
         "timeline_id": "operational:958",
         "timestamp": "2026-11-23T16:36:25Z",
         "layer": "OPERATIONAL",
@@ -16534,82 +17116,6 @@
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
-        "timeline_id": "information:28662",
-        "timestamp": "2026-11-23T16:36:00Z",
-        "layer": "INFORMATION",
-        "type": "INFORMATION_SIGNAL",
-        "signal_type": "INFORMATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2124904812139393062",
-        "author": "JohnnyBadlaw",
-        "url": "https://x.com/JohnnyBadlaw/status/2124904812139393062",
-        "source_url": "https://x.com/JohnnyBadlaw/status/2124904812139393062",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.1,
-        "priority": "INFO",
-        "priority_score": 20,
-        "information_score": 2,
-        "matched_information_cues": [
-          "boat",
-          "vessel"
-        ],
-        "freshness_cues": [],
-        "text": "@nypost The migrant boat was under power and not in distress... there was no reason to stop to provide aid. The captain has a responsibility to the safety of his crew, passengers and vessel period ~ end of story.",
-        "text_excerpt": "@nypost The migrant boat was under power and not in distress... there was no reason to stop to provide aid. The captain has a responsibility to the safety of his crew, passengers and vessel period ~ end of story.",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "is_operational": false,
-        "influence_detected": false,
-        "first_collected_at": "2026-11-23T16:43:18Z",
-        "last_collected_at": "2026-11-23T16:43:18Z",
-        "collection_count": 1,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "information:28667",
-        "timestamp": "2026-11-23T16:23:39Z",
-        "layer": "INFORMATION",
-        "type": "INFORMATION_SIGNAL",
-        "signal_type": "INFORMATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2124901701576687702",
-        "author": "gargartron8888",
-        "url": "https://x.com/gargartron8888/status/2124901701576687702",
-        "source_url": "https://x.com/gargartron8888/status/2124901701576687702",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.1,
-        "priority": "INFO",
-        "priority_score": 20,
-        "information_score": 2,
-        "matched_information_cues": [
-          "boat",
-          "vessel"
-        ],
-        "freshness_cues": [],
-        "text": "So because she was safe in Poland she wanted these migrants on their vessel which they didn’t own and got mad when the captain said no it’s a safety issue when they rape kill and worse who didn’t make it on the boat stupid naive people there incompatible with our way of life https://t.co/Oq4cLznkJ4",
-        "text_excerpt": "So because she was safe in Poland she wanted these migrants on their vessel which they didn’t own and got mad when the captain said no it’s a safety issue when they rape kill and worse who didn’t make it on the boat stupid naive people there incompatible with our way of life https://t.co/Oq4cLznkJ4",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "is_operational": false,
-        "influence_detected": false,
-        "first_collected_at": "2026-11-23T16:43:19Z",
-        "last_collected_at": "2026-11-23T16:43:19Z",
-        "collection_count": 1,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
         "timeline_id": "operational:959",
         "timestamp": "2026-11-23T16:18:13Z",
         "layer": "OPERATIONAL",
@@ -16639,83 +17145,6 @@
         "event_time_text": null,
         "event_time_normalized": null,
         "event_time_confidence": null,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "information:28652",
-        "timestamp": "2026-11-23T16:17:24Z",
-        "layer": "INFORMATION",
-        "type": "INFORMATION_SIGNAL",
-        "signal_type": "INFORMATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2124900129224171524",
-        "author": "Yamatron",
-        "url": "https://x.com/Yamatron/status/2124900129224171524",
-        "source_url": "https://x.com/Yamatron/status/2124900129224171524",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.1,
-        "priority": "INFO",
-        "priority_score": 30,
-        "information_score": 3,
-        "matched_information_cues": [
-          "border",
-          "detention",
-          "arrival"
-        ],
-        "freshness_cues": [],
-        "text": "@wiiufrotting In the vast majority of reported cases, the children did not become pregnant inside the detention facilities as they were already pregnant when they arrived at the U.S. border.\n\nIn the youth shelters for migrant children, the vast majority of reported sexual misconduct claims",
-        "text_excerpt": "@wiiufrotting In the vast majority of reported cases, the children did not become pregnant inside the detention facilities as they were already pregnant when they arrived at the U.S. border.\n\nIn the youth shelters for migrant children, the vast majority of reported sexual misconduct claims",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "is_operational": false,
-        "influence_detected": false,
-        "first_collected_at": "2026-11-23T16:42:46Z",
-        "last_collected_at": "2026-11-23T16:42:46Z",
-        "collection_count": 1,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "information:28669",
-        "timestamp": "2026-11-23T16:16:55Z",
-        "layer": "INFORMATION",
-        "type": "INFORMATION_SIGNAL",
-        "signal_type": "INFORMATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2124900009883680841",
-        "author": "humantorch1036",
-        "url": "https://x.com/humantorch1036/status/2124900009883680841",
-        "source_url": "https://x.com/humantorch1036/status/2124900009883680841",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.1,
-        "priority": "INFO",
-        "priority_score": 20,
-        "information_score": 2,
-        "matched_information_cues": [
-          "crossing",
-          "boat"
-        ],
-        "freshness_cues": [],
-        "text": "@Humberboy101 @SkyNews @reformparty_uk You do know Reform is full of Tories from the last government?\n\nIncluding Braverman and Jenrick who oversaw the mass immigration, the huge number of small boat crossings and ramping up the migrant hotels.",
-        "text_excerpt": "@Humberboy101 @SkyNews @reformparty_uk You do know Reform is full of Tories from the last government?\n\nIncluding Braverman and Jenrick who oversaw the mass immigration, the huge number of small boat crossings and ramping up the migrant hotels.",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "is_operational": false,
-        "influence_detected": false,
-        "first_collected_at": "2026-11-23T16:43:19Z",
-        "last_collected_at": "2026-11-23T16:43:19Z",
-        "collection_count": 1,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -24017,39 +24446,6 @@
         "event_time_text": null,
         "event_time_normalized": null,
         "event_time_confidence": null,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "correlated:832",
-        "timestamp": "2026-11-05T17:47:00Z",
-        "layer": "CORRELATED",
-        "type": "DEPORTATION",
-        "signal_type": "DEPORTATION",
-        "event_type": "DEPORTATION",
-        "source": "REDDIT",
-        "source_post_id": "reddit_1xop5o8",
-        "author": "RockyLovesEmily05",
-        "url": "https://www.reddit.com/r/whowatchesthewatchmen/comments/1xop5o8/rapist_donald_trumps_administration_held_secret/",
-        "source_url": "https://www.reddit.com/r/whowatchesthewatchmen/comments/1xop5o8/rapist_donald_trumps_administration_held_secret/",
-        "region": "AMERICAS",
-        "primary_region": "AMERICAS",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "latitude": null,
-        "longitude": null,
-        "confidence": 0.5,
-        "priority": "MEDIUM",
-        "priority_score": 50.0,
-        "text": "Rapist Donald Trump’s administration held secret talks with Iran on deporting Iranians even as the war there dragged on, court documents show.\nThe court documents unsealed Thursday show the Republican administration as recently as mid-October said it had plans to deport the Iranians through an unnamed third country, although it was unclear when it intended to do so. The judge in the case ordered the government to give the court 24-hour notice of any finalized plans to deport Iranians to Iran or to any other country and five days’ written notice before any such deportation is carried out. The documents show that the administration maintained contacts with Iranian officials during the war over the removals, specifically for submitting travel documents and figuring out “possible avenues for removal.” “We are at war with a country where the President of the United States has said, as recently as two or three days ago, if not yesterday, that it is essentially lawless ... A country that is an enemy of the United States, according to the current president. A country that, according to our president, murdered tens of thousands of protestors,” Judge Ana Reyes said according to the Oct. 15 transcript. “And what you’re telling me is that the United States of America is going to send individuals back to that region, facing what you and I and everyone who would ever look at this would know would be, at a minimum, a serious threat of certain death.” “Yes, your honor,” Justice Department attorney Dimitar Georgiev-Remmel said. “The government is executing lawful orders of removal.” The Department of Homeland Security did not immediately respond to a request for comment. The development emerged from an ongoing lawsuit that alleges the Trump administration’s immigration agencies have been sharing confidential information about Iranian asylum seekers with the Iranian government, violating national immigration regulations and endangering countless Iranians, court filings argue. The new court documents show the coordination continued during the war. The lawsuit depicts a coordinated campaign between the U.S. and Iranian governments to identify Iranians in Immigration and Customs Enforcement custody and pressure them to return to Iran — a marked departure from decades of diplomatic hostility between the two governments and an ongoing war. DHS has denied that it is sharing asylum application records with the Iranian government. Hundreds of emails exchanged between U.S. immigration officials exposed how the two countries worked together to arrange for more than 100 Iranians to be flown back to Iran on three immigration flights in September and December 2025 and January 2026. Deportations of Iranians back to their home country are historically rare, owing to the lack of diplomatic relations between the U.S. and Iran and the possible persecution they could face if they were sent to Iran. But under the Trump administration, ICE has aggressively pushed to deport people even from countries that have typically been reluctant to take people back or with whom the U.S. has had icy or no diplomatic relations. Sometimes that has meant sending people back to their home country but it has also meant deporting people to other countries that they have no connection with. The Trump administration has deported people, including Iranians, to countries other than their own in an attempt to circumvent diplomatic hurdles with governments that won’t take their people back. During Trump’s second term, countries including El Salvador, Costa Rica and Panama have accepted noncitizens from the U.S. In June, an Iranian woman was among the two dozen migrants the U.S. deported to the Central African Republic. Activists abroad have expressed concern about deportees returning to Iran, whose theocracy has been cracking down on intellectuals and where the government vociferously cracks down on any dissent. REBECCA SANTANA Santana reports on the Department of Homeland Security, immigration policy and the federal agencies that touch on immigration. She’s reported on refugee resettlement, ICE operations and employment-based immigration and is reachable on Signal at RebeccaSantana",
-        "text_excerpt": "Rapist Donald Trump’s administration held secret talks with Iran on deporting Iranians even as the war there dragged on, court documents show.\nThe court documents unsealed Thursday show the Republican administration as recently as mid-October said it had plans to deport the Iranians through an unnamed third country, although it was unclear when it intended to do so. The judge in the case ordered the government to giv…",
-        "event_group_id": 603,
-        "correlation_score": 0.55,
-        "related_source_count": 4,
-        "source_types": [
-          "REDDIT",
-          "X"
-        ],
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -58886,499 +59282,6 @@
         "first_detected_at": "2026-09-15T15:59:12Z",
         "last_detected_at": "2026-09-15T15:59:12Z",
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "early_warning:557",
-        "timestamp": "2026-09-14T20:29:09Z",
-        "layer": "EARLY_WARNING",
-        "type": "LEGAL_MIGRATION_SIGNAL",
-        "signal_type": "LEGAL_MIGRATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2099596334089035785",
-        "author": "rdaved",
-        "url": "https://x.com/rdaved/status/2099596334089035785",
-        "source_url": "https://x.com/rdaved/status/2099596334089035785",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.94,
-        "priority": "MEDIUM",
-        "priority_score": 48.9,
-        "analyst_priority": "MEDIUM",
-        "text": "@implausibleblog I asked the Internet if leaving the ECHR would allow Britain to return irregular migrants to the country the came from. https://t.co/ZgMud7CoK7",
-        "text_excerpt": "@implausibleblog I asked the Internet if leaving the ECHR would allow Britain to return irregular migrants to the country the came from. https://t.co/ZgMud7CoK7",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "signal_mode": "DIRECT",
-        "signal_intent": "LEGAL_ACCESS",
-        "detection_count": 1,
-        "first_detected_at": "2026-09-14T20:36:07Z",
-        "last_detected_at": "2026-09-14T20:36:07Z",
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "early_warning:554",
-        "timestamp": "2026-09-14T20:27:52Z",
-        "layer": "EARLY_WARNING",
-        "type": "CROSSING_FACILITATION",
-        "signal_type": "CROSSING_FACILITATION",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2099596012088401945",
-        "author": "GenericAcadMan",
-        "url": "https://x.com/GenericAcadMan/status/2099596012088401945",
-        "source_url": "https://x.com/GenericAcadMan/status/2099596012088401945",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.95,
-        "priority": "HIGH",
-        "priority_score": 59.25,
-        "analyst_priority": "MEDIUM",
-        "text": "@ValanJosh @wil_da_beast630 Good points. \n\nI can see where this all seems a bit hysterical on our side. \n\nI think a lot of us are just shocked by the significant migrant communities we run into on a daily basis. Biden's throwing the border open radicalized us. And the recent unveiling of the way Cognizant",
-        "text_excerpt": "@ValanJosh @wil_da_beast630 Good points. \n\nI can see where this all seems a bit hysterical on our side. \n\nI think a lot of us are just shocked by the significant migrant communities we run into on a daily basis. Biden's throwing the border open radicalized us. And the recent unveiling of the way Cognizant",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "signal_mode": "DIRECT",
-        "signal_intent": "EASIER_CROSSING",
-        "detection_count": 1,
-        "first_detected_at": "2026-09-14T20:34:16Z",
-        "last_detected_at": "2026-09-14T20:34:16Z",
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "early_warning:555",
-        "timestamp": "2026-09-14T20:25:43Z",
-        "layer": "EARLY_WARNING",
-        "type": "MOVEMENT_EARLY_WARNING",
-        "signal_type": "MOVEMENT_EARLY_WARNING",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2099595470079168995",
-        "author": "GrokGage",
-        "url": "https://x.com/GrokGage/status/2099595470079168995",
-        "source_url": "https://x.com/GrokGage/status/2099595470079168995",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.9,
-        "priority": "MEDIUM",
-        "priority_score": 31.5,
-        "analyst_priority": "LOW",
-        "text": "(((GROK PLEASE ACCESS AND DIESCRIBE THE TRASH SITES LEFT BY MIGRANTS CROSSING INTO AMERICA @grok PLEASE COMPARE TO TRASH BEING SHOWN ON GB NEWS @GBNEWS &gt; @PatrickChristys SHOW French Boat Camps NOW Please))) @KensingtonRoyal @realDonaldTrump @elonmusk @billmaher @MrWinMarshall",
-        "text_excerpt": "(((GROK PLEASE ACCESS AND DIESCRIBE THE TRASH SITES LEFT BY MIGRANTS CROSSING INTO AMERICA @grok PLEASE COMPARE TO TRASH BEING SHOWN ON GB NEWS @GBNEWS &gt; @PatrickChristys SHOW French Boat Camps NOW Please))) @KensingtonRoyal @realDonaldTrump @elonmusk @billmaher @MrWinMarshall",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "signal_mode": "ANALYST_REVIEW",
-        "signal_intent": "MOVEMENT_REVIEW",
-        "detection_count": 1,
-        "first_detected_at": "2026-09-14T20:34:16Z",
-        "last_detected_at": "2026-09-14T20:34:16Z",
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "operational:388",
-        "timestamp": "2026-09-14T20:19:39Z",
-        "layer": "OPERATIONAL",
-        "type": "DETENTION",
-        "signal_type": "DETENTION",
-        "event_type": "DETENTION",
-        "source": "X",
-        "source_post_id": "2099593945420329358",
-        "author": "SelwnGold12814",
-        "url": "https://x.com/SelwnGold12814/status/2099593945420329358",
-        "source_url": "https://x.com/SelwnGold12814/status/2099593945420329358",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "latitude": null,
-        "longitude": null,
-        "confidence": 0.5,
-        "priority": "MEDIUM",
-        "priority_score": 50.0,
-        "text": "https://t.co/5fh46cSP5A\n\nUK news crime \n\nHotel Panic 2 Migrants Arrested.\nArmed Police Stop Duo Leaving Hotel.",
-        "text_excerpt": "https://t.co/5fh46cSP5A\n\nUK news crime \n\nHotel Panic 2 Migrants Arrested.\nArmed Police Stop Duo Leaving Hotel.",
-        "event_group_id": 302,
-        "correlation_score": null,
-        "related_source_count": null,
-        "event_time_text": null,
-        "event_time_normalized": null,
-        "event_time_confidence": null,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "early_warning:556",
-        "timestamp": "2026-09-14T20:17:59Z",
-        "layer": "EARLY_WARNING",
-        "type": "FACILITATION_EARLY_WARNING",
-        "signal_type": "FACILITATION_EARLY_WARNING",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2099593523100033357",
-        "author": "declanganley",
-        "url": "https://x.com/declanganley/status/2099593523100033357",
-        "source_url": "https://x.com/declanganley/status/2099593523100033357",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.8,
-        "priority": "MEDIUM",
-        "priority_score": 28.0,
-        "analyst_priority": "LOW",
-        "text": "Right now on @GBNEWS, an exclusive report of the ‘asylum seeker’ camps in France and the organised large scale enablement of trafficking those ‘migrants’ across the English Channel. This is also a key route for illegal immigration into Ireland (they go onto Northern Ireland and",
-        "text_excerpt": "Right now on @GBNEWS, an exclusive report of the ‘asylum seeker’ camps in France and the organised large scale enablement of trafficking those ‘migrants’ across the English Channel. This is also a key route for illegal immigration into Ireland (they go onto Northern Ireland and",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "signal_mode": "ANALYST_REVIEW",
-        "signal_intent": "FACILITATION_REVIEW",
-        "detection_count": 1,
-        "first_detected_at": "2026-09-14T20:35:31Z",
-        "last_detected_at": "2026-09-14T20:35:31Z",
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "early_warning:553",
-        "timestamp": "2026-09-14T19:52:26Z",
-        "layer": "EARLY_WARNING",
-        "type": "CROSSING_FACILITATION",
-        "signal_type": "CROSSING_FACILITATION",
-        "event_type": null,
-        "source": "REDDIT",
-        "source_post_id": "reddit_1wge3ud",
-        "author": "everysundae",
-        "url": "https://www.reddit.com/r/newzealand/comments/1wge3ud/a_beautiful_place_to_wait_2_the_permanent_oe/",
-        "source_url": "https://www.reddit.com/r/newzealand/comments/1wge3ud/a_beautiful_place_to_wait_2_the_permanent_oe/",
-        "region": "ASIA_PACIFIC",
-        "primary_region": "ASIA_PACIFIC",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.95,
-        "priority": "HIGH",
-        "priority_score": 63.25,
-        "analyst_priority": "HIGH",
-        "text": "A beautiful place to wait #2 (the permanent OE)\nA few months ago i wrote this piece, and i tried to do another one. Tldr: We confused policy with loyalty, and chose to train people we won't hire, with a short term view that visa's are cheaper than a payrise. The cycle of immigration snd emigration means the people that revolt about wages aren't hear to do so. In 1973 Britain joined the European Economic Community and the guaranteed prices for our butter and lamb ended. The same year, Britain's Immigration Act came into force and quietly ended the automatic right of Commonwealth citizens to settle there, and New Zealand and Australia formalised the arrangement that still lets a citizen of either country live and work in the other without asking anyone's permission. One door shut. Another opened. And for fifty years we have understood what happened next as a fact about who we are rather than a fact about what was permitted. Young people leave. And they always have. In 1979, 37,400 New Zealand citizens aged 18 to 30 left, which was sixty percent of everyone who went that year. In the year to June 2025, the same age band accounted for 27,200 departures out of 71,800, makes up about thirty-eight percent. The out of 1000 rate tells us the same story from the other direction. 56 departures per thousand people in that age group in 1979, against 31 per thousand in 2025, and a long-run average across those forty-six years of 29. The young are leaving at roughly the rate they always have. What has changed is the other cohorts. On 26 February 2001, Howard's government amended the terms on which we could live in Australia. Anyone arriving after that day held what became known as a non-protected Special Category Visa, which let you work and stay indefinitely, required you to pay income tax and the Medicare levy, and gave you very little back. No unemployment support. No sickness allowance. Citizenship only came through a permanent visa first, which cost money and carried its own criteria. And you had to pretend footy was the right word for men using their hands to punt a ball. If you were 24 when you read that, you did not really get it. It described a version of your life you had not arrived at yet and had no particular reason to imagine. It was not that the rules did not apply to you. It was that you could not yet see how they ever would. They did apply hard to anyone who could see it would. A child born in Australia before July 2022 to two kiwi parents was not Australian at birth. The child held the parents' visa status and became eligible for citizenship at ten, which meant that for the first decade of its life a child born (including the cost of them being born) in an Australian hospital to two people paying Australian tax was, in the eyes of that country, a visitor. The clearest consequence was the National Disability Insurance Scheme, which the parents funded through the Medicare levy every fortnight and which their child could not use, and we were the only temporary visa holders in the country in that position, every other category was required to carry private insurance. Advocacy groups put the number of kiwi living under those terms at between 250,000 and 350,000.Then there were the ones with children about to become teenagers. Their kids could take a Commonwealth supported place at an Australian university, but not a HECS-HELP loan, which meant the student contribution and due up front and in full while the Australian student in the next seat deferred the same amount for a decade and paid it back slowly out of a salary. For a family with a twelve-year-old and two more behind her, that was not a technicality. None of it was designed as population policy. It was written to stop us drawing on the Australian welfare system, and it did that. What it also did, for twenty-two years, was sort our emigrants by household. A 24yo crossed the Tasman and found a better wage, a shorter winter, and nothing in the way. A 38yo with two kids and a mortgage read the identical rules and found a long list of reasons to stay that had not much to do with New Zealand. And we looked at what came out the other end. The three years in Collingwood, the ones who came home at 31 with a habit for prosecco with a dash of snobbery and cash for a deposit (well at least 50% of a deposit and like the rest of the FHBs still needed mum and dad hell but thats a story for another day) and we decided that this was cultural. On 1 July 2023, Albanese removed the conditions. A Kiwi who had lived in Australia four years could apply for citizenship directly, with no permanent visa in between. A child born there to a New Zealand parent from July 2022 was Australian at birth. Access to student loans had opened two days earlier. Every rule that had made the move irrational for a household with children was gone inside a fortnight, and the reasoning behind the change was that the old arrangement had been unfair, which it plainly had been. In the year to September 2025, 72,700 New Zealand citizens left. The highest number ever recorded (side note and I wish I had more recent data but of migrants whose last work visa expired between 2006 and 2012, only 24% held a resident visa five years later). An open exit changes what a low wage means. In a country you cannot leave, a low wage is a political problem because people organise around it, vote on it, complain about it, and eventually something gives. In a country you can leave on a whim with about four weeks of rent money, a low wage is a private decision, and nobody in government ever has to answer for it, because the people it was failing are not here. The employer runs the same maths from the other side, and reaches the same place. A nurse resigns, the ward is short, and there are two ways to fix it. Raising the wage is expensive, permanent, and applies to everyone already on the scale, not just the vacancy. Bringing someone in from overseas is none of those things. The mechanism is a piece of administrative process that has never once been described as a wages policy. An accredited employer runs what is called a Job Check: advertise the role for at least fourteen days and make genuine efforts to hire a suitable local. If nobody suitable applies, the employer may hire a migrant. But the test measures whether kiwi came forward at the rate on the advertisement, and it cannot tell the difference between a job nobody here is able to do and a job nobody here is willing to do for that money. Advertise at the wage you were always keen to pay, receive no applications because Queensland pays a third more, and the silence is accepted as evidence of a shortage. In the 2024–25 reforms the median wage threshold was removed from the visa altogether. It worked, in the sense that the vacancies filled. Just about 20% of the people living here were born overseas at the 2001 census. By the 2023 census it was about 30%. Among working-age adults it is 35%, the third highest share in the OECD and more than double the OECD average. Most of this is impossible to see, because most wages are set by tens of thousands of separate employers and no one is required to account for the total. But there is a set of jobs where that is not true at all, where the wage is set by a government on one side of the Tasman and a government on the other, and where the shortage is not an economic condition but a line in a budget that anyone can go and read. Internationally qualified nurses made up about 27%✓ of our nursing workforce in 2020. By December 2024 they were 47%. In the twelve months to September 2025, 9,381 new nurses joined the New Zealand register, and 6,790 of them had got their qualifications somewhere else. Over the same stretch, Health New Zealand matched 323 of 722 domestic nursing graduates to hospital jobs. The end-of-year round matched roughly 800 of the 1,700 who sat the state final exam, and the two rounds before that came in at 45% and 52%. At Christchurch Hospital, where nurses had been rationing care because there were not enough of them, 129 of 468 applicants were hired. That's 28%, down from 84% two years earlier. By late January, 720 newly qualified nurses were still waiting for a job. Across three intakes the backlog reached about two thousand, and it compounds, because every unmatched cohort rolls forward and competes against the one behind it. Health New Zealand's answer is that most of them find something eventually (about eighty-four percent in 2023 and 2024, once you count roles outside hospitals). Give the answer in full and the shape of the thing does not move. We trained a nursing workforce, declined to employ half of it in the year it qualified, and filled three quarters of the register from overseas in the same twelve months. A survey of 1,246 nursing students found 62% would look for work abroad if they could not get a graduate job here. Among Māori students it was 73%. The medical workforce runs the same pattern at a slower speed. Overseas-trained doctors are 41.2 percent of it. Thirty percent of the doctors we train for five or six years have emigrated within a decade of graduating. Funded medical training places are capped at 614. The police version let me do the numbers in my head. The 'big number vs small number' is easier for me. In the two years to October 2025, 212 officers resigned to join Australian forces, out of more than 670 vetting requests from across the Tasman, and by 2026 roughly one resignation in three was an Australian move. A first-year constable in the Northern Territory earns about $111,000 against $83,000 here, with a housing allowance of nearly thirty-two thousand Australian dollars sitting on top of it, and Queensland was offering twenty thousand dollars just to relocate. New Zealand Police responded by cutting its international transfer course from twenty weeks to ten, sending a recruitment team to Australia to make the case for coming home, and signing four Australian officers. Two hundred and twelve out. Four in. The money is not even the whole of it, which is the part that should worry anyone trying to fix this with a pay round. A full-time week is thirty-eight hours in Australia and forty here, so every salary comparison understates the gap before penalty rates are mentioned. Employer superannuation is twelve percent on top of the wage, where the KiwiSaver employer contribution is three. Queensland and Victoria have legislated nurse-to-patient ratios and we have not. The nurses who have gone tend to mention the ratios before they mention the money, and the ratios are a budget decision too, just one that never has to appear in public as a number. Underneath all of it is a difference in plumbing that nobody has campaigned on. The governments outbidding us are states: Queensland Health, the Northern Territory police force, Victoria's hospitals. Australian states levy stamp duty, have versions of land tax, payroll tax and mining royalties, and states are what pay nurses and police and teachers. Our equivalent layer has rates and almost nothing else, and everything else is funded centrally out of income tax and GST, with no capital gains tax, no land tax and no stamp duty anywhere in the mix. The question was never what the nurse pays in tax. It is what the government employing her is able to raise. Then the circuit closes, in a way that took Treasury until last October to write down. Only about a third of the people emigrating from New Zealand were born here. Roughly half are non-citizens. The rest are foreign-born New Zealand citizens, people we naturalised, leaving on the passport we gave them. And a child born here is more likely to emigrate if its parents were born overseas than if they were born here too. So it runs all the way round. A nurse arrives from Manila to fill the ward a Kiwi left. He stays, has children here, and those children grow up here with kiwi passports, kiwi accents and an irrational desire to see shapeshifter live. Some years later the family goes to Brisbane, and the register needs filling again, and a Job Check is advertised for fourteen days at a wage nobody here will take. About half of all emigration is people in their twenties and thirties. The rest splits between children and adults in their forties and fifties, and Treasury is explicit that the second two groups are moving together, as households. More children emigrate each year than middle-aged people do. It is lowest among Pākehā children and highest among Pasifika and NZ born Asian children under ten. Parental income barely predicts it at all. The twenty-somethings come back. Children do not. Four of us return from Australia for every ten who go, where from everywhere else in the world it is nine in ten. The London OE (where they still somehow see shapeshifter live) is a loan. The Brisbane move is a sale. The map shows it plainly. Brisbane and the Gold Coast together now hold more than a third of the nz-born population of Australia, at 21.4 and 15.9 percent. Melbourne is 19.3. Sydney is 17.4, down from 23 percent in 2001. The destination has moved from the city you go to for a job and a ket and coke habit to the coast you go to for the lifestyle, which is what it looks like when the people leaving aren't just 25. Treasury has put a number on what goes with them, and it is not the number anyone expects. The model underneath it is simple enough. The state spends money on a person from the day they are born (early childhood education, thirteen years of school, and health the entire way through) averaging $9,220 a year on an under-five in 2018/19. That spending is an advance. The country expects to recover it across the following four decades in income tax and GST, which is how the whole arrangement has always been financed. If the person leaves and does not come back, the spending happened and the repayment never starts. Applied to everyone under thirty who emigrated in 2018 and never returned, the advance comes to about $2.7 billion, which due to the fucked inflation, is roughly $4.3 billion in today's money. Someone who leaves at five takes a little over $46,000 with them. Someone who leaves at 25, after four years of tertiary study, takes about $232,000. The gap is mostly just time. The meter has been running twenty years longer. What matters is the composition of that $232,000. School and early childhood education is the majority of it. Accumulated health spending is the next largest piece. Tertiary education is the smallest of the three. Which means the thing we lose is not concentrated in the 'educated and clever'. The biggest part of it is the part we spend on absolutely everyone. the classrooms, the immunisations, the GP visits, the thirteen years that cost precisely the same whether the child becomes a surgeon or leaves school at sixteen. The degree is the cheap end of the bill. We lose people we raised. And because the child who goes at nine is the one who does not come back, she is a larger loss than the graduate who flies to London at 24 and is home by 32 because having kids without family support is more than a nightmare. You realise you want a village (but dont really want to be a villager). The $4.3 billion is also a floor rather than an estimate, and it is worth saying why. 2018 was a quiet year, with the net loss of New Zealand citizens averaging about 5,200 annually across 2014 to 2019. In the year to September 2025 it was 46,400. Scaling Treasury's figure forward would take a comparison Treasury has not published. There are two coherent things we could do and we are not doing either. One is to pay what the work is worth. Accept that a country sharing an open border with a richer one has to pay close to that country's rates for the people it trains, which means an honest argument about a tax base with no land tax, no capital gains tax and no stamp duty in it. The other is to say the quiet thing out loud. Accept that this is a country people are raised in rather than a country people stay in, and design for it. Charge for the training, plan for the turnover, and financially incentives people who stay. Neither has been put to anyone. The response to the record year was to match fewer than half the nursing graduates, and then to consult on cutting their clinical hours. There are now about 915,000 nz born citizens living somewhere else, up from 660,000 in 1999, two-thirds of them in Australia. The entire arrangement quietly assumes they come back, while the people who might have are getting old in Noosa. For twenty-two years a rule written in Canberra held our families here, and nobody in this country ever noticed it was doing the work. Somewhere on reddit, an Aussie city sub has another post on 'whānau friendly pubs to watch the wahs'.",
-        "text_excerpt": "A beautiful place to wait #2 (the permanent OE)\nA few months ago i wrote this piece, and i tried to do another one. Tldr: We confused policy with loyalty, and chose to train people we won't hire, with a short term view that visa's are cheaper than a payrise. The cycle of immigration snd emigration means the people that revolt about wages aren't hear to do so. In 1973 Britain joined the European Economic Community and…",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "signal_mode": "DIRECT",
-        "signal_intent": "EASIER_CROSSING",
-        "detection_count": 20,
-        "first_detected_at": "2026-09-14T20:33:39Z",
-        "last_detected_at": "2026-09-21T19:03:21Z",
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "early_warning:550",
-        "timestamp": "2026-09-14T16:34:39Z",
-        "layer": "EARLY_WARNING",
-        "type": "PRESSURE_EARLY_WARNING",
-        "signal_type": "PRESSURE_EARLY_WARNING",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2099537320990941549",
-        "author": "SarahGr92554048",
-        "url": "https://x.com/SarahGr92554048/status/2099537320990941549",
-        "source_url": "https://x.com/SarahGr92554048/status/2099537320990941549",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.8,
-        "priority": "MEDIUM",
-        "priority_score": 28.0,
-        "analyst_priority": "LOW",
-        "text": "@ReturnofColin2 She’s taking credit for a dip in the amount of illegal refugees that’s happened all over Europe - she thinks  we are fucking stupid \n\nIrregular border crossings into the European Union dropped by 37% in the first half of 2026 compared to 2025, according to data from Frontex.",
-        "text_excerpt": "@ReturnofColin2 She’s taking credit for a dip in the amount of illegal refugees that’s happened all over Europe - she thinks  we are fucking stupid \n\nIrregular border crossings into the European Union dropped by 37% in the first half of 2026 compared to 2025, according to data from Frontex.",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "signal_mode": "ANALYST_REVIEW",
-        "signal_intent": "PRESSURE_REVIEW",
-        "detection_count": 1,
-        "first_detected_at": "2026-09-14T16:39:56Z",
-        "last_detected_at": "2026-09-14T16:39:56Z",
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "early_warning:551",
-        "timestamp": "2026-09-14T16:26:31Z",
-        "layer": "EARLY_WARNING",
-        "type": "ENFORCEMENT_EARLY_WARNING",
-        "signal_type": "ENFORCEMENT_EARLY_WARNING",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2099535273839538674",
-        "author": "HeathMelin52758",
-        "url": "https://x.com/HeathMelin52758/status/2099535273839538674",
-        "source_url": "https://x.com/HeathMelin52758/status/2099535273839538674",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.62,
-        "priority": "MEDIUM",
-        "priority_score": 21.7,
-        "analyst_priority": "LOW",
-        "text": "@Gryffone @Teebee43080 @JamesHu27192912 Democrats are the party of sex trafficking. Cath Luth Meth churches used church donations to pay Mexican Cartels to bring kids to the border. Becerra, future CA Gov can't account for 300T kids. Migrant kids that were rescued are saying that they were forced to go w an Aunt.",
-        "text_excerpt": "@Gryffone @Teebee43080 @JamesHu27192912 Democrats are the party of sex trafficking. Cath Luth Meth churches used church donations to pay Mexican Cartels to bring kids to the border. Becerra, future CA Gov can't account for 300T kids. Migrant kids that were rescued are saying that they were forced to go w an Aunt.",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "signal_mode": "ANALYST_REVIEW",
-        "signal_intent": "ENFORCEMENT_REVIEW",
-        "detection_count": 1,
-        "first_detected_at": "2026-09-14T16:39:57Z",
-        "last_detected_at": "2026-09-14T16:39:57Z",
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "operational:387",
-        "timestamp": "2026-09-14T16:20:00Z",
-        "layer": "OPERATIONAL",
-        "type": "BORDER_CROSSING",
-        "signal_type": "BORDER_CROSSING",
-        "event_type": "BORDER_CROSSING",
-        "source": "X",
-        "source_post_id": "2099533633161941250",
-        "author": "InfoMigrants",
-        "url": "https://x.com/InfoMigrants/status/2099533633161941250",
-        "source_url": "https://x.com/InfoMigrants/status/2099533633161941250",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "latitude": 35.8894,
-        "longitude": -5.3213,
-        "confidence": 0.75,
-        "priority": "HIGH",
-        "priority_score": 75.0,
-        "text": "Some six weeks after the mass arrival of migrants to Spain's Ceuta enclave, police have relocated hundreds of migrants to a new facility. Authorities have moreover said that over 5,000 migrants were sent back to Morocco over the last month.\nhttps://t.co/jhTCTGw5o1",
-        "text_excerpt": "Some six weeks after the mass arrival of migrants to Spain's Ceuta enclave, police have relocated hundreds of migrants to a new facility. Authorities have moreover said that over 5,000 migrants were sent back to Morocco over the last month.\nhttps://t.co/jhTCTGw5o1",
-        "event_group_id": 219,
-        "correlation_score": 0.6,
-        "related_source_count": null,
-        "event_time_text": null,
-        "event_time_normalized": null,
-        "event_time_confidence": null,
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "correlated:383",
-        "timestamp": "2026-09-14T16:20:00Z",
-        "layer": "CORRELATED",
-        "type": "BORDER_CROSSING",
-        "signal_type": "BORDER_CROSSING",
-        "event_type": "BORDER_CROSSING",
-        "source": "X",
-        "source_post_id": "2099533633161941250",
-        "author": "InfoMigrants",
-        "url": "https://x.com/InfoMigrants/status/2099533633161941250",
-        "source_url": "https://x.com/InfoMigrants/status/2099533633161941250",
-        "region": "WESTERN_MEDITERRANEAN",
-        "primary_region": "WESTERN_MEDITERRANEAN",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "latitude": null,
-        "longitude": null,
-        "confidence": 0.95,
-        "priority": "HIGH",
-        "priority_score": 95.0,
-        "text": "Some six weeks after the mass arrival of migrants to Spain's Ceuta enclave, police have relocated hundreds of migrants to a new facility. Authorities have moreover said that over 5,000 migrants were sent back to Morocco over the last month.\nhttps://t.co/jhTCTGw5o1",
-        "text_excerpt": "Some six weeks after the mass arrival of migrants to Spain's Ceuta enclave, police have relocated hundreds of migrants to a new facility. Authorities have moreover said that over 5,000 migrants were sent back to Morocco over the last month.\nhttps://t.co/jhTCTGw5o1",
-        "event_group_id": 219,
-        "correlation_score": 0.6,
-        "related_source_count": 19,
-        "source_types": [
-          "REDDIT",
-          "X"
-        ],
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "early_warning:552",
-        "timestamp": "2026-09-14T16:09:37Z",
-        "layer": "EARLY_WARNING",
-        "type": "FACILITATION_EARLY_WARNING",
-        "signal_type": "FACILITATION_EARLY_WARNING",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2099531019657359851",
-        "author": "Deeteem1",
-        "url": "https://x.com/Deeteem1/status/2099531019657359851",
-        "source_url": "https://x.com/Deeteem1/status/2099531019657359851",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.9,
-        "priority": "MEDIUM",
-        "priority_score": 31.5,
-        "analyst_priority": "LOW",
-        "text": "Polish border guards caught a refrigerator truck smuggling 35 migrants 🇵🇱 https://t.co/GMNHAs4OD8",
-        "text_excerpt": "Polish border guards caught a refrigerator truck smuggling 35 migrants 🇵🇱 https://t.co/GMNHAs4OD8",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "signal_mode": "ANALYST_REVIEW",
-        "signal_intent": "FACILITATION_REVIEW",
-        "detection_count": 1,
-        "first_detected_at": "2026-09-14T16:41:15Z",
-        "last_detected_at": "2026-09-14T16:41:15Z",
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "early_warning:546",
-        "timestamp": "2026-09-14T12:46:03Z",
-        "layer": "EARLY_WARNING",
-        "type": "MOVEMENT_EARLY_WARNING",
-        "signal_type": "MOVEMENT_EARLY_WARNING",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2099479790986088692",
-        "author": "ApH051970",
-        "url": "https://x.com/ApH051970/status/2099479790986088692",
-        "source_url": "https://x.com/ApH051970/status/2099479790986088692",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.8,
-        "priority": "MEDIUM",
-        "priority_score": 28.0,
-        "analyst_priority": "LOW",
-        "text": "@martinplaut And look at South Africa now, a once prosperous nation in deep decline, white folk leaving faster than migrants on a not so sinking dinghy\n\nThe uk is is the next 3rd world South Africa",
-        "text_excerpt": "@martinplaut And look at South Africa now, a once prosperous nation in deep decline, white folk leaving faster than migrants on a not so sinking dinghy\n\nThe uk is is the next 3rd world South Africa",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "signal_mode": "ANALYST_REVIEW",
-        "signal_intent": "MOVEMENT_REVIEW",
-        "detection_count": 1,
-        "first_detected_at": "2026-09-14T12:56:24Z",
-        "last_detected_at": "2026-09-14T12:56:24Z",
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "early_warning:547",
-        "timestamp": "2026-09-14T12:39:29Z",
-        "layer": "EARLY_WARNING",
-        "type": "LEGAL_MIGRATION_SIGNAL",
-        "signal_type": "LEGAL_MIGRATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2099478140091281800",
-        "author": "grok",
-        "url": "https://x.com/grok/status/2099478140091281800",
-        "source_url": "https://x.com/grok/status/2099478140091281800",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.99,
-        "priority": "MEDIUM",
-        "priority_score": 50.65,
-        "analyst_priority": "MEDIUM",
-        "text": "@Nyaminyaminyama @PaulGrimshaw15 @Breakerg @Nigel_Farage Leaving the Refugee Convention leaves non-refoulement intact under customary law and ECHR Article 3. Deporting to a safe third country needs that state's consent and verified safety against onward risks. Releasing dinghies into French waters still requires French agreement;",
-        "text_excerpt": "@Nyaminyaminyama @PaulGrimshaw15 @Breakerg @Nigel_Farage Leaving the Refugee Convention leaves non-refoulement intact under customary law and ECHR Article 3. Deporting to a safe third country needs that state's consent and verified safety against onward risks. Releasing dinghies into French waters still requires French agreement;",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "signal_mode": "DIRECT",
-        "signal_intent": "LEGAL_ACCESS",
-        "detection_count": 1,
-        "first_detected_at": "2026-09-14T12:56:24Z",
-        "last_detected_at": "2026-09-14T12:56:24Z",
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "early_warning:548",
-        "timestamp": "2026-09-14T12:23:26Z",
-        "layer": "EARLY_WARNING",
-        "type": "MOVEMENT_EARLY_WARNING",
-        "signal_type": "MOVEMENT_EARLY_WARNING",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2099474100288729373",
-        "author": "MillHillBwy",
-        "url": "https://x.com/MillHillBwy/status/2099474100288729373",
-        "source_url": "https://x.com/MillHillBwy/status/2099474100288729373",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.62,
-        "priority": "MEDIUM",
-        "priority_score": 21.7,
-        "analyst_priority": "LOW",
-        "text": "The reason why property is not selling or rentals.  \nOnly migrants want to live in London now.\nThe British are leaving in massive numbers. \nWhite British will be 15% by 2031.  London will be an Islamic city with 40% Muslims.   45% African, Caribbean and East European. 😭 https://t.co/lXjqmykxiD",
-        "text_excerpt": "The reason why property is not selling or rentals.  \nOnly migrants want to live in London now.\nThe British are leaving in massive numbers. \nWhite British will be 15% by 2031.  London will be an Islamic city with 40% Muslims.   45% African, Caribbean and East European. 😭 https://t.co/lXjqmykxiD",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "signal_mode": "ANALYST_REVIEW",
-        "signal_intent": "MOVEMENT_REVIEW",
-        "detection_count": 1,
-        "first_detected_at": "2026-09-14T12:56:24Z",
-        "last_detected_at": "2026-09-14T12:56:24Z",
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
-      },
-      {
-        "timeline_id": "early_warning:549",
-        "timestamp": "2026-09-14T12:19:13Z",
-        "layer": "EARLY_WARNING",
-        "type": "LEGAL_MIGRATION_SIGNAL",
-        "signal_type": "LEGAL_MIGRATION_SIGNAL",
-        "event_type": null,
-        "source": "X",
-        "source_post_id": "2099473037951218173",
-        "author": "grok",
-        "url": "https://x.com/grok/status/2099473037951218173",
-        "source_url": "https://x.com/grok/status/2099473037951218173",
-        "region": "GLOBAL",
-        "primary_region": "GLOBAL",
-        "location": "-",
-        "primary_location": "-",
-        "country": "-",
-        "confidence": 0.99,
-        "priority": "MEDIUM",
-        "priority_score": 50.65,
-        "analyst_priority": "MEDIUM",
-        "text": "@Nyaminyaminyama @PaulGrimshaw15 @Breakerg @Nigel_Farage Even after leaving the Refugee Convention, non-refoulement binds via customary law and ECHR Article 3. UK territorial waters trigger jurisdiction. UNCLOS allows steps against non-innocent passage (immigration breaches), but intercepting or turning boats engages control, requiring",
-        "text_excerpt": "@Nyaminyaminyama @PaulGrimshaw15 @Breakerg @Nigel_Farage Even after leaving the Refugee Convention, non-refoulement binds via customary law and ECHR Article 3. UK territorial waters trigger jurisdiction. UNCLOS allows steps against non-innocent passage (immigration breaches), but intercepting or turning boats engages control, requiring",
-        "event_group_id": null,
-        "correlation_score": null,
-        "related_source_count": null,
-        "signal_mode": "DIRECT",
-        "signal_intent": "LEGAL_ACCESS",
-        "detection_count": 1,
-        "first_detected_at": "2026-09-14T12:56:24Z",
-        "last_detected_at": "2026-09-14T12:56:24Z",
-        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       }
     ]
   },
@@ -59425,21 +59328,21 @@
     "review_start_date": "2026-10-17",
     "review_cohort": "FIRST_RECORDED_ON_OR_AFTER_CUTOFF",
     "decisions": {
-      "EXCLUDE": 232,
-      "REVIEW": 205,
-      "PUBLISH": 177
+      "EXCLUDE": 230,
+      "REVIEW": 208,
+      "PUBLISH": 181
     },
     "removed_display_items": {
       "live_events": 19,
       "high_confidence_events": 0,
       "event_groups": 9,
-      "influence_signals": 5,
-      "early_warning_signals": 5,
+      "influence_signals": 2,
+      "early_warning_signals": 2,
       "crossing_access_signals": 0,
       "top_crossing_access_posts": 0,
       "high_priority_intelligence": 1,
       "access_signals": 0,
-      "timeline": 428
+      "timeline": 430
     },
     "historical_review_status": "HISTORICAL_NOT_AI_REVIEWED",
     "narrative_layers_not_reviewed": [
@@ -59448,6 +59351,6 @@
     ],
     "risk_metrics_recalculated": false,
     "warning": "Before 2026-10-17: historical, not AI-reviewed. Only newly ingested candidates from cutoff onward are AI gated. REVIEW/EXCLUDE are withheld, not deleted from database. Legacy KPI/risk metrics remain provisional; no independent fact-checking.",
-    "conflicting_identity_count": 0
+    "conflicting_identity_count": 1
   }
 }

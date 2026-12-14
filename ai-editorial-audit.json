@@ -1,14 +1,12 @@
 {
-  "generated_at": "2026-12-13T09:28:30.270306+00:00",
+  "generated_at": "2026-12-14T01:30:28.767961+00:00",
   "version": "3.0",
-  "candidates": 614,
+  "candidates": 619,
   "new_ai_calls": 6,
-  "conflicting_identity_ids": [],
+  "conflicting_identity_ids": [
+    "group:832"
+  ],
   "decisions": {
-    "post:1049": {
-      "decision": "EXCLUDE",
-      "reason": "The text describes historical migration and cultural integration, not a contemporary or concrete migration event or border crossing. It is a historical narrative without a specific current operational event or early warning."
-    },
     "post:1050": {
       "decision": "EXCLUDE",
       "reason": "The post describes a past deportation allegedly carried out by the Trump administration, which is historical and not a contemporaneous migration event. The description lacks details about the timing or specifics of the deportation event, thus not constituting a current operational migration event or signal. The mention of a Lao refugee deported to "
@@ -85,21 +83,9 @@
       "decision": "EXCLUDE",
       "reason": "The text does not describe a concrete, contemporary migration-related event; it is a commentary on statements related to migrant behavior and government pamphlets without reporting an actual border crossing or migration event."
     },
-    "signal:1613": {
+    "post:1069": {
       "decision": "REVIEW",
-      "reason": "The post asserts forcible deportation of Afghan women refugees by Pakistan and violence against those remaining, which would be a migration-specific early warning if confirmed. However, the claims lack direct evidence, sources, or detailed information to verify the event currently. The event_type label 'MOVEMENT_EARLY_WARNING' is appropriate if the"
-    },
-    "signal:1614": {
-      "decision": "EXCLUDE",
-      "reason": "The post contains a speculative and opinionated statement about future migration events without reporting a concrete, contemporary migration-related event or specific early warning. The event type 'PRESSURE_EARLY_WARNING' is not supported by the content which is a general commentary rather than a signal of a specific migration pressure or policy ac"
-    },
-    "signal:1615": {
-      "decision": "EXCLUDE",
-      "reason": "The content discusses historical events related to migration in the early 19th century, which are not contemporary migration-specific events or early warnings. The event_type FACILITATION_EARLY_WARNING is not supported by the text, which is a historical narrative, not a current migration signal."
-    },
-    "signal:1616": {
-      "decision": "EXCLUDE",
-      "reason": "The post discusses historical migration and makes political commentary but does not report a contemporary, concrete migration-related event or early warning. It is a general narrative without a specific migration operation or current policy change."
+      "reason": "The report describes detention of illegal workers but the event date is uncertain and the publishing date is in the future (2026). Location is unspecified ('-'), reducing confidence about operational relevance. The event type 'DETENTION' fits the content, but verification and date confirmation are needed."
     },
     "signal:1617": {
       "decision": "REVIEW",
@@ -109,9 +95,25 @@
       "decision": "PUBLISH",
       "reason": "The signal clearly reports a current migration-specific early warning about transport difficulties faced by migrant workers and requests facilitation to ease their journey, which is relevant and specific to migration."
     },
-    "group:822": {
-      "decision": "EXCLUDE",
-      "reason": "The content is vague, contains derogatory rhetoric, and does not describe a concrete migration-related event or early warning. It does not specify any actual border crossing event or migration-specific action."
+    "signal:1619": {
+      "decision": "PUBLISH",
+      "reason": "The text reports a concrete, contemporary migration-related event involving the recovery of migrants' bodies from a boat wreck off Crete, which aligns with the 'ROUTE_EARLY_WARNING' event type indicating the dangers of a migration route. The event is recent and specific, making it suitable for publication."
+    },
+    "signal:1620": {
+      "decision": "REVIEW",
+      "reason": "The event date is in the future relative to the knowledge cutoff (2024), so event authenticity and contemporaneity cannot be confirmed. The event described involves a maritime rescue of migrants, which fits a migration-specific route early warning type. However, external verification is impossible from the data and because the date is in the future"
+    },
+    "signal:1621": {
+      "decision": "PUBLISH",
+      "reason": "The information reports a concrete, contemporary migration-related event involving over 600 Ethiopian migrants arriving along the coast of Puntland after transport via Saudi Arabia and Yemen, with Puntland security forces intercepting some migrants. The event type FACILITATION_EARLY_WARNING is appropriate as it signals movement and intervention rel"
+    },
+    "signal:1622": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete, migration-specific policy change in Greece introducing a 10-year prison sentence for NGO workers involved in facilitating illegal immigration, which constitutes a migration-specific early warning signal. The policy is clearly related to migration facilitation, matching the FACILITATION_EARLY_WARNING event type. Althou"
+    },
+    "signal:1623": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete migration-related event involving migrant smuggling including the nationalities involved, which aligns with the FACILITATION_EARLY_WARNING event type. The judge's denial of bail is recent and relevant to ongoing migration enforcement efforts."
     },
     "group:823": {
       "decision": "EXCLUDE",
@@ -148,6 +150,10 @@
     "group:831": {
       "decision": "EXCLUDE",
       "reason": "The post discusses opinions on a government pamphlet and an officer's statement about behavior of migrants but does not report a specific, concrete migration-related event such as a border crossing or enforcement action. It is a general commentary without an actual operational event."
+    },
+    "group:832": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -2460,6 +2466,22 @@
     "signal:1612": {
       "decision": "REVIEW",
       "reason": "The post disputes a claim related to an ICE operation involving unaccompanied migrant children, which pertains to ongoing migration issues. However, the post is fragmented and primarily focuses on fact-checking an earlier claim rather than reporting a clear new event or a direct facilitation early warning. The exact nature and completeness of the e"
+    },
+    "signal:1613": {
+      "decision": "REVIEW",
+      "reason": "The post asserts forcible deportation of Afghan women refugees by Pakistan and violence against those remaining, which would be a migration-specific early warning if confirmed. However, the claims lack direct evidence, sources, or detailed information to verify the event currently. The event_type label 'MOVEMENT_EARLY_WARNING' is appropriate if the"
+    },
+    "signal:1614": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains a speculative and opinionated statement about future migration events without reporting a concrete, contemporary migration-related event or specific early warning. The event type 'PRESSURE_EARLY_WARNING' is not supported by the content which is a general commentary rather than a signal of a specific migration pressure or policy ac"
+    },
+    "signal:1615": {
+      "decision": "EXCLUDE",
+      "reason": "The content discusses historical events related to migration in the early 19th century, which are not contemporary migration-specific events or early warnings. The event_type FACILITATION_EARLY_WARNING is not supported by the text, which is a historical narrative, not a current migration signal."
+    },
+    "signal:1616": {
+      "decision": "EXCLUDE",
+      "reason": "The post discusses historical migration and makes political commentary but does not report a contemporary, concrete migration-related event or early warning. It is a general narrative without a specific migration operation or current policy change."
     }
   }
 }
