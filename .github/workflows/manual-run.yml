@@ -56,6 +56,11 @@ jobs:
       - name: Export dashboard
         run: python -m dashboard.export_dashboard_data
 
+      - name: Export Collector Health
+        id: collector-health
+        continue-on-error: true
+        run: python -m analysis.export_collector_health
+
       - name: Apply historical suppression
         run: python -m analysis.historical_dashboard_cleanup
 
@@ -158,6 +163,18 @@ jobs:
           git add source-intelligence.json
           if ! git diff --cached --quiet; then
             git commit -m 'Update Source Intelligence data'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Publish Collector Health
+        if: steps.collector-health.outcome == 'success'
+        continue-on-error: true
+        run: |
+          python -m json.tool collector-health.json > /dev/null
+          git add collector-health.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update Collector Health data'
             git pull --rebase origin main
             git push origin HEAD:main
           fi
