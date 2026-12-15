@@ -2053,88 +2053,123 @@ def main():
             )
 
             # --------------------------------
-            # MULTI-SOURCE COLLECTION
+            # MULTI-SOURCE COLLECTION V2
             # --------------------------------
 
+            effective_queries = {}
+            platform_overrides = {
+                str(key).upper(): value
+                for key, value in query_definition.get(
+                    "platform_queries", {}
+                ).items()
+            }
+
+            print("COLLECTION CONFIGURATION V2")
+            print(f"Monitoring type: {query_definition.get('monitoring_type', 'GENERAL')}")
+            print(f"Target region: {query_definition.get('region', 'GLOBAL')}")
+            print(f"Target languages: {query_definition.get('languages', [])}")
+
             x_posts = []
-            reddit_posts = []
-            mastodon_posts = []
-            telegram_posts = []
-
-            try:
-                x_posts = (
-                    x_collector.search_recent(
-                        query=query_text,
-                        max_results=10,
-                        max_pages=1,
-                    )
-                )
-
-            except Exception as error:
-                x_collector_errors += 1
-
-                print(
-                    "X COLLECTOR WARNING: "
-                    f"{error}"
-                )
-
-            reddit_query = (
-                build_reddit_query(
-                    query_text
-                )
+            x_query = query_engine.get_platform_query(
+                query_definition, "X"
             )
+            effective_queries["X"] = x_query
+            x_limit = query_engine.get_platform_limit(
+                query_definition, "X"
+            )
+            x_pages = query_engine.get_platform_max_pages(
+                query_definition, "X"
+            )
+            print(f"X limit: {x_limit} | Pages: {x_pages}")
+            if x_query:
+                try:
+                    x_posts = x_collector.search_recent(
+                        query=x_query,
+                        max_results=x_limit,
+                        max_pages=x_pages,
+                    )
+                except Exception as error:
+                    x_collector_errors += 1
+                    print(f"X COLLECTOR WARNING: {error}")
+            else:
+                print("X collection skipped.")
 
+            reddit_posts = []
+            reddit_query = query_engine.get_platform_query(
+                query_definition, "REDDIT"
+            )
+            if reddit_query and "REDDIT" not in platform_overrides:
+                reddit_query = build_reddit_query(reddit_query)
+            effective_queries["REDDIT"] = reddit_query
+            reddit_limit = query_engine.get_platform_limit(
+                query_definition, "REDDIT"
+            )
+            reddit_pages = query_engine.get_platform_max_pages(
+                query_definition, "REDDIT"
+            )
+            print(f"REDDIT limit: {reddit_limit} | Pages: {reddit_pages}")
             if reddit_query:
                 try:
-                    reddit_posts = (
-                        reddit_collector.search_recent(
-                            query=reddit_query,
-                            max_results=10,
-                            max_pages=1,
-                        )
+                    reddit_posts = reddit_collector.search_recent(
+                        query=reddit_query,
+                        max_results=reddit_limit,
+                        max_pages=reddit_pages,
                     )
-
                 except Exception as error:
                     reddit_collector_errors += 1
+                    print(f"REDDIT COLLECTOR WARNING: {error}")
+            else:
+                print("REDDIT collection skipped.")
 
-                    print(
-                        "REDDIT COLLECTOR WARNING: "
-                        f"{error}"
+            mastodon_posts = []
+            mastodon_query = query_engine.get_platform_query(
+                query_definition, "MASTODON"
+            )
+            effective_queries["MASTODON"] = mastodon_query
+            mastodon_limit = query_engine.get_platform_limit(
+                query_definition, "MASTODON"
+            )
+            mastodon_pages = query_engine.get_platform_max_pages(
+                query_definition, "MASTODON"
+            )
+            print(f"MASTODON limit: {mastodon_limit} | Pages: {mastodon_pages}")
+            if mastodon_query:
+                try:
+                    mastodon_posts = mastodon_collector.search_recent(
+                        query=mastodon_query,
+                        max_results=mastodon_limit,
+                        max_pages=mastodon_pages,
                     )
+                except Exception as error:
+                    mastodon_collector_errors += 1
+                    print(f"MASTODON COLLECTOR WARNING: {error}")
+            else:
+                print("MASTODON collection skipped.")
 
-            try:
-                mastodon_posts = (
-                    mastodon_collector.search_recent(
-                        query=query_text,
-                        max_results=10,
-                        max_pages=1,
+            telegram_posts = []
+            telegram_query = query_engine.get_platform_query(
+                query_definition, "TELEGRAM"
+            )
+            effective_queries["TELEGRAM"] = telegram_query
+            telegram_limit = query_engine.get_platform_limit(
+                query_definition, "TELEGRAM"
+            )
+            telegram_pages = query_engine.get_platform_max_pages(
+                query_definition, "TELEGRAM"
+            )
+            print(f"TELEGRAM limit: {telegram_limit} | Pages: {telegram_pages}")
+            if telegram_query:
+                try:
+                    telegram_posts = telegram_collector.search_recent(
+                        query=telegram_query,
+                        max_results=telegram_limit,
+                        max_pages=telegram_pages,
                     )
-                )
-
-            except Exception as error:
-                mastodon_collector_errors += 1
-
-                print(
-                    "MASTODON COLLECTOR WARNING: "
-                    f"{error}"
-                )
-
-            try:
-                telegram_posts = (
-                    telegram_collector.search_recent(
-                        query=query_text,
-                        max_results=10,
-                        max_pages=1,
-                    )
-                )
-
-            except Exception as error:
-                telegram_collector_errors += 1
-
-                print(
-                    "TELEGRAM COLLECTOR WARNING: "
-                    f"{error}"
-                )
+                except Exception as error:
+                    telegram_collector_errors += 1
+                    print(f"TELEGRAM COLLECTOR WARNING: {error}")
+            else:
+                print("TELEGRAM collection skipped.")
 
             total_x_posts_found += (
                 len(x_posts)
@@ -2237,7 +2272,9 @@ def main():
                         monitor_run=monitor_run,
                         query_id=query_id,
                         query_group=query_group,
-                        search_query=query_text,
+                        search_query=(
+                            effective_queries.get(source) or query_text
+                        ),
                     )
                 )
 
@@ -3131,3 +3168,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
