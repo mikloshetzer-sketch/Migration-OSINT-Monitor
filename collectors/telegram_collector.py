@@ -5,7 +5,7 @@ File:
 collectors/telegram_collector.py
 
 Version:
-v6.0 - cached scans, multilingual coverage and source diagnostics
+v6.1.0 - health diagnostics, cached scans, multilingual coverage and source diagnostics
 
 Purpose:
 Read-only Telegram OSINT collector for PUBLIC broadcast channels.
@@ -56,6 +56,7 @@ from __future__ import annotations
 import os
 import re
 import json
+import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
@@ -71,6 +72,7 @@ class TelegramCollector:
     Content-validated public Telegram broadcast-channel collector.
     """
 
+    VERSION = "6.1.0"
     MAX_SEARCH_TERMS = 32
     MAX_DISCOVERY_TERMS = 32
     DEFAULT_RECENT_HOURS = 72
@@ -478,6 +480,8 @@ class TelegramCollector:
             self._load_explicit_channels()
         )
 
+        self._last_health = {}
+        self._health = None
         self._scan_cache = {}
         self._recent_cutoff = datetime.now(timezone.utc) - timedelta(hours=self.recent_hours)
         self.MIGRATION_TERMS = tuple(dict.fromkeys(self.MIGRATION_TERMS + (
@@ -520,7 +524,50 @@ class TelegramCollector:
     # NORMAL RUN
     # ======================================================
 
-    def search_recent(
+    def get_health_diagnostics(self) -> Dict[str, Any]:
+        return dict(self._last_health)
+
+    def _count(self, key, amount=1):
+        if self._health is not None:
+            self._health[key] = self._health.get(key, 0) + amount
+
+    def _measure(self, method, *args, **kwargs):
+        started = time.monotonic()
+        self._last_health = {}
+        self._health = dict(collector_version=self.VERSION, request_count=None,
+                            http_errors=None, rate_limit_errors=0, cache_hits=0,
+                            api_operations=0,
+                            collector_errors=0, error_code=None)
+        posts = []
+        try:
+            posts = method(*args, **kwargs)
+            return posts
+        except Exception as exc:
+            self._count("collector_errors")
+            if isinstance(exc, FloodWaitError) or isinstance(exc.__cause__, FloodWaitError):
+                self._count("rate_limit_errors")
+            raise
+        finally:
+            h = self._health
+            h["duration_seconds"] = round(time.monotonic()-started, 3)
+            h["posts_returned"] = len(posts)
+            h["failed"] = bool(h["collector_errors"] or h["rate_limit_errors"] or h["error_code"])
+            if h["rate_limit_errors"]:
+                h["error_code"] = "HTTP_429"  # common health classification, not an HTTP response
+            elif h["failed"] and not h["error_code"]:
+                h["error_code"] = "COLLECTOR_EXCEPTION"
+            self._last_health = dict(h)
+            self._health = None
+            print(f"[TELEGRAM] HEALTH {self._last_health}")
+
+    def search_recent(self, query, max_results=10, max_pages=None):
+        return self._measure(self._search_recent_impl, query, max_results, max_pages)
+
+    def search_between(self, *, query, start_at, end_at, max_results=100):
+        return self._measure(self._search_between_impl, query=query, start_at=start_at,
+                             end_at=end_at, max_results=max_results)
+
+    def _search_recent_impl(
         self,
         query: str,
         max_results: int = 10,
@@ -529,6 +576,7 @@ class TelegramCollector:
         del max_pages
 
         if not self.is_configured():
+            self._health["error_code"] = "ACCESS_DENIED"
             print(
                 "TELEGRAM COLLECTOR: not configured."
             )
@@ -588,6 +636,7 @@ class TelegramCollector:
                 f"{len(discovered)}"
             )
 
+            self._count("channels_discovered", len(discovered))
             if not discovered:
                 return []
 
@@ -624,6 +673,8 @@ class TelegramCollector:
                 f"{len(rejected)}"
             )
 
+            self._count("channels_accepted", len(accepted))
+            self._count("channels_rejected", len(rejected))
             if accepted:
                 print(
                     "Telegram accepted channel preview: "
@@ -675,7 +726,7 @@ class TelegramCollector:
     # HISTORICAL / BACKFILL SUPPORT
     # ======================================================
 
-    def search_between(
+    def _search_between_impl(
         self,
         *,
         query: str,
@@ -692,6 +743,7 @@ class TelegramCollector:
         """
 
         if not self.is_configured():
+            self._health["error_code"] = "ACCESS_DENIED"
             return []
 
         start_utc = self._ensure_utc(
@@ -744,6 +796,9 @@ class TelegramCollector:
                 )
             )
 
+            self._count("channels_discovered", len(discovered))
+            self._count("channels_accepted", sum(bool(item.get("accepted")) for item in validated))
+            self._count("channels_rejected", sum(not item.get("accepted") for item in validated))
             accepted_channels = [
                 item[
                     "channel"
@@ -810,10 +865,14 @@ class TelegramCollector:
                 )
             )
 
+            if discovered_keys is not None:
+                self._count("cache_hits")
+                self._count("discovery_cache_hits")
             if discovered_keys is None:
                 discovered_keys = []
 
                 try:
+                    self._count("api_operations")
                     result = client(
                         functions.contacts.SearchRequest(
                             q=term,
@@ -905,15 +964,21 @@ class TelegramCollector:
         )
 
         if cache_key in self._channel_cache:
+            self._count("cache_hits")
+            self._count("entity_cache_hits")
             return self._channel_cache[
                 cache_key
             ]
 
         try:
+            self._count("api_operations")
             entity = client.get_entity(
                 cleaned
             )
+        except FloodWaitError:
+            raise
         except Exception:
+            self._count("collector_errors")
             return None
 
         channel = (
@@ -1030,6 +1095,10 @@ class TelegramCollector:
             )
 
             if cached is not None:
+                self._count("cache_hits")
+                self._count("validation_cache_hits")
+                if str(cached.get("reason", "")).startswith("VALIDATION_ERROR:"):
+                    self._count("collector_errors")
                 results.append(
                     cached
                 )
@@ -1085,6 +1154,7 @@ class TelegramCollector:
         samples = []
 
         try:
+            self._count("api_operations")
             for message in client.iter_messages(
                 channel[
                     "entity"
@@ -1112,6 +1182,7 @@ class TelegramCollector:
             ) from error
 
         except Exception as error:
+            self._count("collector_errors")
             return {
                 "channel":
                     channel,
@@ -1404,6 +1475,7 @@ class TelegramCollector:
                 cached = self._scan_cache.get(cache_key) if end_at is None else None
                 if cached is None:
                     records = []
+                    self._count("api_operations")
                     iterator = client.iter_messages(channel["entity"], limit=scan_limit, offset_date=end_at)
                     for message in iterator:
                         message_date = self._ensure_utc(message.date) if getattr(message, "date", None) else None
@@ -1419,8 +1491,13 @@ class TelegramCollector:
                     if end_at is None:
                         self._scan_cache[cache_key] = (records, scanned, reached_cutoff)
                 else:
+                    self._count("cache_hits")
+                    self._count("scan_cache_hits")
                     records, scanned, reached_cutoff = cached
+                    self._count("cached_posts_examined", scanned)
                     print(f"TELEGRAM SCAN CACHE HIT @{channel.get('username')}")
+                if cached is None:
+                    self._count("fresh_posts_examined", scanned)
                 noise_rejected = 0
                 for record in records:
                     normalized = dict(record)
@@ -1441,8 +1518,12 @@ class TelegramCollector:
                         continue
                     topic_matches += 1
                     normalized["text"] = cleaned_post_text
+                    if normalized["post_id"] in posts_by_id:
+                        self._count("duplicates_removed")
                     posts_by_id.setdefault(normalized["post_id"], normalized)
 
+                self._count("noise_rejected", noise_rejected)
+                self._count("active_channels" if scanned else "inactive_channels")
                 if scanned >= scan_limit and not reached_cutoff:
                     truncated_channels += 1
                     print(
@@ -1461,6 +1542,7 @@ class TelegramCollector:
                 ) from error
             except Exception as error:
                 channel_errors += 1
+                self._count("collector_errors")
                 print(
                     "TELEGRAM CHANNEL WARNING: "
                     f"@{channel.get('username')} | "
@@ -1525,6 +1607,11 @@ class TelegramCollector:
             f"returned={len(selected)} "
             f"channel_errors={channel_errors} scan_limit_channels={truncated_channels}"
         )
+        self._count("posts_examined", total_scanned)
+        self._count("migration_context", total_context)
+        self._count("topic_matches", total_topic)
+        self._count("scan_limit_channels", truncated_channels)
+        self._count("channel_errors", channel_errors)
         return selected
 
     @staticmethod
