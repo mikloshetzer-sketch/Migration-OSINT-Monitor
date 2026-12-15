@@ -1,31 +1,160 @@
+
 {
   "name": "Global Migration Monitoring",
+  "version": "2.0",
   "enabled": true,
   "queries": [
     {
       "id": "global_migration_general",
       "description": "General migration-related activity",
-      "query": "(migration OR migrant OR migrants OR refugee OR refugees OR asylum) -is:retweet"
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["en"],
+      "monitoring_type": "GENERAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migration OR migrant OR migrants OR refugee OR refugees OR asylum) -is:retweet",
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
     },
     {
       "id": "global_border_crossing",
       "description": "Border crossing and movement signals",
-      "query": "(migrant OR migrants OR refugee OR refugees) (border OR crossing OR route OR checkpoint OR patrol) -is:retweet"
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["en"],
+      "monitoring_type": "OPERATIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migrant OR migrants OR refugee OR refugees) (border OR crossing OR route OR checkpoint OR patrol) -is:retweet",
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
     },
     {
       "id": "global_sea_movement",
       "description": "Sea migration and maritime incidents",
-      "query": "(migrant OR migrants OR refugee OR refugees) (boat OR vessel OR sea OR coast guard OR rescue OR intercepted) -is:retweet"
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["en"],
+      "monitoring_type": "OPERATIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migrant OR migrants OR refugee OR refugees) (boat OR vessel OR sea OR coast guard OR rescue OR intercepted) -is:retweet",
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
     },
     {
       "id": "global_smuggling",
       "description": "Possible migrant smuggling or facilitation activity",
-      "query": "(migrant OR migrants OR migration) (smuggler OR smuggling OR trafficking OR transport OR driver) -is:retweet"
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["en"],
+      "monitoring_type": "OPERATIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migrant OR migrants OR migration) (smuggler OR smuggling OR trafficking OR transport OR driver) -is:retweet",
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
     },
     {
       "id": "global_departure_arrival",
       "description": "Departure and arrival signals",
-      "query": "(migrant OR migrants OR refugee OR refugees) (departure OR departing OR leaving OR arrived OR arrival) -is:retweet"
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["en"],
+      "monitoring_type": "OPERATIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migrant OR migrants OR refugee OR refugees) (departure OR departing OR leaving OR arrived OR arrival) -is:retweet",
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
+    },
+    {
+      "id": "global_migration_policy",
+      "description": "Migration policy and legal developments",
+      "enabled": false,
+      "region": "GLOBAL",
+      "languages": ["en"],
+      "monitoring_type": "POLICY",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migration OR migrant OR refugee OR asylum) (policy OR deportation OR legislation OR visa OR regulation) -is:retweet",
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 30
+      },
+      "max_pages": {
+        "X": 1
+      }
+    },
+    {
+      "id": "global_online_mobilization",
+      "description": "Social media influence and online mobilization",
+      "enabled": false,
+      "region": "GLOBAL",
+      "languages": ["en"],
+      "monitoring_type": "INFLUENCE",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migration OR migrant OR migrants OR refugee OR refugees) (\"social media\" OR Facebook OR TikTok OR Telegram OR WhatsApp OR mobilization OR campaign)",
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
+    },
+    {
+      "id": "global_migration_narratives",
+      "description": "Migration narratives and information manipulation",
+      "enabled": false,
+      "region": "GLOBAL",
+      "languages": ["en"],
+      "monitoring_type": "INFLUENCE",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migration OR migrant OR migrants OR refugee OR refugees OR asylum) (disinformation OR misinformation OR propaganda OR narrative OR rumor OR rumours OR hoax OR \"fake news\")",
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
     }
   ]
 }
