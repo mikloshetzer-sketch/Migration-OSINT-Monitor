@@ -1,4 +1,4 @@
-"""
+""
 Migration OSINT Monitor
 
 File:
@@ -43,7 +43,7 @@ from collectors.reddit_collector import RedditCollector
 from collectors.mastodon_collector import MastodonCollector
 from collectors.telegram_collector import TelegramCollector
 
-from analysis.collector_health import CollectorHealth
+from analysis.collector_health import CollectorHealth, read_collector_diagnostics
 from database.models import CollectorHealthRun
 from analysis.keyword_filter import KeywordFilter
 from analysis.classifier import SignalClassifier
@@ -2119,6 +2119,7 @@ def main():
                 print("X collection skipped.")
             health.finish(x_health_token, x_posts, failed=x_failed,
                           skipped=not bool(x_query),
+                          diagnostics=read_collector_diagnostics(x_collector) if x_query else None,
                           error_code="COLLECTOR_EXCEPTION" if x_failed else None)
 
             reddit_posts = []
@@ -2153,6 +2154,7 @@ def main():
                 print("REDDIT collection skipped.")
             health.finish(reddit_health_token, reddit_posts, failed=reddit_failed,
                           skipped=not bool(reddit_query),
+                          diagnostics=read_collector_diagnostics(reddit_collector) if reddit_query else None,
                           error_code="COLLECTOR_EXCEPTION" if reddit_failed else None)
 
             mastodon_posts = []
@@ -2185,6 +2187,7 @@ def main():
                 print("MASTODON collection skipped.")
             health.finish(mastodon_health_token, mastodon_posts, failed=mastodon_failed,
                           skipped=not bool(mastodon_query),
+                          diagnostics=read_collector_diagnostics(mastodon_collector) if mastodon_query else None,
                           error_code="COLLECTOR_EXCEPTION" if mastodon_failed else None)
 
             telegram_posts = []
@@ -2217,6 +2220,7 @@ def main():
                 print("TELEGRAM collection skipped.")
             health.finish(telegram_health_token, telegram_posts, failed=telegram_failed,
                           skipped=not bool(telegram_query),
+                          diagnostics=read_collector_diagnostics(telegram_collector) if telegram_query else None,
                           error_code="COLLECTOR_EXCEPTION" if telegram_failed else None)
 
             total_x_posts_found += (
