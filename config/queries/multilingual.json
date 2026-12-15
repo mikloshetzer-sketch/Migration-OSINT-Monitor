@@ -1,0 +1,319 @@
+
+{
+  "name": "Multilingual Migration Monitoring",
+  "version": "1.0",
+  "enabled": false,
+  "queries": [
+    {
+      "id": "multilingual_arabic",
+      "description": "Arabic migration and displacement monitoring",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["ar"],
+      "monitoring_type": "MULTILINGUAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(الهجرة OR المهاجرين OR مهاجرون OR مهاجرين OR اللاجئين OR لاجئون OR اللجوء OR الحراقة OR الحريك OR النزوح) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "الهجرة OR المهاجرين OR اللاجئين",
+        "MASTODON": "الهجرة المهاجرين اللاجئين الحراقة",
+        "TELEGRAM": "الهجرة OR المهاجرين OR اللاجئين OR الحراقة OR الحريك OR النزوح"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 20,
+        "MASTODON": 20,
+        "TELEGRAM": 50
+      }
+    },
+    {
+      "id": "multilingual_spanish",
+      "description": "Spanish migration monitoring",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["es"],
+      "monitoring_type": "MULTILINGUAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migración OR migrantes OR inmigración OR inmigrantes OR refugiados OR \"solicitantes de asilo\" OR cayucos OR pateras OR \"caravana migrante\") -is:retweet",
+      "platform_queries": {
+        "REDDIT": "migración OR migrantes OR inmigración OR refugiados",
+        "MASTODON": "migración migrantes inmigración refugiados cayucos",
+        "TELEGRAM": "migración OR migrantes OR refugiados OR cayucos OR pateras"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 40
+      }
+    },
+    {
+      "id": "multilingual_french",
+      "description": "French migration monitoring",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["fr"],
+      "monitoring_type": "MULTILINGUAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migrants OR migration OR immigration OR réfugiés OR \"demandeurs d'asile\" OR \"migration irrégulière\" OR \"traversée maritime\") lang:fr -is:retweet",
+      "platform_queries": {
+        "REDDIT": "migrants OR immigration OR réfugiés",
+        "MASTODON": "migrants migration immigration réfugiés",
+        "TELEGRAM": "migrants OR immigration OR réfugiés OR demandeurs d'asile"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 40
+      }
+    },
+    {
+      "id": "multilingual_italian",
+      "description": "Italian migration monitoring",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["it"],
+      "monitoring_type": "MULTILINGUAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migranti OR migrazione OR immigrazione OR rifugiati OR sbarchi OR \"richiedenti asilo\" OR \"traffico di migranti\") -is:retweet",
+      "platform_queries": {
+        "REDDIT": "migranti OR immigrazione OR rifugiati OR sbarchi",
+        "MASTODON": "migranti migrazione immigrazione rifugiati sbarchi",
+        "TELEGRAM": "migranti OR migrazione OR immigrazione OR rifugiati OR sbarchi"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 20,
+        "MASTODON": 20,
+        "TELEGRAM": 30
+      }
+    },
+    {
+      "id": "multilingual_turkish",
+      "description": "Turkish migration monitoring",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["tr"],
+      "monitoring_type": "MULTILINGUAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(göçmen OR göçmenler OR mülteci OR mülteciler OR sığınmacı OR \"düzensiz göç\" OR \"göçmen kaçakçılığı\") -is:retweet",
+      "platform_queries": {
+        "REDDIT": "göçmen OR mülteci OR sığınmacı",
+        "MASTODON": "göçmen mülteci sığınmacı",
+        "TELEGRAM": "göçmen OR göçmenler OR mülteci OR mülteciler OR sığınmacı"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 20,
+        "MASTODON": 20,
+        "TELEGRAM": 40
+      }
+    },
+    {
+      "id": "multilingual_russian",
+      "description": "Russian migration monitoring",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["ru"],
+      "monitoring_type": "MULTILINGUAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(мигранты OR мигрант OR миграция OR беженцы OR беженец OR переселенцы OR \"нелегальная миграция\") -is:retweet",
+      "platform_queries": {
+        "REDDIT": "мигранты OR миграция OR беженцы",
+        "MASTODON": "мигранты миграция беженцы",
+        "TELEGRAM": "мигранты OR мигрант OR миграция OR беженцы OR переселенцы"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 20,
+        "MASTODON": 20,
+        "TELEGRAM": 50
+      }
+    },
+    {
+      "id": "multilingual_persian_dari",
+      "description": "Persian and Dari migration monitoring",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["fa", "prs"],
+      "monitoring_type": "MULTILINGUAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(مهاجرت OR مهاجران OR مهاجرین OR پناهنده OR پناهندگان OR پناهندگی OR \"مهاجرت غیرقانونی\") -is:retweet",
+      "platform_queries": {
+        "REDDIT": "مهاجرت OR مهاجران OR پناهندگان",
+        "MASTODON": "مهاجرت مهاجران پناهندگان",
+        "TELEGRAM": "مهاجرت OR مهاجران OR مهاجرین OR پناهندگان OR پناهندگی"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 20,
+        "MASTODON": 20,
+        "TELEGRAM": 50
+      }
+    },
+    {
+      "id": "multilingual_pashto_urdu",
+      "description": "Pashto and Urdu migration monitoring",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["ps", "ur"],
+      "monitoring_type": "MULTILINGUAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(کډوال OR کډوالي OR پناه غوښتونکي OR مہاجرین OR پناہ گزین OR نقل مکانی) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "کډوال OR مہاجرین OR پناہ گزین",
+        "MASTODON": "کډوال مہاجرین پناہ گزین",
+        "TELEGRAM": "کډوال OR کډوالي OR مہاجرین OR پناہ گزین OR نقل مکانی"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 20,
+        "MASTODON": 20,
+        "TELEGRAM": 40
+      }
+    },
+    {
+      "id": "multilingual_german",
+      "description": "German migration monitoring",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["de"],
+      "monitoring_type": "MULTILINGUAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(Migration OR Migranten OR Flüchtlinge OR Geflüchtete OR Asylbewerber OR Einwanderung OR Schleuser) lang:de -is:retweet",
+      "platform_queries": {
+        "REDDIT": "Migranten OR Flüchtlinge OR Asylbewerber",
+        "MASTODON": "Migration Migranten Flüchtlinge Asyl Einwanderung",
+        "TELEGRAM": "Migranten OR Flüchtlinge OR Asylbewerber OR Einwanderung"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 30
+      }
+    },
+    {
+      "id": "multilingual_balkan",
+      "description": "Balkan language migration monitoring",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["sr", "hr", "bs", "sq", "bg"],
+      "monitoring_type": "MULTILINGUAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migranti OR migracije OR izbjeglice OR izbeglice OR мигранти OR избеглице OR бежанци OR refugjatë OR emigrantë) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "migranti OR izbjeglice OR izbeglice OR refugjatë",
+        "MASTODON": "migranti migracije izbjeglice мигранти",
+        "TELEGRAM": "migranti OR izbjeglice OR izbeglice OR мигранти OR бежанци OR refugjatë"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 20,
+        "MASTODON": 20,
+        "TELEGRAM": 40
+      }
+    },
+    {
+      "id": "multilingual_hungarian",
+      "description": "Hungarian migration monitoring",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["hu"],
+      "monitoring_type": "MULTILINGUAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migráció OR migráns OR migránsok OR menekültek OR bevándorlás OR embercsempészet OR menedékkérők) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "migráció OR migránsok OR menekültek OR bevándorlás",
+        "MASTODON": "migráció migránsok menekültek bevándorlás",
+        "TELEGRAM": "migráció OR migránsok OR menekültek OR embercsempészet"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 20,
+        "TELEGRAM": 30
+      }
+    },
+    {
+      "id": "influence_arabic",
+      "description": "Arabic migration-related online influence",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["ar"],
+      "monitoring_type": "INFLUENCE",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(الهجرة OR المهاجرين OR الحراقة OR الحريك OR اللاجئين) (فيسبوك OR تيك توك OR تلغرام OR واتساب OR إشاعات OR تضليل OR حملة OR تحريض)",
+      "limits": {
+        "X": 10,
+        "REDDIT": 20,
+        "MASTODON": 20,
+        "TELEGRAM": 50
+      }
+    },
+    {
+      "id": "influence_romance_languages",
+      "description": "Spanish French and Italian migration narratives",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["es", "fr", "it"],
+      "monitoring_type": "INFLUENCE",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(migrantes OR migranti OR migrants OR refugiados OR réfugiés OR rifugiati) (Facebook OR TikTok OR Telegram OR WhatsApp OR desinformación OR désinformation OR disinformazione OR propaganda OR rumores OR rumeurs)",
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 40
+      }
+    },
+    {
+      "id": "influence_russian_turkish",
+      "description": "Russian and Turkish migration narratives",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["ru", "tr"],
+      "monitoring_type": "INFLUENCE",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(мигранты OR миграция OR беженцы OR göçmen OR mülteci) (Telegram OR TikTok OR Facebook OR пропаганда OR дезинформация OR фейки OR dezenformasyon OR propaganda OR kampanya)",
+      "limits": {
+        "X": 10,
+        "REDDIT": 20,
+        "MASTODON": 20,
+        "TELEGRAM": 50
+      }
+    },
+    {
+      "id": "influence_persian",
+      "description": "Persian and Dari migration narratives",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["fa", "prs"],
+      "monitoring_type": "INFLUENCE",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(مهاجرت OR مهاجران OR مهاجرین OR پناهندگان) (تلگرام OR واتساپ OR فیسبوک OR تیک‌تاک OR شایعه OR تبلیغات OR اخبار جعلی)",
+      "limits": {
+        "X": 10,
+        "REDDIT": 20,
+        "MASTODON": 20,
+        "TELEGRAM": 40
+      }
+    },
+    {
+      "id": "influence_german_hungarian",
+      "description": "German and Hungarian migration narratives",
+      "enabled": true,
+      "region": "GLOBAL",
+      "languages": ["de", "hu"],
+      "monitoring_type": "INFLUENCE",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(Migranten OR Flüchtlinge OR Asylbewerber OR migráció OR migránsok OR menekültek) (Facebook OR TikTok OR Telegram OR WhatsApp OR Desinformation OR Propaganda OR dezinformáció OR álhír OR propaganda OR kampány)",
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 30
+      }
+    }
+  ]
+}
