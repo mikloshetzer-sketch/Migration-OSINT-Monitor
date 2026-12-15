@@ -43,6 +43,8 @@ from collectors.reddit_collector import RedditCollector
 from collectors.mastodon_collector import MastodonCollector
 from collectors.telegram_collector import TelegramCollector
 
+from analysis.collector_health import CollectorHealth
+from database.models import CollectorHealthRun
 from analysis.keyword_filter import KeywordFilter
 from analysis.classifier import SignalClassifier
 from analysis.influence_signal_detector import InfluenceSignalDetector
@@ -1931,6 +1933,24 @@ def main():
         "7 days"
     )
 
+    health = CollectorHealth(monitor_run.id, queries)
+    health_new = dict.fromkeys(("X", "REDDIT", "MASTODON", "TELEGRAM"), 0)
+    health_noise = health_new.copy()
+    health_errors = health_new.copy()
+
+    def persist_health():
+        # Isolate telemetry writes from the existing event transaction.
+        try:
+            with session.begin_nested():
+                health.persist(session)
+                for row in session.query(CollectorHealthRun).filter_by(run_id=health.run_id):
+                    row.newly_seen_posts = health_new[row.platform] if row.queries_attempted else None
+                    row.noise_posts = health_noise[row.platform] if row.queries_attempted else None
+                    row.collector_errors = health_errors[row.platform] if row.queries_attempted else None
+            print(f"COLLECTOR HEALTH SAVED | query_records={len(health.rows)}")
+        except Exception as exc:
+            print(f"COLLECTOR HEALTH WARNING | {type(exc).__name__}")
+
     # Source-aware de-duplication. The same numeric/string ID from two
     # different platforms must not collide.
     seen_post_keys = set()
@@ -2081,6 +2101,8 @@ def main():
                 query_definition, "X"
             )
             print(f"X limit: {x_limit} | Pages: {x_pages}")
+            x_health_token = health.start("X", query_definition, x_query, x_limit, x_pages)
+            x_failed = False
             if x_query:
                 try:
                     x_posts = x_collector.search_recent(
@@ -2090,9 +2112,14 @@ def main():
                     )
                 except Exception as error:
                     x_collector_errors += 1
+                    x_failed = True
+                    health_errors["X"] += 1
                     print(f"X COLLECTOR WARNING: {error}")
             else:
                 print("X collection skipped.")
+            health.finish(x_health_token, x_posts, failed=x_failed,
+                          skipped=not bool(x_query),
+                          error_code="COLLECTOR_EXCEPTION" if x_failed else None)
 
             reddit_posts = []
             reddit_query = query_engine.get_platform_query(
@@ -2108,6 +2135,8 @@ def main():
                 query_definition, "REDDIT"
             )
             print(f"REDDIT limit: {reddit_limit} | Pages: {reddit_pages}")
+            reddit_health_token = health.start("REDDIT", query_definition, reddit_query, reddit_limit, reddit_pages)
+            reddit_failed = False
             if reddit_query:
                 try:
                     reddit_posts = reddit_collector.search_recent(
@@ -2117,9 +2146,14 @@ def main():
                     )
                 except Exception as error:
                     reddit_collector_errors += 1
+                    reddit_failed = True
+                    health_errors["REDDIT"] += 1
                     print(f"REDDIT COLLECTOR WARNING: {error}")
             else:
                 print("REDDIT collection skipped.")
+            health.finish(reddit_health_token, reddit_posts, failed=reddit_failed,
+                          skipped=not bool(reddit_query),
+                          error_code="COLLECTOR_EXCEPTION" if reddit_failed else None)
 
             mastodon_posts = []
             mastodon_query = query_engine.get_platform_query(
@@ -2133,6 +2167,8 @@ def main():
                 query_definition, "MASTODON"
             )
             print(f"MASTODON limit: {mastodon_limit} | Pages: {mastodon_pages}")
+            mastodon_health_token = health.start("MASTODON", query_definition, mastodon_query, mastodon_limit, mastodon_pages)
+            mastodon_failed = False
             if mastodon_query:
                 try:
                     mastodon_posts = mastodon_collector.search_recent(
@@ -2142,9 +2178,14 @@ def main():
                     )
                 except Exception as error:
                     mastodon_collector_errors += 1
+                    mastodon_failed = True
+                    health_errors["MASTODON"] += 1
                     print(f"MASTODON COLLECTOR WARNING: {error}")
             else:
                 print("MASTODON collection skipped.")
+            health.finish(mastodon_health_token, mastodon_posts, failed=mastodon_failed,
+                          skipped=not bool(mastodon_query),
+                          error_code="COLLECTOR_EXCEPTION" if mastodon_failed else None)
 
             telegram_posts = []
             telegram_query = query_engine.get_platform_query(
@@ -2158,6 +2199,8 @@ def main():
                 query_definition, "TELEGRAM"
             )
             print(f"TELEGRAM limit: {telegram_limit} | Pages: {telegram_pages}")
+            telegram_health_token = health.start("TELEGRAM", query_definition, telegram_query, telegram_limit, telegram_pages)
+            telegram_failed = False
             if telegram_query:
                 try:
                     telegram_posts = telegram_collector.search_recent(
@@ -2167,9 +2210,14 @@ def main():
                     )
                 except Exception as error:
                     telegram_collector_errors += 1
+                    telegram_failed = True
+                    health_errors["TELEGRAM"] += 1
                     print(f"TELEGRAM COLLECTOR WARNING: {error}")
             else:
                 print("TELEGRAM collection skipped.")
+            health.finish(telegram_health_token, telegram_posts, failed=telegram_failed,
+                          skipped=not bool(telegram_query),
+                          error_code="COLLECTOR_EXCEPTION" if telegram_failed else None)
 
             total_x_posts_found += (
                 len(x_posts)
@@ -2278,6 +2326,9 @@ def main():
                     )
                 )
 
+                if collected_post_created and source in health_new:
+                    health_new[source] += 1
+
                 text = post.get(
                     "text",
                     "",
@@ -2293,6 +2344,8 @@ def main():
                     "is_noise"
                 ):
                     total_noise_filtered += 1
+                    if source in health_noise:
+                        health_noise[source] += 1
 
                     update_collected_post_analysis(
                         collected_post,
@@ -2857,6 +2910,8 @@ def main():
         )
 
         session.commit()
+        persist_health()
+        session.commit()
 
     except Exception as error:
         session.rollback()
@@ -3168,4 +3223,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
