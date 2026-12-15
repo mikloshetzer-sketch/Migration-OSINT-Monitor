@@ -1059,3 +1059,78 @@ class InfluenceSignal(Base):
             name="uq_influence_source_post_signal",
         ),
     )
+
+# ==========================================================
+# COLLECTOR HEALTH V1 - ADDITIVE TELEMETRY MODELS
+# All timestamps use UTC. NULL means not measured, never zero.
+# ==========================================================
+
+
+class CollectorHealthRun(Base):
+    """One platform summary per monitor run; no personal data."""
+
+    __tablename__ = "collector_health_runs"
+
+    id = Column(Integer, primary_key=True)
+    run_id = Column(Integer, ForeignKey("monitor_runs.id", ondelete="CASCADE"), nullable=False, index=True)
+    platform = Column(String(50), nullable=False, index=True)
+    started_at = Column(DateTime, nullable=True)
+    completed_at = Column(DateTime, nullable=True)
+    duration_seconds = Column(Float, nullable=True)
+    status = Column(String(50), nullable=False, default="UNKNOWN")
+    collector_version = Column(String(50), nullable=True)
+    config_hash = Column(String(64), nullable=True)
+    queries_attempted = Column(Integer, nullable=True)
+    queries_succeeded = Column(Integer, nullable=True)
+    queries_empty = Column(Integer, nullable=True)
+    queries_failed = Column(Integer, nullable=True)
+    queries_skipped = Column(Integer, nullable=True)
+    posts_returned = Column(Integer, nullable=True)
+    unique_posts = Column(Integer, nullable=True)
+    newly_seen_posts = Column(Integer, nullable=True)
+    noise_posts = Column(Integer, nullable=True)
+    missing_language_posts = Column(Integer, nullable=True)
+    missing_timestamp_posts = Column(Integer, nullable=True)
+    request_count = Column(Integer, nullable=True)
+    http_errors = Column(Integer, nullable=True)
+    rate_limit_errors = Column(Integer, nullable=True)
+    collector_errors = Column(Integer, nullable=True)
+    rate_limit_remaining = Column(Integer, nullable=True)
+    cache_hits = Column(Integer, nullable=True)
+    error_code = Column(String(100), nullable=True)
+    # Aggregate diagnostics only; never credentials, post text or user IDs.
+    diagnostics_json = Column(Text, nullable=True)
+    __table_args__ = (UniqueConstraint("run_id", "platform", name="uq_health_run_platform"),)
+
+
+class CollectorQueryStat(Base):
+    """One logical query/platform execution per monitor run."""
+
+    __tablename__ = "collector_query_stats"
+
+    id = Column(Integer, primary_key=True)
+    run_id = Column(Integer, ForeignKey("monitor_runs.id", ondelete="CASCADE"), nullable=False, index=True)
+    platform = Column(String(50), nullable=False, index=True)
+    query_id = Column(String(255), nullable=False, index=True)
+    query_group = Column(String(255), nullable=True)
+    region = Column(String(100), nullable=True)
+    configured_languages_json = Column(Text, nullable=True)
+    monitoring_type = Column(String(50), nullable=True)
+    query_hash = Column(String(64), nullable=True)
+    started_at = Column(DateTime, nullable=True)
+    completed_at = Column(DateTime, nullable=True)
+    duration_seconds = Column(Float, nullable=True)
+    status = Column(String(50), nullable=False, default="UNKNOWN")
+    configured_limit = Column(Integer, nullable=True)
+    configured_max_pages = Column(Integer, nullable=True)
+    posts_returned = Column(Integer, nullable=True)
+    unique_within_query = Column(Integer, nullable=True)
+    first_seen_in_run = Column(Integer, nullable=True)
+    request_count = Column(Integer, nullable=True)
+    http_errors = Column(Integer, nullable=True)
+    rate_limit_errors = Column(Integer, nullable=True)
+    cache_hits = Column(Integer, nullable=True)
+    error_code = Column(String(100), nullable=True)
+    diagnostics_json = Column(Text, nullable=True)
+    __table_args__ = (UniqueConstraint("run_id", "platform", "query_id", name="uq_health_run_platform_query"),)
+
