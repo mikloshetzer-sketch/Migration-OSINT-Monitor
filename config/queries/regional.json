@@ -1,0 +1,248 @@
+
+{
+  "name": "Regional Migration Monitoring",
+  "version": "1.0",
+  "enabled": false,
+  "queries": [
+    {
+      "id": "regional_western_mediterranean",
+      "description": "Western Mediterranean migration route",
+      "enabled": true,
+      "region": "WESTERN_MEDITERRANEAN",
+      "languages": ["en", "es", "fr", "ar"],
+      "monitoring_type": "REGIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(Ceuta OR Melilla OR Fnideq OR Nador OR Sebta OR سبتة OR مليلية OR الفنيدق) (migrant OR migration OR migrantes OR inmigración OR migración OR مهاجرين OR الهجرة) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "(Ceuta OR Melilla OR Morocco OR Fnideq) (migration OR migrants OR migrantes)",
+        "MASTODON": "Ceuta Melilla Morocco migration migrantes",
+        "TELEGRAM": "(Ceuta OR Sebta OR Melilla OR Fnideq OR سبتة OR مليلية OR الفنيدق) (migration OR migrantes OR الهجرة OR مهاجرين)"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
+    },
+    {
+      "id": "regional_atlantic_route",
+      "description": "Atlantic migration route and Canary Islands",
+      "enabled": true,
+      "region": "ATLANTIC_ROUTE",
+      "languages": ["en", "es", "fr"],
+      "monitoring_type": "REGIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(\"Canary Islands\" OR Canarias OR Tenerife OR Senegal OR Mauritania OR Mauritanie) (migrant OR migration OR migrantes OR cayuco OR cayucos OR pirogue) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "(Canarias OR Tenerife OR Senegal OR Mauritania) (migrants OR migration OR cayucos)",
+        "MASTODON": "Canarias Tenerife migration migrantes cayucos",
+        "TELEGRAM": "(Canarias OR Tenerife OR Senegal OR Mauritania) (migrantes OR migration OR cayucos OR pirogue)"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
+    },
+    {
+      "id": "regional_central_mediterranean",
+      "description": "Central Mediterranean migration route",
+      "enabled": true,
+      "region": "CENTRAL_MEDITERRANEAN",
+      "languages": ["en", "it", "fr", "ar"],
+      "monitoring_type": "REGIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(Libya OR Tunisia OR Lampedusa OR Malta OR Sfax OR ليبيا OR تونس) (migrant OR migration OR migranti OR sbarchi OR مهاجرين OR الهجرة) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "(Libya OR Tunisia OR Lampedusa OR Malta) (migrants OR migration OR migranti)",
+        "MASTODON": "Lampedusa Libya Tunisia migranti migration",
+        "TELEGRAM": "(Libya OR Tunisia OR Lampedusa OR Sfax OR ليبيا OR تونس) (migranti OR migration OR مهاجرين OR الهجرة)"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
+    },
+    {
+      "id": "regional_eastern_mediterranean",
+      "description": "Eastern Mediterranean migration route",
+      "enabled": true,
+      "region": "EASTERN_MEDITERRANEAN",
+      "languages": ["en", "tr", "el", "ar"],
+      "monitoring_type": "REGIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(Turkey OR Türkiye OR Greece OR Cyprus OR Lesbos OR Evros OR Yunanistan OR Ελλάδα) (migrant OR refugee OR göçmen OR mülteci OR μετανάστες OR مهاجرين OR لاجئين) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "(Turkey OR Greece OR Cyprus OR Lesbos) (migration OR migrants OR refugees)",
+        "MASTODON": "Greece Turkey Cyprus refugees migration",
+        "TELEGRAM": "(Türkiye OR Yunanistan OR Greece OR Lesbos OR Evros) (göçmen OR mülteci OR migrant OR مهاجرين)"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
+    },
+    {
+      "id": "regional_balkan_route",
+      "description": "Western Balkan migration route",
+      "enabled": true,
+      "region": "BALKAN_ROUTE",
+      "languages": ["en", "sr", "bs", "hu"],
+      "monitoring_type": "REGIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(Serbia OR Bosnia OR Hungary OR Croatia OR Balkan OR Srbija OR Bosna OR Magyarország OR Subotica OR Horgos) (migrant OR migration OR migranti OR migráns OR migráció OR migracije OR izbjeglice) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "(Serbia OR Bosnia OR Hungary OR Balkan) (migration OR migrants OR migranti)",
+        "MASTODON": "Balkan Serbia Bosnia Hungary migration",
+        "TELEGRAM": "(Serbia OR Srbija OR Bosna OR Subotica OR Hungary OR Magyarország) (migranti OR migration OR migráns OR migráció)"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
+    },
+    {
+      "id": "regional_eastern_europe",
+      "description": "Eastern European migration route",
+      "enabled": true,
+      "region": "EASTERN_EUROPE",
+      "languages": ["en", "pl", "ru"],
+      "monitoring_type": "REGIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(Belarus OR Poland OR Lithuania OR Latvia OR Białoruś OR Polska OR Беларусь OR Польша) (migrant OR migration OR migranci OR migracja OR мигранты OR миграция OR беженцы) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "(Belarus OR Poland OR Lithuania OR Latvia) (migration OR migrants OR refugees)",
+        "MASTODON": "Belarus Poland Lithuania migration refugees",
+        "TELEGRAM": "(Беларусь OR Польша OR Литва OR Беларусь OR Białoruś) (мигранты OR миграция OR беженцы OR migranci)"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
+    },
+    {
+      "id": "regional_english_channel",
+      "description": "English Channel migration route",
+      "enabled": true,
+      "region": "ENGLISH_CHANNEL",
+      "languages": ["en", "fr"],
+      "monitoring_type": "REGIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(Calais OR Dunkirk OR Dunkerque OR Dover OR \"English Channel\" OR Manche) (migrant OR migrants OR refugee OR asylum OR \"small boats\" OR réfugiés OR traversée) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "(Calais OR Dover OR English Channel) (migrants OR asylum OR refugees)",
+        "MASTODON": "Calais Dover migrants refugees asylum",
+        "TELEGRAM": "(Calais OR Dunkerque OR Dover OR Manche) (migrants OR réfugiés OR asylum OR traversée)"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 30
+      },
+      "max_pages": {
+        "X": 1
+      }
+    },
+    {
+      "id": "regional_americas",
+      "description": "Migration routes in the Americas",
+      "enabled": true,
+      "region": "AMERICAS",
+      "languages": ["en", "es"],
+      "monitoring_type": "REGIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(Mexico OR México OR Darien OR Darién OR Panama OR Guatemala OR Tijuana OR Tapachula OR \"US border\") (migration OR migrants OR migrantes OR migración OR caravana OR asylum) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "(Mexico OR Darien OR Panama OR Guatemala) (migration OR migrants OR asylum)",
+        "MASTODON": "Mexico Darien migration migrantes asylum",
+        "TELEGRAM": "(México OR Darién OR Panamá OR Guatemala OR Tapachula) (migrantes OR migración OR caravana OR asylum)"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
+    },
+    {
+      "id": "regional_middle_east",
+      "description": "Middle Eastern migration and displacement",
+      "enabled": true,
+      "region": "MIDDLE_EAST",
+      "languages": ["en", "ar", "fa"],
+      "monitoring_type": "REGIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(Syria OR Iraq OR Iran OR Lebanon OR سوريا OR العراق OR إيران OR لبنان) (refugee OR migration OR displacement OR لاجئين OR اللاجئون OR نزوح OR پناهندگان) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "(Syria OR Iraq OR Iran OR Lebanon) (refugees OR migration OR displacement)",
+        "MASTODON": "Syria Iraq Iran Lebanon refugees displacement",
+        "TELEGRAM": "(سوريا OR العراق OR إيران OR لبنان OR Syria) (لاجئين OR اللاجئون OR نزوح OR الهجرة OR پناهندگان)"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
+    },
+    {
+      "id": "regional_asia",
+      "description": "South Asian migration and displacement",
+      "enabled": true,
+      "region": "ASIA",
+      "languages": ["en", "fa", "ur", "bn"],
+      "monitoring_type": "REGIONAL",
+      "platforms": ["X", "REDDIT", "MASTODON", "TELEGRAM"],
+      "query": "(Afghanistan OR Pakistan OR Bangladesh OR Rohingya OR افغانستان OR پاکستان OR বাংলাদেশ) (migration OR migrants OR refugees OR displacement OR مهاجرین OR پناهندگان OR مہاجرین OR শরণার্থী) -is:retweet",
+      "platform_queries": {
+        "REDDIT": "(Afghanistan OR Pakistan OR Bangladesh OR Rohingya) (migration OR refugees OR displacement)",
+        "MASTODON": "Afghanistan Pakistan Bangladesh Rohingya refugees",
+        "TELEGRAM": "(Afghanistan OR افغانستان OR Pakistan OR پاکستان OR Bangladesh) (refugees OR مهاجرین OR پناهندگان OR مہاجرین OR শরণার্থী)"
+      },
+      "limits": {
+        "X": 10,
+        "REDDIT": 30,
+        "MASTODON": 30,
+        "TELEGRAM": 50
+      },
+      "max_pages": {
+        "X": 1
+      }
+    }
+  ]
+}
