@@ -1,18 +1,15 @@
 {
-  "generated_at": "2026-12-15T07:36:58.649491+00:00",
+  "generated_at": "2026-12-15T08:28:37.417787+00:00",
   "version": "3.0",
-  "candidates": 627,
-  "new_ai_calls": 8,
+  "candidates": 629,
+  "new_ai_calls": 3,
   "conflicting_identity_ids": [
     "group:832",
     "group:833",
-    "group:839"
+    "group:839",
+    "group:840"
   ],
   "decisions": {
-    "post:1057": {
-      "decision": "REVIEW",
-      "reason": "The post discusses migration numbers and resident pathways but lacks a concrete, specific migration event such as a recent border crossing or migration policy change; also, the event date is unclear and seems to extend into the future (till 30-Sep-2026)."
-    },
     "post:1058": {
       "decision": "REVIEW",
       "reason": "The event claims the repatriation of Myanmar migrants by sea from Malaysia, which appears to be a concrete migration event. However, the location is not specified beyond 'Malaysia' and 'home', and the details about the event's context (e.g., official government action, voluntary repatriation, or deportation) are unclear. The assigned event type 'DE"
@@ -89,6 +86,10 @@
       "decision": "EXCLUDE",
       "reason": "The post does not report a concrete, contemporary migration event; it contains a rhetorical question about allocation of migrants but lacks specific information on a border crossing or event."
     },
+    "post:1077": {
+      "decision": "EXCLUDE",
+      "reason": "The post discusses a financial question about migrants but does not report a concrete, contemporary migration-related event such as border crossing, arrival, or settlement specifics. The assigned event_type BORDER_CROSSING is unsupported by the content."
+    },
     "signal:1624": {
       "decision": "REVIEW",
       "reason": "The text reports on political promises and future plans for accountability and immigration policy changes rather than a concrete, contemporary enforcement action or specific early warning event. The killing and shootings mentioned are historical claims without details on a current event. Therefore, it does not clearly support the 'ENFORCEMENT_EARLY"
@@ -121,9 +122,13 @@
       "decision": "EXCLUDE",
       "reason": "The report describes a death following an arrest, which is a security/enforcement event, but it does not indicate a specific migration-related early warning or signal such as a policy change, route access, or migration enforcement from a migration perspective. No concrete migration-specific event is detailed."
     },
-    "group:830": {
+    "signal:1632": {
       "decision": "EXCLUDE",
-      "reason": "The post discusses criticism of government policy regarding migrant interceptions but does not report a concrete, contemporary migration-specific event such as an actual interception or operational update. No verified event details or specifics are given."
+      "reason": "The post makes a historical and religious commentary with hypothetical and anachronistic references, not describing a concrete, contemporary migration-specific early warning or event."
+    },
+    "signal:1633": {
+      "decision": "EXCLUDE",
+      "reason": "The message is a political opinion expressing views on taxation, justice, and migration policies, not reporting a concrete, contemporary migration-specific event or early warning. It does not provide verifiable information related to migration facilitation or access routes."
     },
     "group:831": {
       "decision": "EXCLUDE",
@@ -158,6 +163,10 @@
       "reason": "The report refers to events in 2026, a future date relative to the present, thus the event cannot be confirmed as contemporary or completed. Additionally, there is no external source provided to verify the claim."
     },
     "group:839": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
+    },
+    "group:840": {
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
