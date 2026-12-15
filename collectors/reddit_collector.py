@@ -27,6 +27,8 @@ This approach is used because Reddit RSS search is less reliable
 with deeply nested boolean expressions than the X API.
 """
 
+import time
+import requests
 import hashlib
 import html
 import re
@@ -49,7 +51,7 @@ class RedditCollector:
     SEARCH_ENDPOINT = "/search.rss"
 
     USER_AGENT = (
-        "MigrationOSINTMonitor/1.1 "
+        "MigrationOSINTMonitor/2.0 "
         "(public RSS OSINT research collector)"
     )
 
@@ -99,9 +101,10 @@ class RedditCollector:
         Initializes the RSS collector.
         """
 
-        feedparser.USER_AGENT = (
-            self.USER_AGENT
-        )
+        self._session = requests.Session()
+        self._blocked_reason = None
+        self._feed_cache = {}
+        self._last_request = 0.0
 
     # ======================================================
     # CONFIGURATION
@@ -161,9 +164,11 @@ class RedditCollector:
             ),
         )
 
-        expanded_queries = self._expand_query(
-            query
-        )
+        expanded_queries = self._expand_query(query)
+        print(f"[REDDIT] Logical query: {query!r}; expanded={len(expanded_queries)}; limit={max_results}")
+        if self._blocked_reason:
+            print(f"[REDDIT] Skipped: {self._blocked_reason}")
+            return []
 
         if not expanded_queries:
             return []
@@ -182,9 +187,9 @@ class RedditCollector:
                 simple_query
             )
 
-            feed = self._parse_feed(
-                rss_url
-            )
+            feed = self._parse_feed(rss_url)
+            if self._blocked_reason:
+                break
 
             entries = (
                 getattr(
@@ -303,8 +308,10 @@ class RedditCollector:
                     len(merged_posts)
                     >= max_results
                 ):
+                    print(f"[REDDIT] Unique normalized posts: {len(merged_posts)}")
                     return merged_posts
 
+        print(f"[REDDIT] Unique normalized posts: {len(merged_posts)}")
         return merged_posts
 
     # ======================================================
@@ -804,33 +811,51 @@ class RedditCollector:
     # FEED PARSING
     # ======================================================
 
-    def _parse_feed(
-        self,
-        url: str,
-    ):
-        """
-        Parses one Reddit RSS feed.
-        """
-
-        feedparser.USER_AGENT = (
-            self.USER_AGENT
-        )
-
-        return feedparser.parse(
-            url,
-            request_headers={
-                "User-Agent":
-                    self.USER_AGENT,
-
-                "Accept":
-                    (
-                        "application/atom+xml,"
-                        "application/rss+xml,"
-                        "application/xml,"
-                        "text/xml"
-                    ),
-            },
-        )
+    def _parse_feed(self, url: str):
+        """Fetch with bounded timeout and explicit HTTP diagnostics."""
+        empty = feedparser.FeedParserDict(entries=[])
+        if self._blocked_reason:
+            print(f"[REDDIT] Skipped: {self._blocked_reason}")
+            return empty
+        if url in self._feed_cache:
+            return self._feed_cache[url]
+        delay = 1.0 - (time.monotonic() - self._last_request)
+        if delay > 0:
+            time.sleep(delay)
+        started = time.monotonic()
+        try:
+            response = self._session.get(
+                url,
+                headers={"User-Agent": self.USER_AGENT,
+                         "Accept": "application/atom+xml,application/rss+xml,application/xml,text/xml"},
+                timeout=(5, 15),
+            )
+            elapsed = time.monotonic() - started
+            status = response.status_code
+            content_type = response.headers.get("Content-Type", "unknown")
+            print(f"[REDDIT] HTTP {status} | {elapsed:.2f}s | {content_type} | {url}")
+            if status in (401, 403, 429):
+                self._blocked_reason = f"HTTP {status}; remaining Reddit requests stopped for this collector instance"
+                print(f"[REDDIT] {self._blocked_reason}; Retry-After={response.headers.get('Retry-After', 'not supplied')}")
+                return empty
+            if status != 200:
+                print(f"[REDDIT] Unsuccessful response: HTTP {status}")
+                return empty
+            feed = feedparser.parse(response.content)
+            entries = getattr(feed, "entries", []) or []
+            if not getattr(feed, "version", ""):
+                print("[REDDIT] Response is not a recognized RSS/Atom feed")
+                return empty
+            if getattr(feed, "bozo", False):
+                print(f"[REDDIT] Feed parsing warning: {getattr(feed, 'bozo_exception', 'unknown')}")
+            print(f"[REDDIT] RSS entries={len(entries)}")
+            self._feed_cache[url] = feed
+            return feed
+        except requests.RequestException as exc:
+            print(f"[REDDIT] Network error: {type(exc).__name__}: {exc}")
+            return empty
+        finally:
+            self._last_request = time.monotonic()
 
     # ======================================================
     # SUBREDDIT MONITORING
