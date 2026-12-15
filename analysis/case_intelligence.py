@@ -9,14 +9,223 @@ from analysis.bot_coordination import normalize
 from analysis.narrative_similarity import MODEL
 
 def api(path,data=None):
-    req=urllib.request.Request(os.environ['CASE_WORKER_URL'].rstrip('/')+path,data=None if data is None else json.dumps(data).encode(),headers={'Authorization':'Bearer '+os.environ['CASE_BRIDGE_SECRET'],'Content-Type':'application/json','User-Agent':'Case-Intelligence/19.6.1','Accept':'application/json'})
+    req=urllib.request.Request(os.environ['CASE_WORKER_URL'].rstrip('/')+path,data=None if data is None else json.dumps(data).encode(),headers={'Authorization':'Bearer '+os.environ['CASE_BRIDGE_SECRET'],'Content-Type':'application/json','User-Agent':'Case-Intelligence/20.0','Accept':'application/json'})
     with urllib.request.urlopen(req,timeout=60) as r:return json.load(r)
+
+# V20.0: bounded, read-only public account activity from the existing collected_posts database.
+# No external profile scraping, cross-platform identity resolution or personal attribute inference.
+MAX_AUTHOR_ACCOUNTS = 12
+AUTHOR_TOPIC_SAMPLE = 120
+AUTHOR_OTHER_SAMPLE = 20
+AUTHOR_CASE_SAMPLE = 8
+AUTHOR_PAYLOAD_BUDGET = 180_000
+
+def _public_url(value):
+    from urllib.parse import urlsplit
+    try:
+        u=urlsplit(str(value or '').strip())
+        if u.scheme in ('http','https') and u.hostname and not u.username and not u.password:
+            return u
+    except (ValueError,TypeError):
+        pass
+    return None
+
+def _account(row):
+    from urllib.parse import unquote
+    platform=str(row.get('source') or '').strip().upper()
+    author=str(row.get('author') or '').strip()
+    if author.casefold() in ('[deleted]','[removed]','deleted','removed','unknown','ismeretlen','none','null','anonymous','[unknown]'):
+        author=''
+    u=_public_url(row.get('url'))
+    host=u.hostname.lower() if u else ''
+    path=unquote(u.path) if u else ''
+    if platform=='TELEGRAM':
+        # The collector only handles public broadcast channels. Require a public post URL.
+        m=re.fullmatch(r'/(?:s/)?([A-Za-z0-9_]{3,64})/([0-9]+)/?',path) if host in ('t.me','www.t.me','telegram.me','www.telegram.me') else None
+        if not m or m[1].casefold() in ('joinchat','c','s','share','addstickers','proxy'):
+            return None
+        handle=m[1].lower()
+        if author and author.lstrip('@').casefold()!=handle:
+            return None
+        sid=str(row.get('source_post_id') or '')
+        match=re.fullmatch(r'(-?\d+):([0-9]+)',sid)
+        # A channel ID is stable; never merge a name-only record with an ID-based record.
+        if match and match[2]!=m[2]:
+            return None
+        token='channel:'+match[1] if match else 'handle:'+handle
+        return (platform,token),{'platform':platform,'handle':'@'+handle,'kind':'Nyilvános csatorna','basis':'Tárolt csatornaazonosító' if match else 'Nyilvános csatornanév (nem stabil azonosító)','profile_url':'https://t.me/'+handle}
+    if platform=='X':
+        a=author.lstrip('@') if re.fullmatch(r'@?[A-Za-z0-9_]{1,15}',author) else ''
+        m=re.fullmatch(r'/([A-Za-z0-9_]{1,15})/status/[0-9]+(?:/.*)?',path) if host in ('x.com','www.x.com','twitter.com','www.twitter.com','mobile.twitter.com') else None
+        b=m[1] if m and m[1].lower() not in ('i','web') else ''
+        if a and b and a.casefold()!=b.casefold():
+            return None
+        h=(a or b).lower()
+        if not h:
+            return None
+        return (platform,'handle:'+h),{'platform':platform,'handle':'@'+h,'kind':'Nyilvános fiók','basis':'Tárolt vagy nyilvános URL-ben szereplő fióknév (névváltozás lehetséges)','profile_url':'https://x.com/'+h}
+    if platform=='REDDIT':
+        h=re.sub(r'^/?u/','',author,flags=re.I).lower()
+        if not re.fullmatch(r'[A-Za-z0-9_-]{2,32}',h) or h in ('deleted','removed','unknown','none','null','anonymous'):
+            return None
+        return (platform,'handle:'+h),{'platform':platform,'handle':'u/'+h,'kind':'Nyilvános fiók','basis':'Tárolt Reddit-felhasználónév (nem numerikus azonosító)','profile_url':'https://www.reddit.com/user/'+h+'/'}
+    if platform=='MASTODON':
+        def federated(v):
+            v=str(v or '').strip().lstrip('@').lower()
+            return v if re.fullmatch(r'[a-z0-9_]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+',v) else ''
+        a=federated(author)
+        b=''
+        if u and host:
+            m=re.fullmatch(r'/@([^/]+)/[0-9]+/?|/users/([^/]+)/statuses/[0-9]+/?',path)
+            if m:
+                name=m[1] or m[2]
+                b=federated(name if '@' in name else name+'@'+host)
+        if a and b and a!=b:
+            return None
+        h=a or b
+        if not h:
+            return None
+        name,domain=h.split('@',1)
+        return (platform,'federated:'+h),{'platform':platform,'handle':'@'+h,'kind':'Föderált nyilvános fiók','basis':'Felhasználónév és szerver együtt','profile_url':'https://'+domain+'/@'+name}
+    return None
+
+def _author_time(v):
+    from datetime import datetime,timezone
+    try:
+        dt=datetime.fromisoformat(str(v or '').replace('Z','+00:00'))
+        if dt.tzinfo is None:dt=dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except (ValueError,TypeError,OverflowError):
+        return None
+
+def _author_lang(v):
+    s=str(v or '').strip().lower().replace('_','-').split('-')[0]
+    return s if re.fullmatch(r'[a-z]{2,3}',s) and s not in ('und','qme','unk') else 'unknown'
+
+def _author_post(r,related,topics):
+    # Excerpts are already public collected text. Do not copy a full account history into the response.
+    dt=_author_time(r.get('published_at'))
+    return {'published_at':dt.isoformat(timespec='seconds') if dt else None,
+            'language':_author_lang(r.get('language')),'url':str(r.get('url') or '')[:1000],
+            'text':str(r.get('text') or '')[:320],'case_related':bool(related),
+            'noise':bool(r.get('is_noise')),'topics':topics}
+
+def author_activity(source,posts,ordered,reasons):
+    from collections import defaultdict
+    from datetime import timedelta
+    # Anchor accounts exclusively to returned evidence; the input text itself is not a known account.
+    candidates={}; evidence_members={}
+    for k in ordered[:100]:
+        x=_account(posts[k])
+        if not x:continue
+        key,meta=x
+        state=candidates.setdefault(key,{'meta':meta,'count':0})
+        state['count']+=1
+        evidence_members[k]=key
+    selected=sorted(candidates,key=lambda k:(-candidates[k]['count'],k))[:MAX_AUTHOR_ACCOUNTS]
+    account_ids={k:'a'+str(i+1) for i,k in enumerate(selected)}
+    result={'status':'ok','identified_accounts':len(candidates),'identified_evidence':len(evidence_members),
+            'returned_evidence':min(100,len(ordered)),'accounts':[],
+            'scope':'existing_collected_posts','account_limit':MAX_AUTHOR_ACCOUNTS,
+            'other_sample_limit':AUTHOR_OTHER_SAMPLE,'case_sample_limit':AUTHOR_CASE_SAMPLE,
+            'topic_sample_limit':AUTHOR_TOPIC_SAMPLE}
+    if not selected:return result,{}
+    stats={}
+    for key in selected:
+        stats[key]={'meta':dict(candidates[key]['meta']),'total':0,'related':0,'noise':0,
+                    'dated':0,'first':None,'last':None,'weekly':defaultdict(lambda:{'all':0,'case':0}),
+                    'languages':Counter(),'recent':[],'recent_case':[],'recent_other':[]}
+    with connect(source) as db:
+        cols={r[1] for r in db.execute('PRAGMA table_info(collected_posts)')}
+        author_col='author' if 'author' in cols else 'NULL AS author'
+        for raw in db.execute('SELECT source,source_post_id,'+author_col+',text,url,published_at,language,is_noise FROM collected_posts'):
+            r=dict(raw)
+            x=_account(r)
+            if not x or x[0] not in stats or not r.get('source_post_id'):continue
+            key,meta=x; s=stats[key]
+            post_key=digest([str(r['source']).strip().lower(),str(r['source_post_id'])])
+            related=post_key in reasons
+            s['total']+=1;s['related']+=int(related);s['noise']+=int(bool(r.get('is_noise')))
+            s['languages'][_author_lang(r.get('language'))]+=1
+            dt=_author_time(r.get('published_at'))
+            if dt:
+                s['dated']+=1
+                if s['first'] is None or dt<s['first']:s['first']=dt
+                if s['last'] is None or dt>s['last']:s['last']=dt;s['meta']=meta
+                week=(dt.date()-timedelta(days=dt.weekday())).isoformat()
+                s['weekly'][week]['all']+=1;s['weekly'][week]['case']+=int(related)
+            entry=((dt.timestamp() if dt else float('-inf')),str(r['source_post_id']),r,related)
+            # Bounded sorted windows, never keep the entire history text in the result.
+            for field,limit in [('recent',AUTHOR_TOPIC_SAMPLE),('recent_case' if related else 'recent_other',AUTHOR_CASE_SAMPLE if related else AUTHOR_OTHER_SAMPLE)]:
+                q=s[field];q.append(entry);q.sort(key=lambda e:(e[0],e[1]),reverse=True)
+                if len(q)>limit:q.pop()
+    classifier=None
+    try:
+        from analysis.intelligence_enrichment import IntelligenceEnrichment
+        rules=json.loads((Path(__file__).resolve().parent/'intelligence_rules.json').read_text(encoding='utf-8'))
+        classifier=IntelligenceEnrichment(rules)
+    except Exception:
+        # Topic enrichment is optional; do not make a case fail on missing rules.
+        pass
+    for key in selected:
+        s=stats[key]; tags=Counter();domains=Counter();tc=Counter();outside_tc=Counter();sampled=0;outside_sampled=0;labels={}
+        for _,pid,r,related in s['recent']:
+            text=str(r.get('text') or '')
+            for tag in set(re.findall(r'(?<!\w)#[\w]{2,50}',text.casefold(),flags=re.UNICODE)):
+                tags[tag]+=1
+            for domain in {x[0] for x in urls(text)}:
+                domains[domain]+=1
+            if classifier is not None:
+                try:
+                    ts=classifier.classify(text).get('topics',[])
+                    ts=sorted({str(t) for t in ts if isinstance(t,str)}) or ['uncategorized']
+                    tc.update(ts);sampled+=1
+                    if not related:outside_tc.update(ts);outside_sampled+=1
+                    labels[pid]=ts
+                except Exception:
+                    pass
+        def snippets(field):
+            return [_author_post(r,related,labels.get(pid,[])) for _,pid,r,related in s[field]]
+        weeks=sorted(s['weekly'].items())
+        result['accounts'].append({**s['meta'],'id':account_ids[key],'total':s['total'],'case_related':s['related'],
+          'outside_case':s['total']-s['related'],'monitor_noise':s['noise'],'dated':s['dated'],
+          'first':s['first'].isoformat(timespec='seconds') if s['first'] else None,
+          'last':s['last'].isoformat(timespec='seconds') if s['last'] else None,
+          'weekly':[{'week':w,**n} for w,n in weeks[-104:]],'weekly_total':len(weeks),
+          'languages':dict(s['languages'].most_common(25)),
+          'topics':dict(tc.most_common(15)),'outside_topics':dict(outside_tc.most_common(15)),
+          'topic_sampled':sampled,'outside_topic_sampled':outside_sampled,'content_sampled':len(s['recent']),
+          'hashtags':dict(tags.most_common(12)),'domains':dict(domains.most_common(12)),
+          'case_posts':snippets('recent_case'),'other_posts':snippets('recent_other')})
+    # Explicit account linkage uses the stable key within this result only, never cross-platform names.
+    anchors={k:account_ids[v] for k,v in evidence_members.items() if v in account_ids}
+    return result,anchors
+
+def bound_author_payload(result):
+    a=result.get('author_activity')
+    if not isinstance(a,dict):return
+    # Keep existing case result safely below the existing 2 MB endpoint ceiling, where possible.
+    def size(v):return len(json.dumps(v,ensure_ascii=True).encode())
+    if size(a)<=AUTHOR_PAYLOAD_BUDGET and size(result)<=1_800_000:return
+    a['payload_trimmed']=True
+    for cap in (10,5,2,0):
+        for acc in a.get('accounts',[]):
+            acc['other_posts']=acc.get('other_posts',[])[:cap]
+            acc['case_posts']=acc.get('case_posts',[])[:min(cap,AUTHOR_CASE_SAMPLE)]
+        if size(a)<=AUTHOR_PAYLOAD_BUDGET and size(result)<=1_800_000:return
+    # If existing timelines/evidence already dominate, keep the case alive without the optional module.
+    if size(result)>1_800_000:
+        result['author_activity']={'status':'trimmed','accounts':[],'scope':'existing_collected_posts'}
+        for e in result.get('evidence',[]):e.pop('author_account_id',None)
+
 
 def analyze(query,source,state,threshold=.75):
     print("Stage: source database", flush=True)
     n=normalize(query); links=urls(query); posts={}; reasons={}; scores={}; labels={}; timelines=[]; pairs=Counter(); nearest=[]
     with connect(source) as db:
-        for r in db.execute('SELECT source,source_post_id,text,url,published_at,first_collected_at,language FROM collected_posts WHERE is_noise=0'):
+        cols={r[1] for r in db.execute('PRAGMA table_info(collected_posts)')}
+        author_col='author' if 'author' in cols else 'NULL AS author'
+        for r in db.execute('SELECT source,source_post_id,text,url,published_at,first_collected_at,language,'+author_col+' FROM collected_posts WHERE is_noise=0'):
             if not r['source_post_id']:continue
             k=digest([str(r['source']).strip().lower(),str(r['source_post_id'])]); posts[k]=dict(r)
             why=[]
@@ -75,7 +284,15 @@ def analyze(query,source,state,threshold=.75):
     first={}
     for k in ordered:first.setdefault(posts[k]['source'],posts[k]['published_at'])
     evidence=[dict(platform=posts[k]['source'],published_at=posts[k]['published_at'],language=posts[k]['language'],url=posts[k]['url'],text=(posts[k]['text'] or '')[:1800],reasons=reasons[k],score=scores.get(k),narratives=labels.get(k,[])) for k in ordered[:100]]
-    return dict(threshold=threshold,nearest=[{'score':round(v,4),'platform':posts[k]['source'],'url':posts[k]['url']} for v,k in sorted(nearest,reverse=True)],total=len(ordered),covered=covered,semantic=len(scores),platforms=dict(counts),languages=dict(langs),first=first,groups=len(groups),pairs=dict(pairs),timelines=timelines[:30],evidence=evidence,limitations='A hasonlóság és narratívakapcsolat nem bizonyít átvételt vagy bottevékenységet. A vektorlefedettség részleges lehet; URL-only bemenetnél nincs szemantikai keresés. Legfeljebb 100 forrás és 30 narratíva jelenik meg. A hiányzó nyelvi címke automatikus becslés. A küszöb nem valószínűség.')
+    print('Stage: collected public account activity', flush=True)
+    try:
+        activity,anchors=author_activity(source,posts,ordered,reasons)
+        for k,e in zip(ordered[:100],evidence):
+            if k in anchors:e['author_account_id']=anchors[k]
+    except Exception as exc:
+        diagnostic('optional author activity',exc)
+        activity={'status':'unavailable','accounts':[],'scope':'existing_collected_posts'}
+    return dict(author_activity=activity,threshold=threshold,nearest=[{'score':round(v,4),'platform':posts[k]['source'],'url':posts[k]['url']} for v,k in sorted(nearest,reverse=True)],total=len(ordered),covered=covered,semantic=len(scores),platforms=dict(counts),languages=dict(langs),first=first,groups=len(groups),pairs=dict(pairs),timelines=timelines[:30],evidence=evidence,limitations='A hasonlóság és narratívakapcsolat nem bizonyít átvételt vagy bottevékenységet. A vektorlefedettség részleges lehet; URL-only bemenetnél nincs szemantikai keresés. Legfeljebb 100 forrás és 30 narratíva jelenik meg. A hiányzó nyelvi címke automatikus becslés. A küszöb nem valószínűség.')
 
 def enrich(result):
     # Optional AI; only public source excerpts, no identifiers or query sent.
@@ -125,6 +342,7 @@ def main():
         print('Stage: '+stage, flush=True)
         result=analyze(query,source,state,threshold)
         enrich(result)
+        bound_author_payload(result)
         stage='return Cloudflare result'
         print('Stage: '+stage, flush=True)
         api('/internal/result/'+job,{'result':result})
