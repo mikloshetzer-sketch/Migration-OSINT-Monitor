@@ -1,10 +1,9 @@
 {
-  "generated_at": "2026-12-15T10:25:29.633744+00:00",
+  "generated_at": "2026-12-15T10:52:40.010981+00:00",
   "version": "3.0",
-  "candidates": 633,
-  "new_ai_calls": 4,
+  "candidates": 640,
+  "new_ai_calls": 10,
   "conflicting_identity_ids": [
-    "group:832",
     "group:833",
     "group:839",
     "group:840"
@@ -17,10 +16,6 @@
     "post:1059": {
       "decision": "EXCLUDE",
       "reason": "The content is a political commentary about public opinion on the Voice and Treaty and includes no information about a specific migration event, border crossing, or migration-related early warning. The event type BORDER_CROSSING is not supported by the text."
-    },
-    "post:1060": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a concrete, specific, and contemporary migration-related event about Myanmar migrants being repatriated by Malaysia, which qualifies as a DEPORTATION event. The event is recent and specific to migration."
     },
     "post:1062": {
       "decision": "REVIEW",
@@ -90,9 +85,9 @@
       "decision": "PUBLISH",
       "reason": "The post reports a concrete, contemporary migration-related event: the rescue of 73 migrants from an inflatable boat near Lanzarote, which is a clear rescue operation linked to migration."
     },
-    "signal:1624": {
-      "decision": "REVIEW",
-      "reason": "The text reports on political promises and future plans for accountability and immigration policy changes rather than a concrete, contemporary enforcement action or specific early warning event. The killing and shootings mentioned are historical claims without details on a current event. Therefore, it does not clearly support the 'ENFORCEMENT_EARLY"
+    "post:1079": {
+      "decision": "EXCLUDE",
+      "reason": "The post describes ongoing conflict-related violence and casualties but does not report any concrete or specific migration-related event, early warning, or migration policy action. The event type 'CASUALTY' is not explicitly related to migration. There is no mention of population movements, displacement, refugee flows, or migration-specific indicat"
     },
     "signal:1625": {
       "decision": "PUBLISH",
@@ -140,15 +135,39 @@
     },
     "signal:1636": {
       "decision": "EXCLUDE",
-      "reason": "The post contains a general opinion about asylum law and does not report a concrete, contemporary migration-specific early warning, policy action, or route/access signal. It lacks a specific event or new information pertinent to migration operations."
+      "reason": "The record is an opinion commentary on asylum policy rather than a concrete, contemporary migration-specific early warning, policy action, or route/access signal. It does not report a specific operational migration event or official policy change."
     },
     "signal:1637": {
       "decision": "EXCLUDE",
       "reason": "The text does not describe a specific, contemporary migration-related event or provide an early warning relevant to migration flows, policies, or routes. It is a general political commentary with no concrete operational migration signal."
     },
-    "group:832": {
+    "signal:1638": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains a general complaint about migrants but does not report a concrete migration-specific event, facilitation, or early warning. The assigned event type 'CROSSING_FACILITATION' is not supported by content. No verifiable event is described."
+    },
+    "signal:1639": {
       "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
+      "reason": "The post contains multiple brief reported actions and legal updates including some related to immigration agencies like ICE and TPS, but it is a broad and aggregated list not focusing on a single concrete migration-specific event or discrete early warning. The content is a daily updated summary with mixed topics, some migration-related but also unr"
+    },
+    "signal:1640": {
+      "decision": "REVIEW",
+      "reason": "The text is a long, aggregated signal update containing various legal, political, and immigration-related notes without a clear, specific, contemporary migration event detailed. Multiple entries mention immigration legal actions, ICE activities, and policy issues, but they are collectively presented with no distinct focus or recent concretely descr"
+    },
+    "signal:1641": {
+      "decision": "REVIEW",
+      "reason": "The record is a generalized, aggregated signal report listing multiple political and legal actions mostly related to the Trump administration and other unrelated topics. Although some entries mention immigration-related legal actions (such as ICE activities, Venezuelan TPS issues, and refugee detention policy), the overall input is a broad list wit"
+    },
+    "signal:1642": {
+      "decision": "REVIEW",
+      "reason": "The record is a broad, daily-updated list of diverse political, legal, and migration-related events linked to the Trump administration from late 2026. It includes some migration-related signals like denial of emergency block on ICE tent facility, TPS restoration pause, and ICE detainee reports but mixed with many unrelated legal and political event"
+    },
+    "signal:1643": {
+      "decision": "REVIEW",
+      "reason": "The record is an aggregated daily update list of various political and legal events related to Trump administration actions, including some mentions of ICE actions and TPS cases. However, it is a broad summary post without a single concrete, contemporary migration-specific early warning, policy action, or route/access signal clearly reported and su"
+    },
+    "signal:1644": {
+      "decision": "REVIEW",
+      "reason": "The post is a broad, general listing of various political and legal events related to Trump and U.S. policy, including some references to ICE actions and TPS (Temporary Protected Status) court rulings. However, it does not report a specific, concrete contemporary migration event or early warning with clear details suitable for publication as a migr"
     },
     "group:833": {
       "decision": "REVIEW",
@@ -185,6 +204,10 @@
     "group:841": {
       "decision": "PUBLISH",
       "reason": "The text reports a concrete and contemporary event of migrants being rescued near Lanzarote, which corresponds to a migration-related rescue operation event and fits the event_type RESCUE_OPERATION as assigned."
+    },
+    "group:842": {
+      "decision": "EXCLUDE",
+      "reason": "The content describes ongoing conflict events and casualties in a war context but does not report a specific migration-related event or early warning. No migration movement, displacement, refugee flows, or migration policy actions are mentioned or supported. The event type 'CASUALTY' does not correspond to migration event reporting requirements."
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -2541,6 +2564,10 @@
     "signal:1623": {
       "decision": "PUBLISH",
       "reason": "The record reports a concrete migration-related event involving migrant smuggling including the nationalities involved, which aligns with the FACILITATION_EARLY_WARNING event type. The judge's denial of bail is recent and relevant to ongoing migration enforcement efforts."
+    },
+    "signal:1624": {
+      "decision": "REVIEW",
+      "reason": "The text reports on political promises and future plans for accountability and immigration policy changes rather than a concrete, contemporary enforcement action or specific early warning event. The killing and shootings mentioned are historical claims without details on a current event. Therefore, it does not clearly support the 'ENFORCEMENT_EARLY"
     }
   }
 }
