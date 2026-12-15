@@ -34,6 +34,9 @@ import hashlib
 import html
 import os
 import re
+import time
+import unicodedata
+import requests
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote
@@ -128,6 +131,10 @@ class MastodonCollector:
         No secret is required.
         """
 
+        self._feed_cache = {}
+        self._blocked_hosts = set()
+        self._session = requests.Session()
+        self._last_request = 0.0
         feedparser.USER_AGENT = self.USER_AGENT
 
         configured_instances = (
@@ -307,6 +314,8 @@ class MastodonCollector:
         if not hashtags:
             return []
 
+        rejected = 0
+        print(f"[MASTODON] hashtags={hashtags}")
         feed_buckets: Dict[
             Tuple[str, str],
             List[Dict[str, Any]],
@@ -357,6 +366,10 @@ class MastodonCollector:
                     if not self._is_recent_post(
                         normalized_post
                     ):
+                        continue
+
+                    if not self._matches_query(normalized_post, query):
+                        rejected += 1
                         continue
 
                     post_id = (
@@ -464,8 +477,10 @@ class MastodonCollector:
                     len(merged_posts)
                     >= max_results
                 ):
+                    print(f"[MASTODON] returned={len(merged_posts)} query_rejected={rejected}")
                     return merged_posts
 
+        print(f"[MASTODON] returned={len(merged_posts)} query_rejected={rejected}")
         return merged_posts
 
     # ======================================================
@@ -546,91 +561,35 @@ class MastodonCollector:
         so topic coverage is achieved by monitoring relevant hashtags.
         """
 
-        cleaned = self._clean_query(
-            query
-        )
-
-        if not cleaned:
-            return []
-
-        terms = self._extract_terms(
-            cleaned
-        )
-
-        results: List[str] = []
-
-        # Prefer exact terms appearing in the logical query.
+        cleaned = self._clean_query(query)
+        groups = re.findall(r"\(([^()]*)\)", cleaned)
+        terms = self._extract_terms(cleaned)
+        if not groups and not re.search(r"\b(?:OR|AND|NOT)\b", cleaned, re.I):
+            terms = cleaned.split()
+        results = []
+        if len(groups) >= 2:
+            # Topic feeds first, followed by migration feeds for text matching.
+            terms = self._extract_terms(groups[1]) + self._extract_terms(groups[0])
         for term in terms:
+            self._append_unique(results, term)
+        if len(groups) < 2 and self._looks_like_general_migration_query(cleaned):
+            for tag in self.MIGRATION_HASHTAGS + self.MULTILINGUAL_HASHTAGS:
+                self._append_unique(results, tag)
+        return results[:self.MAX_HASHTAGS]
 
-            candidate = self._term_to_hashtag(
-                term
-            )
-
-            if not candidate:
-                continue
-
-            if (
-                candidate.lower()
-                in self._known_hashtag_set()
-            ):
-                self._append_unique(
-                    results,
-                    candidate,
-                )
-
-            if len(results) >= self.MAX_HASHTAGS:
-                return results
-
-        # Ensure basic migration coverage.
-        for hashtag in self.MIGRATION_HASHTAGS:
-
-            self._append_unique(
-                results,
-                hashtag,
-            )
-
-            if len(results) >= self.MAX_HASHTAGS:
-                return results
-
-        # If the logical query contains a second operational concept,
-        # include matching topic hashtags.
-        lower_query = cleaned.lower()
-
-        for hashtag in self.TOPIC_HASHTAGS:
-
-            if (
-                re.search(
-                    rf"\b{re.escape(hashtag)}\b",
-                    lower_query,
-                    flags=re.IGNORECASE,
-                )
-            ):
-                self._append_unique(
-                    results,
-                    hashtag,
-                )
-
-            if len(results) >= self.MAX_HASHTAGS:
-                return results
-
-        # Small multilingual fallback only for broad migration queries.
-        if self._looks_like_general_migration_query(
-            lower_query
-        ):
-
-            for hashtag in self.MULTILINGUAL_HASHTAGS:
-
-                self._append_unique(
-                    results,
-                    hashtag,
-                )
-
-                if len(results) >= self.MAX_HASHTAGS:
-                    break
-
-        return results[
-            :self.MAX_HASHTAGS
-        ]
+    def _matches_query(self, post, query):
+        text = unicodedata.normalize("NFKC", post.get("text", "")).casefold()
+        cleaned = self._clean_query(query)
+        groups = re.findall(r"\(([^()]*)\)", cleaned)
+        if not groups:
+            groups = [cleaned]
+        for group in groups:
+            terms = self._extract_terms(group)
+            if not re.search(r"\b(?:OR|AND|NOT)\b", group, re.I) and not re.findall(r"\(([^()]*)\)", cleaned):
+                terms = group.split()
+            if terms and not any(re.search(r"(?<!\w)" + re.escape(unicodedata.normalize("NFKC", t).casefold()) + r"(?!\w)", text) for t in terms):
+                return False
+        return True
 
     def _known_hashtag_set(
         self,
@@ -754,7 +713,7 @@ class MastodonCollector:
         )
 
         value = re.sub(
-            r"[^0-9A-Za-zÀ-ÖØ-öø-ÿ_]+",
+            r"[^\w]+",
             "",
             value,
         )
@@ -848,25 +807,25 @@ class MastodonCollector:
         Parses one Mastodon RSS/Atom feed.
         """
 
-        feedparser.USER_AGENT = (
-            self.USER_AGENT
-        )
-
-        return feedparser.parse(
-            url,
-            request_headers={
-                "User-Agent":
-                    self.USER_AGENT,
-
-                "Accept":
-                    (
-                        "application/atom+xml,"
-                        "application/rss+xml,"
-                        "application/xml,"
-                        "text/xml"
-                    ),
-            },
-        )
+        if url.split("/")[2] in self._blocked_hosts:
+            return feedparser.parse(b"")
+        if url in self._feed_cache:
+            return self._feed_cache[url]
+        time.sleep(max(0, 0.5 - (time.monotonic() - self._last_request)))
+        try:
+            self._last_request = time.monotonic()
+            response = self._session.get(url, headers={"User-Agent": self.USER_AGENT, "Accept": "application/atom+xml,application/rss+xml,application/xml,text/xml"}, timeout=(5, 15))
+            print(f"[MASTODON] HTTP {response.status_code} {url}")
+            if response.status_code == 429:
+                self._blocked_hosts.add(url.split('/')[2])
+            response.raise_for_status()
+            feed = feedparser.parse(response.content)
+            print(f"[MASTODON] entries={len(feed.entries)} bozo={getattr(feed, 'bozo', False)}")
+        except requests.RequestException as exc:
+            print(f"[MASTODON] feed error: {exc}")
+            feed = feedparser.parse(b"")
+        self._feed_cache[url] = feed
+        return feed
 
     # ======================================================
     # ENTRY NORMALIZATION
