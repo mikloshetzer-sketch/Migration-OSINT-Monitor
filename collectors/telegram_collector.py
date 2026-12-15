@@ -5,7 +5,7 @@ File:
 collectors/telegram_collector.py
 
 Version:
-v5 - footer-cleaned post validation + Western Mediterranean discovery
+v6.0 - cached scans, multilingual coverage and source diagnostics
 
 Purpose:
 Read-only Telegram OSINT collector for PUBLIC broadcast channels.
@@ -71,14 +71,14 @@ class TelegramCollector:
     Content-validated public Telegram broadcast-channel collector.
     """
 
-    MAX_SEARCH_TERMS = 8
-    MAX_DISCOVERY_TERMS = 24
+    MAX_SEARCH_TERMS = 32
+    MAX_DISCOVERY_TERMS = 32
     DEFAULT_RECENT_HOURS = 72
     DEFAULT_DISCOVERY_LIMIT = 20
     DEFAULT_CHANNEL_SAMPLE_SIZE = 20
     DEFAULT_MIN_CHANNEL_SCORE = 3
-    MAX_CHANNELS_PER_QUERY = 30
-    MAX_VALIDATED_CHANNELS_PER_QUERY = 30
+    MAX_CHANNELS_PER_QUERY = 40
+    MAX_VALIDATED_CHANNELS_PER_QUERY = 40
     MAX_MESSAGES_PER_CHANNEL_TERM = 12
 
     STOPWORDS = {
@@ -478,6 +478,14 @@ class TelegramCollector:
             self._load_explicit_channels()
         )
 
+        self._scan_cache = {}
+        self._recent_cutoff = datetime.now(timezone.utc) - timedelta(hours=self.recent_hours)
+        self.MIGRATION_TERMS = tuple(dict.fromkeys(self.MIGRATION_TERMS + (
+            "göçmen", "mülteci", "sığınmacı", "düzensiz göç", "مهاجرت", "مهاجران",
+            "پناهنده", "پناهجویان", "اللاجئين", "المهاجرين", "الحراقة", "кډوال",
+            "مہاجرین", "پناہ گزین", "flüchtlinge", "asylbewerber", "menekült",
+            "migráns", "izbjeglice", "uchodźcy", "πρόσφυγες",
+        )))
         # One instance is reused by main.py across every query group, so these
         # caches significantly reduce repeated Telegram API work.
         self._channel_cache: Dict[
@@ -556,14 +564,7 @@ class TelegramCollector:
             )
         )
 
-        cutoff = (
-            datetime.now(
-                timezone.utc
-            )
-            - timedelta(
-                hours=self.recent_hours
-            )
-        )
+        cutoff = self._recent_cutoff
 
         client = self._build_client()
 
@@ -801,6 +802,7 @@ class TelegramCollector:
                     ]
                 ] = channel
 
+        term_candidates = []
         for term in discovery_terms:
             discovered_keys = (
                 self._discovery_term_cache.get(
@@ -865,54 +867,19 @@ class TelegramCollector:
                     term
                 ] = discovered_keys
 
-            for key in discovered_keys:
-                channel = (
-                    self._channel_cache.get(
-                        key
-                    )
-                )
+            term_candidates.append(discovered_keys)
 
-                if channel:
-                    channels_by_key[
-                        key
-                    ] = channel
-
-                if (
-                    len(channels_by_key)
-                    >= self.MAX_CHANNELS_PER_QUERY
-                ):
-                    break
-
-            if (
-                len(channels_by_key)
-                >= self.MAX_CHANNELS_PER_QUERY
-            ):
-                break
-
-        values = list(
-            channels_by_key.values()
-        )
-
-        values.sort(
-            key=lambda item: (
-                str(
-                    item.get(
-                        "username",
-                        ""
-                    )
-                ).lower(),
-                str(
-                    item.get(
-                        "title",
-                        ""
-                    )
-                ).lower(),
-            )
-        )
-
-        return values[
-            :self.MAX_CHANNELS_PER_QUERY
-        ]
+        for index in range(max((len(keys) for keys in term_candidates), default=0)):
+            for keys in term_candidates:
+                if index >= len(keys):
+                    continue
+                key = keys[index]
+                channel = self._channel_cache.get(key)
+                if channel and key not in channels_by_key:
+                    channels_by_key[key] = channel
+                if len(channels_by_key) >= self.MAX_CHANNELS_PER_QUERY:
+                    return list(channels_by_key.values())[:self.MAX_CHANNELS_PER_QUERY]
+        return list(channels_by_key.values())[:self.MAX_CHANNELS_PER_QUERY]
 
     def _resolve_public_channel(
         self,
@@ -1184,7 +1151,7 @@ class TelegramCollector:
             )
             lowered = cleaned_text.lower()
 
-            if not lowered:
+            if not lowered or self._obvious_noise(cleaned_text):
                 continue
 
             migration_hits = (
@@ -1433,33 +1400,39 @@ class TelegramCollector:
             topic_matches = 0
             reached_cutoff = False
             try:
-                iterator = client.iter_messages(
-                    channel["entity"], limit=scan_limit, offset_date=end_at
-                )
-                for message in iterator:
-                    message_date = (
-                        self._ensure_utc(message.date)
-                        if getattr(message, "date", None) else None
-                    )
-                    if message_date is not None and message_date < cutoff:
-                        reached_cutoff = True
-                        break
-                    if end_at is not None and message_date is not None and message_date >= end_at:
-                        continue
-
-                    scanned += 1
-                    normalized = self._normalize_message(
-                        message=message,
-                        channel=channel,
-                        search_query="LOCAL_SCAN:" + ",".join(query_topic_terms[:8]),
-                    )
-                    if not normalized:
-                        continue
+                cache_key = (channel["key"], cutoff, scan_limit)
+                cached = self._scan_cache.get(cache_key) if end_at is None else None
+                if cached is None:
+                    records = []
+                    iterator = client.iter_messages(channel["entity"], limit=scan_limit, offset_date=end_at)
+                    for message in iterator:
+                        message_date = self._ensure_utc(message.date) if getattr(message, "date", None) else None
+                        if message_date is not None and message_date < cutoff:
+                            reached_cutoff = True
+                            break
+                        if end_at is not None and message_date is not None and message_date >= end_at:
+                            continue
+                        scanned += 1
+                        normalized = self._normalize_message(message=message, channel=channel, search_query="LOCAL_SCAN")
+                        if normalized:
+                            records.append(normalized)
+                    if end_at is None:
+                        self._scan_cache[cache_key] = (records, scanned, reached_cutoff)
+                else:
+                    records, scanned, reached_cutoff = cached
+                    print(f"TELEGRAM SCAN CACHE HIT @{channel.get('username')}")
+                noise_rejected = 0
+                for record in records:
+                    normalized = dict(record)
+                    normalized["telegram_search_query"] = "LOCAL_SCAN:" + ",".join(query_topic_terms[:8])
                     cleaned_post_text = self._clean_post_text(normalized["text"])
                     text_lower = cleaned_post_text.lower()
                     if not text_lower or not self._count_term_hits(
                         text_lower, self.MIGRATION_TERMS
                     ):
+                        continue
+                    if self._obvious_noise(cleaned_post_text):
+                        noise_rejected += 1
                         continue
                     context_matches += 1
                     if query_topic_terms and not self._matches_any_topic_term(
@@ -1479,7 +1452,8 @@ class TelegramCollector:
                 print(
                     f"TELEGRAM CHANNEL SCAN @{channel.get('username')}: "
                     f"scanned={scanned} migration={context_matches} "
-                    f"topic={topic_matches}"
+                    f"topic={topic_matches} noise_rejected={noise_rejected} "
+                    f"activity={'ACTIVE' if scanned else 'NO_RECENT_POSTS'}"
                 )
             except FloodWaitError as error:
                 raise RuntimeError(
@@ -1644,6 +1618,7 @@ class TelegramCollector:
             "беженцы",
         }
 
+        generic_migration_terms.update(("göçmen", "mülteci", "sığınmacı", "مهاجرت", "مهاجران", "پناهنده", "پناهجویان", "اللاجئين", "المهاجرين", "الحراقة", "кډوال", "مہاجرین", "پناہ گزین", "flüchtlinge", "asylbewerber", "menekült", "migráns", "izbjeglice", "uchodźcy", "πρόσφυγες"))
         result: List[str] = []
 
         for term in search_terms:
@@ -2103,12 +2078,10 @@ class TelegramCollector:
 
         # Core multilingual migration discovery.
         preferred = (
-            "migration",
-            "migrant",
-            "migrantes",
-            "migración",
-            "refugee",
-            "الهجرة",
+            "migration", "migrantes", "refugee", "الهجرة",
+            "ceuta", "سبتة", "melilla", "göçmen", "مهاجرت",
+            "mülteci", "пناهنده", "мигранты", "lampedusa",
+            "canarias", "calais", "balkan migration",
         )
 
         for term in preferred:
@@ -2218,6 +2191,17 @@ class TelegramCollector:
     # ======================================================
     # HELPERS
     # ======================================================
+
+    @staticmethod
+    def _obvious_noise(text: str) -> bool:
+        t = str(text or "").casefold()
+        # Preserve reporting about exploitation, policy and recruitment abuse.
+        if re.search(r"exploitation|trafficking|forced labour|forced labor|deport|refugee|asylum|эксплуатац|торговл[яи] людьми|депортац|беженц|принудительн|задержан|нелегальн|استغلال|اتجار|لاجئ", t):
+            return False
+        job = re.search(r"ваканси|требуются|требуется|работа вахтой|ищем сотрудников|ish bor|ish kerak|job vacancy|now hiring|we are hiring", t)
+        offer = re.search(r"зарплат|руб(?:лей|/)|₽|график|смен[аыу]|оплата|телефон|salary|per hour|apply now|so.m|maosh", t)
+        technical = re.search(r"database migration|cloud migration|schema migration|data migration|server migration|bird migration|avian migration", t)
+        return bool((job and offer) or technical)
 
     def _clean_post_text(
         self,
