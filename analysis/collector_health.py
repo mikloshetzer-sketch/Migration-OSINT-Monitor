@@ -12,6 +12,35 @@ PLATFORMS = ('X', 'REDDIT', 'MASTODON', 'TELEGRAM')
 METRICS = ('request_count', 'http_errors', 'rate_limit_errors', 'cache_hits')
 
 
+# Only aggregate numeric diagnostics and known version/error fields are stored.
+EXTRA = set("network_errors request_duration_ms invalid_feeds valid_feeds empty_feeds skipped_requests query_rejected stale_rejected duplicates_removed cached_failures api_operations collector_errors channels_discovered channels_accepted channels_rejected active_channels inactive_channels discovery_cache_hits entity_cache_hits validation_cache_hits scan_cache_hits cached_posts_examined fresh_posts_examined noise_rejected posts_examined migration_context topic_matches scan_limit_channels channel_errors partial_api_errors pages_received retries rate_limit_remaining posts_returned".split())
+ERRORS = {'HTTP_404','HTTP_429','HTTP_ERROR','COLLECTOR_EXCEPTION','ACCESS_DENIED','TIMEOUT','FLOOD_WAIT'}
+
+
+def read_collector_diagnostics(collector):
+    try:
+        result = collector.get_health_diagnostics()
+        return result if isinstance(result, dict) else None
+    except Exception:
+        return None
+
+
+def clean_diagnostics(d):
+    result = {k:v for k,v in d.items() if k in EXTRA.union(METRICS) and type(v) is int and v >= 0}
+    version = d.get('collector_version')
+    if isinstance(version, str) and len(version) <= 50 and all(c.isalnum() or c in '.-_' for c in version):
+        result['collector_version'] = version
+    for k in ('failed','blocked'):
+        if type(d.get(k)) is bool:
+            result[k] = d[k]
+    if d.get('error_code') in ERRORS:
+        result['error_code'] = d['error_code']
+    instances = d.get('instances')
+    if isinstance(instances, dict):
+        result['instances'] = {host:{k:v for k,v in values.items() if k in EXTRA.union(METRICS) and type(v) is int and v >= 0} for host,values in instances.items() if isinstance(host,str) and len(host)<=253 and all(c.isalnum() or c in '.-' for c in host) and isinstance(values,dict)}
+    return result
+
+
 def utcnow():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
@@ -53,12 +82,21 @@ class CollectorHealth:
         key = (platform, row['query_id'])
         if key in self.rows:
             raise ValueError('Query telemetry already recorded')
-        diagnostics = diagnostics or {}
+        diagnostics = clean_diagnostics(diagnostics or {}) if not skipped else {}
+        failed = failed or diagnostics.get("failed", False)
+        error_code = diagnostics.get("error_code") or error_code
+        if platform == "TELEGRAM" and error_code == "HTTP_429":
+            error_code = "FLOOD_WAIT"
+        if not error_code and diagnostics.get("rate_limit_errors"):
+            error_code = "FLOOD_WAIT" if platform == "TELEGRAM" else "HTTP_429"
+        if not error_code and failed:
+            error_code = "COLLECTOR_EXCEPTION"
+        row["diagnostics_json"] = json.dumps(diagnostics, ensure_ascii=False) if diagnostics else None
         row.update(completed_at=utcnow(), duration_seconds=round(monotonic()-clock, 3))
         for metric in METRICS:
             value = diagnostics.get(metric)
             row[metric] = value if type(value) is int and value >= 0 else None
-        row['error_code'] = error_code if error_code in {'HTTP_404','HTTP_429','HTTP_ERROR','COLLECTOR_EXCEPTION','ACCESS_DENIED','TIMEOUT'} else None
+        row['error_code'] = error_code if error_code in ERRORS else None
         posts = list(posts or [])
         keys = set()
         if not skipped:
@@ -67,15 +105,17 @@ class CollectorHealth:
                 if k is None:
                     continue
                 keys.add(k)
-                self.quality[platform][k] = (not bool(post.get('language')), not bool(post.get('published_at')))
+                previous = self.quality[platform].get(k, (True, True))
+                self.quality[platform][k] = (previous[0] and not bool(post.get("language")), previous[1] and not bool(post.get("published_at")))
         row['posts_returned'] = None if skipped else len(posts)
         row['unique_within_query'] = None if skipped else len(keys)
         row['first_seen_in_run'] = None if skipped else len(keys-self.seen[platform])
         self.seen[platform].update(keys)
-        has_errors = bool(row['http_errors'] or row['rate_limit_errors'] or row['error_code'])
+        has_errors = bool(row['rate_limit_errors'] or row['error_code'] or diagnostics.get('partial_api_errors') or diagnostics.get('collector_errors') or diagnostics.get('network_errors') or diagnostics.get('invalid_feeds') or diagnostics.get('cached_failures') or (row['http_errors'] and platform != 'X'))
+        verified = bool(diagnostics.get('valid_feeds') or diagnostics.get('pages_received') or (platform == 'TELEGRAM' and ('posts_examined' in diagnostics or diagnostics.get('api_operations') or diagnostics.get('cache_hits'))))
         row['status'] = ('SKIPPED' if skipped else 'PARTIAL' if posts and (failed or has_errors)
                          else 'FAILED' if failed or has_errors else 'SUCCESS' if posts
-                         else 'EMPTY_UNVERIFIED' if not diagnostics else 'EMPTY')
+                         else 'EMPTY_UNVERIFIED' if not verified else 'EMPTY')
         self.rows[key] = row
 
     def persist(self, session):
@@ -95,7 +135,7 @@ class CollectorHealth:
             status = ('UNKNOWN' if not rows else 'SKIPPED' if not active else
                       'FAILED' if all(s=='FAILED' for s in statuses) else
                       'PARTIAL' if any(s in ('FAILED','PARTIAL') for s in statuses) else
-                      'SUCCESS' if 'SUCCESS' in statuses else 'EMPTY_UNVERIFIED' if 'EMPTY_UNVERIFIED' in statuses else 'EMPTY')
+                      'PARTIAL' if 'SUCCESS' in statuses and 'EMPTY_UNVERIFIED' in statuses else 'EMPTY_UNVERIFIED' if 'EMPTY_UNVERIFIED' in statuses else 'SUCCESS' if 'SUCCESS' in statuses else 'EMPTY')
             obj = session.query(CollectorHealthRun).filter_by(run_id=self.run_id,platform=platform).one_or_none()
             if obj is None:
                 obj = CollectorHealthRun(run_id=self.run_id,platform=platform)
@@ -117,4 +157,15 @@ class CollectorHealth:
             for metric in METRICS:
                 values = [r[metric] for r in active]
                 setattr(obj,metric,sum(values) if values and all(v is not None for v in values) else None)
+            details = [json.loads(r['diagnostics_json']) for r in active if r.get('diagnostics_json')]
+            versions = {d['collector_version'] for d in details if d.get('collector_version')}
+            obj.collector_version = next(iter(versions)) if len(versions) == 1 else None
+            remaining = [d['rate_limit_remaining'] for d in details if 'rate_limit_remaining' in d]
+            obj.rate_limit_remaining = remaining[-1] if remaining else None
+            codes = sorted({r['error_code'] for r in active if r['error_code']})
+            obj.error_code = codes[0] if len(codes) == 1 else 'MULTIPLE_ERRORS' if codes else None
+            # Extra counters are summed only over queries reporting them; coverage is explicit.
+            totals = {k:sum(d[k] for d in details if k in d) for k in EXTRA-{'rate_limit_remaining'} if any(k in d for d in details)}
+            coverage = {k:sum(k in d for d in details) for k in totals}
+            obj.diagnostics_json = json.dumps({'totals':totals,'measured_queries':coverage,'active_queries':len(active),'error_codes':codes},ensure_ascii=False) if details else None
         session.flush()
