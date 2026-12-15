@@ -50,8 +50,10 @@ class MastodonCollector:
     Collects recent Mastodon posts using public hashtag RSS feeds.
     """
 
+    VERSION = "2.1.0"
+
     USER_AGENT = (
-        "MigrationOSINTMonitor/1.0 "
+        "MigrationOSINTMonitor/2.1.0 "
         "(public Mastodon RSS OSINT research collector)"
     )
 
@@ -131,6 +133,9 @@ class MastodonCollector:
         No secret is required.
         """
 
+        self._last_health = {}
+        self._health = None
+        self._feed_health = {}
         self._feed_cache = {}
         self._blocked_hosts = set()
         self._session = requests.Session()
@@ -267,7 +272,56 @@ class MastodonCollector:
     # PUBLIC SEARCH
     # ======================================================
 
-    def search_recent(
+    def get_health_diagnostics(self) -> Dict[str, Any]:
+        """Return aggregate telemetry for the latest logical search."""
+        import copy
+        return copy.deepcopy(self._last_health)
+
+    def _count(self, key, amount=1, host=None):
+        if self._health is not None:
+            self._health[key] = self._health.get(key, 0) + amount
+            if host is not None:
+                bucket = self._health['instances'].setdefault(host, {})
+                bucket[key] = bucket.get(key, 0) + amount
+
+    def search_recent(self, query: str, max_results: int = 100,
+                      max_pages: Optional[int] = None) -> List[Dict[str, Any]]:
+        started = time.monotonic()
+        self._last_health = {}
+        self._health = dict(request_count=0, http_errors=0, rate_limit_errors=0,
+                            cache_hits=0, network_errors=0, request_duration_ms=0,
+                            invalid_feeds=0, valid_feeds=0, empty_feeds=0,
+                            skipped_requests=0, query_rejected=0, stale_rejected=0,
+                            duplicates_removed=0, cached_failures=0, instances={},
+                            collector_version=self.VERSION, error_code=None)
+        posts = []
+        try:
+            posts = self._search_recent_impl(query, max_results, max_pages)
+            return posts
+        except Exception:
+            self._health['error_code'] = 'COLLECTOR_EXCEPTION'
+            raise
+        finally:
+            h = self._health
+            if not h['error_code']:
+                if h['rate_limit_errors'] or h['skipped_requests']:
+                    h['error_code'] = 'HTTP_429'
+                elif h['http_errors'] or h['cached_failures']:
+                    h['error_code'] = 'HTTP_ERROR'
+                elif h['network_errors'] or h['invalid_feeds']:
+                    h['error_code'] = 'COLLECTOR_EXCEPTION'
+            h['failed'] = bool(h['error_code'])
+            h['duration_seconds'] = round(time.monotonic()-started, 3)
+            h['posts_returned'] = len(posts)
+            for post in posts:
+                host = post.get('mastodon_instance')
+                if host:
+                    bucket = h['instances'].setdefault(host, {})
+                    bucket['posts_returned'] = bucket.get('posts_returned', 0) + 1
+            self._last_health = h
+            self._health = None
+
+    def _search_recent_impl(
         self,
         query: str,
         max_results: int = 100,
@@ -366,10 +420,12 @@ class MastodonCollector:
                     if not self._is_recent_post(
                         normalized_post
                     ):
+                        self._count("stale_rejected", host=instance)
                         continue
 
                     if not self._matches_query(normalized_post, query):
                         rejected += 1
+                        self._count("query_rejected", host=instance)
                         continue
 
                     post_id = (
@@ -382,6 +438,7 @@ class MastodonCollector:
                         continue
 
                     if post_id in local_seen:
+                        self._count("duplicates_removed", host=instance)
                         continue
 
                     local_seen.add(
@@ -463,6 +520,7 @@ class MastodonCollector:
                     continue
 
                 if post_id in seen_ids:
+                    self._count("duplicates_removed", host=key[0])
                     continue
 
                 seen_ids.add(
@@ -807,24 +865,49 @@ class MastodonCollector:
         Parses one Mastodon RSS/Atom feed.
         """
 
-        if url.split("/")[2] in self._blocked_hosts:
+        host = url.split("/")[2]
+        if host in self._blocked_hosts:
+            self._count('skipped_requests', host=host)
             return feedparser.parse(b"")
         if url in self._feed_cache:
+            self._count('cache_hits', host=host)
+            if not self._feed_health.get(url, False):
+                self._count('cached_failures', host=host)
+            else:
+                self._count('valid_feeds', host=host)
+                if not self._feed_cache[url].entries:
+                    self._count('empty_feeds', host=host)
             return self._feed_cache[url]
         time.sleep(max(0, 0.5 - (time.monotonic() - self._last_request)))
+        started = time.monotonic()
+        self._last_request = started
+        self._count('request_count', host=host)
+        valid = False
         try:
-            self._last_request = time.monotonic()
             response = self._session.get(url, headers={"User-Agent": self.USER_AGENT, "Accept": "application/atom+xml,application/rss+xml,application/xml,text/xml"}, timeout=(5, 15))
-            print(f"[MASTODON] HTTP {response.status_code} {url}")
+            elapsed = time.monotonic() - started
+            print(f"[MASTODON] HTTP {response.status_code} | {elapsed:.2f}s | {url}")
+            if response.status_code >= 400:
+                self._count('http_errors', host=host)
             if response.status_code == 429:
-                self._blocked_hosts.add(url.split('/')[2])
+                self._count('rate_limit_errors', host=host)
+                self._blocked_hosts.add(host)
             response.raise_for_status()
             feed = feedparser.parse(response.content)
+            valid = bool(getattr(feed, 'version', ''))
+            self._count('valid_feeds' if valid else 'invalid_feeds', host=host)
+            if valid and not feed.entries:
+                self._count('empty_feeds', host=host)
             print(f"[MASTODON] entries={len(feed.entries)} bozo={getattr(feed, 'bozo', False)}")
         except requests.RequestException as exc:
-            print(f"[MASTODON] feed error: {exc}")
+            if not isinstance(exc, requests.HTTPError):
+                self._count('network_errors', host=host)
+            print(f"[MASTODON] feed error: {type(exc).__name__}")
             feed = feedparser.parse(b"")
+        finally:
+            self._count('request_duration_ms', round((time.monotonic()-started)*1000), host=host)
         self._feed_cache[url] = feed
+        self._feed_health[url] = valid
         return feed
 
     # ======================================================
