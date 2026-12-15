@@ -1,4 +1,3 @@
-
 """
 Migration OSINT Monitor
 
@@ -6,7 +5,7 @@ File:
 x_collector.py
 
 Version:
-2.1.0
+2.2.0
 
 Description:
 X API collector for recent and historical migration-related posts.
@@ -44,7 +43,7 @@ class XCollector:
     Handles communication with the X API v2.
     """
 
-    VERSION = "2.1.0"
+    VERSION = "2.2.0"
 
     BASE_URL = "https://api.x.com/2"
 
@@ -188,8 +187,12 @@ class XCollector:
         self.blocked_until = None
         self.authentication_failed = False
 
+        self._last_health = {}
         self.statistics = {
             "requests": 0,
+            "http_errors": 0,
+            "network_errors": 0,
+            "request_duration_ms": 0,
             "successful_requests": 0,
             "failed_requests": 0,
             "retries": 0,
@@ -305,7 +308,39 @@ class XCollector:
             max_pages=max_pages,
         )
 
-    def _search(
+    def get_health_diagnostics(self) -> Dict[str, Any]:
+        """Return aggregate measurements for the most recent search only."""
+        return dict(self._last_health)
+
+    def _search(self, *args, **kwargs):
+        before = dict(self.statistics)
+        started = time.monotonic()
+        self._last_health = {}
+        failed = False
+        try:
+            return self._search_impl(*args, **kwargs)
+        except Exception:
+            failed = True
+            raise
+        finally:
+            delta = {k: v - before[k] for k, v in self.statistics.items()}
+            self._last_health = {
+                "request_count": delta["requests"],
+                "http_errors": delta["http_errors"],
+                "rate_limit_errors": delta["rate_limit_errors"],
+                "cache_hits": 0,
+                "network_errors": delta["network_errors"],
+                "request_duration_ms": delta["request_duration_ms"],
+                "duration_seconds": round(time.monotonic() - started, 3),
+                "rate_limit_remaining": self.rate_limit_remaining,
+                "collector_version": self.VERSION,
+                "failed": failed,
+                "partial_api_errors": delta["partial_api_errors"],
+                "pages_received": delta["pages_received"],
+                "retries": delta["retries"],
+            }
+
+    def _search_impl(
         self,
         endpoint: str,
         query: str,
@@ -674,6 +709,8 @@ class XCollector:
             ) as exc:
 
                 last_exception = exc
+                self.statistics["network_errors"] += 1
+                self.statistics["request_duration_ms"] += round((time.monotonic() - started) * 1000)
 
                 self.statistics["failed_requests"] += 1
 
@@ -698,6 +735,7 @@ class XCollector:
                 continue
 
             elapsed = time.monotonic() - started
+            self.statistics["request_duration_ms"] += round(elapsed * 1000)
 
             self._update_rate_limits(response)
 
@@ -716,6 +754,7 @@ class XCollector:
                 return response
 
             self.statistics["failed_requests"] += 1
+            self.statistics["http_errors"] += 1
 
             if response.status_code == 429:
 
@@ -1603,4 +1642,3 @@ class XCollector:
             "X API request failed "
             f"(HTTP {status_code}): {detail}"
         )
-
