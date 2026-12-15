@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2026-12-15T10:52:40.361304+00:00",
+  "generated_at": "2026-12-15T11:56:27.672341+00:00",
   "source": "dashboard-data.json / signal_timeline.items",
   "date_basis": "UTC source publication date; dashboard uses browser local dates",
   "selection": "daily dominant hotspot, matching matrixResolvedHotspot",
@@ -954,7 +954,7 @@
         "longitude": -4.0,
         "precision": "illustrative_region"
       },
-      "total_timeline_items": 21
+      "total_timeline_items": 9
     },
     {
       "date": "2026-11-27",
@@ -969,7 +969,7 @@
         "longitude": -4.0,
         "precision": "illustrative_region"
       },
-      "total_timeline_items": 36
+      "total_timeline_items": 15
     },
     {
       "date": "2026-11-28",
@@ -1172,7 +1172,7 @@
         "X": 4
       },
       "marker": null,
-      "total_timeline_items": 25
+      "total_timeline_items": 27
     },
     {
       "date": "2026-12-13",
@@ -1187,7 +1187,7 @@
         "longitude": 24.8093,
         "precision": "configured_location"
       },
-      "total_timeline_items": 12
+      "total_timeline_items": 14
     },
     {
       "date": "2026-12-14",
@@ -1202,22 +1202,23 @@
         "longitude": 28.0,
         "precision": "illustrative_region"
       },
-      "total_timeline_items": 13
+      "total_timeline_items": 16
     },
     {
       "date": "2026-12-15",
-      "region": "SAHEL",
-      "location": null,
-      "records": 1,
+      "region": "WESTERN_MEDITERRANEAN",
+      "location": "Canary Islands",
+      "records": 3,
       "sources": {
-        "X": 1
+        "X": 1,
+        "MASTODON": 2
       },
       "marker": {
-        "latitude": 16.0,
-        "longitude": -2.0,
-        "precision": "illustrative_region"
+        "latitude": 28.2916,
+        "longitude": -16.6291,
+        "precision": "configured_location"
       },
-      "total_timeline_items": 33
+      "total_timeline_items": 42
     }
   ],
   "seven_day_windows": [
@@ -5945,6 +5946,20 @@
           "marker": null
         },
         {
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Canary Islands",
+          "records": 3,
+          "active_days": 1,
+          "dates": [
+            "2026-12-15"
+          ],
+          "marker": {
+            "latitude": 28.2916,
+            "longitude": -16.6291,
+            "precision": "configured_location"
+          }
+        },
+        {
           "region": "CENTRAL_MEDITERRANEAN",
           "location": null,
           "records": 1,
@@ -5995,20 +6010,6 @@
             "longitude": 24.8093,
             "precision": "configured_location"
           }
-        },
-        {
-          "region": "SAHEL",
-          "location": null,
-          "records": 1,
-          "active_days": 1,
-          "dates": [
-            "2026-12-15"
-          ],
-          "marker": {
-            "latitude": 16.0,
-            "longitude": -2.0,
-            "precision": "illustrative_region"
-          }
         }
       ],
       "unresolved_records": 1
@@ -6027,6 +6028,20 @@
           "2026-12-12"
         ],
         "marker": null
+      },
+      {
+        "region": "WESTERN_MEDITERRANEAN",
+        "location": "Canary Islands",
+        "records": 3,
+        "active_days": 1,
+        "dates": [
+          "2026-12-15"
+        ],
+        "marker": {
+          "latitude": 28.2916,
+          "longitude": -16.6291,
+          "precision": "configured_location"
+        }
       },
       {
         "region": "CENTRAL_MEDITERRANEAN",
@@ -6078,20 +6093,6 @@
           "latitude": 35.2401,
           "longitude": 24.8093,
           "precision": "configured_location"
-        }
-      },
-      {
-        "region": "SAHEL",
-        "location": null,
-        "records": 1,
-        "active_days": 1,
-        "dates": [
-          "2026-12-15"
-        ],
-        "marker": {
-          "latitude": 16.0,
-          "longitude": -2.0,
-          "precision": "illustrative_region"
         }
       }
     ],
