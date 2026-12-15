@@ -46,12 +46,14 @@ class RedditCollector:
     Collects recent Reddit posts using public Reddit RSS feeds.
     """
 
+    VERSION = "2.1.0"
+
     BASE_URL = "https://www.reddit.com"
 
     SEARCH_ENDPOINT = "/search.rss"
 
     USER_AGENT = (
-        "MigrationOSINTMonitor/2.0 "
+        "MigrationOSINTMonitor/2.1 "
         "(public RSS OSINT research collector)"
     )
 
@@ -105,6 +107,51 @@ class RedditCollector:
         self._blocked_reason = None
         self._feed_cache = {}
         self._last_request = 0.0
+        self._last_health = {}
+        self._health = None
+        self._blocked_code = None
+
+    def get_health_diagnostics(self) -> Dict[str, Any]:
+        """Aggregate measurements for the most recent logical search."""
+        return dict(self._last_health)
+
+    def _measure_search(self, method, *args, **kwargs):
+        started = time.monotonic()
+        self._last_health = {}
+        self._health = dict(request_count=0, http_errors=0,
+                            rate_limit_errors=0, cache_hits=0,
+                            network_errors=0, request_duration_ms=0,
+                            invalid_feeds=0, valid_feeds=0,
+                            skipped_requests=0, error_code=None,
+                            collector_version=self.VERSION)
+        posts = []
+        raised = False
+        try:
+            posts = method(*args, **kwargs)
+            return posts
+        except Exception:
+            raised = True
+            self._health['error_code'] = 'COLLECTOR_EXCEPTION'
+            raise
+        finally:
+            h = self._health
+            if self._blocked_reason and not h['error_code']:
+                h['error_code'] = self._blocked_code or 'ACCESS_DENIED'
+            h['failed'] = bool(raised or h['error_code'] or h['network_errors'] or h['invalid_feeds'])
+            h['duration_seconds'] = round(time.monotonic()-started, 3)
+            h['posts_returned'] = len(posts)
+            h['blocked'] = bool(self._blocked_reason)
+            self._last_health = dict(h)
+            self._health = None
+
+    def _count(self, key, amount=1):
+        if self._health is not None:
+            self._health[key] += amount
+
+    def _health_error(self, code):
+        if self._health is not None:
+            self._health['error_code'] = code
+
 
     # ======================================================
     # CONFIGURATION
@@ -121,7 +168,11 @@ class RedditCollector:
     # PUBLIC SEARCH
     # ======================================================
 
-    def search_recent(
+    def search_recent(self, query: str, max_results: int = 100,
+                      max_pages: Optional[int] = None) -> List[Dict[str, Any]]:
+        return self._measure_search(self._search_recent_impl, query, max_results, max_pages)
+
+    def _search_recent_impl(
         self,
         query: str,
         max_results: int = 100,
@@ -167,6 +218,7 @@ class RedditCollector:
         expanded_queries = self._expand_query(query)
         print(f"[REDDIT] Logical query: {query!r}; expanded={len(expanded_queries)}; limit={max_results}")
         if self._blocked_reason:
+            self._count("skipped_requests", len(expanded_queries))
             print(f"[REDDIT] Skipped: {self._blocked_reason}")
             return []
 
@@ -181,7 +233,7 @@ class RedditCollector:
             List[Dict[str, Any]]
         ] = {}
 
-        for simple_query in expanded_queries:
+        for index, simple_query in enumerate(expanded_queries):
 
             rss_url = self._build_search_url(
                 simple_query
@@ -189,6 +241,7 @@ class RedditCollector:
 
             feed = self._parse_feed(rss_url)
             if self._blocked_reason:
+                self._count("skipped_requests", len(expanded_queries)-index-1)
                 break
 
             entries = (
@@ -815,14 +868,18 @@ class RedditCollector:
         """Fetch with bounded timeout and explicit HTTP diagnostics."""
         empty = feedparser.FeedParserDict(entries=[])
         if self._blocked_reason:
+            self._count("skipped_requests")
             print(f"[REDDIT] Skipped: {self._blocked_reason}")
             return empty
         if url in self._feed_cache:
+            self._count("cache_hits")
+            self._count("valid_feeds")
             return self._feed_cache[url]
         delay = 1.0 - (time.monotonic() - self._last_request)
         if delay > 0:
             time.sleep(delay)
         started = time.monotonic()
+        self._count("request_count")
         try:
             response = self._session.get(
                 url,
@@ -834,7 +891,13 @@ class RedditCollector:
             status = response.status_code
             content_type = response.headers.get("Content-Type", "unknown")
             print(f"[REDDIT] HTTP {status} | {elapsed:.2f}s | {content_type} | {url}")
+            if status != 200:
+                self._count("http_errors")
+                self._health_error("HTTP_404" if status == 404 else "HTTP_429" if status == 429 else "ACCESS_DENIED" if status in (401, 403) else "HTTP_ERROR")
+            if status == 429:
+                self._count("rate_limit_errors")
             if status in (401, 403, 429):
+                self._blocked_code = "HTTP_429" if status == 429 else "ACCESS_DENIED"
                 self._blocked_reason = f"HTTP {status}; remaining Reddit requests stopped for this collector instance"
                 print(f"[REDDIT] {self._blocked_reason}; Retry-After={response.headers.get('Retry-After', 'not supplied')}")
                 return empty
@@ -844,24 +907,33 @@ class RedditCollector:
             feed = feedparser.parse(response.content)
             entries = getattr(feed, "entries", []) or []
             if not getattr(feed, "version", ""):
+                self._count("invalid_feeds")
+                self._health_error("COLLECTOR_EXCEPTION")
                 print("[REDDIT] Response is not a recognized RSS/Atom feed")
                 return empty
             if getattr(feed, "bozo", False):
                 print(f"[REDDIT] Feed parsing warning: {getattr(feed, 'bozo_exception', 'unknown')}")
             print(f"[REDDIT] RSS entries={len(entries)}")
+            self._count("valid_feeds")
             self._feed_cache[url] = feed
             return feed
         except requests.RequestException as exc:
+            self._count("network_errors")
+            self._health_error("TIMEOUT" if isinstance(exc, requests.Timeout) else "COLLECTOR_EXCEPTION")
             print(f"[REDDIT] Network error: {type(exc).__name__}: {exc}")
             return empty
         finally:
+            self._count("request_duration_ms", round((time.monotonic()-started)*1000))
             self._last_request = time.monotonic()
 
     # ======================================================
     # SUBREDDIT MONITORING
     # ======================================================
 
-    def fetch_subreddit(
+    def fetch_subreddit(self, subreddit: str, max_results: int = 100) -> List[Dict[str, Any]]:
+        return self._measure_search(self._fetch_subreddit_impl, subreddit, max_results)
+
+    def _fetch_subreddit_impl(
         self,
         subreddit: str,
         max_results: int = 100,
