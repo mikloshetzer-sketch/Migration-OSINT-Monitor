@@ -9,7 +9,7 @@ from analysis.bot_coordination import normalize
 from analysis.narrative_similarity import MODEL
 
 def api(path,data=None):
-    req=urllib.request.Request(os.environ['CASE_WORKER_URL'].rstrip('/')+path,data=None if data is None else json.dumps(data).encode(),headers={'Authorization':'Bearer '+os.environ['CASE_BRIDGE_SECRET'],'Content-Type':'application/json','User-Agent':'Case-Intelligence/20.1','Accept':'application/json'})
+    req=urllib.request.Request(os.environ['CASE_WORKER_URL'].rstrip('/')+path,data=None if data is None else json.dumps(data).encode(),headers={'Authorization':'Bearer '+os.environ['CASE_BRIDGE_SECRET'],'Content-Type':'application/json','User-Agent':'Case-Intelligence/20.2','Accept':'application/json'})
     with urllib.request.urlopen(req,timeout=60) as r:return json.load(r)
 
 # V20.0: bounded, read-only public account activity from the existing collected_posts database.
@@ -110,6 +110,9 @@ def _author_post(r,related,topics):
             'text':str(r.get('text') or '')[:320],'case_related':bool(related),
             'noise':bool(r.get('is_noise')),'topics':topics}
 
+def _candidate_order(candidates):
+    return sorted(candidates,key=lambda k:(candidates[k].get('rank',(0,0,0)),-candidates[k]['count'],k))
+
 def author_activity(source,posts,ordered,reasons,preselected=None):
     from collections import defaultdict
     from datetime import timedelta
@@ -122,7 +125,7 @@ def author_activity(source,posts,ordered,reasons,preselected=None):
         state=candidates.setdefault(key,{'meta':meta,'count':0})
         state['count']+=1
         evidence_members[k]=key
-    selected=sorted(candidates,key=lambda k:(-candidates[k]['count'],k))[:MAX_AUTHOR_ACCOUNTS]
+    selected=_candidate_order(candidates)[:MAX_AUTHOR_ACCOUNTS]
     account_ids={k:'a'+str(i+1) for i,k in enumerate(selected)}
     result={'status':'ok','identified_accounts':len(candidates),'identified_evidence':len(evidence_members),
             'returned_evidence':min(100,len(ordered)),'accounts':[],
@@ -215,12 +218,17 @@ def bound_author_payload(result):
         if size(a)<=AUTHOR_PAYLOAD_BUDGET and size(result)<=1_800_000:return
     # If existing timelines/evidence already dominate, keep the case alive without the optional module.
     if size(result)>1_800_000 or size(a)>AUTHOR_PAYLOAD_BUDGET:
-        result['author_activity']={'status':'trimmed','accounts':[],'scope':'existing_collected_posts'}
+        if result.get('mode')=='author':
+            a['accounts']=[]
+            for candidate in a.get('candidates',[]):candidate['account_id']=None
+            a['payload_trimmed']=True
+        else:
+            result['author_activity']={'status':'trimmed','accounts':[],'scope':'existing_collected_posts'}
         for e in result.get('evidence',[]):e.pop('author_account_id',None)
 
 
-def _author_search_query(query,platform=''):
-    """Parse an exact public account handle or profile/post URL. No requests are made."""
+def _author_search_query(query,platform='',match_mode='exact'):
+    """Parse a public account handle, name fragment or profile/post URL; no network request."""
     from urllib.parse import unquote
     platform=str(platform or '').strip().upper()
     if platform not in ('','X','TELEGRAM','REDDIT','MASTODON'):
@@ -228,7 +236,9 @@ def _author_search_query(query,platform=''):
     q=str(query or '').strip()
     if not q or len(q)>300:raise ValueError('query')
     inferred=''
+    if match_mode not in ('exact','flex'):raise ValueError('match mode')
     if '://' in q:
+        match_mode='exact'
         u=_public_url(q)
         if not u:raise ValueError('url')
         host=u.hostname.lower()
@@ -258,17 +268,73 @@ def _author_search_query(query,platform=''):
     platform=inferred or platform
     if '@' in q:
         if not re.fullmatch(r'[a-z0-9_]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+',q):raise ValueError('federated handle')
-    elif not re.fullmatch(r'[a-z0-9_.-]{1,64}',q):raise ValueError('account handle')
+    elif match_mode=='exact':
+        if not re.fullmatch(r'[a-z0-9_.-]{1,64}',q):raise ValueError('account handle')
+    else:
+        if len(q)>100 or not all(c.isalpha() or c.isascii() and c.isdigit() or c in ' _.-' for c in q):
+            raise ValueError('name fragment')
+        cleaned=_compact_author(q)
+        if not re.fullmatch(r'[a-z0-9]{1,64}',cleaned):raise ValueError('name fragment')
     if q in ('deleted','removed','unknown','none','null','anonymous','ismeretlen'):raise ValueError('unknown handle')
-    return q,platform
+    return q,platform,match_mode
 
-def author_search(source,query,platform=''):
-    """Search only observed public accounts, exact names; keep platform/account identities separate."""
+def _compact_author(v):
+    """Only for retrieval ranking, never for account identity."""
+    import unicodedata
+    s=unicodedata.normalize('NFKD',v.casefold())
+    s=''.join(c for c in s if not unicodedata.combining(c))
+    return re.sub(r'[\s_.-]+','',s)
+
+def _edit_distance(a,b):
+    # Optimal string alignment: adjacent transpositions count as one edit.
+    prevprev=None
+    prev=list(range(len(b)+1))
+    for i,ca in enumerate(a,1):
+        curr=[i]
+        for j,cb in enumerate(b,1):
+            v=min(curr[j-1]+1,prev[j]+1,prev[j-1]+(ca!=cb))
+            if i>1 and j>1 and ca==b[j-2] and a[i-2]==cb:
+                v=min(v,prevprev[j-2]+1)
+            curr.append(v)
+        prevprev,prev=prev,curr
+    return prev[-1]
+
+def _author_match(query,observed,platform,mode):
+    """Exact/normalized/prefix/substring/typo retrieval; no identity inference."""
+    q=query
+    o=observed
+    local_only=platform=='MASTODON' and '@' not in q
+    if platform=='MASTODON':
+        if '@' in q:
+            q,host=q.rsplit('@',1)
+            o,target_host=o.rsplit('@',1)
+            if host!=target_host:return None
+        else:
+            o=o.split('@',1)[0]
+    if q==o:return (0,0,0),'local_exact' if local_only else 'exact',0
+    if mode=='exact':return None
+    nq,no=_compact_author(q),_compact_author(o)
+    if not nq or not no:return None
+    if nq==no and len(nq)>=3:return (1,0,0),'normalized',0
+    if len(nq)<3:return None
+    if no.startswith(nq):return (2,0,len(no)-len(nq)),'prefix',None
+    if nq in no:return (3,0,len(no)-len(nq)),'substring',None
+    if len(nq)<4:return None
+    limit=1 if len(nq)<8 else 2
+    if abs(len(nq)-len(no))>limit:return None
+    dist=_edit_distance(nq,no)
+    if dist<=limit and dist/max(len(nq),len(no))<=.25:
+        return (4,dist,abs(len(nq)-len(no))),'similar',dist
+    return None
+
+
+def author_search(source,query,platform='',match_mode='exact'):
+    """Find public account candidates in collected data; never merge similar names."""
     try:
-        handle,scope=_author_search_query(query,platform)
+        handle,scope,match_mode=_author_search_query(query,platform,match_mode)
     except ValueError:
         return {'mode':'author','author_activity':{'status':'invalid','accounts':[]}}
-    candidates={}
+    candidates={}; match_cache={}
     with connect(source) as db:
         cols={r[1] for r in db.execute('PRAGMA table_info(collected_posts)')}
         author_col='author' if 'author' in cols else 'NULL AS author'
@@ -281,15 +347,29 @@ def author_search(source,query,platform=''):
             if not found:continue
             key,meta=found
             observed=meta['handle'].lower().removeprefix('u/').lstrip('@')
-            if observed!=handle and not (key[0]=='MASTODON' and '@' not in handle and observed.split('@',1)[0]==handle):
-                continue
-            entry=candidates.setdefault(key,{'meta':meta,'count':0})
+            cache_key=(key[0],observed)
+            if cache_key not in match_cache:match_cache[cache_key]=_author_match(handle,observed,key[0],match_mode)
+            match=match_cache[cache_key]
+            if not match:continue
+            rank,kind,distance=match
+            entry=candidates.setdefault(key,{'meta':meta,'count':0,'rank':rank,
+                                             'match_type':kind,'match_distance':distance})
             entry['count']+=1
+            if rank<entry['rank']:
+                entry.update(meta=meta,rank=rank,match_type=kind,match_distance=distance)
     # Reuse the read-only activity module, but without case membership or semantic scoring.
     activity,_=author_activity(source,{},[],{},preselected=candidates)
     activity['search_mode']=True
     activity['matched_name_records']=sum(x['count'] for x in candidates.values())
-    result={'mode':'author','query':handle,'platform':scope,'author_activity':activity}
+    # A separate, compact candidate list lets analysts choose the right account.
+    order=_candidate_order(candidates)
+    activity['candidate_limit']=50
+    activity['candidates']=[{**candidates[k]['meta'],'match_type':candidates[k]['match_type'],
+                             'match_distance':candidates[k]['match_distance'],
+                             'matched_records':candidates[k]['count'],
+                             'account_id':'a'+str(i+1) if i<MAX_AUTHOR_ACCOUNTS else None}
+                            for i,k in enumerate(order[:50])]
+    result={'mode':'author','query':handle,'platform':scope,'match_mode':match_mode,'author_activity':activity}
     bound_author_payload(result)
     return result
 
@@ -416,7 +496,7 @@ def main():
         stage='analyze case'
         print('Stage: '+stage, flush=True)
         if payload.get('mode')=='author':
-            result=author_search(source,query,payload.get('platform',''))
+            result=author_search(source,query,payload.get('platform',''),payload.get('match_mode','exact'))
         else:
             result=analyze(query,source,state,threshold)
             enrich(result)
@@ -432,3 +512,4 @@ def main():
             except Exception as notify_exc:diagnostic('notify Cloudflare of failure',notify_exc)
         raise SystemExit(1) from None
 if __name__=='__main__':main()
+
