@@ -9,7 +9,7 @@ from analysis.bot_coordination import normalize
 from analysis.narrative_similarity import MODEL
 
 def api(path,data=None):
-    req=urllib.request.Request(os.environ['CASE_WORKER_URL'].rstrip('/')+path,data=None if data is None else json.dumps(data).encode(),headers={'Authorization':'Bearer '+os.environ['CASE_BRIDGE_SECRET'],'Content-Type':'application/json','User-Agent':'Case-Intelligence/20.0','Accept':'application/json'})
+    req=urllib.request.Request(os.environ['CASE_WORKER_URL'].rstrip('/')+path,data=None if data is None else json.dumps(data).encode(),headers={'Authorization':'Bearer '+os.environ['CASE_BRIDGE_SECRET'],'Content-Type':'application/json','User-Agent':'Case-Intelligence/20.1','Accept':'application/json'})
     with urllib.request.urlopen(req,timeout=60) as r:return json.load(r)
 
 # V20.0: bounded, read-only public account activity from the existing collected_posts database.
@@ -53,7 +53,7 @@ def _account(row):
         if match and match[2]!=m[2]:
             return None
         token='channel:'+match[1] if match else 'handle:'+handle
-        return (platform,token),{'platform':platform,'handle':'@'+handle,'kind':'Nyilvános csatorna','basis':'Tárolt csatornaazonosító' if match else 'Nyilvános csatornanév (nem stabil azonosító)','profile_url':'https://t.me/'+handle}
+        return (platform,token),{'platform':platform,'handle':'@'+handle,'kind':'Nyilvános csatorna','basis':('Tárolt csatornaazonosító: '+match[1]) if match else 'Nyilvános csatornanév (nem stabil azonosító)','profile_url':'https://t.me/'+handle}
     if platform=='X':
         a=author.lstrip('@') if re.fullmatch(r'@?[A-Za-z0-9_]{1,15}',author) else ''
         m=re.fullmatch(r'/([A-Za-z0-9_]{1,15})/status/[0-9]+(?:/.*)?',path) if host in ('x.com','www.x.com','twitter.com','www.twitter.com','mobile.twitter.com') else None
@@ -110,11 +110,11 @@ def _author_post(r,related,topics):
             'text':str(r.get('text') or '')[:320],'case_related':bool(related),
             'noise':bool(r.get('is_noise')),'topics':topics}
 
-def author_activity(source,posts,ordered,reasons):
+def author_activity(source,posts,ordered,reasons,preselected=None):
     from collections import defaultdict
     from datetime import timedelta
     # Anchor accounts exclusively to returned evidence; the input text itself is not a known account.
-    candidates={}; evidence_members={}
+    candidates=dict(preselected or {}); evidence_members={}
     for k in ordered[:100]:
         x=_account(posts[k])
         if not x:continue
@@ -214,9 +214,84 @@ def bound_author_payload(result):
             acc['case_posts']=acc.get('case_posts',[])[:min(cap,AUTHOR_CASE_SAMPLE)]
         if size(a)<=AUTHOR_PAYLOAD_BUDGET and size(result)<=1_800_000:return
     # If existing timelines/evidence already dominate, keep the case alive without the optional module.
-    if size(result)>1_800_000:
+    if size(result)>1_800_000 or size(a)>AUTHOR_PAYLOAD_BUDGET:
         result['author_activity']={'status':'trimmed','accounts':[],'scope':'existing_collected_posts'}
         for e in result.get('evidence',[]):e.pop('author_account_id',None)
+
+
+def _author_search_query(query,platform=''):
+    """Parse an exact public account handle or profile/post URL. No requests are made."""
+    from urllib.parse import unquote
+    platform=str(platform or '').strip().upper()
+    if platform not in ('','X','TELEGRAM','REDDIT','MASTODON'):
+        raise ValueError('platform')
+    q=str(query or '').strip()
+    if not q or len(q)>300:raise ValueError('query')
+    inferred=''
+    if '://' in q:
+        u=_public_url(q)
+        if not u:raise ValueError('url')
+        host=u.hostname.lower()
+        path=unquote(u.path)
+        if host in ('x.com','www.x.com','twitter.com','www.twitter.com','mobile.twitter.com'):
+            m=re.fullmatch(r'/([A-Za-z0-9_]{1,15})(?:/status/[0-9]+(?:/[^/]*)?)?/?',path)
+            inferred='X'
+        elif host in ('t.me','www.t.me','telegram.me','www.telegram.me'):
+            m=re.fullmatch(r'/(?:s/)?([A-Za-z0-9_]{3,64})(?:/[0-9]+)?/?',path)
+            inferred='TELEGRAM'
+        elif host in ('reddit.com','www.reddit.com','old.reddit.com','new.reddit.com'):
+            m=re.fullmatch(r'/(?:user|u)/([A-Za-z0-9_-]{2,32})/?',path)
+            inferred='REDDIT'
+        else:
+            m=re.fullmatch(r'/@([A-Za-z0-9_]+)(?:/[0-9]+)?/?|/users/([A-Za-z0-9_]+)(?:/statuses/[0-9]+)?/?',path)
+            inferred='MASTODON'
+        if not m:raise ValueError('profile URL')
+        q=next(v for v in m.groups() if v is not None)
+        if inferred=='MASTODON':q+='@'+host
+    elif re.match(r'^/?u/',q,re.I):
+        q=re.sub(r'^/?u/','',q,flags=re.I);inferred='REDDIT'
+    else:
+        q=q.lstrip('@')
+        if '@' in q:inferred='MASTODON'
+    q=q.lower()
+    if inferred and platform and platform!=inferred:raise ValueError('platform mismatch')
+    platform=inferred or platform
+    if '@' in q:
+        if not re.fullmatch(r'[a-z0-9_]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+',q):raise ValueError('federated handle')
+    elif not re.fullmatch(r'[a-z0-9_.-]{1,64}',q):raise ValueError('account handle')
+    if q in ('deleted','removed','unknown','none','null','anonymous','ismeretlen'):raise ValueError('unknown handle')
+    return q,platform
+
+def author_search(source,query,platform=''):
+    """Search only observed public accounts, exact names; keep platform/account identities separate."""
+    try:
+        handle,scope=_author_search_query(query,platform)
+    except ValueError:
+        return {'mode':'author','author_activity':{'status':'invalid','accounts':[]}}
+    candidates={}
+    with connect(source) as db:
+        cols={r[1] for r in db.execute('PRAGMA table_info(collected_posts)')}
+        author_col='author' if 'author' in cols else 'NULL AS author'
+        # No content is loaded or searched at this stage.
+        for raw in db.execute('SELECT source,source_post_id,'+author_col+',url FROM collected_posts'):
+            row=dict(raw)
+            if not row.get('source_post_id'):continue
+            if scope and str(row.get('source') or '').strip().upper()!=scope:continue
+            found=_account(row)
+            if not found:continue
+            key,meta=found
+            observed=meta['handle'].lower().removeprefix('u/').lstrip('@')
+            if observed!=handle and not (key[0]=='MASTODON' and '@' not in handle and observed.split('@',1)[0]==handle):
+                continue
+            entry=candidates.setdefault(key,{'meta':meta,'count':0})
+            entry['count']+=1
+    # Reuse the read-only activity module, but without case membership or semantic scoring.
+    activity,_=author_activity(source,{},[],{},preselected=candidates)
+    activity['search_mode']=True
+    activity['matched_name_records']=sum(x['count'] for x in candidates.values())
+    result={'mode':'author','query':handle,'platform':scope,'author_activity':activity}
+    bound_author_payload(result)
+    return result
 
 
 def analyze(query,source,state,threshold=.75):
@@ -340,9 +415,12 @@ def main():
         if not isinstance(query,str) or not query.strip():raise ValueError('Invalid query')
         stage='analyze case'
         print('Stage: '+stage, flush=True)
-        result=analyze(query,source,state,threshold)
-        enrich(result)
-        bound_author_payload(result)
+        if payload.get('mode')=='author':
+            result=author_search(source,query,payload.get('platform',''))
+        else:
+            result=analyze(query,source,state,threshold)
+            enrich(result)
+            bound_author_payload(result)
         stage='return Cloudflare result'
         print('Stage: '+stage, flush=True)
         api('/internal/result/'+job,{'result':result})
