@@ -9,7 +9,7 @@ from analysis.bot_coordination import normalize
 from analysis.narrative_similarity import MODEL
 
 def api(path,data=None):
-    req=urllib.request.Request(os.environ['CASE_WORKER_URL'].rstrip('/')+path,data=None if data is None else json.dumps(data).encode(),headers={'Authorization':'Bearer '+os.environ['CASE_BRIDGE_SECRET'],'Content-Type':'application/json','User-Agent':'Case-Intelligence/20.2','Accept':'application/json'})
+    req=urllib.request.Request(os.environ['CASE_WORKER_URL'].rstrip('/')+path,data=None if data is None else json.dumps(data).encode(),headers={'Authorization':'Bearer '+os.environ['CASE_BRIDGE_SECRET'],'Content-Type':'application/json','User-Agent':'Case-Intelligence/20.2.1','Accept':'application/json'})
     with urllib.request.urlopen(req,timeout=60) as r:return json.load(r)
 
 # V20.0: bounded, read-only public account activity from the existing collected_posts database.
@@ -501,10 +501,19 @@ def main():
             result=analyze(query,source,state,threshold)
             enrich(result)
             bound_author_payload(result)
+        # Author search returns account activity rather than a case-level total.
+        # Compute a mode-specific aggregate summary before sending the result.
+        if result.get('mode')=='author':
+            activity=result.get('author_activity') or {}
+            completion=('Author search completed:', activity.get('status','unknown'),
+                        'accounts:', activity.get('identified_accounts',0))
+        else:
+            completion=('Case completed:', result['total'])
         stage='return Cloudflare result'
         print('Stage: '+stage, flush=True)
         api('/internal/result/'+job,{'result':result})
-        print('Case completed:',result['total'])
+        stage='result returned'
+        print(*completion, flush=True)
     except Exception as exc:
         diagnostic(stage,exc)
         if job:
@@ -512,4 +521,5 @@ def main():
             except Exception as notify_exc:diagnostic('notify Cloudflare of failure',notify_exc)
         raise SystemExit(1) from None
 if __name__=='__main__':main()
+
 
