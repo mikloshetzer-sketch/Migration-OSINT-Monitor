@@ -1,4 +1,4 @@
-mport unittest
+import unittest
 from datetime import datetime, timezone
 from unittest.mock import patch
 from collectors.facebook_collector import (
@@ -55,7 +55,7 @@ class TestFacebookCollector(unittest.TestCase):
         a=FakeAPI([])
         result=collect("collect",a,{"FACEBOOK_TEST_GROUP_URL":"https://facebook.com/groups/a/"})
         self.assertEqual(result["approved_groups"],1)
-        self.assertEqual(a.calls[0][2:],(5,"0.10"))
+        self.assertEqual(a.calls[0][2:],(10,"0.10"))
         self.assertEqual(a.fields,("legacyId","id","text","time"))
         self.assertEqual(result["rows_received"],0)
     def test_empty_dataset_read_retry_without_actor(self):
@@ -65,6 +65,21 @@ class TestFacebookCollector(unittest.TestCase):
         self.assertEqual(rows,[{"id":"a"}])
         self.assertEqual(request.call_count,3)
         self.assertTrue(all(call.args[0].startswith("datasets/") for call in request.call_args_list))
+    def test_all_languages_separate_bounded_runs(self):
+        a=FakeAPI([])
+        out=collect("discover",a,{},language="all")
+        self.assertEqual(len(a.calls),5)
+        self.assertTrue(all(call[2:]==(5,"0.02") and len(call[1]["keywords"])==1 for call in a.calls))
+        self.assertEqual(set(out["per_language_runs"]),{"en","ru","ar","fr","es"})
+        self.assertEqual(out["rows_received"],0)
+
+    def test_single_language_isolation(self):
+        a=FakeAPI([])
+        out=collect("discover",a,{},language="ru")
+        self.assertEqual(len(a.calls),1)
+        self.assertEqual(a.calls[0][1]["keywords"],["миграция в Европу"])
+        self.assertEqual(set(out["per_language_runs"]),{"ru"})
+
     def test_five_config_languages(self):
         data={"languages":{k:[k+" query"] for k in ["en","ar","ru","fr","es"]}}
         self.assertEqual(len(chosen_keywords(data)),5)
