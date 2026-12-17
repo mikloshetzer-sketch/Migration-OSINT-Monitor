@@ -9,7 +9,7 @@ from analysis.bot_coordination import normalize
 from analysis.narrative_similarity import MODEL
 
 def api(path,data=None):
-    req=urllib.request.Request(os.environ['CASE_WORKER_URL'].rstrip('/')+path,data=None if data is None else json.dumps(data).encode(),headers={'Authorization':'Bearer '+os.environ['CASE_BRIDGE_SECRET'],'Content-Type':'application/json','User-Agent':'Case-Intelligence/20.2.1','Accept':'application/json'})
+    req=urllib.request.Request(os.environ['CASE_WORKER_URL'].rstrip('/')+path,data=None if data is None else json.dumps(data).encode(),headers={'Authorization':'Bearer '+os.environ['CASE_BRIDGE_SECRET'],'Content-Type':'application/json','User-Agent':'Case-Intelligence/20.3','Accept':'application/json'})
     with urllib.request.urlopen(req,timeout=60) as r:return json.load(r)
 
 # V20.0: bounded, read-only public account activity from the existing collected_posts database.
@@ -328,8 +328,102 @@ def _author_match(query,observed,platform,mode):
     return None
 
 
+def _display_name_key(value,flex=False):
+    """Unicode search normalization; the original stored name stays intact."""
+    import unicodedata as ud
+    value=ud.normalize('NFKC',str(value or '')).casefold()
+    if flex:
+        # Ignore diacritics (including Arabic vocalization) and tatweel for
+        # retrieval only. Do not transliterate or identify across platforms.
+        value=ud.normalize('NFKD',value)
+        value=''.join(c for c in value if not ud.category(c).startswith('M') and c!='ـ')
+        value=''.join(c if c.isalnum() else ' ' for c in value)
+    return ' '.join(value.split())
+
+
+def _display_name_match(query,observed,mode):
+    q,o=_display_name_key(query),_display_name_key(observed)
+    if q and q==o:return (0,0,0),'exact',0
+    if mode=='display_exact':return None
+    nq,no=_display_name_key(query,True),_display_name_key(observed,True)
+    if not nq or not no:return None
+    compact_q=nq.replace(' ',''); compact_o=no.replace(' ','')
+    if len(compact_q)<3:return None
+    if nq==no:return (1,0,0),'normalized',0
+    if no.startswith(nq):return (2,0,len(no)-len(nq)),'prefix',None
+    if nq in no:return (3,0,len(no)-len(nq)),'substring',None
+    # Bounded edit distance for the complete name only.
+    if not 4<=len(compact_q)<=100 or len(compact_o)>100:return None
+    limit=1 if len(compact_q)<8 else 2
+    if abs(len(compact_q)-len(compact_o))>limit:return None
+    dist=_edit_distance(compact_q,compact_o)
+    if dist<=limit and dist/max(len(compact_q),len(compact_o))<=.25:
+        return (4,dist,abs(len(compact_q)-len(compact_o))),'similar',dist
+    return None
+
+
+def _display_name_search(source,query,platform,mode):
+    """Search existing, observed display names, separately from handles."""
+    import unicodedata as ud
+    q=str(query or '').strip()
+    scope=str(platform or '').strip().upper()
+    if (scope not in ('','X','TELEGRAM','REDDIT','MASTODON') or not q or len(q)>300
+        or '://' in q or any(ud.category(c) in ('Cc','Cf') for c in q)
+        or not any(c.isalnum() for c in q)):
+        return {'mode':'author','author_activity':{'status':'invalid','accounts':[]}}
+    candidates={}; cache={}; covered=0; available=False
+    with connect(source) as db:
+        cols={r[1] for r in db.execute('PRAGMA table_info(collected_posts)')}
+        mdcols={r[1] for r in db.execute('PRAGMA table_info(collected_post_author_metadata)')}
+        available={'source','source_post_id','author_display_name'}<=mdcols
+        if available:
+            author_col='c.author' if 'author' in cols else 'NULL AS author'
+            sql=('SELECT c.source,c.source_post_id,'+author_col+',c.url,m.author_display_name '
+                 'FROM collected_post_author_metadata m JOIN collected_posts c '
+                 'ON c.source=m.source AND c.source_post_id=m.source_post_id '
+                 "WHERE m.author_display_name IS NOT NULL AND c.source IN ('X','TELEGRAM')")
+            for raw in db.execute(sql):
+                row=dict(raw)
+                if scope and row['source']!=scope:continue
+                found=_account(row)
+                if not found:continue
+                key,meta=found
+                observed=str(row.get('author_display_name') or '').strip()
+                if not observed:continue
+                covered+=1
+                if observed not in cache:cache[observed]=_display_name_match(q,observed,mode)
+                match=cache[observed]
+                if not match:continue
+                rank,kind,distance=match
+                meta={**meta,'matched_display_name':observed}
+                entry=candidates.setdefault(key,{'meta':meta,'count':0,'rank':rank,
+                    'match_type':kind,'match_distance':distance})
+                entry['count']+=1
+                if rank<entry['rank']:
+                    entry.update(meta=meta,rank=rank,match_type=kind,match_distance=distance)
+    activity,_=author_activity(source,{},[],{},preselected=candidates)
+    activity.update(search_mode=True,matched_name_records=sum(x['count'] for x in candidates.values()),
+                    candidate_limit=50,display_name_coverage=covered,display_metadata_available=available)
+    order=_candidate_order(candidates)
+    activity['candidates']=[{**candidates[k]['meta'],'match_field':'display_name',
+        'match_type':candidates[k]['match_type'],'match_distance':candidates[k]['match_distance'],
+        'matched_records':candidates[k]['count'],
+        'account_id':'a'+str(i+1) if i<MAX_AUTHOR_ACCOUNTS else None}
+        for i,k in enumerate(order[:50])]
+    # The activity details may present a more recent handle. Keep the actual
+    # matched name, clearly labelled, not an asserted current display name.
+    matched_by_id={'a'+str(i+1):candidates[k]['meta']['matched_display_name'] for i,k in enumerate(order[:MAX_AUTHOR_ACCOUNTS])}
+    for account in activity['accounts']:
+        account['matched_display_name']=matched_by_id.get(account['id'])
+    result={'mode':'author','query':q,'platform':scope,'match_mode':mode,'author_activity':activity}
+    bound_author_payload(result)
+    return result
+
+
 def author_search(source,query,platform='',match_mode='exact'):
     """Find public account candidates in collected data; never merge similar names."""
+    if match_mode in ('display_exact','display_flex'):
+        return _display_name_search(source,query,platform,match_mode)
     try:
         handle,scope,match_mode=_author_search_query(query,platform,match_mode)
     except ValueError:
@@ -521,5 +615,6 @@ def main():
             except Exception as notify_exc:diagnostic('notify Cloudflare of failure',notify_exc)
         raise SystemExit(1) from None
 if __name__=='__main__':main()
+
 
 
