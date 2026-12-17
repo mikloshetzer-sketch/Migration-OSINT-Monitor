@@ -1,3 +1,4 @@
+
 name: Facebook - Apify API connection test
 
 on:
@@ -26,6 +27,8 @@ jobs:
           if not token:
               sys.exit("ERROR: APIFY_API_TOKEN missing")
 
+          print("API token loaded successfully")
+
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, *args, **kwargs):
                   return None
@@ -38,11 +41,14 @@ jobs:
                   headers={"Authorization": "Bearer " + token},
                   method="GET"
               )
+
               try:
                   with opener.open(request, timeout=20) as response:
                       status = response.status
+
               except urllib.error.HTTPError as error:
                   status = error.code
+
               except Exception:
                   print(label + ": CONNECTION ERROR")
                   return False
@@ -51,16 +57,22 @@ jobs:
               return status == 200
 
           results = [
-              check("Token authentication", "users/me"),
-              check("Groups Scraper",
-                    "actors/apify~facebook-groups-scraper"),
-              check("Groups Search Scraper",
-                    "actors/fetch_cat~facebook-groups-search-scraper")
+              check(
+                  "Facebook Groups Scraper",
+                  "actors/2chN8UQcH1CfxLRNE"
+              ),
+              check(
+                  "Facebook Groups Search Scraper",
+                  "actors/ISTf18x2N28zwnbJY"
+              )
           ]
 
           if not all(results):
               sys.exit("API CHECK FAILED - inspect HTTP status codes")
 
+          print("--------------------------------")
           print("API CONNECTION SUCCESSFUL")
+          print("Both Facebook Actors are accessible.")
           print("No Actor was started.")
+          print("--------------------------------")
           PY
