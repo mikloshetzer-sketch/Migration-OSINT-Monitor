@@ -46,3 +46,4 @@ jobs:
           FACEBOOK_PUBLIC_GROUP_URLS: ${{ secrets.FACEBOOK_PUBLIC_GROUP_URLS }}
           FACEBOOK_MODE: ${{ inputs.mode }}
         run: python -m collectors.facebook_collector --mode "$FACEBOOK_MODE"
+
