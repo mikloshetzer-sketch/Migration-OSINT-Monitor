@@ -24,6 +24,14 @@ on:
           - es
           - en
           - all
+      query_set:
+        description: European policy keyword set (discovery only)
+        type: choice
+        required: true
+        default: policy
+        options:
+          - policy
+          - asylum
 
 permissions:
   contents: read
@@ -58,6 +66,7 @@ jobs:
           FACEBOOK_PUBLIC_GROUP_URLS: ${{ secrets.FACEBOOK_PUBLIC_GROUP_URLS }}
           FACEBOOK_MODE: ${{ inputs.mode }}
           FACEBOOK_LANGUAGE: ${{ inputs.language }}
-        run: python -m collectors.facebook_collector --mode "$FACEBOOK_MODE" --language "$FACEBOOK_LANGUAGE"
-
+          FACEBOOK_QUERY_SET: ${{ inputs.query_set }}
+        run: |
+          python -m collectors.facebook_collector --mode "$FACEBOOK_MODE" --language "$FACEBOOK_LANGUAGE" --query-set "$FACEBOOK_QUERY_SET" --output "$RUNNER_TEMP/facebook-summary.json"
 
