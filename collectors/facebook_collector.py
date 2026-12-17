@@ -159,7 +159,7 @@ def discovery_summary(rows, selected):
             continue
         # The discovery actor has been requested to apply public-only filter.
         # Labels vary by build, and unknown visibility never auto-approves.
-        vals = [norm(row.get(k)) for k in ("privacy", "privacyLabel", "privacyDescription", "visibility")]
+        vals = [norm(row.get(k)) for k in ("privacy", "privacyLabel", "privacyDescription", "visibility", "visibilityDescription")]
         if not any(v == "public" or v.startswith("public group") for v in vals) or any("private" in v for v in vals):
             not_public += 1
             continue
@@ -235,49 +235,84 @@ def post_summary(rows, now=None, detect=language_of):
         for topic, terms in TOPIC_TERMS.items():
             if topic != "migration_context" and any(term in clean for term in terms):
                 topics[topic] += 1
+    usable = unrelated + relevant
     return {"rows_received": len(rows), "duplicate_rows": duplicate, "invalid_rows": invalid,
+            "usable_text_rows":usable,
+            "text_coverage_percent":round(100*usable/len(rows),1) if rows else None,
+            "migration_match_percent_of_usable_text":round(100*relevant/usable,1) if usable else None,
+            "source_quality_status":("NO_ROWS" if not rows else "NO_RELEVANT_TEXT" if not relevant else "SMALL_SAMPLE" if len(rows)<20 else "SCREENED"),
             "older_than_7_days": stale, "empty_text_rows": empty, "unrelated_rows": unrelated,
             "migration_keyword_matches": relevant,
             "language_estimates": {k: language_counts[k] for k in (*LANGS,"other","unknown")},
             "keyword_topic_hits": {k: topics[k] for k in TOPIC_TERMS if k != "migration_context"},
             "classification_method": "multilingual_keyword_screen_v1"}
 
-def collect(mode, api, env):
+def collect(mode, api, env, language="en"):
     if mode == "discover":
         selected = chosen_keywords(json.loads((ROOT / "config/facebook_keywords.json").read_text(encoding="utf-8")))
-        cap = 25
-        ds = api.run(SEARCH_ACTOR, {"keywords":list(selected.values()), "maxGroupsPerQuery":5,
-                       "maxItems":cap,"privacy":"public","mode":"scrape"}, cap, "0.10")
-        rows = api.read_rows(ds, ("groupUrl","query","privacy","privacyLabel","privacyDescription","visibility"), cap)
-        return {"mode": mode, **discovery_summary(rows, selected)}
+        if language != "all" and language not in LANGS:
+            raise CollectorError("Unknown discovery language")
+        selected = {k:v for k,v in selected.items() if language == "all" or k == language}
+        charge = "0.02" if language == "all" else "0.10"
+        results, all_rows = {}, []
+        for lang, keyword in selected.items():
+            try:
+                ds = api.run(SEARCH_ACTOR, {"keywords":[keyword], "maxGroupsPerQuery":5,
+                               "maxItems":5,"privacy":"public","mode":"scrape"}, 5, charge)
+                rows = api.read_rows(ds, ("groupUrl","query","privacy","privacyLabel","privacyDescription","visibility","visibilityDescription"), 5)
+                # Isolated Actor input proves query context even if the build omits query.
+                tagged = [dict(row, query=keyword) if isinstance(row, dict) else row for row in rows]
+                individual = discovery_summary(tagged, {lang:keyword})
+                results[lang] = {
+                    "status": "OK" if rows else "EMPTY",
+                    "rows_received": len(rows),
+                    "unique_public_groups": individual["unique_public_groups"],
+                    "requested_max_charge_usd": float(charge),
+                }
+                all_rows.extend(tagged)
+            except CollectorError as exc:
+                # A POST may already have started a paid run; never retry the Actor.
+                results[lang] = {"status":"FAILED_OR_UNCERTAIN",
+                                 "requested_max_charge_usd":float(charge)}
+                # Stop the batch if a failed/uncertain run may still be active.
+                break
+        for lang in selected:
+            if lang not in results:
+                results[lang] = {"status":"NOT_RUN"}
+        return {"mode":mode, "language_selection":language, "per_language_runs":results,
+                "requested_max_charge_usd":0.10,
+                **discovery_summary(all_rows, selected)}
     if mode == "collect":
         groups = approved_groups(env)
-        cap = len(groups) * 5
-        ds = api.run(POST_ACTOR, {"startUrls":[{"url":u} for u in groups], "resultsLimit":5,
+        posts_per_group = 10 if len(groups) == 1 else 5
+        cap = len(groups) * posts_per_group
+        ds = api.run(POST_ACTOR, {"startUrls":[{"url":u} for u in groups], "resultsLimit":posts_per_group,
                             "viewOption":"CHRONOLOGICAL","onlyPostsNewerThan":"7 days"}, cap, "0.10")
         # No author, profile, comments, group name, URL or media fields fetched.
         # Post IDs and text exist only in process memory for dedup/topic counts.
         rows = api.read_rows(ds, ("legacyId","id","text","time"), cap)
-        return {"mode":mode,"approved_groups":len(groups),**post_summary(rows)}
+        return {"mode":mode,"approved_groups":len(groups),"posts_per_group_requested":posts_per_group,**post_summary(rows)}
     raise CollectorError("Unknown mode")
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--mode", choices=("discover","collect"), required=True)
+    p.add_argument("--language", choices=(*LANGS,"all"), default="en")
     args = p.parse_args(argv)
     try:
-        result = collect(args.mode, Apify(os.environ.get("APIFY_API_TOKEN","")), os.environ)
+        result = collect(args.mode, Apify(os.environ.get("APIFY_API_TOKEN","")), os.environ,args.language)
         result["schema_version"] = 1
         result["generated_at"] = datetime.now(timezone.utc).isoformat()
         result["requested_max_charge_usd"] = 0.10
-        result["status"] = "OK" if result["rows_received"] else "EMPTY"
+        failed = any(r.get("status") in ("FAILED_OR_UNCERTAIN","NOT_RUN") for r in result.get("per_language_runs",{}).values())
+        result["status"] = "PARTIAL_OR_FAILED" if failed else "OK" if result["rows_received"] else "EMPTY"
         encoded = json.dumps(result, ensure_ascii=False, indent=2)
         print(encoded)
         summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
         if summary_path:
             with open(summary_path,"a",encoding="utf-8") as f:
                 f.write("### Facebook aggregate pilot\n\n```json\n"+encoded+"\n```\n")
-        return 0
+        return 1 if failed else 0
     except CollectorError as exc:
         print("Facebook collector: " + str(exc), file=sys.stderr)
         return 1
@@ -288,4 +323,3 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
