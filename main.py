@@ -62,6 +62,10 @@ from analysis.region_resolver import RegionResolver
 from analysis.event_group_engine import EventGroupEngine
 
 from database.init_db import initialize_database
+from database.author_metadata import (
+    store_author_metadata,
+    author_metadata_summary,
+)
 from database.database import get_session
 from database.event_repository import EventRepository
 from database.correlation_repository import CorrelationRepository
@@ -961,6 +965,12 @@ def get_or_create_collected_post(
 
         session.add(record)
         session.flush()
+        store_author_metadata(
+            session.connection().exec_driver_sql,
+            post,
+            source,
+            source_post_id,
+        )
 
         return record, True
 
@@ -1018,6 +1028,12 @@ def get_or_create_collected_post(
     )
 
     session.flush()
+    store_author_metadata(
+        session.connection().exec_driver_sql,
+        post,
+        source,
+        source_post_id,
+    )
 
     return record, False
 
@@ -2917,6 +2933,20 @@ def main():
         persist_health()
         session.commit()
 
+        # Aggregate coverage only: no names or account IDs in CI logs.
+        metadata_counts = {
+            platform: (rows, names, ids)
+            for platform, rows, names, ids in author_metadata_summary(
+                session.connection().exec_driver_sql
+            )
+        }
+        for platform in ("X", "TELEGRAM"):
+            rows, names, ids = metadata_counts.get(platform, (0, 0, 0))
+            print(
+                f"Author metadata {platform}: "
+                f"records={rows}, display_names={names}, platform_ids={ids}"
+            )
+
     except Exception as error:
         session.rollback()
 
@@ -3227,3 +3257,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
