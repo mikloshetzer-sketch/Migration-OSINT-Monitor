@@ -12,6 +12,18 @@ on:
           - offline
           - discover
           - collect
+      language:
+        description: Discovery language (all = five separate bounded runs)
+        type: choice
+        default: ru
+        required: true
+        options:
+          - ru
+          - ar
+          - fr
+          - es
+          - en
+          - all
 
 permissions:
   contents: read
@@ -23,7 +35,7 @@ concurrency:
 jobs:
   facebook:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,5 +57,7 @@ jobs:
           FACEBOOK_TEST_GROUP_URL: ${{ secrets.FACEBOOK_TEST_GROUP_URL }}
           FACEBOOK_PUBLIC_GROUP_URLS: ${{ secrets.FACEBOOK_PUBLIC_GROUP_URLS }}
           FACEBOOK_MODE: ${{ inputs.mode }}
-        run: python -m collectors.facebook_collector --mode "$FACEBOOK_MODE"
+          FACEBOOK_LANGUAGE: ${{ inputs.language }}
+        run: python -m collectors.facebook_collector --mode "$FACEBOOK_MODE" --language "$FACEBOOK_LANGUAGE"
+
 
