@@ -2,6 +2,7 @@
 
 No author metadata, post text, source IDs or URLs are exported. No automatic
 approval of discovered groups, no database or GitHub repository writes.
+Version 2.2: focused policy queries and a portable aggregate report.
 """
 from __future__ import annotations
 
@@ -21,6 +22,8 @@ from urllib.error import HTTPError, URLError
 
 ROOT = Path(__file__).resolve().parents[1]
 LANGS = ("en", "ru", "ar", "fr", "es")
+QUERY_SETS = ("policy", "asylum")
+COLLECTOR_VERSION = "2.2"
 SEARCH_ACTOR = "lSTf18x2N28zwnbJY"
 POST_ACTOR = "2chN8UQcH1CfxLRNE"
 GROUP_RE = re.compile(r"[A-Za-z0-9._-]{1,150}")
@@ -133,14 +136,18 @@ def approved_groups(env):
     # Approved by operator, not inferred from search result; Actor only supports public groups.
     return urls
 
-def chosen_keywords(config):
+def chosen_keywords(config, query_set="policy"):
+    if query_set not in QUERY_SETS:
+        raise CollectorError("Unknown query set")
+    index = QUERY_SETS.index(query_set)
     lang_config = config.get("languages", {})
     selected = {}
     for lang in LANGS:
         words = lang_config.get(lang)
-        if not isinstance(words, list) or not words or not isinstance(words[0], str) or not words[0].strip():
+        if (not isinstance(words, list) or len(words) <= index
+            or not isinstance(words[index], str) or not words[index].strip()):
             raise CollectorError("Missing keyword configuration")
-        selected[lang] = words[0]
+        selected[lang] = words[index].strip()
     return selected
 
 def discovery_summary(rows, selected):
@@ -247,9 +254,9 @@ def post_summary(rows, now=None, detect=language_of):
             "keyword_topic_hits": {k: topics[k] for k in TOPIC_TERMS if k != "migration_context"},
             "classification_method": "multilingual_keyword_screen_v1"}
 
-def collect(mode, api, env, language="en"):
+def collect(mode, api, env, language="en", query_set="policy"):
     if mode == "discover":
-        selected = chosen_keywords(json.loads((ROOT / "config/facebook_keywords.json").read_text(encoding="utf-8")))
+        selected = chosen_keywords(json.loads((ROOT / "config/facebook_keywords.json").read_text(encoding="utf-8")), query_set)
         if language != "all" and language not in LANGS:
             raise CollectorError("Unknown discovery language")
         selected = {k:v for k,v in selected.items() if language == "all" or k == language}
@@ -279,7 +286,7 @@ def collect(mode, api, env, language="en"):
         for lang in selected:
             if lang not in results:
                 results[lang] = {"status":"NOT_RUN"}
-        return {"mode":mode, "language_selection":language, "per_language_runs":results,
+        return {"mode":mode, "language_selection":language, "query_set":query_set, "per_language_runs":results,
                 "requested_max_charge_usd":0.10,
                 **discovery_summary(all_rows, selected)}
     if mode == "collect":
@@ -294,25 +301,45 @@ def collect(mode, api, env, language="en"):
         return {"mode":mode,"approved_groups":len(groups),"posts_per_group_requested":posts_per_group,**post_summary(rows)}
     raise CollectorError("Unknown mode")
 
+def report_metadata(result, now=None):
+    """Add a portable aggregate contract; no source or post identifiers."""
+    result = dict(result)
+    result["schema_version"] = 1  # Preserve existing aggregate schema compatibility.
+    result["collector_version"] = COLLECTOR_VERSION
+    result["platform"] = "facebook"
+    result["generated_at"] = (now or datetime.now(timezone.utc)).isoformat()
+    result["requested_max_charge_usd"] = 0.10
+    result["aggregation_scope"] = "bounded_sample"
+    result["representative_sample"] = False
+    result["sample_window_days"] = 7 if result["mode"] == "collect" else None
+    failed = any(r.get("status") in ("FAILED_OR_UNCERTAIN","NOT_RUN")
+                 for r in result.get("per_language_runs", {}).values())
+    result["status"] = "PARTIAL_OR_FAILED" if failed else "OK" if result["rows_received"] else "EMPTY"
+    return result
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--mode", choices=("discover","collect"), required=True)
     p.add_argument("--language", choices=(*LANGS,"all"), default="en")
+    p.add_argument("--query-set", choices=QUERY_SETS, default="policy")
+    p.add_argument("--output", type=Path, help="Optional aggregate JSON file; never raw records")
     args = p.parse_args(argv)
     try:
-        result = collect(args.mode, Apify(os.environ.get("APIFY_API_TOKEN","")), os.environ,args.language)
-        result["schema_version"] = 1
-        result["generated_at"] = datetime.now(timezone.utc).isoformat()
-        result["requested_max_charge_usd"] = 0.10
-        failed = any(r.get("status") in ("FAILED_OR_UNCERTAIN","NOT_RUN") for r in result.get("per_language_runs",{}).values())
-        result["status"] = "PARTIAL_OR_FAILED" if failed else "OK" if result["rows_received"] else "EMPTY"
+        if args.output and (args.output.exists() or not args.output.parent.is_dir()):
+            raise CollectorError("Output must be a new file in an existing directory")
+        result = report_metadata(collect(args.mode, Apify(os.environ.get("APIFY_API_TOKEN","")),
+                                         os.environ, args.language, args.query_set))
         encoded = json.dumps(result, ensure_ascii=False, indent=2)
+        if args.output:
+            # Refuse to overwrite any existing file.
+            with args.output.open("x", encoding="utf-8") as f:
+                f.write(encoded + "\n")
         print(encoded)
         summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
         if summary_path:
             with open(summary_path,"a",encoding="utf-8") as f:
-                f.write("### Facebook aggregate pilot\n\n```json\n"+encoded+"\n```\n")
-        return 1 if failed else 0
+                f.write("### Facebook aggregate collector 2.2\n\n```json\n"+encoded+"\n```\n")
+        return 1 if result["status"] == "PARTIAL_OR_FAILED" else 0
     except CollectorError as exc:
         print("Facebook collector: " + str(exc), file=sys.stderr)
         return 1
@@ -323,3 +350,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
