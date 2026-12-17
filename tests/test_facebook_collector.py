@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from unittest.mock import patch
 from collectors.facebook_collector import (
     Apify, CollectorError, approved_groups, discovery_summary, group_url,
-    post_summary, chosen_keywords, collect
+    post_summary, chosen_keywords, collect, report_metadata
 )
 
 class FakeAPI:
@@ -77,8 +77,33 @@ class TestFacebookCollector(unittest.TestCase):
         a=FakeAPI([])
         out=collect("discover",a,{},language="ru")
         self.assertEqual(len(a.calls),1)
-        self.assertEqual(a.calls[0][1]["keywords"],["миграция в Европу"])
+        self.assertEqual(a.calls[0][1]["keywords"],["миграционная политика ЕС"])
         self.assertEqual(set(out["per_language_runs"]),{"ru"})
+
+    def test_alternate_policy_query_bounded(self):
+        a=FakeAPI([])
+        out=collect("discover",a,{},language="all",query_set="asylum")
+        self.assertEqual(len(a.calls),5)
+        self.assertEqual(out["query_set"],"asylum")
+        self.assertEqual(a.calls[0][1]["keywords"],["European asylum policy"])
+        self.assertTrue(all(call[2:]==(5,"0.02") for call in a.calls))
+
+    def test_portable_report_metadata(self):
+        now=datetime(2026,12,17,tzinfo=timezone.utc)
+        r=report_metadata({"mode":"collect","rows_received":0},now)
+        self.assertEqual(r["platform"],"facebook")
+        self.assertEqual(r["collector_version"],"2.2")
+        self.assertEqual(r["schema_version"],1)
+        self.assertEqual(r["status"],"EMPTY")
+        self.assertEqual(r["sample_window_days"],7)
+        self.assertFalse(r["representative_sample"])
+        self.assertEqual(r["generated_at"],now.isoformat())
+
+    def test_partial_run_report(self):
+        r=report_metadata({"mode":"discover","rows_received":5,
+                           "per_language_runs":{"en":{"status":"OK"},"ru":{"status":"FAILED_OR_UNCERTAIN"}}})
+        self.assertEqual(r["status"],"PARTIAL_OR_FAILED")
+        self.assertIsNone(r["sample_window_days"])
 
     def test_five_config_languages(self):
         data={"languages":{k:[k+" query"] for k in ["en","ar","ru","fr","es"]}}
@@ -86,3 +111,5 @@ class TestFacebookCollector(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
