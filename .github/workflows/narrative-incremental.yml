@@ -78,8 +78,8 @@ jobs:
       - name: Install dependencies
         if: steps.gate.outputs.allowed == 'true'
         run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install 'sentence-transformers>=3,<6' 'numpy<3'
+          pip install 'torch==2.15.0+cpu' --index-url https://download.pytorch.org/whl/cpu
+          pip install 'sentence-transformers==5.7.0' 'transformers==5.27.1' 'numpy==2.4.6'
       - name: Verify source and test modules
         if: steps.gate.outputs.allowed == 'true'
         run: |
@@ -223,3 +223,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+
