@@ -1,0 +1,66 @@
+name: Facebook - Apify API connection test
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  test-apify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+
+    steps:
+      - name: Check Apify connection
+        env:
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import sys
+          import urllib.request
+          import urllib.error
+
+          token = os.environ.get("APIFY_API_TOKEN", "").strip()
+
+          if not token:
+              sys.exit("ERROR: APIFY_API_TOKEN missing")
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+
+          opener = urllib.request.build_opener(NoRedirect())
+
+          def check(label, path):
+              request = urllib.request.Request(
+                  "https://api.apify.com/v2/" + path,
+                  headers={"Authorization": "Bearer " + token},
+                  method="GET"
+              )
+              try:
+                  with opener.open(request, timeout=20) as response:
+                      status = response.status
+              except urllib.error.HTTPError as error:
+                  status = error.code
+              except Exception:
+                  print(label + ": CONNECTION ERROR")
+                  return False
+
+              print(f"{label}: HTTP {status}")
+              return status == 200
+
+          results = [
+              check("Token authentication", "users/me"),
+              check("Groups Scraper",
+                    "actors/apify~facebook-groups-scraper"),
+              check("Groups Search Scraper",
+                    "actors/fetch_cat~facebook-groups-search-scraper")
+          ]
+
+          if not all(results):
+              sys.exit("API CHECK FAILED - inspect HTTP status codes")
+
+          print("API CONNECTION SUCCESSFUL")
+          print("No Actor was started.")
+          PY
