@@ -1,0 +1,23 @@
+name: Facebook Source Discovery - offline validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate keyword configuration
+        run: python -m json.tool config/facebook_keywords.json > /dev/null
+      - name: Run offline tests
+        run: python -m unittest discover -s tests -p test_facebook_source_discovery.py -v
+      - name: Status
+        run: echo "Offline validation passed. No Apify credit used; no source collection or publication performed."
