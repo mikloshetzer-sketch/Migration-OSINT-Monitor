@@ -30,8 +30,8 @@ jobs:
           python-version: '3.11'
       - name: Install model dependencies
         run: |
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install 'sentence-transformers>=3,<6' 'numpy<3' langdetect==1.0.9
+          pip install 'torch==2.15.0+cpu' --index-url https://download.pytorch.org/whl/cpu
+          pip install 'sentence-transformers==5.7.0' 'transformers==5.27.1' 'numpy==2.4.6' langdetect==1.0.9
       - name: Run case intelligence
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
