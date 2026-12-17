@@ -11,6 +11,7 @@ on:
         options:
           - connection
           - group_search
+          - group_posts
 
 permissions: {}
 
@@ -28,6 +29,7 @@ jobs:
         env:
           APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
           TEST_MODE: ${{ inputs.test_mode }}
+          FACEBOOK_TEST_GROUP_URL: ${{ secrets.FACEBOOK_TEST_GROUP_URL }}
         run: |
           python3 - <<'PY'
           import json
@@ -84,22 +86,33 @@ jobs:
               print("No Actor was started.")
               sys.exit(0)
 
-          if mode != "group_search":
+          if mode == "group_search":
+              actor_id = "lSTf18x2N28zwnbJY"
+              config = {
+                  "keywords": ["migration policy Europe"],
+                  "maxGroupsPerQuery": 5,
+                  "maxItems": 5,
+                  "privacy": "public",
+                  "mode": "scrape",
+              }
+          elif mode == "group_posts":
+              actor_id = "2chN8UQcH1CfxLRNE"
+              url = os.environ.get("FACEBOOK_TEST_GROUP_URL", "").strip()
+              if not re.fullmatch(r"https://(?:www\.)?facebook\.com/groups/[A-Za-z0-9._-]+/?", url):
+                  sys.exit("ERROR: set FACEBOOK_TEST_GROUP_URL to a public Facebook group root URL")
+              config = {
+                  "startUrls": [{"url": url}],
+                  "resultsLimit": 5,
+                  "viewOption": "CHRONOLOGICAL",
+              }
+          else:
               sys.exit("ERROR: unknown test mode")
 
-          config = {
-              "keywords": ["migration policy Europe"],
-              "maxGroupsPerQuery": 5,
-              "maxItems": 5,
-              "privacy": "public",
-              "mode": "scrape",
-          }
-
           print("Requested maximum charge: USD 0.10", flush=True)
-          print("Starting one group discovery run", flush=True)
+          print("Starting one Actor run: " + mode, flush=True)
           run = api(
               "Actor start",
-              "actors/lSTf18x2N28zwnbJY/runs"
+              "actors/" + actor_id + "/runs"
               "?maxTotalChargeUsd=0.10&maxItems=5&timeout=180&restartOnError=false",
               config,
           )["data"]
@@ -127,7 +140,15 @@ jobs:
 
           print(f"Dataset rows: {count}", flush=True)
           if count == 0:
-              print("WARNING: run succeeded, but no groups were returned.", flush=True)
+              print("WARNING: run succeeded, but no rows were returned.", flush=True)
+          else:
+              # Read only one non-identifying column; never print item contents.
+              field = "time" if mode == "group_posts" else "privacy"
+              items = api("Dataset items", "datasets/" + dataset_id + "/items?limit=1&fields=" + field)
+              if not isinstance(items, list):
+                  sys.exit("ERROR: invalid dataset items response")
+              print(f"Sample rows readable: {len(items)}", flush=True)
           print("ACTOR RUN AND DATASET ACCESS SUCCESSFUL", flush=True)
           print("No raw data was saved to GitHub.", flush=True)
           PY
+
