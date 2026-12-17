@@ -1,23 +1,14 @@
 {
-  "generated_at": "2026-12-17T19:01:09.687608+00:00",
+  "generated_at": "2026-12-17T23:35:44.816466+00:00",
   "version": "3.0",
-  "candidates": 740,
-  "new_ai_calls": 21,
+  "candidates": 741,
+  "new_ai_calls": 6,
   "conflicting_identity_ids": [
-    "group:869",
     "group:871",
-    "group:875",
-    "group:877"
+    "group:877",
+    "group:880"
   ],
   "decisions": {
-    "post:1116": {
-      "decision": "EXCLUDE",
-      "reason": "The post is a political commentary on an agreement involving India and the EU, discussing economic threats and migration waves in general terms without reporting a specific, concrete, contemporary migration event such as a border crossing. The assigned event type 'BORDER_CROSSING' is not supported by the content."
-    },
-    "post:1117": {
-      "decision": "EXCLUDE",
-      "reason": "The reported event is a migration-related enforcement operation (raids on irregular migrants) rather than smuggling activity. The assigned event type 'SMUGGLING_ACTIVITY' is incorrect. Additionally, the event date in 2026 is in the future relative to the current knowledge cut-off, making timing uncertain. There is also no external verification of t"
-    },
     "post:1118": {
       "decision": "PUBLISH",
       "reason": "The post reports a concrete contemporary migration-related event involving expanded military deployment and operations at the U.S.-Mexico southern border, directly related to border security measures against migrant and cartel activities. The described events, such as drone shoot-downs and expanded military authority in National Defense Areas, repr"
@@ -41,10 +32,6 @@
     "post:1123": {
       "decision": "REVIEW",
       "reason": "The post claims consideration of a budget allocation to support Mahamid Arab migrants in Yobe State, Nigeria, indicating a possible migration-related event. However, the event is not confirmed as occurring and relates to budget consideration rather than an actual crossing or arrival event. The timing and details are unclear, and the source is unver"
-    },
-    "post:1124": {
-      "decision": "REVIEW",
-      "reason": "The event mentions a police operation intercepting around 30 migrants at a new migrant shelter, which supports the 'INTERCEPTION' event type and relates to migration. However, the location is marked as '-' without clarity, and the event date appears to be in the future relative to current knowledge cutoff, raising uncertainty about the timing and v"
     },
     "post:1125": {
       "decision": "PUBLISH",
@@ -90,9 +77,17 @@
       "decision": "EXCLUDE",
       "reason": "No concrete, contemporary migration-related event is reported. The text is a general political commentary with no specific event details regarding border crossing or migration."
     },
-    "signal:1723": {
+    "post:1136": {
       "decision": "REVIEW",
-      "reason": "The post alleges trafficking of girls to Calais for abuse by men planning to enter England but does not provide concrete, verifiable evidence or details about a specific event. It is a serious claim implying a migration-related early warning but lacks situational specifics and corroboration, warranting further verification before publishing."
+      "reason": "Inconsistent approval: The post reports a concrete and specific event of people smuggling involving 17 migrants being transported by yacht from France to the UK, with details on the date of interception, investigation, and sentencing. The event is migration-related and the event type 'SMUGGLING_ACTIVITY' correctly applies. The prosecution and sente"
+    },
+    "post:1137": {
+      "decision": "REVIEW",
+      "reason": "The post mentions 'thirty thousand migrant children deported' but lacks specific details, timing, location, or a concrete event report to verify this claim as a current, concrete migration event related to deportation."
+    },
+    "post:1138": {
+      "decision": "REVIEW",
+      "reason": "The post includes a brief mention that police arrested five protesters in Tel Aviv and two in Jerusalem during anti-government protests. While this relates to detentions, it is not specifically framed as a migration-related detention event. The overall content is a regional news recap with multiple topics not focused on migration. Therefore, the ev"
     },
     "signal:1726": {
       "decision": "EXCLUDE",
@@ -170,6 +165,10 @@
       "decision": "PUBLISH",
       "reason": "The post reports a concrete and recent operational event involving the detention of 67 migrants near the coast of Southern California, including details about the operation and official acknowledgment by a credible official. This fits the criteria for a migration-specific signal as a route or access event (early warning or monitoring)."
     },
+    "signal:1745": {
+      "decision": "EXCLUDE",
+      "reason": "The record details a protest event focused on refugee rights and opposition to forced deportations rather than a concrete contemporary migration event or early warning of migration movement or policy implementation. It does not report a verified legal migration signal or operational migration event. The event describes advocacy and political activi"
+    },
     "group:837": {
       "decision": "PUBLISH",
       "reason": "The group text reports a concrete, current migration-related event involving the entry of 12,998 Mahamid Arab migrants expelled from Niger Republic into Yobe State via six local government areas. This event is migration-specific and matches the 'DEPORTATION' event type as it involves migrants expelled from another country entering Nigeria. Although"
@@ -178,19 +177,7 @@
       "decision": "REVIEW",
       "reason": "The text describes an administrative extension of temporary legal residence and work permits for migrants deported from the US in Costa Rica; it is a migration policy update rather than a concrete deportation event."
     },
-    "group:869": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
-    },
     "group:871": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
-    },
-    "group:874": {
-      "decision": "EXCLUDE",
-      "reason": "The post is a general political commentary and accusation without reporting a concrete, contemporary migration-related detention event. No specific arrest or detention of migrants is detailed."
-    },
-    "group:875": {
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
@@ -209,6 +196,18 @@
     "group:879": {
       "decision": "EXCLUDE",
       "reason": "The content is a narrative statement without reporting a concrete, contemporary migration-specific event. There is no information on actual border crossing, migration movement, or event details. Lacks location, source, and timing to qualify as event reporting."
+    },
+    "group:880": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
+    },
+    "group:881": {
+      "decision": "EXCLUDE",
+      "reason": "The post mentions 'thirty thousand migrant children deported' as part of a general news summary without providing a concrete, specific, or verifiable migration-related event. The information is stated as part of a broad list and lacks detail, context, timing, or a clear event description to support publication as a migration event."
+    },
+    "group:882": {
+      "decision": "EXCLUDE",
+      "reason": "The record is a general regional news recap without a specific, concrete migration-related event. Although immigration is mentioned (Census Bureau reported the country's first net migration loss in more than 70 years), it is a statistical report, not a specific operational migration event, detention, or early warning. The assigned event type 'DETEN"
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -2961,6 +2960,10 @@
     "signal:1722": {
       "decision": "REVIEW",
       "reason": "The report details a recent anti-smuggling operation involving 496 migrants, which is a concrete migration-related event. However, since the published date is in the future relative to current known data, and there is no corroboration, verification is needed before publishing."
+    },
+    "signal:1723": {
+      "decision": "REVIEW",
+      "reason": "The post alleges trafficking of girls to Calais for abuse by men planning to enter England but does not provide concrete, verifiable evidence or details about a specific event. It is a serious claim implying a migration-related early warning but lacks situational specifics and corroboration, warranting further verification before publishing."
     },
     "signal:1724": {
       "decision": "EXCLUDE",
