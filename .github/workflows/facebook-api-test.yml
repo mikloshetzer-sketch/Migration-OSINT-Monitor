@@ -1,32 +1,46 @@
-name: Facebook - Apify API connection test
+name: Facebook - Apify test
 
 on:
   workflow_dispatch:
+    inputs:
+      test_mode:
+        description: Test mode
+        required: true
+        type: choice
+        default: connection
+        options:
+          - connection
+          - group_search
 
 permissions: {}
 
+concurrency:
+  group: facebook-apify-run-test
+  cancel-in-progress: false
+
 jobs:
-  test-apify:
+  test-run:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 8
 
     steps:
-      - name: Check Apify connection
+      - name: Run selected Facebook test
         env:
           APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          TEST_MODE: ${{ inputs.test_mode }}
         run: |
           python3 - <<'PY'
+          import json
           import os
+          import re
           import sys
-          import urllib.request
+          import time
           import urllib.error
+          import urllib.request
 
           token = os.environ.get("APIFY_API_TOKEN", "").strip()
-
           if not token:
               sys.exit("ERROR: APIFY_API_TOKEN missing")
-
-          print("API token loaded successfully")
 
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, *args, **kwargs):
@@ -34,42 +48,86 @@ jobs:
 
           opener = urllib.request.build_opener(NoRedirect())
 
-          def check(label, path):
+          def api(label, path, payload=None):
+              headers = {"Authorization": "Bearer " + token,
+                         "Accept": "application/json"}
+              data = None
+              if payload is not None:
+                  headers["Content-Type"] = "application/json"
+                  data = json.dumps(payload).encode("utf-8")
               request = urllib.request.Request(
                   "https://api.apify.com/v2/" + path,
-                  headers={"Authorization": "Bearer " + token},
-                  method="GET"
+                  data=data,
+                  headers=headers,
+                  method="POST" if data is not None else "GET",
               )
-
               try:
-                  with opener.open(request, timeout=20) as response:
-                      status = response.status
+                  with opener.open(request, timeout=30) as response:
+                      result = json.load(response)
+                      print(f"{label}: HTTP {response.status}", flush=True)
+                      return result
               except urllib.error.HTTPError as error:
-                  status = error.code
+                  sys.exit(f"{label}: HTTP {error.code}")
               except Exception:
-                  print(label + ": CONNECTION ERROR")
-                  return False
+                  sys.exit(f"{label}: connection or response error; check Apify before retrying")
 
-              print(f"{label}: HTTP {status}")
-              return status == 200
+          def valid_id(value):
+              if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9]+", value):
+                  sys.exit("ERROR: invalid or missing resource ID")
+              return value
 
-          results = [
-              check(
-                  "Facebook Groups Scraper",
-                  "actors/2chN8UQcH1CfxLRNE"
-              ),
-              check(
-                  "Facebook Groups Search Scraper",
-                  "actors/lSTf18x2N28zwnbJY"
-              )
-          ]
+          mode = os.environ.get("TEST_MODE", "connection")
+          if mode == "connection":
+              api("Facebook Groups Scraper", "actors/2chN8UQcH1CfxLRNE")
+              api("Facebook Groups Search Scraper", "actors/lSTf18x2N28zwnbJY")
+              print("API CONNECTION SUCCESSFUL")
+              print("No Actor was started.")
+              sys.exit(0)
 
-          if not all(results):
-              sys.exit("API CHECK FAILED - inspect HTTP status codes")
+          if mode != "group_search":
+              sys.exit("ERROR: unknown test mode")
 
-          print("--------------------------------")
-          print("API CONNECTION SUCCESSFUL")
-          print("Both Facebook Actors are accessible.")
-          print("No Actor was started.")
-          print("--------------------------------")
+          config = {
+              "keywords": ["migration policy Europe"],
+              "maxGroupsPerQuery": 5,
+              "maxItems": 5,
+              "privacy": "public",
+              "mode": "scrape",
+          }
+
+          print("Requested maximum charge: USD 0.10", flush=True)
+          print("Starting one group discovery run", flush=True)
+          run = api(
+              "Actor start",
+              "actors/lSTf18x2N28zwnbJY/runs"
+              "?maxTotalChargeUsd=0.10&maxItems=5&timeout=180&restartOnError=false",
+              config,
+          )["data"]
+
+          run_id = valid_id(run.get("id"))
+          terminal = {"SUCCEEDED", "FAILED", "TIMED-OUT", "ABORTED"}
+          deadline = time.monotonic() + 240
+
+          while run.get("status") not in terminal:
+              if time.monotonic() >= deadline:
+                  sys.exit("Polling timed out. Check Apify before retrying.")
+              time.sleep(8)
+              run = api("Run status", "actor-runs/" + run_id)["data"]
+
+          status = run["status"]
+          print("Final status: " + status, flush=True)
+          if status != "SUCCEEDED":
+              sys.exit("Actor did not finish successfully.")
+
+          dataset_id = valid_id(run.get("defaultDatasetId"))
+          dataset = api("Dataset metadata", "datasets/" + dataset_id)["data"]
+          count = dataset.get("itemCount")
+          if not isinstance(count, int) or count < 0:
+              sys.exit("ERROR: dataset count unavailable")
+
+          print(f"Dataset rows: {count}", flush=True)
+          if count == 0:
+              print("WARNING: run succeeded, but no groups were returned.", flush=True)
+          print("ACTOR RUN AND DATASET ACCESS SUCCESSFUL", flush=True)
+          print("No raw data was saved to GitHub.", flush=True)
           PY
