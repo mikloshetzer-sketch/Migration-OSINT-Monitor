@@ -1,7 +1,13 @@
-name: Migration OSINT Monitor
+ame: Migration OSINT Monitor
 
 on:
   workflow_dispatch:
+    inputs:
+      facebook_collect:
+        description: "Optional bounded Facebook aggregate collection (up to USD 0.10 requested)"
+        type: boolean
+        default: false
+        required: false
   schedule:
     - cron: "0 */2 * * *"
 
@@ -52,6 +58,26 @@ jobs:
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
           TELEGRAM_SESSION: ${{ secrets.TELEGRAM_SESSION }}
         run: python main.py
+
+      - name: Optional Facebook aggregate collection and database storage
+        id: facebook-aggregate
+        if: github.event_name == 'workflow_dispatch' && inputs.facebook_collect
+        continue-on-error: true
+        env:
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          FACEBOOK_PUBLIC_GROUP_URLS: ${{ secrets.FACEBOOK_PUBLIC_GROUP_URLS }}
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_facebook_aggregates.py' -v
+          test "$GITHUB_RUN_ATTEMPT" = "1" || { echo "Paid Facebook collection disabled on retries."; exit 1; }
+          test -n "$FACEBOOK_PUBLIC_GROUP_URLS" || { echo "Reviewed public media or institutional sources required."; exit 1; }
+          python -m database.facebook_aggregates --check --run-id "$GITHUB_RUN_ID"
+          python -m collectors.facebook_collector --mode collect --output "$RUNNER_TEMP/facebook-summary.json"
+          python -m database.facebook_aggregates --run-id "$GITHUB_RUN_ID" --summary "$RUNNER_TEMP/facebook-summary.json"
+
+      - name: Report Facebook aggregate failure
+        if: steps.facebook-aggregate.outcome == 'failure'
+        run: echo "::warning::Optional Facebook collection or storage did not complete; inspect its step before retrying."
 
       - name: Export dashboard
         run: python -m dashboard.export_dashboard_data
@@ -215,5 +241,8 @@ jobs:
         with:
           path: database/migration_osint_monitor.db
           key: migration-osint-db-${{ github.run_id }}
+
+
+
 
 
