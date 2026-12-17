@@ -1,23 +1,48 @@
-name: Facebook Source Discovery - offline validation
+name: Facebook Source Discovery and Collector
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Offline check or one bounded live collection
+        type: choice
+        required: true
+        default: offline
+        options:
+          - offline
+          - discover
+          - collect
 
 permissions:
   contents: read
 
+concurrency:
+  group: facebook-apify-run-test
+  cancel-in-progress: false
+
 jobs:
-  offline-validation:
+  facebook:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - name: Validate keyword configuration
-        run: python -m json.tool config/facebook_keywords.json > /dev/null
-      - name: Run offline tests
-        run: python -m unittest discover -s tests -p test_facebook_source_discovery.py -v
-      - name: Status
-        run: echo "Offline validation passed. No Apify credit used; no source collection or publication performed."
+          python-version: '3.12'
+      - name: Validate keyword configuration and run offline tests
+        run: |
+          python -m json.tool config/facebook_keywords.json > /dev/null
+          python -m unittest discover -s tests -p 'test_facebook*.py' -v
+      - name: Install existing project language detector
+        if: inputs.mode == 'collect'
+        run: pip install 'langdetect==1.0.9'
+      - name: Run selected live collector
+        if: inputs.mode != 'offline'
+        env:
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          FACEBOOK_TEST_GROUP_URL: ${{ secrets.FACEBOOK_TEST_GROUP_URL }}
+          FACEBOOK_PUBLIC_GROUP_URLS: ${{ secrets.FACEBOOK_PUBLIC_GROUP_URLS }}
+          FACEBOOK_MODE: ${{ inputs.mode }}
+        run: python -m collectors.facebook_collector --mode "$FACEBOOK_MODE"
