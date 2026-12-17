@@ -65,14 +65,12 @@ jobs:
         continue-on-error: true
         env:
           APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
-          FACEBOOK_PUBLIC_GROUP_URLS: ${{ secrets.FACEBOOK_PUBLIC_GROUP_URLS }}
         run: |
           set -euo pipefail
           python -m unittest discover -s tests -p 'test_facebook_aggregates.py' -v
           test "$GITHUB_RUN_ATTEMPT" = "1" || { echo "Paid Facebook collection disabled on retries."; exit 1; }
-          test -n "$FACEBOOK_PUBLIC_GROUP_URLS" || { echo "Reviewed public media or institutional sources required."; exit 1; }
           python -m database.facebook_aggregates --check --run-id "$GITHUB_RUN_ID"
-          python -m collectors.facebook_collector --mode collect --output "$RUNNER_TEMP/facebook-summary.json"
+          python -m collectors.facebook_reviewed_sources --output "$RUNNER_TEMP/facebook-summary.json"
           python -m database.facebook_aggregates --run-id "$GITHUB_RUN_ID" --summary "$RUNNER_TEMP/facebook-summary.json"
 
       - name: Report Facebook aggregate failure
@@ -241,6 +239,7 @@ jobs:
         with:
           path: database/migration_osint_monitor.db
           key: migration-osint-db-${{ github.run_id }}
+
 
 
 
