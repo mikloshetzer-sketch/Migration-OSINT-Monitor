@@ -10,6 +10,7 @@ Creates the SQLite database and all tables.
 
 from database.database import engine
 from database.models import Base
+from database.author_metadata import create_author_metadata_schema
 
 
 def initialize_database():
@@ -20,6 +21,10 @@ def initialize_database():
     Base.metadata.create_all(
         bind=engine
     )
+
+    # Additive, idempotent and compatible with older cached source DBs.
+    with engine.begin() as connection:
+        create_author_metadata_schema(connection.exec_driver_sql)
 
     print(
         "Database initialized successfully."
