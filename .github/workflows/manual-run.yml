@@ -9,7 +9,9 @@ on:
         default: false
         required: false
   schedule:
-    - cron: "0 */2 * * *"
+    # Preserve the 12 existing two-hour slots; Facebook runs at 06:00 and 18:00 UTC.
+    - cron: "0 0,2,4,8,10,12,14,16,20,22 * * *"
+    - cron: "0 6,18 * * *"
 
 permissions:
   contents: write
@@ -59,9 +61,12 @@ jobs:
           TELEGRAM_SESSION: ${{ secrets.TELEGRAM_SESSION }}
         run: python main.py
 
-      - name: Optional Facebook aggregate collection and database storage
+      - name: Twice-daily or manually requested Facebook aggregate collection and database storage
         id: facebook-aggregate
-        if: github.event_name == 'workflow_dispatch' && inputs.facebook_collect
+        if: >-
+          github.ref == 'refs/heads/main' &&
+          ((github.event_name == 'schedule' && github.event.schedule == '0 6,18 * * *') ||
+          (github.event_name == 'workflow_dispatch' && inputs.facebook_collect))
         continue-on-error: true
         env:
           APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
@@ -270,6 +275,10 @@ jobs:
         with:
           path: database/migration_osint_monitor.db
           key: migration-osint-db-${{ github.run_id }}
+
+
+
+
 
 
 
