@@ -88,6 +88,15 @@ jobs:
           python -m unittest discover -s tests -p 'test_facebook_dashboard_export.py' -v
           python -m dashboard.export_facebook_aggregates
 
+      - name: Export Facebook thematic context
+        id: facebook-context
+        if: steps.facebook-dashboard.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_facebook_topic_context.py' -v
+          python -m analysis.export_facebook_topic_context
+
       - name: Export Collector Health
         id: collector-health
         continue-on-error: true
@@ -207,6 +216,7 @@ jobs:
           SOURCE_OK: ${{ steps.source-intelligence.outcome == 'success' && steps.source-intelligence-verify.outcome == 'success' }}
           HEALTH_OK: ${{ steps.collector-health.outcome == 'success' && steps.collector-health-verify.outcome == 'success' }}
           FACEBOOK_OK: ${{ steps.facebook-dashboard.outcome == 'success' }}
+          FACEBOOK_CONTEXT_OK: ${{ steps.facebook-context.outcome == 'success' }}
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
@@ -236,6 +246,12 @@ jobs:
             echo "::warning::Facebook aggregate export failed; previous published version retained."
           fi
 
+          if [[ "$FACEBOOK_CONTEXT_OK" == "true" ]]; then
+            git add -- facebook-topic-context.json
+          else
+            echo "::warning::Facebook topic context not exported; previous version retained."
+          fi
+
           git status --short
           if git diff --cached --quiet; then
             echo "No verified export changes to publish."
@@ -254,9 +270,6 @@ jobs:
         with:
           path: database/migration_osint_monitor.db
           key: migration-osint-db-${{ github.run_id }}
-
-
-
 
 
 
