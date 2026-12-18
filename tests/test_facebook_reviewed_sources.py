@@ -29,6 +29,17 @@ class ReviewedSourcesTests(unittest.TestCase):
         with patch("collectors.facebook_reviewed_sources.collector_main") as collect:
             self.assertEqual(main(["--registry",str(self.path),"--output",str(self.path.parent/"out.json")]),2)
             collect.assert_not_called()
+    def test_export_only_discussion(self):
+        row = dict(approved(), source_type="public_policy_discussion", public_access="public_in_export")
+        self.write([row])
+        self.assertEqual(load_registry(self.path, self.today), [row["url"]])
+        self.write([dict(row, source_type="news_media")])
+        with self.assertRaises(CollectorError):
+            load_registry(self.path, self.today)
+        self.write([dict(row, approved=False)])
+        with self.assertRaises(CollectorError):
+            load_registry(self.path, self.today)
+
     def test_reject_pending_and_unknown(self):
         for key,value in [("approved",False),("public_access","unverified"),
                           ("source_type","other"),("url","https://facebook.com/profile.php?id=1")]:
