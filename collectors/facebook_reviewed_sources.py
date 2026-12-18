@@ -50,24 +50,48 @@ def load_registry(path=DEFAULT, today=None):
         urls.append(url)
     return sorted(urls)
 
-def choose_sources(urls, today=None):
-    """Select up to three approved sources within the existing per-run cap."""
-    today = today or datetime.now(timezone.utc).date()
-    if not urls:
-        return []
-    batches = (len(urls) + 2) // 3
-    start = (today.toordinal() % batches) * 3
-    return urls[start:start+3]
+def sample_slot(now=None):
+    """UTC half-day slot; the scheduled 06:00 and 18:00 runs differ."""
+    now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        raise ValueError("Timezone-aware datetime required")
+    return "morning" if now.astimezone(timezone.utc).hour < 12 else "evening"
+
+def choose_sources(urls, today=None, slot=None):
+    """Rotate reviewed public sources; disjoint half-day batches if possible.
+
+    With four sources, use two per slot. With more than six, take a rolling
+    six-source daily window and split into two batches of at most three.
+    A single available source cannot be split; use it in either slot.
+    """
+    now = datetime.now(timezone.utc)
+    today = today or now.date()
+    slot = slot or sample_slot(now)
+    if slot not in ("morning", "evening"):
+        raise ValueError("Invalid sample slot")
+    urls = sorted(set(urls))
+    n = len(urls)
+    if n <= 1:
+        return urls
+    width = min(n, 6)
+    start = (today.toordinal() * (6 if n > 6 else 1)) % n
+    window = [urls[(start+i) % n] for i in range(width)]
+    split = (width+1)//2
+    return window[:split] if slot == "morning" else window[split:]
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--registry", type=Path, default=DEFAULT)
     p.add_argument("--validate", action="store_true", help="Offline check (empty registry allowed)")
     p.add_argument("--output", type=Path)
+    p.add_argument("--slot", choices=("auto", "morning", "evening"), default="auto", help="UTC half-day selection; auto uses run time")
     args = p.parse_args(argv)
     try:
-        urls = load_registry(args.registry)
-        chosen = choose_sources(urls)
+        now = datetime.now(timezone.utc)
+        urls = load_registry(args.registry, today=now.date())
+        slot = sample_slot(now) if args.slot == "auto" else args.slot
+        chosen = choose_sources(urls, today=now.date(), slot=slot)
+        print(f"Facebook sample slot (UTC): {slot}")
         print(f"Reviewed public issue sources: {len(urls)}")
         print(f"Selected sources: {len(chosen)}")
         if args.validate:
@@ -98,3 +122,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
