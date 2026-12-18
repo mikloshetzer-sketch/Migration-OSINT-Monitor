@@ -2,12 +2,12 @@ import json
 import os
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
 from collectors.facebook_reviewed_sources import (
-    load_registry, choose_sources, main,
+    load_registry, choose_sources, sample_slot, main,
 )
 from collectors.facebook_collector import CollectorError
 
@@ -60,12 +60,36 @@ class ReviewedSourcesTests(unittest.TestCase):
         with self.assertRaises(CollectorError):
             load_registry(self.path,self.today)
     def test_bounded_rotation(self):
-        self.write([approved(str(i)) for i in range(7)])
-        urls=load_registry(self.path,self.today)
-        days=[date(2026,12,d) for d in (17,18,19)]
-        runs=[choose_sources(urls,d) for d in days]
-        self.assertTrue(all(1<=len(r)<=3 for r in runs))
-        self.assertEqual(set().union(*map(set,runs)),set(urls))
+        for size in (2,3,4,5,6,7,13,100):
+            urls=[str(i) for i in range(size)]
+            all_seen=set()
+            for offset in range((size+5)//6):
+                d=self.today+timedelta(days=offset)
+                morning=choose_sources(urls,d,"morning")
+                evening=choose_sources(urls,d,"evening")
+                self.assertTrue(1<=len(morning)<=3)
+                self.assertTrue(1<=len(evening)<=3)
+                self.assertFalse(set(morning).intersection(evening))
+                self.assertEqual(len(set(morning+evening)),min(size,6))
+                all_seen.update(morning+evening)
+            self.assertEqual(all_seen,set(urls))
+    def test_four_sources_two_per_slot(self):
+        urls=["a","b","c","d"]
+        morning=choose_sources(urls,self.today,"morning")
+        evening=choose_sources(urls,self.today,"evening")
+        self.assertEqual((len(morning),len(evening)),(2,2))
+        self.assertEqual(set(morning+evening),set(urls))
+        self.assertFalse(set(morning)&set(evening))
+        self.assertNotEqual(morning,choose_sources(urls,self.today+timedelta(days=1),"morning"))
+    def test_slots(self):
+        self.assertEqual(sample_slot(datetime(2026,12,18,6,tzinfo=timezone.utc)),"morning")
+        self.assertEqual(sample_slot(datetime(2026,12,18,18,tzinfo=timezone.utc)),"evening")
+        with self.assertRaises(ValueError):
+            choose_sources(["a"],self.today,"wrong")
+    def test_one_source_fallback(self):
+        for slot in ("morning","evening"):
+            self.assertEqual(choose_sources(["a"],self.today,slot),["a"])
+            self.assertEqual(choose_sources([],self.today,slot),[])
     def test_wrapper_passes_only_selected_sources(self):
         self.write([approved()])
         def fake_collect(argv):
