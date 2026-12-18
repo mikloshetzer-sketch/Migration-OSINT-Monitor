@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "platform": "facebook",
+  "aggregation_scope": "bounded_sample",
+  "representative_sample": false,
+  "history_method": "latest_successful_sample_per_utc_day",
+  "history_window_days": 30,
+  "status": "OK",
+  "latest": {
+    "schema_version": 1,
+    "collector_version": "2.2",
+    "platform": "facebook",
+    "mode": "collect",
+    "status": "OK",
+    "generated_at": "2026-12-18T05:26:55.819997+00:00",
+    "aggregation_scope": "bounded_sample",
+    "representative_sample": false,
+    "sample_window_days": 7,
+    "approved_groups": 3,
+    "posts_per_group_requested": 5,
+    "rows_received": 11,
+    "duplicate_rows": 0,
+    "invalid_rows": 1,
+    "older_than_7_days": 0,
+    "empty_text_rows": 1,
+    "unrelated_rows": 7,
+    "migration_keyword_matches": 2,
+    "usable_text_rows": 9,
+    "language_estimates": {
+      "en": 2,
+      "ru": 0,
+      "ar": 0,
+      "fr": 0,
+      "es": 0,
+      "other": 0,
+      "unknown": 0
+    },
+    "keyword_topic_hits": {
+      "policy_legal": 0,
+      "humanitarian": 0,
+      "public_discourse": 0,
+      "border_security": 0
+    },
+    "classification_method": "multilingual_keyword_screen_v1"
+  },
+  "daily_history": [
+    {
+      "day": "2026-12-18",
+      "rows_received": 11,
+      "usable_text_rows": 9,
+      "migration_keyword_matches": 2
+    }
+  ]
+}

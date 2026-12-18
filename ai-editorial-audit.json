@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-18T05:29:40.465483+00:00",
+  "generated_at": "2026-12-18T06:26:41.546343+00:00",
   "version": "3.0",
-  "candidates": 742,
-  "new_ai_calls": 2,
+  "candidates": 745,
+  "new_ai_calls": 4,
   "conflicting_identity_ids": [
-    "group:877",
-    "group:880"
+    "group:880",
+    "group:887"
   ],
   "decisions": {
     "post:1118": {
@@ -19,10 +19,6 @@
     "post:1120": {
       "decision": "EXCLUDE",
       "reason": "The post discusses budget considerations for welfare and accommodation but does not report a concrete, contemporary migration-specific event such as an actual border crossing or movement of migrants."
-    },
-    "post:1121": {
-      "decision": "REVIEW",
-      "reason": "The post claims that Nigerian senators want to allocate funds to resettle newly arrived Mahamid Arab migrants from Niger, indicating a migration-related event. However, the information lacks detail and independent corroboration, and the publication date is in the future, which raises uncertainty about the event's reality and timing."
     },
     "post:1127": {
       "decision": "EXCLUDE",
@@ -88,6 +84,10 @@
       "decision": "EXCLUDE",
       "reason": "The content is a historical and ethnic commentary without any report of a concrete or contemporary migration event such as border crossing or movement of people. The assigned event type BORDER_CROSSING is unsupported by the text."
     },
+    "post:1143": {
+      "decision": "EXCLUDE",
+      "reason": "The text is a political commentary and analysis about the Israeli-Palestinian conflict, with no specific, concrete migration-related event such as deportation reported. The claimed event type 'DEPORTATION' is not supported by the post content."
+    },
     "signal:1726": {
       "decision": "EXCLUDE",
       "reason": "The post is a political commentary and allegation lacking any concrete, contemporary migration-related event or verified facilitation early warning. It does not report an operational migration event or early warning suitable for publication."
@@ -100,10 +100,6 @@
       "decision": "EXCLUDE",
       "reason": "The text is a political opinion and commentary on historical and current issues related to migration rather than reporting a concrete, contemporary migration-specific early warning event. There is no clear early warning about migration facilitation or routes detailed; the reference to migrant trafficking in Libya is general and lacks a specific, cu"
     },
-    "signal:1729": {
-      "decision": "EXCLUDE",
-      "reason": "The post contains general political commentary and opinion on historical colonialism and current issues in North Africa rather than reporting a concrete, contemporary migration-specific early warning or operational event."
-    },
     "signal:1730": {
       "decision": "REVIEW",
       "reason": "The record details a legal case involving a Palestinian refugee prosecuted in Italy over video footage related to Palestinian resistance. While the case impacts the individual's freedom and potential deportation risk, it does not clearly describe a direct migration event or official policy action regarding migration flows or access. The event type "
@@ -111,14 +107,6 @@
     "signal:1732": {
       "decision": "EXCLUDE",
       "reason": "This is a general commentary on the socio-economic impact of past refugee arrivals in Turkey, without reporting a concrete, contemporary migration-specific early warning or new event. No specific early warning or current operational migration event is described."
-    },
-    "signal:1733": {
-      "decision": "EXCLUDE",
-      "reason": "The record describes a historical event from 1971, not a current migration-specific early warning or operational migration event. It refers to past refugee flows and historical conflict, which do not meet the criteria for publishing as a current signal or event."
-    },
-    "signal:1734": {
-      "decision": "EXCLUDE",
-      "reason": "The post contains unsubstantiated claims and political commentary rather than a concrete, contemporary migration-specific early warning or event. It refers to refugees impacting India's GDP and a conflict but does not provide verifiable migration-related signal information."
     },
     "signal:1735": {
       "decision": "PUBLISH",
@@ -168,6 +156,18 @@
       "decision": "REVIEW",
       "reason": "The text primarily reports on a diplomatic review and bilateral agreements with no specific, concrete migration operational event or early warning. While it mentions suspension of a recruitment agency and legal assistance agreements related to Burundian migrant workers, these are part of broader diplomatic activity rather than a clear migration-spe"
     },
+    "signal:1747": {
+      "decision": "REVIEW",
+      "reason": "The report discusses socio-economic issues linked to Afghan border closures and forced refugee returns, implying migration-related pressures in Khyber Pakhtunkhwa. However, no concrete, specific, contemporary migration-related event or detailed early warning is described. The message is general criticism without clear event details to confirm the e"
+    },
+    "signal:1748": {
+      "decision": "EXCLUDE",
+      "reason": "The claim compares migrant deaths under different administrations without providing a concrete or contemporary migration event or early warning. It is political commentary lacking specific migration event details."
+    },
+    "signal:1749": {
+      "decision": "EXCLUDE",
+      "reason": "This post is a promotional and general narrative about migration-related issues and a documentary release on International Migrants Day; it does not describe a concrete, contemporary migration-specific early warning, policy action, or route/access signal event."
+    },
     "group:837": {
       "decision": "PUBLISH",
       "reason": "The group text reports a concrete, current migration-related event involving the entry of 12,998 Mahamid Arab migrants expelled from Niger Republic into Yobe State via six local government areas. This event is migration-specific and matches the 'DEPORTATION' event type as it involves migrants expelled from another country entering Nigeria. Although"
@@ -175,10 +175,6 @@
     "group:876": {
       "decision": "REVIEW",
       "reason": "The text references demands for migrants to be removed and border failure investigations, which suggests issues related to migration. However, it does not report an actual, concrete deportation event currently occurring. The event type 'DEPORTATION' is not supported by the text because no deportation is specifically reported."
-    },
-    "group:877": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:880": {
       "decision": "REVIEW",
@@ -207,6 +203,10 @@
     "group:886": {
       "decision": "EXCLUDE",
       "reason": "The post contains a general narrative about Kashmir's demographic history, without reporting any concrete, contemporary migration-related event or border crossing. It is an opinion rather than a specific migration event or early warning."
+    },
+    "group:887": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -2972,9 +2972,21 @@
       "decision": "EXCLUDE",
       "reason": "The post describes a protestor action against migrants rather than a concrete migration event or early warning about migration movements or policy. The event type is incorrectly assigned as 'MOVEMENT_EARLY_WARNING' since it reports a protest, not an early warning of a migration movement or specific migration-related signal."
     },
+    "signal:1729": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains general political commentary and opinion on historical colonialism and current issues in North Africa rather than reporting a concrete, contemporary migration-specific early warning or operational event."
+    },
     "signal:1731": {
       "decision": "REVIEW",
       "reason": "The record describes a deportation incident involving an individual with a complex immigration history, including claims of fear of return and a deportation despite a prior judge's order restricting return to Congo. However, the event involves legal and procedural issues that resemble a migration policy enforcement incident but is framed as a 'sign"
+    },
+    "signal:1733": {
+      "decision": "EXCLUDE",
+      "reason": "The record describes a historical event from 1971, not a current migration-specific early warning or operational migration event. It refers to past refugee flows and historical conflict, which do not meet the criteria for publishing as a current signal or event."
+    },
+    "signal:1734": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains unsubstantiated claims and political commentary rather than a concrete, contemporary migration-specific early warning or event. It refers to refugees impacting India's GDP and a conflict but does not provide verifiable migration-related signal information."
     }
   }
 }
