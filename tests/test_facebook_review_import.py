@@ -21,6 +21,17 @@ class ReviewImportTests(unittest.TestCase):
         prev=import_reviewed([[self.row]],[self.decision])["sources"]
         result=import_reviewed([[self.row]],[self.decision],prev)
         self.assertEqual(len(result["sources"]),1)
+    def test_export_only_discussion(self):
+        row = dict(self.row, detailsStatus="public_details")
+        decision = dict(self.decision, source_type="public_policy_discussion", verified_public=False)
+        result = import_reviewed([[row]], [decision])
+        self.assertEqual(result["sources"][0]["public_access"], "public_in_export")
+        for invalid in [self.row, dict(row, privacy="Private"), dict(row, privacyLabel=None)]:
+            with self.assertRaises(ValueError):
+                import_reviewed([[invalid]], [decision])
+        with self.assertRaises(ValueError):
+            import_reviewed([[row]], [dict(decision, source_type="news_media")])
+
     def test_unapproved_rejected(self):
         with self.assertRaises(ValueError):
             import_reviewed([[self.row]], [dict(self.decision,approved=False)])
