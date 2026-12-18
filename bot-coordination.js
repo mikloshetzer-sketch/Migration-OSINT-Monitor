@@ -29,7 +29,8 @@ const PLATFORM_COLORS = {
   x: "#263746",
   reddit: "#f26b38",
   telegram: "#1199d3",
-  mastodon: "#7957d5"
+  mastodon: "#7957d5",
+  facebook: "#1877f2"
 };
 
 const PALETTE = [
@@ -85,6 +86,48 @@ const TOPICS = {
 
 let language = "hu";
 let DATA = null;
+let FACEBOOK_SAMPLE = null;
+let facebookSampleLoading = false;
+const FB_LANGUAGES = ["en","ru","ar","fr","es","other","unknown"];
+const fbCount = n => Number.isSafeInteger(n) && n >= 0;
+function parseFacebookSample(d) {
+  const x = d?.latest;
+  if (d?.schema_version !== 1 || d.platform !== "facebook" ||
+      d.status !== "OK" || d.aggregation_scope !== "bounded_sample" ||
+      d.representative_sample !== false || x?.schema_version !== 1 ||
+      x.platform !== "facebook" || x.mode !== "collect" || x.status !== "OK" ||
+      x.aggregation_scope !== "bounded_sample" || x.representative_sample !== false ||
+      !Number.isFinite(Date.parse(x.generated_at)) ||
+      !fbCount(x.rows_received) || !fbCount(x.usable_text_rows) ||
+      !fbCount(x.migration_keyword_matches) ||
+      x.migration_keyword_matches > x.usable_text_rows || x.usable_text_rows > x.rows_received ||
+      !fbCount(x.sample_window_days) || x.sample_window_days < 1 ||
+      !FB_LANGUAGES.every(k => fbCount(x.language_estimates?.[k])) ||
+      FB_LANGUAGES.reduce((sum,k)=>sum+x.language_estimates[k],0) !== x.migration_keyword_matches) return null;
+  return {at:x.generated_at, matches:x.migration_keyword_matches, usable:x.usable_text_rows,
+          received:x.rows_received, days:x.sample_window_days, languages:{...x.language_estimates}};
+}
+function facebookSampleLabel() {return tr("Facebook (minta)", "Facebook (sample)");}
+function facebookSampleNote() {
+  const f=FACEBOOK_SAMPLE;
+  return f ? tr(
+    "Facebook: "+num(f.matches)+" migrációs kulcsszó-találat / "+num(f.usable)+" értékelhető szöveg ("+num(f.received)+" rekord), "+f.days+" napos forrásablak; mintavétel: "+formatDate(f.at)+". Nem azonos lefedettségű vagy besorolású a többi platformmal; nem része a közös összesítésnek.",
+    "Facebook: "+num(f.matches)+" migration keyword matches / "+num(f.usable)+" usable texts ("+num(f.received)+" records), "+f.days+"-day source window; sampled: "+formatDate(f.at)+". Different coverage and classification; excluded from common totals."
+  ) : tr("Facebook-minta nem elérhető; ez nem nulla aktivitás.", "Facebook sample unavailable; this is not zero activity.");
+}
+async function loadFacebookSample() {
+  if (facebookSampleLoading) return;
+  facebookSampleLoading=true;
+  try {
+    const r=await fetch("./facebook-aggregate.json",{cache:"no-cache",signal:AbortSignal.timeout(15000)});
+    FACEBOOK_SAMPLE=r.ok ? parseFacebookSample(await r.json()) : null;
+  } catch(e) { FACEBOOK_SAMPLE=null; }
+  finally {
+    facebookSampleLoading=false;
+    if(DATA) renderPlatforms(DATA);
+    if(REGIONAL) renderRegional();
+  }
+}
 let loading = false;
 let lastError = null;
 
@@ -176,7 +219,8 @@ function platformName(value) {
     x: "X",
     reddit: "Reddit",
     telegram: "Telegram",
-    mastodon: "Mastodon"
+    mastodon: "Mastodon",
+    facebook: "Facebook"
   };
 
   return names[key] || String(value || "—");
@@ -778,6 +822,7 @@ function validateData(data) {
 async function loadData() {
 
   loadRegional();
+  loadFacebookSample();
   if (loading) return;
 
   loading = true;
@@ -1038,58 +1083,31 @@ function renderAnalyticalSummary(data) {
    ===================================================== */
 
 function renderPlatforms(data) {
-
   const posts = data.analyzed_platform_counts || {};
   const signals = data.signal_platform_counts || {};
-
   const platforms = Object.keys(posts);
-
   const labels = platforms.map(platformName);
-
   const colors = platforms.map(platformColor);
-
-  const rates = platforms.map(platform =>
-    ratio(
-      signals[platform] || 0,
-      posts[platform],
-      1000
-    )
-  );
-
-  barChart(
-    "platformPostsChart",
-    labels,
-    platforms.map(p => posts[p]),
-    tr("Bejegyzések", "Posts"),
-    colors
-  );
-
-  barChart(
-    "platformRateChart",
-    labels,
-    rates,
-    tr("Jelzés / 1000 bejegyzés", "Signals / 1,000 posts"),
-    colors,
-    true
-  );
-
-  renderTable(
-    "platformTable",
-    [
-      tr("Platform", "Platform"),
-      tr("Elemzett bejegyzések", "Analyzed posts"),
-      tr("Koordinációs jelzések", "Coordination signals"),
-      tr("Jelzés / 1000 bejegyzés", "Signals / 1,000 posts"),
-      tr("Minta aránya", "Sample share")
-    ],
-    platforms.map((platform, i) => [
-      platformName(platform),
-      num(posts[platform]),
-      num(signals[platform] || 0),
-      num(rates[i], 3),
-      pct(ratio(posts[platform], data.analyzed_posts))
-    ])
-  );
+  const rates = platforms.map(p=>ratio(signals[p] || 0,posts[p],1000));
+  const existingFacebook=platforms.some(p=>p.toLowerCase()==="facebook");
+  const sample=existingFacebook?null:FACEBOOK_SAMPLE;
+  const showFB=!existingFacebook;
+  const finalLabels=showFB?[...labels,facebookSampleLabel()]:labels;
+  const postLabels=showFB?[...labels,facebookSampleLabel()+" · "+(sample?num(sample.matches):"—")]:labels;
+  const analyzed = chartDataset(tr("Elemzett bejegyzések","Analyzed posts"),showFB?[...platforms.map(p=>posts[p]),null]:platforms.map(p=>posts[p]),showFB?[...colors,PLATFORM_COLORS.facebook]:colors);
+  const datasets=[analyzed];
+  if(showFB) datasets.push(chartDataset(tr("Facebook kulcsszó-találat (minta)","Facebook keyword matches (sample)"),[...platforms.map(()=>null),sample?.matches??null],PLATFORM_COLORS.facebook,{grouped:false}));
+  createChart("platformPostsChart","bar",postLabels,datasets);
+  barChart("platformRateChart",finalLabels,showFB?[...rates,null]:rates,
+    tr("Jelzés / 1000 bejegyzés","Signals / 1,000 posts"),showFB?[...colors,PLATFORM_COLORS.facebook]:colors,true);
+  const rows=platforms.map((p,i)=>[platformName(p),num(posts[p]),num(signals[p]||0),num(rates[i],3),pct(ratio(posts[p],data.analyzed_posts))]);
+  if(showFB) rows.push([facebookSampleLabel(),sample?num(sample.matches)+" ("+tr("kulcsszó-találat","keyword matches")+")":"—","—","—","—"]);
+  renderTable("platformTable",[
+    tr("Platform","Platform"),tr("Elemzett bejegyzések / mintatalálatok","Analyzed posts / sample matches"),
+    tr("Koordinációs jelzések","Coordination signals"),tr("Jelzés / 1000 bejegyzés","Signals / 1,000 posts"),tr("Minta aránya","Sample share")
+  ],rows);
+  setText("facebookPlatformNote",showFB?facebookSampleNote():"");
+  setText("facebookRateNote",showFB?tr("Facebook: nem mért koordinációs mutató (—), nem nulla.","Facebook: coordination metric not measured (—), not zero."):"");
 }
 
 /* =====================================================
@@ -2378,8 +2396,12 @@ function regionalName(kind,k) {
   return k;
 }
 function regionalMatrix(id, matrix, kind, rowName) {
-  const keys=[...new Set(Object.values(matrix).flatMap(Object.keys))].sort((a,b)=>Object.values(matrix).reduce((s,v)=>s+(v[b]||0)-(v[a]||0),0));
-  renderTable(id,[tr('Csoport','Group'),...keys.map(k=>regionalName(kind,k))],sortedEntries(matrix).map(([k,v])=>[rowName(k),...keys.map(c=>num(v[c]||0))]));
+  const f=id==="regionalLanguagePlatform" && !($("regionalFrom")?.value||$("regionalTo")?.value||($("regionalPlatform")?.value||"all")!=="all") && !Object.keys(matrix).some(k=>k.toLowerCase()==="facebook") ? FACEBOOK_SAMPLE : null;
+  const keys=[...new Set([...Object.values(matrix).flatMap(Object.keys),...(f?FB_LANGUAGES:[])])].sort((a,b)=>Object.values(matrix).reduce((s,v)=>s+(v[b]||0)-(v[a]||0),0));
+  const rows=sortedEntries(matrix).map(([k,v])=>[rowName(k),...keys.map(c=>num(v[c]||0))]);
+  if(f) rows.push([facebookSampleLabel(),...keys.map(c=>FB_LANGUAGES.includes(c)?num(f.languages[c]):"—")]);
+  renderTable(id,[tr('Csoport','Group'),...keys.map(k=>regionalName(kind,k))],rows);
+  if(id==="regionalLanguagePlatform") setText("facebookLanguageNote",f?facebookSampleNote()+tr(" A Facebook nyelvei kizárólag a migrációs találatok becslései."," Facebook languages are estimates among migration matches only."):tr("A Facebook-minta eltérő módszertanú; dátum- és platformfilterrel nem kapcsolható ehhez a táblázathoz."," Facebook uses a different sampling method; not joined to this table under date or platform filters."));
 }
 const regionalExcluded = k => ['unknown','uncategorized'].includes(k.toLowerCase());
 function regionalNote(id,counts,kind){
@@ -2503,3 +2525,4 @@ async function load(){if(busy)return;busy=true;try{const res=await fetch('./narr
 function init(){if(!$('Status'))return;for(const f of [...fields,'From','To','Search'])$(f).addEventListener(f==='Search'?'input':'change',()=>{page=0;render();});$('Reset').onclick=()=>{for(const f of fields)$(f).value='all';for(const f of ['From','To','Search'])$(f).value='';page=0;render();};document.getElementById('refreshButton')?.addEventListener('click',load);for(const id of ['langHu','langEn'])document.getElementById(id)?.addEventListener('click',()=>setTimeout(()=>{if(data){options();render();}},0));load();setInterval(load,300000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
