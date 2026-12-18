@@ -1,8 +1,8 @@
-"""Approved public organization/media sources for the existing aggregate collector.
+"""Reviewed public issue-discussion sources for the existing aggregate collector.
 
 Review candidates outside the public repository. This module accepts only
-an explicitly reviewed public organization-level source registry; never
-automatically enables search results or individual profiles.
+an explicitly reviewed public source registry; never automatically enables
+search results, individual profiles or private communities.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from collectors.facebook_collector import CollectorError, group_url, main as col
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / "config/facebook_reviewed_sources.json"
-TYPES = {"public_institution", "news_media", "public_policy_organization"}
+TYPES = {"public_institution", "news_media", "public_policy_organization", "public_policy_discussion"}
 SOURCE_KEYS = {"url", "source_type", "public_access", "approved", "reviewed_on"}
 
 def load_registry(path=DEFAULT, today=None):
@@ -34,9 +34,13 @@ def load_registry(path=DEFAULT, today=None):
     for row in records:
         if not isinstance(row, dict) or set(row) != SOURCE_KEYS:
             raise CollectorError("Invalid reviewed source record")
-        if (row["approved"] is not True or row["public_access"] != "verified_public"
-            or not isinstance(row["source_type"], str) or row["source_type"] not in TYPES):
-            raise CollectorError("Registry may contain only reviewed public organization/media sources")
+        if (row["approved"] is not True or not isinstance(row["source_type"], str)
+            or row["source_type"] not in TYPES):
+            raise CollectorError("Registry may contain only reviewed public issue sources")
+        if not (row["public_access"] == "verified_public" or
+                (row["source_type"] == "public_policy_discussion" and
+                 row["public_access"] == "public_in_export")):
+            raise CollectorError("Missing or unsupported public access evidence")
         reviewed = date.fromisoformat(row["reviewed_on"])
         if reviewed > today or (today-reviewed).days > 90:
             raise CollectorError("Source review expired or invalid")
@@ -64,7 +68,7 @@ def main(argv=None):
     try:
         urls = load_registry(args.registry)
         chosen = choose_sources(urls)
-        print(f"Reviewed public organization/media sources: {len(urls)}")
+        print(f"Reviewed public issue sources: {len(urls)}")
         print(f"Selected sources: {len(chosen)}")
         if args.validate:
             return 0
