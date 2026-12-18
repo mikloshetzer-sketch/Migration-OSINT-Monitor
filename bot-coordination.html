@@ -11,6 +11,7 @@
 <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
 <script defer="" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script defer="" src="bot-coordination.js"></script>
+<link rel="stylesheet" href="./facebook-aggregate.css">
 </head>
 <body>
 <header class="topbar">
@@ -222,6 +223,7 @@
 <details class="v162-details"><summary data-en="Expand detailed data" data-hu="Részletes adatok megnyitása">Részletes adatok megnyitása</summary><div class="table-wrap" id="platformTable"></div></details>
 <p class="v162-method" data-en="Analytical interpretation and methodology: Details of aggregated monitor indicators and analysis conditions. Results apply to the observed sample." data-hu="Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.">Elemzői értelmezés és módszertan: A monitor aggregált mutatóinak és elemzési feltételeinek részletezése. Az eredmények a megfigyelt mintára vonatkoznak.</p></article>
 </section>
+<section class="fb-sample" id="facebookSample" data-facebook-sample="bot" aria-label="Facebook aggregate sample"><p role="status">Facebook – adatok betöltése…</p></section>
 <!-- 03 COORDINATION -->
 <section class="dashboard-section" id="coordination">
 <div class="section-heading">
@@ -885,5 +887,6 @@ fetch('./narrative-timelines.json',{cache:'no-cache',signal:controller.signal}).
     </a>
 </div>
 </footer>
+<script src="./facebook-aggregate.js" defer></script>
 </body>
 </html>
