@@ -77,7 +77,7 @@ class TestFacebookCollector(unittest.TestCase):
         a=FakeAPI([])
         out=collect("discover",a,{},language="ru")
         self.assertEqual(len(a.calls),1)
-        self.assertEqual(a.calls[0][1]["keywords"],["миграционная политика ЕС"])
+        self.assertEqual(a.calls[0][1]["keywords"],["новости миграционной политики Европы"])
         self.assertEqual(set(out["per_language_runs"]),{"ru"})
 
     def test_alternate_policy_query_bounded(self):
@@ -85,7 +85,7 @@ class TestFacebookCollector(unittest.TestCase):
         out=collect("discover",a,{},language="all",query_set="asylum")
         self.assertEqual(len(a.calls),5)
         self.assertEqual(out["query_set"],"asylum")
-        self.assertEqual(a.calls[0][1]["keywords"],["European asylum policy"])
+        self.assertEqual(a.calls[0][1]["keywords"],["European asylum news and debate"])
         self.assertTrue(all(call[2:]==(5,"0.02") for call in a.calls))
 
     def test_portable_report_metadata(self):
@@ -111,5 +111,6 @@ class TestFacebookCollector(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
 
 
