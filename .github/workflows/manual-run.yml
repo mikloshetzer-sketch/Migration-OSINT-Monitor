@@ -80,6 +80,14 @@ jobs:
       - name: Export dashboard
         run: python -m dashboard.export_dashboard_data
 
+      - name: Export Facebook aggregate dashboard
+        id: facebook-dashboard
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_facebook_dashboard_export.py' -v
+          python -m dashboard.export_facebook_aggregates
+
       - name: Export Collector Health
         id: collector-health
         continue-on-error: true
@@ -198,6 +206,7 @@ jobs:
         env:
           SOURCE_OK: ${{ steps.source-intelligence.outcome == 'success' && steps.source-intelligence-verify.outcome == 'success' }}
           HEALTH_OK: ${{ steps.collector-health.outcome == 'success' && steps.collector-health-verify.outcome == 'success' }}
+          FACEBOOK_OK: ${{ steps.facebook-dashboard.outcome == 'success' }}
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
@@ -221,6 +230,12 @@ jobs:
             echo "::warning::Collector Health export or verification failed; previous published version retained."
           fi
 
+          if [[ "$FACEBOOK_OK" == "true" ]]; then
+            git add -- facebook-aggregate.json
+          else
+            echo "::warning::Facebook aggregate export failed; previous published version retained."
+          fi
+
           git status --short
           if git diff --cached --quiet; then
             echo "No verified export changes to publish."
@@ -239,6 +254,10 @@ jobs:
         with:
           path: database/migration_osint_monitor.db
           key: migration-osint-db-${{ github.run_id }}
+
+
+
+
 
 
 
