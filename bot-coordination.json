@@ -4,13 +4,13 @@
   "url_coordination": {
     "url_validation": {
       "version": "7.1",
-      "raw_url_occurrences": 16178,
-      "accepted_url_occurrences": 2284,
-      "rejected_url_occurrences": 13894,
+      "raw_url_occurrences": 16469,
+      "accepted_url_occurrences": 2296,
+      "rejected_url_occurrences": 14173,
       "own_url_exclusions": 0,
-      "rejection_rate_percent": 85.88
+      "rejection_rate_percent": 86.06
     },
-    "distinct_embedded_urls": 1919,
+    "distinct_embedded_urls": 1930,
     "shared_url_windows": 1,
     "cross_platform_windows": 0,
     "top_domains": {
@@ -24,7 +24,7 @@
   "temporal_activity": {
     "platforms": {
       "mastodon": {
-        "authors": 1243,
+        "authors": 1263,
         "median_collected_posts_per_author": 1,
         "max_collected_posts_per_author": 299
       },
@@ -36,12 +36,12 @@
       "telegram": {
         "authors": 32,
         "median_collected_posts_per_author": 5.5,
-        "max_collected_posts_per_author": 368
+        "max_collected_posts_per_author": 373
       },
       "x": {
-        "authors": 18276,
-        "median_collected_posts_per_author": 1.0,
-        "max_collected_posts_per_author": 1632
+        "authors": 18697,
+        "median_collected_posts_per_author": 1,
+        "max_collected_posts_per_author": 1650
       }
     },
     "method": "Observed sample counts, not full account activity."
@@ -208,14 +208,14 @@
     "method": "Character trigram set Jaccard similarity; nonidentical normalized texts, distinct platform-scoped authors, within the configured time window.",
     "threshold": 0.85,
     "minimum_distinct_authors": 2,
-    "matching_post_pairs": 212,
+    "matching_post_pairs": 214,
     "cross_platform_post_pairs": 8,
-    "candidate_comparisons": 1613081,
+    "candidate_comparisons": 1731443,
     "platform_pair_counts": {
       "MASTODON": 4,
       "REDDIT": 132,
       "TELEGRAM": 1,
-      "X": 83
+      "X": 85
     },
     "daily_pair_counts": {
       "2026-07-24": 1,
@@ -293,7 +293,8 @@
       "2026-12-09": 3,
       "2026-12-15": 3,
       "2026-12-16": 6,
-      "2026-12-17": 6
+      "2026-12-17": 6,
+      "2026-12-18": 2
     },
     "limitations": [
       "Pairs are not unique events or bots.",
@@ -414,8 +415,8 @@
     "exported_pair_patterns": 12,
     "method": "Distinct normalized texts shared in detected windows by the same platform-scoped author pair; identifiers omitted."
   },
-  "generated_at": "2026-12-18T08:16:06.468615+00:00",
-  "reference_at": "2026-12-18T07:59:16+00:00",
+  "generated_at": "2026-12-18T17:22:08.457943+00:00",
+  "reference_at": "2026-12-18T13:32:09+00:00",
   "status": "SIGNALS_ONLY_NOT_BOT_PROOF",
   "method": "Identical normalized text among at least 2 distinct authors within a 120-minute window.",
   "parameters": {
@@ -427,32 +428,32 @@
     "analysis_mode": "since_start_date",
     "similarity_threshold": 0.85
   },
-  "total_posts": 36424,
-  "analyzed_posts": 34452,
+  "total_posts": 37123,
+  "analyzed_posts": 35116,
   "excluded_posts": {
-    "short_text": 785,
-    "missing_author": 1187
+    "short_text": 800,
+    "missing_author": 1207
   },
-  "distinct_authors": 20879,
-  "coordination_signal_groups": 169,
+  "distinct_authors": 21310,
+  "coordination_signal_groups": 172,
   "cross_platform_signals": 6,
   "platform_counts": {
-    "MASTODON": 5752,
+    "MASTODON": 5890,
     "REDDIT": 3263,
-    "TELEGRAM": 1559,
-    "X": 25850
+    "TELEGRAM": 1572,
+    "X": 26398
   },
   "analyzed_platform_counts": {
-    "MASTODON": 4527,
+    "MASTODON": 4643,
     "REDDIT": 3147,
-    "TELEGRAM": 1550,
-    "X": 25228
+    "TELEGRAM": 1563,
+    "X": 25763
   },
   "signal_platform_counts": {
     "MASTODON": 8,
     "REDDIT": 39,
     "TELEGRAM": 7,
-    "X": 121
+    "X": 124
   },
   "daily_signals": [
     {
@@ -753,7 +754,7 @@
     },
     {
       "date": "2026-12-18",
-      "count": 7
+      "count": 10
     }
   ],
   "limitations": [
@@ -1872,7 +1873,7 @@
     }
   ],
   "extended_network": {
-    "candidate_author_pairs": 340,
+    "candidate_author_pairs": 345,
     "edge_count": 18,
     "node_count": 26,
     "component_count": 11,
@@ -1994,7 +1995,7 @@
       "2026-12-15": 13,
       "2026-12-16": 14,
       "2026-12-17": 30,
-      "2026-12-18": 14
+      "2026-12-18": 19
     },
     "top_patterns": [
       {
@@ -2202,8 +2203,8 @@
   "behavior_analysis": {
     "platforms": {
       "x": {
-        "observed_authors": 18276,
-        "eligible_authors": 73,
+        "observed_authors": 18697,
+        "eligible_authors": 76,
         "regular_interval_patterns": 0,
         "high_volume_patterns": 2,
         "burst_patterns": 2
@@ -2216,15 +2217,15 @@
         "burst_patterns": 0
       },
       "mastodon": {
-        "observed_authors": 1243,
-        "eligible_authors": 69,
+        "observed_authors": 1263,
+        "eligible_authors": 71,
         "regular_interval_patterns": 1,
         "high_volume_patterns": 1,
         "burst_patterns": 0
       },
       "telegram": {
         "observed_authors": 32,
-        "eligible_authors": 10,
+        "eligible_authors": 11,
         "regular_interval_patterns": 0,
         "high_volume_patterns": 0,
         "burst_patterns": 0
@@ -2240,12 +2241,12 @@
         "5": 1049,
         "6": 967,
         "7": 1296,
-        "8": 1260,
-        "9": 921,
-        "10": 845,
-        "11": 843,
-        "12": 960,
-        "13": 1365,
+        "8": 1278,
+        "9": 962,
+        "10": 1005,
+        "11": 982,
+        "12": 996,
+        "13": 1519,
         "14": 1438,
         "15": 669,
         "16": 1472,
@@ -2292,12 +2293,12 @@
         "5": 165,
         "6": 188,
         "7": 190,
-        "8": 217,
-        "9": 135,
-        "10": 171,
-        "11": 158,
-        "12": 234,
-        "13": 265,
+        "8": 234,
+        "9": 154,
+        "10": 196,
+        "11": 187,
+        "12": 252,
+        "13": 275,
         "14": 252,
         "15": 238,
         "16": 280,
@@ -2318,12 +2319,12 @@
         "5": 49,
         "6": 36,
         "7": 98,
-        "8": 95,
-        "9": 78,
-        "10": 94,
-        "11": 93,
-        "12": 141,
-        "13": 84,
+        "8": 96,
+        "9": 79,
+        "10": 98,
+        "11": 95,
+        "12": 145,
+        "13": 85,
         "14": 89,
         "15": 117,
         "16": 94,
@@ -2348,45 +2349,45 @@
     ]
   },
   "narrative_analysis": {
-    "analyzed_posts": 34452,
-    "categorized_posts": 3244,
-    "uncategorized_posts": 31208,
+    "analyzed_posts": 35116,
+    "categorized_posts": 3363,
+    "uncategorized_posts": 31753,
     "topic_counts": {
-      "humanitarian_situation": 222,
+      "humanitarian_situation": 225,
       "pro_migration_messaging": 53,
-      "border_security": 339,
-      "human_smuggling": 298,
-      "migration_routes": 1588,
-      "security_related": 239,
-      "migration_policy": 561,
-      "verification_related": 171,
+      "border_security": 347,
+      "human_smuggling": 301,
+      "migration_routes": 1685,
+      "security_related": 243,
+      "migration_policy": 567,
+      "verification_related": 174,
       "anti_migration_messaging": 21
     },
     "platform_topics": {
       "x": {
-        "humanitarian_situation": 178,
+        "humanitarian_situation": 180,
         "pro_migration_messaging": 51,
-        "border_security": 210,
-        "human_smuggling": 250,
-        "migration_routes": 878,
-        "security_related": 140,
-        "migration_policy": 285,
-        "verification_related": 91,
+        "border_security": 217,
+        "human_smuggling": 253,
+        "migration_routes": 948,
+        "security_related": 143,
+        "migration_policy": 290,
+        "verification_related": 94,
         "anti_migration_messaging": 15
       },
       "mastodon": {
-        "migration_routes": 214,
-        "migration_policy": 108,
-        "security_related": 28,
+        "migration_routes": 237,
+        "migration_policy": 109,
+        "security_related": 29,
         "verification_related": 15,
         "anti_migration_messaging": 2,
-        "border_security": 29,
-        "humanitarian_situation": 14,
+        "border_security": 30,
+        "humanitarian_situation": 15,
         "human_smuggling": 12,
         "pro_migration_messaging": 1
       },
       "telegram": {
-        "migration_routes": 232,
+        "migration_routes": 236,
         "border_security": 32,
         "migration_policy": 1
       },
@@ -3561,13 +3562,14 @@
         "pro_migration_messaging": 1
       },
       "2026-12-18": {
-        "migration_routes": 30,
-        "verification_related": 5,
-        "border_security": 4,
-        "humanitarian_situation": 3,
-        "migration_policy": 12,
-        "security_related": 7,
-        "anti_migration_messaging": 1
+        "migration_routes": 127,
+        "verification_related": 8,
+        "border_security": 12,
+        "humanitarian_situation": 6,
+        "migration_policy": 18,
+        "security_related": 11,
+        "anti_migration_messaging": 1,
+        "human_smuggling": 3
       }
     },
     "method": "Multilingual keyword-based multi-label classification",
@@ -3576,64 +3578,64 @@
     ]
   },
   "historical_analysis": {
-    "reference_at": "2026-12-18T07:59:16+00:00",
+    "reference_at": "2026-12-18T13:32:09+00:00",
     "earliest_observed_post": "2026-06-01T23:37:06+00:00",
     "periods_days": {
       "1": {
-        "current_posts": 1788,
-        "previous_posts": 1448,
-        "current_signals": 13,
-        "previous_signals": 14,
-        "current_signals_per_1000_posts": 7.271,
-        "previous_signals_per_1000_posts": 9.669,
+        "current_posts": 2144,
+        "previous_posts": 1701,
+        "current_signals": 14,
+        "previous_signals": 16,
+        "current_signals_per_1000_posts": 6.53,
+        "previous_signals_per_1000_posts": 9.406,
         "comparison_available": true,
-        "new_in_current_period": 9,
+        "new_in_current_period": 10,
         "recurring_patterns": 1,
         "strengthening_patterns": 0,
         "weakening_patterns": 1,
-        "rate_change_percent": -24.8
+        "rate_change_percent": -30.58
       },
       "7": {
-        "current_posts": 5099,
-        "previous_posts": 871,
-        "current_signals": 32,
+        "current_posts": 5714,
+        "previous_posts": 916,
+        "current_signals": 35,
         "previous_signals": 5,
-        "current_signals_per_1000_posts": 6.276,
-        "previous_signals_per_1000_posts": 5.741,
+        "current_signals_per_1000_posts": 6.125,
+        "previous_signals_per_1000_posts": 5.459,
         "comparison_available": true,
-        "new_in_current_period": 25,
+        "new_in_current_period": 28,
         "recurring_patterns": 0,
         "strengthening_patterns": 0,
         "weakening_patterns": 0,
-        "rate_change_percent": 9.32
+        "rate_change_percent": 12.22
       },
       "30": {
-        "current_posts": 8355,
-        "previous_posts": 7678,
-        "current_signals": 44,
-        "previous_signals": 25,
-        "current_signals_per_1000_posts": 5.266,
-        "previous_signals_per_1000_posts": 3.256,
+        "current_posts": 9014,
+        "previous_posts": 7480,
+        "current_signals": 47,
+        "previous_signals": 24,
+        "current_signals_per_1000_posts": 5.214,
+        "previous_signals_per_1000_posts": 3.209,
         "comparison_available": true,
-        "new_in_current_period": 37,
+        "new_in_current_period": 40,
         "recurring_patterns": 0,
         "strengthening_patterns": 0,
         "weakening_patterns": 0,
-        "rate_change_percent": 61.74
+        "rate_change_percent": 62.51
       },
       "90": {
-        "current_posts": 24209,
-        "previous_posts": 9768,
-        "current_signals": 118,
-        "previous_signals": 51,
-        "current_signals_per_1000_posts": 4.874,
-        "previous_signals_per_1000_posts": 5.221,
+        "current_posts": 24656,
+        "previous_posts": 9985,
+        "current_signals": 116,
+        "previous_signals": 56,
+        "current_signals_per_1000_posts": 4.705,
+        "previous_signals_per_1000_posts": 5.608,
         "comparison_available": true,
-        "new_in_current_period": 109,
+        "new_in_current_period": 107,
         "recurring_patterns": 1,
         "strengthening_patterns": 0,
         "weakening_patterns": 1,
-        "rate_change_percent": -6.64
+        "rate_change_percent": -16.11
       }
     },
     "method": "Equal-length periods, exact text windows, volume normalized",
@@ -3646,11 +3648,11 @@
     "configured_start_date": "2026-06-01",
     "requested_days": null,
     "start_at": "2026-06-01T23:37:06+00:00",
-    "end_at": "2026-12-18T07:59:16+00:00",
-    "reference_at": "2026-12-18T07:59:16+00:00",
+    "end_at": "2026-12-18T13:32:09+00:00",
+    "reference_at": "2026-12-18T13:32:09+00:00",
     "observed_days": 201,
-    "selected_posts": 36424,
-    "historical_posts": 36424,
+    "selected_posts": 37123,
+    "historical_posts": 37123,
     "continuous_coverage_confirmed": false
   },
   "export_policy": {
