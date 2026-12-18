@@ -1,7 +1,7 @@
-"""Offline import of explicitly reviewed organization-level source candidates.
+"""Offline import of explicitly reviewed public issue source candidates.
 
 The operator selects export row numbers after verifying public organization
-ownership and public access. No URLs need to be copied by hand. Keep raw
+ownership and public access, or reviewing public policy discussion metadata. No URLs need to be copied by hand. Keep raw
 exports and review decisions outside the public repository.
 """
 from __future__ import annotations
@@ -39,8 +39,12 @@ def import_reviewed(exports, decisions, previous=None, today=None):
     for d in decisions:
         if not isinstance(d,dict) or set(d)!={"export","row","source_type","verified_public","approved"}:
             raise ValueError("Invalid review decision")
-        if d["approved"] is not True or d["verified_public"] is not True or d["source_type"] not in TYPES:
-            raise ValueError("Manual organization/public review required")
+        if (d["approved"] is not True or not isinstance(d["source_type"], str)
+                or d["source_type"] not in TYPES):
+            raise ValueError("Explicit public issue review required")
+        if not (d["verified_public"] is True or
+                (d["verified_public"] is False and d["source_type"] == "public_policy_discussion")):
+            raise ValueError("Invalid public access evidence")
         if type(d["export"]) is not int or type(d["row"]) is not int:
             raise ValueError("Invalid row index")
         if not 1<=d["export"]<=len(exports) or not 1<=d["row"]<=len(exports[d["export"]-1]):
@@ -52,7 +56,10 @@ def import_reviewed(exports, decisions, previous=None, today=None):
         labels=[norm(r.get(k)) for k in ("privacy","privacyLabel","privacyDescription","visibility","visibilityDescription")]
         if url in blocked or not any(x=="public" or x.startswith("public group") for x in labels):
             raise ValueError("Source access was not public in export")
-        existing[url]={"url":url,"source_type":d["source_type"],"public_access":"verified_public",
+        if d["verified_public"] is False and r.get("detailsStatus") != "public_details":
+            raise ValueError("Export-only discussion review requires public details")
+        access = "verified_public" if d["verified_public"] is True else "public_in_export"
+        existing[url]={"url":url,"source_type":d["source_type"],"public_access":access,
                        "approved":True,"reviewed_on":today.isoformat()}
     if len(existing)>100:
         raise ValueError("Registry exceeds configured maximum")
@@ -77,7 +84,7 @@ def main(argv=None):
         result=import_reviewed(exports,decisions,previous)
         with args.output.open("x",encoding="utf-8") as f:
             json.dump(result,f,ensure_ascii=False,indent=2);f.write("\n")
-        print("Reviewed organization/media sources in registry:",len(result["sources"]))
+        print("Reviewed public issue sources in registry:",len(result["sources"]))
         return 0
     except (OSError,ValueError,TypeError,KeyError,CollectorError):
         print("Review import failed; no automatic approvals",file=sys.stderr)
