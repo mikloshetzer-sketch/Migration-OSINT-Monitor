@@ -74,6 +74,7 @@ def build_context(facebook, regional, narratives):
         "regional_generated_at": reg_stamp.isoformat(), "narrative_generated_at": nar_stamp.isoformat(),
         "window_start_utc_day": lo.isoformat(), "window_end_utc_day": hi.isoformat(),
         "regional_days_with_cells": sorted(dates), "regional_export_omitted_cells_posts": omitted,
+        "facebook_classification_method": fb["classification_method"],
         "facebook_usable": fb["usable_text_rows"], "facebook_migration_matches": fb["migration_keyword_matches"],
         "other_platform_cell_posts": totals,
         "themes": [{"theme": k, "regional_topic": v,
@@ -103,3 +104,4 @@ def main():
         return 1
 if __name__=="__main__":
     raise SystemExit(main())
+
