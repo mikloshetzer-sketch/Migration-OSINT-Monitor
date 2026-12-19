@@ -47,7 +47,8 @@ def build_export(db, now=None):
         "latest": latest,
         "daily_history": [{"day": day, "rows_received": v["rows_received"],
                            "usable_text_rows": v["usable_text_rows"],
-                           "migration_keyword_matches": v["migration_keyword_matches"]}
+                           "migration_keyword_matches": v["migration_keyword_matches"],
+                           "classification_method": v["classification_method"]}
                           for day, v in sorted(daily.items())],
     }
 
@@ -87,3 +88,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
