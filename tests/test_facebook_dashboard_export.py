@@ -50,6 +50,15 @@ class ExportTests(unittest.TestCase):
         write_export(d,out)
         self.assertEqual(json.loads(out.read_text()),d)
 
+    def test_history_labels_classifier_transition(self):
+        save_snapshot(self.path,"1",sample("2026-12-17T02:00:00+00:00"))
+        save_snapshot(self.path,"2",dict(sample("2026-12-18T02:00:00+00:00"),
+            collector_version="2.3",classification_method="shared_migration_lexicon_v2"))
+        d=build_export(self.path,self.now)
+        self.assertEqual([x["classification_method"] for x in d["daily_history"]],
+            ["multilingual_keyword_screen_v1","shared_migration_lexicon_v2"])
+        self.assertEqual(d["latest"]["collector_version"],"2.3")
+
     def test_missing_database_no_creation(self):
         path=self.path.parent/"missing.db"
         with self.assertRaises(ValueError):
@@ -65,3 +74,4 @@ class ExportTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
