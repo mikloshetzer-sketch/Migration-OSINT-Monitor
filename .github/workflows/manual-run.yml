@@ -48,6 +48,9 @@ jobs:
           pip install -r requirements.txt
           pip install 'telethon>=1.44,<2'
 
+      - name: Validate historical timeline export (offline)
+        run: python -m unittest discover -s tests -p 'test_timeline_history.py' -v
+
       - name: Run monitor
         env:
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
@@ -275,6 +278,12 @@ jobs:
         with:
           path: database/migration_osint_monitor.db
           key: migration-osint-db-${{ github.run_id }}
+
+
+
+
+
+
 
 
 
