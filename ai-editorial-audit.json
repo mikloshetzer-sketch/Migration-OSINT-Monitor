@@ -1,21 +1,16 @@
 {
-  "generated_at": "2026-12-19T20:05:58.367408+00:00",
+  "generated_at": "2026-12-19T20:29:17.045585+00:00",
   "version": "3.0",
-  "candidates": 879,
-  "new_ai_calls": 8,
+  "candidates": 883,
+  "new_ai_calls": 6,
   "conflicting_identity_ids": [
     "group:899",
     "group:921",
     "group:922",
-    "group:923",
     "group:925",
     "group:927"
   ],
   "decisions": {
-    "post:1191": {
-      "decision": "EXCLUDE",
-      "reason": "The event date is in the future relative to current knowledge cutoff; cannot verify contemporary event."
-    },
     "post:1193": {
       "decision": "REVIEW",
       "reason": "The post discusses potential deportation of Somali refugees in the US based on their immigration status, but the event described refers to a future or ongoing policy determination rather than a concrete, completed deportation event. The source is a social media post with no direct, verified evidence of an actual removal action occurring at the time"
@@ -92,6 +87,10 @@
       "decision": "REVIEW",
       "reason": "Event date is in the future compared to current knowledge cutoff date; cannot confirm contemporaneity or details of migrant shipwreck or casualties off Lampedusa island."
     },
+    "post:1212": {
+      "decision": "EXCLUDE",
+      "reason": "The post discusses government warnings and accusations relating to illegal migrants and boat crossing dangers but does not report a concrete, contemporary event of deportation or migration-specific early warning action. It is more of a political commentary and blame assignment rather than a verified migration event."
+    },
     "signal:1863": {
       "decision": "PUBLISH",
       "reason": "The post reports a concrete migration-related event in 2026, specifically about migrant sea arrivals in Italy and related mortality on the central Mediterranean route, which constitutes a migration-specific early warning signal regarding ongoing risks and trends in migration routes."
@@ -112,18 +111,6 @@
       "decision": "PUBLISH",
       "reason": "The record describes a concrete and contemporary migration-related event: a migrant boat sinking off Italy's coast near Lampedusa with confirmed casualties and survivors. It is a specific operational migration event involving migration routes from Libya to Italy, consistent with the event_type 'ROUTE_EARLY_WARNING', as it highlights a known dangero"
     },
-    "signal:1868": {
-      "decision": "PUBLISH",
-      "reason": "This report describes a recent, concrete migration-related event involving a migrant boat sinking off the coast of Italy with fatalities. It pertains directly to migration routes and includes details about the journey's origin and casualties, fitting the ROUTE_EARLY_WARNING event type as it signals a hazard on migration routes."
-    },
-    "signal:1869": {
-      "decision": "REVIEW",
-      "reason": "The signal discusses political and military rhetoric related to the UN resolution and Hezbollah's stance, including mentions of weapons seizures and regional tensions. However, it does not specify a concrete, contemporary migration-specific early warning, policy action, or migration-related event. The event_type 'MOBILIZATION_COORDINATION' is not c"
-    },
-    "signal:1870": {
-      "decision": "REVIEW",
-      "reason": "The report refers to a past migrant shipwreck with recovery of bodies, indicating a completed casualty event rather than an early warning or pressure signal. The event date is contemporary, but the event_type 'PRESSURE_EARLY_WARNING' does not align with the content which describes a completed migration tragedy. Further confirmation on timing and ev"
-    },
     "signal:1872": {
       "decision": "EXCLUDE",
       "reason": "The post is a political rant containing unsubstantiated and inflammatory claims about migrants and government policies without reporting a concrete, specific migration-related event or early warning. It lacks verifiable migration-specific information or actionable facilitation signals."
@@ -139,10 +126,6 @@
     "signal:1875": {
       "decision": "PUBLISH",
       "reason": "This signal reports a concrete and contemporary migration-specific early warning event: a police raid in Ceuta addressing 'pisos patera' where migrants were exploited, indicating operational actions against migration-related criminal activities and route issues."
-    },
-    "signal:1876": {
-      "decision": "PUBLISH",
-      "reason": "The signal reports a contemporary migration-specific early warning concerning shifts in Polish public opinion on support for Ukrainian refugees and related policy tensions. It includes relevant public opinion data, impact elements linked to migration, and indications of political and social stress due to migration factors and historical-political i"
     },
     "signal:1877": {
       "decision": "REVIEW",
@@ -172,6 +155,22 @@
       "decision": "PUBLISH",
       "reason": "The record reports a concrete, contemporary migration-related early warning concerning the threat of deportation from Turkey to Iran for the Ahwazi activist Hamid Motasher and his family. This is a migration-specific early warning of forced removal risk with humanitarian consequences, matching the assigned event type ENFORCEMENT_EARLY_WARNING."
     },
+    "signal:1884": {
+      "decision": "REVIEW",
+      "reason": "Inconsistent approval: The record describes a concrete migration-specific early warning signal involving official meetings on safe and legal routes for asylum seekers and community sponsorship. The event type 'FACILITATION_EARLY_WARNING' is appropriate and the data is supported by official Home Office transparency records for July-September 2026. T"
+    },
+    "signal:1885": {
+      "decision": "PUBLISH",
+      "reason": "The record provides a concrete, detailed early warning about specific coach companies involved in transporting asylum seekers in the UK, including recent changes and protests impacting their operations. This is a migration-specific signal related to facilitation and operational arrangements, appropriate for publication under FACILITATION_EARLY_WARN"
+    },
+    "signal:1886": {
+      "decision": "REVIEW",
+      "reason": "The text claims 'Deportation of refugees is a popular demand' which is a general political statement or sentiment, not a concrete, specific migration enforcement action, policy announcement, or early warning event. There is no concrete early warning of enforcement or enforcement action detailed. The event_type ENFORCEMENT_EARLY_WARNING is not clear"
+    },
+    "signal:1887": {
+      "decision": "REVIEW",
+      "reason": "The record discusses recent migrant deaths off Lampedusa and provides statistical data linking arrivals to mortality trends. However, it primarily presents a political commentary and statistical claim rather than a concrete migration-specific early warning, such as changes in routes, policies, or imminent movements. The event type FACILITATION_EARL"
+    },
     "group:842": {
       "decision": "EXCLUDE",
       "reason": "The record describes ongoing military attacks and casualty tolls in conflict zones rather than a discrete migration event or specific migration-related early warning. There is no concrete, contemporary migration-specific event reported, nor an early warning about migration flows, routes, or access."
@@ -192,10 +191,6 @@
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
-    "group:923": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
-    },
     "group:924": {
       "decision": "REVIEW",
       "reason": "The post vaguely references an individual delivering supplies to migrants in French camps near Calais, suggesting a contemporary migration-related event. However, the event type 'MIGRANT_CAMP' is not clearly defined by the data, no concrete details or verification of the event is provided, and the source is not specified. The post is highly opinion"
@@ -211,6 +206,10 @@
     "group:927": {
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
+    },
+    "group:928": {
+      "decision": "EXCLUDE",
+      "reason": "The post discusses government warnings and deportation policy in general terms but does not report a specific concrete, contemporary migration-related event such as an actual deportation operation or confirmed migrant incident. It contains general commentary and blame rather than a verifiable event report."
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -3524,9 +3523,25 @@
       "decision": "REVIEW",
       "reason": "The report describes a migrant shipwreck with a death toll update, a concrete migration-related event involving a migrant vessel accident. However, the event_type is labeled as ROUTE_EARLY_WARNING, which typically refers to signals of potential future movement or risk, not a completed disaster. The event type does not align well with the descriptio"
     },
+    "signal:1868": {
+      "decision": "PUBLISH",
+      "reason": "This report describes a recent, concrete migration-related event involving a migrant boat sinking off the coast of Italy with fatalities. It pertains directly to migration routes and includes details about the journey's origin and casualties, fitting the ROUTE_EARLY_WARNING event type as it signals a hazard on migration routes."
+    },
+    "signal:1869": {
+      "decision": "REVIEW",
+      "reason": "The signal discusses political and military rhetoric related to the UN resolution and Hezbollah's stance, including mentions of weapons seizures and regional tensions. However, it does not specify a concrete, contemporary migration-specific early warning, policy action, or migration-related event. The event_type 'MOBILIZATION_COORDINATION' is not c"
+    },
+    "signal:1870": {
+      "decision": "REVIEW",
+      "reason": "The report refers to a past migrant shipwreck with recovery of bodies, indicating a completed casualty event rather than an early warning or pressure signal. The event date is contemporary, but the event_type 'PRESSURE_EARLY_WARNING' does not align with the content which describes a completed migration tragedy. Further confirmation on timing and ev"
+    },
     "signal:1871": {
       "decision": "PUBLISH",
       "reason": "The report provides a concrete and contemporary migration-related event: a shipwreck involving migrants near Italy's Lampedusa with casualties and survivors. The event type 'PRESSURE_EARLY_WARNING' is acceptable as it signals increasing pressure or risk in the migration route. Given the specifics and recency, it is suitable for publication."
+    },
+    "signal:1876": {
+      "decision": "PUBLISH",
+      "reason": "The signal reports a contemporary migration-specific early warning concerning shifts in Polish public opinion on support for Ukrainian refugees and related policy tensions. It includes relevant public opinion data, impact elements linked to migration, and indications of political and social stress due to migration factors and historical-political i"
     }
   }
 }
