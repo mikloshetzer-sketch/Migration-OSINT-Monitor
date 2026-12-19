@@ -2059,6 +2059,7 @@
           <select class="matrix-select" id="timelineSourceFilter"><option value="ALL">Minden forrás</option></select>
           <select class="matrix-select" id="timelineRegionFilter"><option value="ALL">Minden régió</option></select>
         </div>
+        <div class="section-sub" id="timelineHistoryNote" style="margin:8px 0">—</div>
         <div class="matrix-scroll"><div class="matrix-grid" id="signalTimelineList"><div class="matrix-empty">Timeline adatok betöltése…</div></div></div>
         <div class="matrix-legend">
           <div>
@@ -2417,6 +2418,8 @@
       region:"ALL",
       items:[],
       generatedAt:null,
+      historyStart:null,
+      historyMethod:null,
       weekOffset:0
     };
 
@@ -3237,6 +3240,31 @@
         && a.getDate()===b.getDate();
     }
 
+    function matrixDayHasPublishedRecords(day){
+      return timelineState.items.some(item=>{
+        const ts=new Date(item.timestamp||0);
+        return !Number.isNaN(ts.getTime())&&sameLocalDay(ts,day);
+      });
+    }
+
+    function matrixUnavailableCell(klass, message){
+      return `<div class="matrix-cell matrix-data-${klass}"><div class="matrix-empty">${escapeHtml(message)}</div></div>`;
+    }
+
+    function matrixDayMessage(day){
+      if(!matrixDayHasPublishedRecords(day))return "Nincs publikált adat · nem értékelhető";
+      if(!matrixItemsForDay(day).length)return "Nincs találat a szűrőre";
+      return null;
+    }
+
+    function matrixCanGoBack(days){
+      if(!timelineState.historyStart)return false;
+      const previousEnd=new Date(days[0]);
+      previousEnd.setDate(previousEnd.getDate()-1);
+      previousEnd.setHours(23,59,59,999);
+      return previousEnd>=timelineState.historyStart;
+    }
+
     function matrixItemsForDay(day){
       return timelineState.items.filter(item=>{
         const ts=new Date(item.timestamp||0);
@@ -3671,6 +3699,13 @@
         `${fmt(days[0])} – ${fmt(days[6])} ${days[6].getFullYear()}`;
 
       $("matrixNext").disabled=timelineState.weekOffset>=0;
+      $("matrixPrev").disabled=!matrixCanGoBack(days);
+      const start=timelineState.historyStart;
+      $("timelineHistoryNote").textContent=start
+        ? "Vizsgált történet kezdete: "+start.toLocaleDateString("hu-HU")+
+          (timelineState.historyMethod ? " · adatbázisból újraexportált, korlátozott történeti minta; nem eredeti archív pillanatkép." : " · jelenlegi export.")+
+          " A publikált adat hiánya nem nulla aktivitás."
+        : "Nincs elérhető történeti adat.";
 
       if($("matrixUpdated")){
         $("matrixUpdated").textContent=timelineState.generatedAt
@@ -3736,7 +3771,10 @@
 
       rows.forEach(([label,cls,fn])=>{
         h+=`<div class="matrix-cell matrix-row-label ${cls}">${label}</div>`;
-        days.forEach(d=>h+=fn(d));
+        days.forEach(d=>{
+          const message=matrixDayMessage(d);
+          h+=message ? matrixUnavailableCell(cls.replace("matrix-label-",""),message) : fn(d);
+        });
       });
 
       h+=`
@@ -3756,7 +3794,8 @@
           ? matrixItemsForDay(days[index-1])
           : [];
 
-        h+=matrixSummaryCell(current,previous);
+        const message=matrixDayMessage(d);
+        h+=message ? matrixUnavailableCell("summary",message) : matrixSummaryCell(current,previous);
       });
 
       grid.innerHTML=h;
@@ -3778,6 +3817,16 @@
         || data.updated_at
         || null;
 
+      const startValue=timeline?.history_start;
+      const startDate=startValue?new Date(startValue):null;
+      timelineState.historyStart=startDate&&!Number.isNaN(startDate.getTime())?startDate:null;
+      if(!timelineState.historyStart){
+        for(const item of timelineState.items){
+          const ts=new Date(item.timestamp||0);
+          if(!Number.isNaN(ts.getTime())&&(!timelineState.historyStart||ts<timelineState.historyStart))timelineState.historyStart=ts;
+        }
+      }
+      timelineState.historyMethod=timeline?.history_method||null;
       timelineState.weekOffset=0;
 
       populateTimelineFilters(timelineState.items);
@@ -3786,8 +3835,10 @@
 
     function setupTimelineControls(){
       $("matrixPrev").addEventListener("click",()=>{
-        timelineState.weekOffset--;
-        renderTimeline();
+        if(matrixCanGoBack(matrixDays())){
+          timelineState.weekOffset--;
+          renderTimeline();
+        }
       });
 
       $("matrixNext").addEventListener("click",()=>{
