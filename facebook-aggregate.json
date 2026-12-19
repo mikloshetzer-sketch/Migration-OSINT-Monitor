@@ -8,11 +8,11 @@
   "status": "OK",
   "latest": {
     "schema_version": 1,
-    "collector_version": "2.2",
+    "collector_version": "2.3",
     "platform": "facebook",
     "mode": "collect",
     "status": "OK",
-    "generated_at": "2026-12-19T13:54:24.321652+00:00",
+    "generated_at": "2026-12-19T19:45:35.913181+00:00",
     "aggregation_scope": "bounded_sample",
     "representative_sample": false,
     "sample_window_days": 7,
@@ -22,10 +22,10 @@
     "duplicate_rows": 0,
     "invalid_rows": 0,
     "older_than_7_days": 0,
-    "empty_text_rows": 7,
-    "unrelated_rows": 6,
+    "empty_text_rows": 10,
+    "unrelated_rows": 3,
     "migration_keyword_matches": 0,
-    "usable_text_rows": 6,
+    "usable_text_rows": 3,
     "language_estimates": {
       "en": 0,
       "ru": 0,
@@ -41,20 +41,22 @@
       "public_discourse": 0,
       "border_security": 0
     },
-    "classification_method": "multilingual_keyword_screen_v1"
+    "classification_method": "shared_migration_lexicon_v2"
   },
   "daily_history": [
     {
       "day": "2026-12-18",
       "rows_received": 14,
       "usable_text_rows": 8,
-      "migration_keyword_matches": 0
+      "migration_keyword_matches": 0,
+      "classification_method": "multilingual_keyword_screen_v1"
     },
     {
       "day": "2026-12-19",
       "rows_received": 13,
-      "usable_text_rows": 6,
-      "migration_keyword_matches": 0
+      "usable_text_rows": 3,
+      "migration_keyword_matches": 0,
+      "classification_method": "shared_migration_lexicon_v2"
     }
   ]
 }
