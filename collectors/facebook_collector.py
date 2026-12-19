@@ -3,6 +3,7 @@
 No author metadata, post text, source IDs or URLs are exported. No automatic
 approval of discovered groups, no database or GitHub repository writes.
 Version 2.2: focused policy queries and a portable aggregate report.
+Optional source quality diagnostics use run-local batch positions only.
 """
 from __future__ import annotations
 
@@ -202,39 +203,77 @@ def parse_stamp(value):
     except (ValueError, OverflowError):
         return None
 
-def post_summary(rows, now=None, detect=language_of):
+QUALITY_COUNTERS = ("rows_received", "duplicate_rows", "invalid_rows", "older_than_7_days",
+                    "empty_text_rows", "unrelated_rows", "migration_keyword_matches")
+
+def batch_position(row, groups):
+    """Match only canonical URLs from the approved run input; never guess."""
+    if not isinstance(row, dict):
+        return 0
+    matches = set()
+    for field in ("inputUrl", "facebookUrl"):
+        try:
+            url = group_url(row.get(field))
+        except CollectorError:
+            continue
+        if url in groups:
+            matches.add(groups.index(url) + 1)
+    return next(iter(matches)) if len(matches) == 1 else 0
+
+def quality_bucket(counter):
+    counts = {k: counter[k] for k in QUALITY_COUNTERS}
+    n = counts["rows_received"]
+    relevant = counts["migration_keyword_matches"]
+    usable = counts["unrelated_rows"] + relevant
+    return {**counts, "usable_text_rows": usable,
+            "text_coverage_percent": round(100 * usable / n, 1) if n else None,
+            "migration_match_percent_of_usable_text": round(100 * relevant / usable, 1) if usable else None}
+
+def post_summary(rows, now=None, detect=language_of, groups=None):
     now = now or datetime.now(timezone.utc)
     cutoff = now - timedelta(days=7)
     seen, language_counts, topics = set(), Counter(), Counter()
     empty = invalid = duplicate = stale = unrelated = relevant = 0
+    # Position zero is explicitly unassigned; no source URL is retained.
+    buckets = [Counter() for _ in range(len(groups or []) + 1)] if groups is not None else None
     for row in rows:
+        bucket = buckets[batch_position(row, groups)] if buckets is not None else Counter()
+        bucket["rows_received"] += 1
         if not isinstance(row, dict):
             invalid += 1
+            bucket["invalid_rows"] += 1
             continue
         identity = row.get("legacyId") or row.get("id")
         if not isinstance(identity, str) or not identity.strip() or len(identity) > 512:
             invalid += 1
+            bucket["invalid_rows"] += 1
             continue
         if identity in seen:
             duplicate += 1
+            bucket["duplicate_rows"] += 1
             continue
         seen.add(identity)
         stamp = parse_stamp(row.get("time"))
         if stamp is None or stamp > now + timedelta(minutes=5):
             invalid += 1
+            bucket["invalid_rows"] += 1
             continue
         if stamp < cutoff:
             stale += 1
+            bucket["older_than_7_days"] += 1
             continue
         text = row.get("text")
         if not isinstance(text, str) or not text.strip():
             empty += 1
+            bucket["empty_text_rows"] += 1
             continue
         clean = norm(text)
         if any(term in clean for term in NOISE) or not any(term in clean for term in TOPIC_TERMS["migration_context"]):
             unrelated += 1
+            bucket["unrelated_rows"] += 1
             continue
         relevant += 1
+        bucket["migration_keyword_matches"] += 1
         lang = detect(text)
         if lang not in (*LANGS, "other", "unknown"):
             lang = "unknown"
@@ -243,7 +282,7 @@ def post_summary(rows, now=None, detect=language_of):
             if topic != "migration_context" and any(term in clean for term in terms):
                 topics[topic] += 1
     usable = unrelated + relevant
-    return {"rows_received": len(rows), "duplicate_rows": duplicate, "invalid_rows": invalid,
+    result = {"rows_received": len(rows), "duplicate_rows": duplicate, "invalid_rows": invalid,
             "usable_text_rows":usable,
             "text_coverage_percent":round(100*usable/len(rows),1) if rows else None,
             "migration_match_percent_of_usable_text":round(100*relevant/usable,1) if usable else None,
@@ -253,6 +292,18 @@ def post_summary(rows, now=None, detect=language_of):
             "language_estimates": {k: language_counts[k] for k in (*LANGS,"other","unknown")},
             "keyword_topic_hits": {k: topics[k] for k in TOPIC_TERMS if k != "migration_context"},
             "classification_method": "multilingual_keyword_screen_v1"}
+    if buckets is not None:
+        result["source_quality_diagnostic"] = {
+            "schema_version": 1,
+            "scope": "run_local_input_order",
+            "matched_rows": sum(b["rows_received"] for b in buckets[1:]),
+            "by_batch_position": [
+                {"batch_position": i, **quality_bucket(b)}
+                for i, b in enumerate(buckets[1:], 1)
+            ],
+            "unassigned": quality_bucket(buckets[0]),
+        }
+    return result
 
 def collect(mode, api, env, language="en", query_set="policy"):
     if mode == "discover":
@@ -295,10 +346,11 @@ def collect(mode, api, env, language="en", query_set="policy"):
         cap = len(groups) * posts_per_group
         ds = api.run(POST_ACTOR, {"startUrls":[{"url":u} for u in groups], "resultsLimit":posts_per_group,
                             "viewOption":"CHRONOLOGICAL","onlyPostsNewerThan":"7 days"}, cap, "0.10")
-        # No author, profile, comments, group name, URL or media fields fetched.
-        # Post IDs and text exist only in process memory for dedup/topic counts.
-        rows = api.read_rows(ds, ("legacyId","id","text","time"), cap)
-        return {"mode":mode,"approved_groups":len(groups),"posts_per_group_requested":posts_per_group,**post_summary(rows)}
+        # No author, profile, comments, group name, post URL or media fields fetched.
+        # Group input metadata is used only for aggregate quality attribution.
+        # Post IDs, text and group URLs remain in process memory, never exported.
+        rows = api.read_rows(ds, ("legacyId","id","text","time","inputUrl","facebookUrl"), cap)
+        return {"mode":mode,"approved_groups":len(groups),"posts_per_group_requested":posts_per_group,**post_summary(rows, groups=groups)}
     raise CollectorError("Unknown mode")
 
 def report_metadata(result, now=None):
@@ -350,4 +402,5 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
 
