@@ -18,7 +18,7 @@ LANGS = ("en", "ru", "ar", "fr", "es", "other", "unknown")
 TOPICS = ("policy_legal", "humanitarian", "public_discourse", "border_security")
 COUNTS = ("rows_received", "duplicate_rows", "invalid_rows", "older_than_7_days",
           "empty_text_rows", "unrelated_rows", "migration_keyword_matches", "usable_text_rows")
-VERSION = "2.2"
+METHODS = {"2.2": "multilingual_keyword_screen_v1", "2.3": "shared_migration_lexicon_v2"}
 
 class SnapshotError(ValueError):
     pass
@@ -31,13 +31,14 @@ def count(value, maximum=15):
 def clean_summary(report):
     if not isinstance(report, dict):
         raise SnapshotError("Invalid report")
-    if (report.get("schema_version") != 1 or report.get("collector_version") != VERSION
+    version = report.get("collector_version")
+    if (report.get("schema_version") != 1 or not isinstance(version,str) or version not in METHODS
         or report.get("platform") != "facebook" or report.get("mode") != "collect"
         or report.get("status") not in ("OK", "EMPTY")
         or report.get("aggregation_scope") != "bounded_sample"
         or report.get("representative_sample") is not False
         or report.get("sample_window_days") != 7
-        or report.get("classification_method") != "multilingual_keyword_screen_v1"):
+        or report.get("classification_method") != METHODS[version]):
         raise SnapshotError("Incompatible Facebook aggregate report")
     try:
         stamp = datetime.fromisoformat(report["generated_at"].replace("Z", "+00:00"))
@@ -69,13 +70,13 @@ def clean_summary(report):
     if sum(langs.values()) != relevant:
         raise SnapshotError("Language totals do not reconcile")
     # Explicit allowlist; never persist unknown keys, even in nested objects.
-    return {"schema_version": 1, "collector_version": VERSION, "platform": "facebook",
+    return {"schema_version": 1, "collector_version": version, "platform": "facebook",
             "mode": "collect", "status": report["status"], "generated_at": stamp.isoformat(),
             "aggregation_scope": "bounded_sample", "representative_sample": False,
             "sample_window_days": 7, "approved_groups": groups,
             "posts_per_group_requested": per_group, **numbers,
             "language_estimates": langs, "keyword_topic_hits": topics,
-            "classification_method": "multilingual_keyword_screen_v1"}
+            "classification_method": METHODS[version]}
 
 def check_run_id(run_id):
     if not isinstance(run_id, str) or not re.fullmatch(r"[0-9]{1,30}", run_id):
@@ -165,3 +166,5 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
