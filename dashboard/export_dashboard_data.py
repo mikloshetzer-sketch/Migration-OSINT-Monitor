@@ -3310,10 +3310,7 @@ def score_information_candidate(
     }
 
 
-def get_signal_timeline(
-    session,
-    hours=TIMELINE_WINDOW_HOURS,
-):
+def _get_signal_timeline_window(session, cutoff, end, historical=False):
     """
     Builds one unified timeline from the existing persistent database.
 
@@ -3336,13 +3333,6 @@ def get_signal_timeline(
     No new database table is required. This function is an export/view layer
     only and does not mutate the analytical pipeline.
     """
-
-    cutoff = (
-        utc_now()
-        - timedelta(
-            hours=hours
-        )
-    )
 
     items = []
 
@@ -3369,6 +3359,9 @@ def get_signal_timeline(
             .where(
                 CollectedPost.published_at
                 >= cutoff
+            )
+            .where(
+                CollectedPost.published_at < end
             )
             .where(
                 CollectedPost.is_noise
@@ -3561,6 +3554,9 @@ def get_signal_timeline(
                 InfluenceSignal.published_at
                 >= cutoff
             )
+            .where(
+                InfluenceSignal.published_at < end
+            )
             .order_by(
                 InfluenceSignal.published_at.desc(),
                 InfluenceSignal.confidence.desc(),
@@ -3693,6 +3689,9 @@ def get_signal_timeline(
                 Post.published_at
                 >= cutoff
             )
+            .where(
+                Post.published_at < end
+            )
             .order_by(
                 Post.published_at.desc(),
                 Post.id.desc(),
@@ -3776,6 +3775,8 @@ def get_signal_timeline(
                 "timestamp": format_datetime(
                     post.published_at
                 ),
+                **({"collected_at": format_datetime(post.collected_at),
+                    "historical_backfill": True} if historical else {}),
                 "layer": "OPERATIONAL",
                 "type": (
                     post.signal_type
@@ -3893,6 +3894,9 @@ def get_signal_timeline(
                 EventGroupSource.published_at
                 >= cutoff
             )
+            .where(
+                EventGroupSource.published_at < end
+            )
             .order_by(
                 EventGroupSource.published_at.desc(),
                 EventGroupSource.correlation_score.desc(),
@@ -3955,6 +3959,9 @@ def get_signal_timeline(
                     link.published_at
                     or link.created_at
                 ),
+                **({"created_at": format_datetime(link.created_at),
+                    "historical_backfill": True} if historical else {}),
+                "linked_post_id": link.post_id,
                 "layer": "CORRELATED",
                 "type": (
                     group_event_type
@@ -4115,10 +4122,79 @@ def get_signal_timeline(
         reverse=True,
     )
 
-    items = items[
-        :TIMELINE_ITEM_LIMIT
-    ]
+    limits_reached = (
+        len(information_candidates) >= TIMELINE_INFORMATION_CANDIDATE_LIMIT
+        or len(scored_information) >= TIMELINE_INFORMATION_LIMIT
+        or max(len(influence_rows), len(operational_rows), len(correlated_rows), len(items))
+           >= TIMELINE_ITEM_LIMIT
+    )
+    items = items[:TIMELINE_ITEM_LIMIT]
 
+    return items, limits_reached
+
+
+def _timeline_history_start(session, end):
+    """Earliest dated retained source row; exclude invalid future dates."""
+    dates = []
+    for model in (CollectedPost, InfluenceSignal, Post, EventGroupSource):
+        value = session.execute(
+            select(func.min(model.published_at)).where(model.published_at < end)
+        ).scalar_one()
+        if value is not None:
+            dates.append(value)
+    return min(dates) if dates else None
+
+
+def _historical_month_windows(start, end):
+    """Nonoverlapping half-open UTC calendar-month windows before recent cutoff."""
+    cursor = start
+    while cursor < end:
+        if cursor.month == 12:
+            following = cursor.replace(year=cursor.year+1, month=1, day=1,
+                                       hour=0, minute=0, second=0, microsecond=0)
+        else:
+            following = cursor.replace(month=cursor.month+1, day=1,
+                                       hour=0, minute=0, second=0, microsecond=0)
+        stop = min(end, following)
+        yield cursor, stop
+        cursor = stop
+
+
+def get_signal_timeline(session, hours=TIMELINE_WINDOW_HOURS):
+    """Read retained history without changing collection, DB or editorial gates."""
+    end = utc_now()
+    recent_start = end - timedelta(hours=hours)
+    earliest = _timeline_history_start(session, end)
+    start = earliest if earliest is not None else recent_start
+    # Keep the established latest 90-day selection and its limits intact.
+    intervals = [(recent_start, end, False)]
+    if earliest is not None and earliest < recent_start:
+        intervals += [(lo, hi, True)
+                      for lo, hi in _historical_month_windows(earliest, recent_start)]
+    items, windows, seen = [], [], set()
+    for lo, hi, historical in intervals:
+        batch, limited = _get_signal_timeline_window(session, lo, hi, historical)
+        for item in batch:
+            tid = item["timeline_id"]
+            if tid not in seen:
+                seen.add(tid)
+                if historical:
+                    item["historical_backfill"] = True
+                items.append(item)
+        windows.append({
+            "start": format_datetime(lo), "end_exclusive": format_datetime(hi),
+            "historical": historical, "limits_reached": limited,
+        })
+    items.sort(key=timeline_timestamp_value, reverse=True)
+    windows.sort(key=lambda row: row["start"])
+    print("TIMELINE HISTORY: earliest DB publication:",
+          format_datetime(earliest) or "NO_DATED_ROWS",
+          "| windows:", len(windows),
+          "| historical candidates before editorial filters:",
+          sum(bool(item.get("historical_backfill")) for item in items),
+          "| potentially limited windows:",
+          sum(window["limits_reached"] for window in windows))
+    # The existing suppression and editorial gate recalculate the visible counts.
     layer_counts = Counter(
         item.get(
             "layer"
@@ -4148,17 +4224,22 @@ def get_signal_timeline(
 
     return {
         "schema_version": "2.0",
-        "window_hours": hours,
+        "window_hours": max(hours, int((end-start).total_seconds() // 3600)+1),
         "default_window": "7D",
-        "history_days": 56,
+        "history_days": (end.date() - start.date()).days + 1,
+        "history_start": format_datetime(start),
+        "history_end": format_datetime(end),
+        "history_method": "retained_database_recent_90d_plus_older_monthly_windows_v1",
+        "recent_window_hours": hours,
+        "history_windows": windows,
+        "history_is_complete": False,
+        "history_note": "Reconstructed from retained database using current export rules; bounded per window, not original snapshot counts. Dates without published records are unknown, not zero activity.",
         "available_windows_hours": [
             24,
             72,
             168,
         ],
-        "generated_at": format_datetime(
-            utc_now()
-        ),
+        "generated_at": format_datetime(end),
 
         "total_items": len(
             items
@@ -4607,3 +4688,5 @@ def export_dashboard_data():
 
 if __name__ == "__main__":
     export_dashboard_data()
+
+
