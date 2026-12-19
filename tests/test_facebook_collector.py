@@ -56,8 +56,49 @@ class TestFacebookCollector(unittest.TestCase):
         result=collect("collect",a,{"FACEBOOK_TEST_GROUP_URL":"https://facebook.com/groups/a/"})
         self.assertEqual(result["approved_groups"],1)
         self.assertEqual(a.calls[0][2:],(10,"0.10"))
-        self.assertEqual(a.fields,("legacyId","id","text","time"))
+        self.assertEqual(a.fields,("legacyId","id","text","time","inputUrl","facebookUrl"))
         self.assertEqual(result["rows_received"],0)
+    def test_source_quality_reconciles_with_global_dedup(self):
+        import json
+        now = datetime(2026,12,19,tzinfo=timezone.utc)
+        groups = [group_url("https://facebook.com/groups/a/"), group_url("https://facebook.com/groups/b/"),
+                  group_url("https://facebook.com/groups/c/")]
+        base = {"legacyId":"synthetic-private-id","time":"2026-12-18T00:00:00Z",
+                "text":"Immigration policy debate", "inputUrl":groups[0]}
+        rows = [base, dict(base, inputUrl=groups[1]),
+                dict(base, legacyId="2", inputUrl=groups[1], text=""),
+                dict(base, legacyId="3", inputUrl=groups[2], facebookUrl=groups[0]),
+                dict(base, legacyId="4", inputUrl="https://example.invalid/", text="Other news"),
+                dict(base, legacyId="5", inputUrl=None, facebookUrl=groups[1], time=None),
+                dict(base, legacyId="6", inputUrl=groups[0], time="2025-01-01T00:00:00Z"),
+                None]
+        out = post_summary(rows, now, detect=lambda _: "en", groups=groups)
+        q = out["source_quality_diagnostic"]
+        self.assertEqual(q["matched_rows"],5)
+        self.assertEqual(q["unassigned"]["rows_received"],3)
+        a,b,c = q["by_batch_position"]
+        self.assertEqual(a["migration_keyword_matches"],1)
+        self.assertEqual(b["duplicate_rows"],1)
+        self.assertEqual(b["empty_text_rows"],1)
+        self.assertEqual(b["invalid_rows"],1)
+        self.assertEqual(c["rows_received"],0)
+        self.assertIsNone(c["text_coverage_percent"])
+        for k in ("rows_received","duplicate_rows","invalid_rows","older_than_7_days",
+                  "empty_text_rows","unrelated_rows","migration_keyword_matches","usable_text_rows"):
+            self.assertEqual(sum(r[k] for r in [a,b,c,q["unassigned"]]),out[k])
+        encoded = json.dumps(out)
+        for value in ("synthetic-private-id","Immigration policy debate","facebook.com","example.invalid"):
+            self.assertNotIn(value, encoded)
+
+    def test_missing_group_metadata_is_not_guessed(self):
+        now = datetime(2026,12,19,tzinfo=timezone.utc)
+        row = {"id":"1","text":"news","time":"2026-12-18T00:00:00Z"}
+        result = post_summary([row],now,groups=[group_url("https://facebook.com/groups/a/")])
+        q = result["source_quality_diagnostic"]
+        self.assertEqual(q["matched_rows"],0)
+        self.assertEqual(q["by_batch_position"][0]["rows_received"],0)
+        self.assertEqual(q["unassigned"]["rows_received"],1)
+
     def test_empty_dataset_read_retry_without_actor(self):
         a=Apify("fake")
         with patch.object(a,"request",side_effect=[[],[],[{"id":"a"}]]) as request, patch("collectors.facebook_collector.time.sleep"):
@@ -111,6 +152,8 @@ class TestFacebookCollector(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
 
 
 
