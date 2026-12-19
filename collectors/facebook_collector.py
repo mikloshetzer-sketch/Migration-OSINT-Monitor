@@ -2,7 +2,7 @@
 
 No author metadata, post text, source IDs or URLs are exported. No automatic
 approval of discovered groups, no database or GitHub repository writes.
-Version 2.2: focused policy queries and a portable aggregate report.
+Version 2.3: shared migration lexicon and a portable aggregate report.
 Optional source quality diagnostics use run-local batch positions only.
 """
 from __future__ import annotations
@@ -24,18 +24,21 @@ from urllib.error import HTTPError, URLError
 ROOT = Path(__file__).resolve().parents[1]
 LANGS = ("en", "ru", "ar", "fr", "es")
 QUERY_SETS = ("policy", "asylum")
-COLLECTOR_VERSION = "2.2"
+COLLECTOR_VERSION = "2.3"
+CLASSIFICATION_METHOD = "shared_migration_lexicon_v2"
 SEARCH_ACTOR = "lSTf18x2N28zwnbJY"
 POST_ACTOR = "2chN8UQcH1CfxLRNE"
 GROUP_RE = re.compile(r"[A-Za-z0-9._-]{1,150}")
 TOPIC_TERMS = {
-    "migration_context": ("migration", "migrant", "immigration", "asylum", "refugee", "migración", "inmigración", "refugi", "asile", "réfugi", "миграц", "мигрант", "бежен", "убежищ", "هجر", "لجوء", "لاجئ"),
     "policy_legal": ("policy", "asylum law", "visa", "citizenship", "deportation", "politique", "droit", "política", "ley", "политик", "закон", "виз", "سياسة", "قانون", "تأشيرة"),
     "humanitarian": ("humanitarian", "human rights", "shelter", "aid", "humanitaire", "derechos humanos", "humanitaria", "гуманитар", "права человека", "إنسان", "مساعد"),
     "public_discourse": ("public opinion", "debate", "discrimination", "integration", "racism", "débat", "intégration", "discriminaci", "integración", "дискусс", "интеграц", "расизм", "اندماج", "تمييز"),
     "border_security": ("border security", "border control", "coast guard", "contrôle aux frontières", "control fronterizo", "погранич", "границ", "الحدود"),
 }
-NOISE = ("bird migration", "animal migration", "data migration", "database migration", "migration de données", "migración de datos", "миграция данных")
+NOISE = ("bird migration", "animal migration", "data migration", "database migration", "migration de données", "migración de datos", "миграция данных",
+         "migrazione dei dati", "migração de dados", "data migratie", "adatmigráció",
+         "madárvonulás", "migración de aves", "migration des oiseaux", "vogelflug",
+         "هجرة الطيور", "ترحيل البيانات", "миграция птиц")
 SAFE_ERRORS = {"FAILED", "TIMED-OUT", "ABORTED"}
 
 class CollectorError(RuntimeError):
@@ -107,6 +110,50 @@ def resource_id(value):
 
 def norm(value):
     return unicodedata.normalize("NFKC", value).casefold() if isinstance(value, str) else ""
+
+def lexical_norm(value):
+    return norm(value).replace("’", "'")
+
+def compile_terms(values, plural=False):
+    terms = sorted({lexical_norm(x).strip() for x in values if isinstance(x,str) and x.strip()},
+                   key=lambda x: (-len(x), x))
+    if not terms:
+        raise CollectorError("Missing common vocabulary")
+    parts = []
+    for term in terms:
+        # Spaces and apostrophes are normalized, and whole-token boundaries
+        # prevent unrelated substring matches (for example bird migration noise).
+        suffix = r"(?:s|es)?" if plural and re.fullmatch(r"[a-zà-öø-ÿ ]{4,}",term) and not term.endswith("s") else ""
+        parts.append(re.escape(term) + suffix)
+    return re.compile(r"(?<!\w)(?:" + "|".join(parts) + r")(?!\w)")
+
+def load_shared_lexicon(path=None):
+    """Use shared human-migration vocabulary, not locations or movement terms."""
+    try:
+        raw = json.loads(Path(path or ROOT / "config/keywords.json").read_text(encoding="utf-8"))
+        langs = raw["migration_by_language"]
+        policy = raw["operational"]["POLICY"]
+        if (raw.get("version") != "2.0" or not isinstance(langs,dict)
+            or len(langs) < 21 or not set(LANGS) <= langs.keys()
+            or any(not isinstance(terms,list) or not terms or
+                   any(not isinstance(t,str) or not t.strip() for t in terms)
+                   for terms in langs.values())
+            or not isinstance(policy,list) or not policy or
+            any(not isinstance(t,str) or not t.strip() for t in policy)):
+            raise ValueError()
+        # The existing topic buckets stay stable; shared POLICY adds
+        # general public-policy vocabulary, not location/operational tracking.
+        explicit_policy = {"migration policy", "asylum policy", "política migratoria",
+                           "politique migratoire", "politica migratoria", "سياسة الهجرة",
+                           "migrációs politika", "menekültügyi szabályozás"}
+        patterns = [compile_terms(terms, plural=lang in ("en","fr","es"))
+                    for lang,terms in langs.items()]
+        specific = [t for t in policy if lexical_norm(t) in explicit_policy]
+        if specific:
+            patterns.append(compile_terms(specific))
+        return patterns, compile_terms(policy)
+    except (OSError,ValueError,TypeError,KeyError,AttributeError) as exc:
+        raise CollectorError("Invalid or missing common keyword configuration") from None
 
 def group_url(value):
     if not isinstance(value, str):
@@ -229,7 +276,8 @@ def quality_bucket(counter):
             "text_coverage_percent": round(100 * usable / n, 1) if n else None,
             "migration_match_percent_of_usable_text": round(100 * relevant / usable, 1) if usable else None}
 
-def post_summary(rows, now=None, detect=language_of, groups=None):
+def post_summary(rows, now=None, detect=language_of, groups=None, lexicon=None):
+    migration_patterns, policy_pattern = lexicon if lexicon is not None else load_shared_lexicon()
     now = now or datetime.now(timezone.utc)
     cutoff = now - timedelta(days=7)
     seen, language_counts, topics = set(), Counter(), Counter()
@@ -267,8 +315,8 @@ def post_summary(rows, now=None, detect=language_of, groups=None):
             empty += 1
             bucket["empty_text_rows"] += 1
             continue
-        clean = norm(text)
-        if any(term in clean for term in NOISE) or not any(term in clean for term in TOPIC_TERMS["migration_context"]):
+        clean = lexical_norm(text)
+        if any(term in clean for term in NOISE) or not any(p.search(clean) for p in migration_patterns):
             unrelated += 1
             bucket["unrelated_rows"] += 1
             continue
@@ -279,7 +327,7 @@ def post_summary(rows, now=None, detect=language_of, groups=None):
             lang = "unknown"
         language_counts[lang] += 1
         for topic, terms in TOPIC_TERMS.items():
-            if topic != "migration_context" and any(term in clean for term in terms):
+            if any(term in clean for term in terms) or (topic == "policy_legal" and policy_pattern.search(clean)):
                 topics[topic] += 1
     usable = unrelated + relevant
     result = {"rows_received": len(rows), "duplicate_rows": duplicate, "invalid_rows": invalid,
@@ -290,8 +338,8 @@ def post_summary(rows, now=None, detect=language_of, groups=None):
             "older_than_7_days": stale, "empty_text_rows": empty, "unrelated_rows": unrelated,
             "migration_keyword_matches": relevant,
             "language_estimates": {k: language_counts[k] for k in (*LANGS,"other","unknown")},
-            "keyword_topic_hits": {k: topics[k] for k in TOPIC_TERMS if k != "migration_context"},
-            "classification_method": "multilingual_keyword_screen_v1"}
+            "keyword_topic_hits": {k: topics[k] for k in TOPIC_TERMS},
+            "classification_method": CLASSIFICATION_METHOD}
     if buckets is not None:
         result["source_quality_diagnostic"] = {
             "schema_version": 1,
@@ -342,6 +390,7 @@ def collect(mode, api, env, language="en", query_set="policy"):
                 **discovery_summary(all_rows, selected)}
     if mode == "collect":
         groups = approved_groups(env)
+        lexicon = load_shared_lexicon()  # Validate before starting a paid Actor.
         posts_per_group = 10 if len(groups) == 1 else 5
         cap = len(groups) * posts_per_group
         ds = api.run(POST_ACTOR, {"startUrls":[{"url":u} for u in groups], "resultsLimit":posts_per_group,
@@ -350,7 +399,7 @@ def collect(mode, api, env, language="en", query_set="policy"):
         # Group input metadata is used only for aggregate quality attribution.
         # Post IDs, text and group URLs remain in process memory, never exported.
         rows = api.read_rows(ds, ("legacyId","id","text","time","inputUrl","facebookUrl"), cap)
-        return {"mode":mode,"approved_groups":len(groups),"posts_per_group_requested":posts_per_group,**post_summary(rows, groups=groups)}
+        return {"mode":mode,"approved_groups":len(groups),"posts_per_group_requested":posts_per_group,**post_summary(rows, groups=groups, lexicon=lexicon)}
     raise CollectorError("Unknown mode")
 
 def report_metadata(result, now=None):
@@ -390,7 +439,7 @@ def main(argv=None):
         summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
         if summary_path:
             with open(summary_path,"a",encoding="utf-8") as f:
-                f.write("### Facebook aggregate collector 2.2\n\n```json\n"+encoded+"\n```\n")
+                f.write("### Facebook aggregate collector 2.3\n\n```json\n"+encoded+"\n```\n")
         return 1 if result["status"] == "PARTIAL_OR_FAILED" else 0
     except CollectorError as exc:
         print("Facebook collector: " + str(exc), file=sys.stderr)
@@ -402,5 +451,7 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
 
 
