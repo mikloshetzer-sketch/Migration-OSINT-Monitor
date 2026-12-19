@@ -133,12 +133,43 @@ class TestFacebookCollector(unittest.TestCase):
         now=datetime(2026,12,17,tzinfo=timezone.utc)
         r=report_metadata({"mode":"collect","rows_received":0},now)
         self.assertEqual(r["platform"],"facebook")
-        self.assertEqual(r["collector_version"],"2.2")
+        self.assertEqual(r["collector_version"],"2.3")
         self.assertEqual(r["schema_version"],1)
         self.assertEqual(r["status"],"EMPTY")
         self.assertEqual(r["sample_window_days"],7)
         self.assertFalse(r["representative_sample"])
         self.assertEqual(r["generated_at"],now.isoformat())
+
+    def test_shared_lexicon_languages_and_noise(self):
+        now=datetime(2026,12,19,tzinfo=timezone.utc)
+        texts=["Migrációs politika","Die Flüchtlinge","Displaced persons","I rifugiati",
+               "Los migrantes","Les réfugiés","الهجرة","мигранты",
+               "bird migration","data migration","Canary Islands border crossing",
+               "The driver went home","Unrelated news"]
+        rows=[{"id":str(i),"text":v,"time":"2026-12-18T00:00:00Z"} for i,v in enumerate(texts)]
+        result=post_summary(rows,now,detect=lambda _: "other")
+        self.assertEqual(result["migration_keyword_matches"],8)
+        self.assertEqual(result["unrelated_rows"],5)
+        self.assertEqual(result["classification_method"],"shared_migration_lexicon_v2")
+        self.assertGreaterEqual(result["keyword_topic_hits"]["policy_legal"],1)
+        self.assertNotIn("Migrációs politika",str(result))
+
+    def test_all_shared_language_lists_are_enabled(self):
+        import json
+        from collectors.facebook_collector import ROOT,load_shared_lexicon,lexical_norm
+        langs=json.loads((ROOT/"config/keywords.json").read_text(encoding="utf-8"))["migration_by_language"]
+        patterns,_=load_shared_lexicon()
+        self.assertEqual(len(langs),21)
+        for lang,terms in langs.items():
+            with self.subTest(lang=lang):
+                self.assertTrue(any(p.search(lexical_norm(terms[0])) for p in patterns))
+
+    def test_shared_config_invalid_before_paid_run(self):
+        a=FakeAPI([])
+        with patch("collectors.facebook_collector.load_shared_lexicon",side_effect=CollectorError("invalid")):
+            with self.assertRaises(CollectorError):
+                collect("collect",a,{"FACEBOOK_TEST_GROUP_URL":"https://facebook.com/groups/a/"})
+        self.assertEqual(a.calls,[])
 
     def test_partial_run_report(self):
         r=report_metadata({"mode":"discover","rows_received":5,
@@ -152,6 +183,10 @@ class TestFacebookCollector(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+
+
 
 
 
