@@ -103,9 +103,15 @@ def clean(data, ids, groups):
         kept = []
         for item in timeline['items']:
             kind, rid = layer_key(item)
-            if (kind == 'post' and rid in ids['post']) or (kind == 'influence_signal' and rid in ids['influence_signal']) or (kind == 'event_group' and rid in groups):
+            # A correlated timeline ID is a link ID, not necessarily its group ID.
+            # Keep previous exclusions plus explicit group/source linkage.
+            correlated_suppressed = kind == 'event_group' and (
+                rid in groups or item.get('event_group_id') in groups
+                or item.get('linked_post_id') in ids['post'])
+            if (kind == 'post' and rid in ids['post']) or (kind == 'influence_signal' and rid in ids['influence_signal']) or correlated_suppressed:
                 counts['timeline'] += 1
             else:
+                item.pop('linked_post_id', None)
                 kept.append(item)
         timeline['items'] = kept
         layers = Counter(str(item.get('layer') or '') for item in kept)
