@@ -85,6 +85,16 @@ class TestFacebookAggregates(unittest.TestCase):
         self.assertEqual(safe["migration_keyword_matches"],1)
         self.assertNotIn("synthetic",json.dumps(safe))
 
+    def test_old_and_new_classification_coexist(self):
+        old=sample()
+        new=dict(old,collector_version="2.3",classification_method="shared_migration_lexicon_v2")
+        self.assertEqual(save_snapshot(self.db,"123",old),"SAVED")
+        self.assertEqual(save_snapshot(self.db,"124",new),"SAVED")
+        self.assertEqual(clean_summary(old)["classification_method"],"multilingual_keyword_screen_v1")
+        self.assertEqual(clean_summary(new)["classification_method"],"shared_migration_lexicon_v2")
+        with self.assertRaises(SnapshotError):
+            clean_summary(dict(new,classification_method=old["classification_method"]))
+
     def test_empty_snapshot(self):
         po=sample()
         for k in ("rows_received","duplicate_rows","invalid_rows","empty_text_rows",
@@ -97,3 +107,4 @@ class TestFacebookAggregates(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
