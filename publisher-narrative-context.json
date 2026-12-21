@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "method": "publisher_public_policy_context_v1",
+  "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+  "generated_at": "2026-12-21T15:00:41.011587+00:00",
+  "scope": "authorized_public_publisher_publications_only",
+  "publication_granularity": "UTC_day",
+  "minimum_cell_texts": 5,
+  "representative": false,
+  "narrative_identity_matched": false,
+  "causal_transfer_inferred": false,
+  "window_days": 30,
+  "existing_context": {
+    "window_utc_days": [
+      "2026-12-14",
+      "2026-12-21"
+    ],
+    "denominators": {
+      "facebook": 8,
+      "x": 6450,
+      "reddit": 0,
+      "mastodon": 1824,
+      "telegram": 83
+    },
+    "themes": {
+      "policy_legal": {
+        "facebook": 0,
+        "x": 144,
+        "reddit": 0,
+        "mastodon": 11,
+        "telegram": 0
+      },
+      "humanitarian": {
+        "facebook": 1,
+        "x": 30,
+        "reddit": 0,
+        "mastodon": 31,
+        "telegram": 0
+      }
+    },
+    "comparable_publication_times": false,
+    "representative": false
+  },
+  "thresholds": {
+    "min_cosine": 0.3,
+    "min_margin": 0.05,
+    "calibrated": false
+  },
+  "status": "NO_PUBLISHER_BATCH",
+  "publisher": null
+}
