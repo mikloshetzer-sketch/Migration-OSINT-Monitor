@@ -1,0 +1,90 @@
+name: Five Platform Publisher Topic Context
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Published aggregates only, or authorized public publisher comparison"
+        type: choice
+        required: true
+        default: context_only
+        options:
+          - context_only
+          - publisher_compare
+      publish_aggregate:
+        description: Publish aggregate JSON to main for dashboard
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publisher-narrative-context-v1
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run offline contract tests
+        run: python -m unittest discover -s tests -p test_publisher_narrative_context.py -v
+      - name: Install pinned semantic runtime
+        if: inputs.mode == 'publisher_compare'
+        run: |
+          python -m pip install 'torch==2.15.0' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'sentence-transformers==5.7.0' 'transformers==5.27.1' 'numpy==2.4.6'
+      - name: Export aggregate public context
+        env:
+          CONTEXT_MODE: ${{ inputs.mode }}
+          PUBLIC_PUBLISHER_TOPIC_BATCH: ${{ secrets.PUBLIC_PUBLISHER_TOPIC_BATCH }}
+        run: python -m analysis.publisher_narrative_context --mode "$CONTEXT_MODE" --output "$RUNNER_TEMP/publisher-narrative-context.json"
+      - name: Upload aggregate report
+        uses: actions/upload-artifact@v4
+        with:
+          name: publisher-narrative-context
+          path: ${{ runner.temp }}/publisher-narrative-context.json
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: compare
+    if: inputs.publish_aggregate && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: publisher-narrative-context
+          path: ${{ runner.temp }}/publisher-report
+      - name: Publish only selected aggregate JSON
+        env:
+          CONTEXT_MODE: ${{ inputs.mode }}
+        run: |
+          set -euo pipefail
+          if [ "$CONTEXT_MODE" = "context_only" ] && [ -f publisher-narrative-context.json ]; then
+            if ! python -c 'import json; d=json.load(open("publisher-narrative-context.json")); assert d.get("publisher") is None'; then
+              echo "Keeping existing publisher measurement; context-only report remains in artifact."
+              exit 0
+            fi
+          fi
+          cp "$RUNNER_TEMP/publisher-report/publisher-narrative-context.json" ./publisher-narrative-context.json
+          python -m json.tool publisher-narrative-context.json >/dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- publisher-narrative-context.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Update public publisher thematic context"
+          git push origin HEAD:main
