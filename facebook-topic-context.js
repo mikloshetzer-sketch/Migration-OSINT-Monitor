@@ -3,11 +3,12 @@
  const slots=[...document.querySelectorAll("[data-facebook-context]")];if(!slots.length)return;
  const themes={policy_legal:["Közpolitika / jog","Policy / legal"],humanitarian:["Humanitárius témák","Humanitarian themes"],border_security:["Határbiztonság","Border security"]};
  const platforms=["x","reddit","mastodon","telegram"], names=["X","Reddit","Mastodon","Telegram"];
+ const commonPlatforms=["facebook",...platforms], commonNames=["Facebook",...names];
  const t=(hu,en)=>document.documentElement.lang==="en"?en:hu;
  const e=(tag,txt)=>{const a=document.createElement(tag);if(txt!==undefined)a.textContent=txt;return a;};
  let data=null,state="loading",history=null,busy=false;
  const chartInstances=new Map();
- const COLORS=["#1877f2","#263746","#f26b38","#7957d5","#1199d3"];
+ const COLORS=["#1877f2"];
  function drawChart(root,labels,datasets,type="bar"){
    if(typeof Chart==="undefined")return;
    const box=e("div");box.className="chart-container";box.style.height="230px";
@@ -32,42 +33,73 @@
      Array.isArray(d.themes)&&d.themes.length===3&&new Set(d.themes.map(r=>r.theme)).size===3&&
      d.themes.every(r=>Object.hasOwn(themes,r.theme)&&number(r.facebook_hits)&&r.facebook_hits<=d.facebook_migration_matches&&number(r.existing_narrative_clusters)&&platforms.every(p=>number(r.other_platform_topic_posts?.[p])&&number(d.other_platform_cell_posts?.[p])&&r.other_platform_topic_posts[p]<=d.other_platform_cell_posts[p]));
  }
+ // The numerator and denominator are already published aggregate counts.
+ // A missing denominator is never a measured zero. Ratios are descriptive only.
+ function observation(d,theme,platform){
+   const facebook=platform==="facebook";
+   const base=facebook?d.facebook_usable:d.other_platform_cell_posts[platform];
+   const count=facebook?theme.facebook_hits:theme.other_platform_topic_posts[platform];
+   if(!number(base)||!number(count)||count>base||base===0)return null;
+   return {count,base,small:base<30,share:100*count/base};
+ }
+ function ratioText(obs){
+   if(!obs)return "—";
+   const counts=display(obs.count)+" / "+display(obs.base);
+   // Show the ratio, but suppress percentages for small observed samples.
+   return obs.small?counts+" · "+t("kis minta","small sample"):
+      counts+" ("+obs.share.toLocaleString(document.documentElement.lang==="en"?"en-GB":"hu-HU",{maximumFractionDigits:1})+"%)";
+ }
+ function commonMatrix(d,root,narrative){
+   const wrap=e("div");wrap.className="table-wrap";wrap.style.overflowX="auto";
+   const table=e("table");table.setAttribute("aria-label",t("Ötplatformos tematikus összevetés","Five-platform thematic comparison"));
+   const thead=e("thead"),head=e("tr");
+   [t("Kapcsolódó téma","Related theme"),...commonNames,...(narrative?[t("Meglévő narratívacsoportok (nem Facebook)","Existing narrative clusters (not Facebook)")]:[])].forEach(v=>head.append(e("th",v)));
+   thead.append(head);table.append(thead);const body=e("tbody"),base=e("tr");
+   base.append(e("th",t("Megfigyelt nevező","Observed denominator")));
+   for(const p of commonPlatforms){
+     const n=p==="facebook"?d.facebook_usable:d.other_platform_cell_posts[p];
+     base.append(e("td",n>0?display(n)+(n<30?" · "+t("kis minta","small sample"):""):"—"));
+   }
+   if(narrative)base.append(e("td","—"));
+   body.append(base);
+   for(const theme of d.themes){
+     const row=e("tr");row.append(e("th",t(...themes[theme.theme])));
+     for(const p of commonPlatforms)row.append(e("td",ratioText(observation(d,theme,p))));
+     if(narrative)row.append(e("td",display(theme.existing_narrative_clusters)));
+     body.append(row);
+   }
+   table.append(body);wrap.append(table);root.append(wrap);
+   const p=e("p",t("Találat / megfigyelt nevező. Facebook: értékelhető szöveg az utolsó mintában; más platformok: a közzétett regionális aggregátum rekordjai a jelzett naptári ablakban. A százalék csak az adott megfigyelt adathalmaz leírása, nem platformok közötti aktivitási arány. 30 alatti nevezőnél csak darabszámot mutatunk; ez tájékoztató küszöb. A témák átfedhetik egymást.","Hits / observed denominator. Facebook: usable text in the latest sample; other platforms: records in the published regional aggregates in the stated calendar window. Percentages describe the observed data only, not comparative platform activity. Below 30 observations, display counts only; this is an indicative threshold. Themes may overlap."));
+   p.className="v162-method";root.append(p);
+ }
  function render(){
    for(const root of slots){
      chartInstances.get(root)?.destroy();chartInstances.delete(root);
      root.replaceChildren();
      const narrative=root.dataset.facebookContext==="narrative";
-     const h=e("h3",narrative?t("Facebook – tematikus narratívakörnyezet","Facebook – thematic narrative context"):t("Facebook és a többi platform kapcsolódó témái","Facebook and related themes on other platforms"));root.append(h);
+     const h=e("h3",narrative?t("Ötplatformos tematikus narratívakörnyezet","Five-platform thematic narrative context"):t("Ötplatformos tematikus összevetés","Five-platform thematic comparison"));root.append(h);
      if(state!=="ready"||data.status==="NO_DATA"){
        root.append(e("p",state==="loading"?t("Betöltés…","Loading…"):t("Nincs elérhető összevetés. Ez nem nulla aktivitás.","No comparison available. This is not zero activity.")));continue;
      }
      const d=data;
      const row=e("p",t("Facebook-minta: ","Facebook sample: ")+stamp(d.facebook_sample_at)+" · "+display(d.facebook_migration_matches)+"/"+display(d.facebook_usable)+" "+t("migrációs találat / értékelhető szöveg","migration matches / usable text"));row.className="v162-method";root.append(row);
      const window=e("p",t("Kapcsolódó UTC naptári napok: ","Related calendar days (UTC): ")+d.window_start_utc_day+" – "+d.window_end_utc_day+" · "+t("Más platformok exportja: ","Other platform export: ")+stamp(d.regional_generated_at)+" · "+t("Narratívaexport: ","Narrative export: ")+stamp(d.narrative_generated_at));window.className="v162-method";root.append(window);
-     const wrap=e("div");wrap.className="table-wrap";wrap.style.overflowX="auto";const table=e("table");const thead=e("thead"),tr=e("tr");
-     const headers=narrative?[t("Kapcsolódó téma","Related theme"),t("Facebook kulcsszó-találat","Facebook keyword hits"),t("Más platformok meglévő narratívacsoportjai","Existing narrative clusters on other platforms")]:[t("Kapcsolódó téma","Related theme"),t("Facebook (minta)","Facebook (sample)"),...names];
-     headers.forEach(v=>tr.append(e("th",v)));thead.append(tr);table.append(thead);const body=e("tbody");
-     for(const a of d.themes){const tr=e("tr");tr.append(e("td",t(...themes[a.theme])),e("td",display(a.facebook_hits)));
-       if(narrative)tr.append(e("td",display(a.existing_narrative_clusters)));
-       else for(const p of platforms)tr.append(e("td",d.other_platform_cell_posts[p]>0?display(a.other_platform_topic_posts[p]):"—"));
-       body.append(tr);}
-     table.append(body);wrap.append(table);root.append(wrap);
-     if(!narrative){
-       drawChart(root,d.themes.map(a=>t(...themes[a.theme])),[
-         {label:t("Facebook (mintatalálat)","Facebook (sample hits)"),data:d.themes.map(a=>a.facebook_hits),backgroundColor:COLORS[0]},
-         ...platforms.map((p,i)=>({label:names[i],data:d.themes.map(a=>d.other_platform_cell_posts[p]>0?a.other_platform_topic_posts[p]:null),backgroundColor:COLORS[i+1]}))
-       ]);
-     }else{
+     commonMatrix(d,root,narrative);
+     if(narrative){
        root.append(e("h4",t("Facebook migrációs mintatalálatok időben","Facebook migration sample matches over time")));
        const rows=history;
        if(rows?.length){
          drawChart(root,rows.map(r=>r.day),[{label:t("Migrációs kulcsszó-találat","Migration keyword matches"),data:rows.map(r=>r.migration_keyword_matches),backgroundColor:COLORS[0],borderColor:COLORS[0]}]);
          const p=e("p",t("Mintavételi napok (UTC), nem közzétételi napok. Átfedő minták; nem adhatók össze. Nem narratívacsoportok vagy igazolt terjedés.","Sampling days (UTC), not publication days. Overlapping samples; do not sum. Not narrative groups or verified propagation."));p.className="v162-method";root.append(p);
+         const methods=new Set(rows.map(r=>typeof r.classification_method==="string"?r.classification_method:"unknown"));
+         if(methods.size>1||methods.has("unknown")){
+           const m=e("p",t("A történetben eltérő vagy ismeretlen besorolási módszerek szerepelnek. A találatszámok változása nem feltétlenül tartalmi trend.","The history includes different or unknown classification methods. Changes in hit counts are not necessarily content trends."));m.className="v162-method";root.append(m);
+         }
        }else root.append(e("p",t("Nincs elérhető mintatörténet.","Sample history unavailable.")));
      }
      const note=e("p",t("Kapcsolódó, nem azonos kategóriák. A Facebook kis kulcsszavas mintáját nem adjuk hozzá a többi platform bejegyzéseihez vagy narratívacsoportjaihoz; nincs igazolt konkrét narratívaegyezés vagy terjedési sorrend. A dátumablak naptári napokra kerekített, a többi export korábbi vagy részleges lehet. — = nincs értékelhető adat.","Related, not identical categories. The small Facebook keyword sample is not added to other post or narrative counts; no verified narrative match or propagation order. Date window is rounded to calendar days; other exports may be older or partial. — = unavailable."));
      note.className="v162-method";root.append(note);
-     if(number(d.regional_export_omitted_cells_posts)&&d.regional_export_omitted_cells_posts>0&&!narrative){const n=e("p",t("A regionális export teljes vizsgált időszakában kihagyott rekordok száma: ","Records omitted across the regional export's full time range: ")+display(d.regional_export_omitted_cells_posts));n.className="v162-method";root.append(n);}
+     if(number(d.regional_export_omitted_cells_posts)&&d.regional_export_omitted_cells_posts>0){const n=e("p",t("A regionális export teljes vizsgált időszakában kihagyott rekordok száma: ","Records omitted across the regional export's full time range: ")+display(d.regional_export_omitted_cells_posts));n.className="v162-method";root.append(n);}
    }
  }
  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
@@ -83,4 +115,3 @@
  document.getElementById("refreshButton")?.addEventListener("click",refresh);
  setInterval(()=>{if(!document.hidden)refresh()},300000);
 })();
-
