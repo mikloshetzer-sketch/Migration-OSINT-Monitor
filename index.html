@@ -3345,7 +3345,7 @@
       const arr=layerItems(items,layer);
 
       if(!arr.length){
-        return `<div class="matrix-cell matrix-data-${klass}"><div class="matrix-empty">No signals</div></div>`;
+        return `<div class="matrix-cell matrix-data-${klass}"><div class="matrix-empty">Nincs megjelenített jelzés</div></div>`;
       }
 
       const breakdown=topTypes(arr);
@@ -3702,8 +3702,8 @@
       $("matrixPrev").disabled=!matrixCanGoBack(days);
       const start=timelineState.historyStart;
       $("timelineHistoryNote").textContent=start
-        ? "Vizsgált történet kezdete: "+start.toLocaleDateString("hu-HU")+
-          (timelineState.historyMethod ? " · adatbázisból újraexportált, korlátozott történeti minta; nem eredeti archív pillanatkép." : " · jelenlegi export.")+
+        ? "Legkorábbi tárolt publikáció dátuma: "+start.toLocaleDateString("hu-HU")+
+          (timelineState.historyMethod ? " · adatbázisból újraexportált, korlátozott történeti minta; nem eredeti archív pillanatkép. A publikáció dátuma nem a monitor indulása." : " · jelenlegi export.")+
           " A publikált adat hiánya nem nulla aktivitás."
         : "Nincs elérhető történeti adat.";
 
