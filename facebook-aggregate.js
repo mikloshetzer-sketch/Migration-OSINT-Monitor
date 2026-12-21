@@ -88,6 +88,64 @@
     panel.append(el("p","",t("Félnaponként az utolsó eltárolt minta, a rekordok ismétlődhetnek. UTC időbélyeg alapján.","Latest stored sample per half-day; rows may repeat. Based on UTC snapshot timestamps.")));
     host.append(panel);
   }
+  function qualityWindow(d, now = new Date()) {
+    // Calendar window, not the last seven observed days. Missing slots are not zero rows.
+    const today=now.toISOString().slice(0,10), end=Date.parse(today+"T00:00:00Z");
+    const lookup=new Map(d.daily_slot_history.map(day=>[day.day,day]));
+    const days=[], totals={samples:0,expected:0,observedCompleted:0,requested:0,rows:0,usable:0};
+    for(let i=6;i>=0;i--){
+      const day=new Date(end-i*86400000).toISOString().slice(0,10), item=lookup.get(day);
+      const completed=day===today?(now.getUTCHours()>=12?1:0):2;
+      const slots=[item?.morning??null,item?.evening??null];
+      const samples=slots.filter(Boolean), sum=key=>samples.reduce((a,s)=>a+s[key],0);
+      const methods=[...new Set(samples.map(s=>s.classification_method))];
+      const row={day,completed,slots,samples:samples.length,requested:sum("requested_rows"),
+        rows:sum("rows_received"),usable:sum("usable_text_rows"),
+        hits:!samples.length||methods.length!==1?null:sum("migration_keyword_matches"),
+        mixed:methods.length>1};
+      totals.samples+=row.samples;
+      totals.expected+=completed;
+      totals.observedCompleted+=slots.slice(0,completed).filter(Boolean).length;
+      totals.requested+=row.requested;totals.rows+=row.rows;totals.usable+=row.usable;
+      days.push(row);
+    }
+    return {days,totals,today};
+  }
+  function qualityPanel(host) {
+    if(!Array.isArray(doc.daily_slot_history))return;
+    const {days,totals,today}=qualityWindow(doc),panel=el("div","fb-chart fb-quality"),
+      metrics=el("div","fb-metrics");
+    panel.append(el("h3","",t("Mintaminőség · legutóbbi 7 UTC nap","Sample quality · last 7 UTC days")));
+    metric(metrics,t("Lezárt félnapok mintával","Completed half-days with sample"),n(totals.observedCompleted)+" / "+n(totals.expected));
+    metric(metrics,t("Visszaadási arány (eltárolt minták)","Return rate (stored samples)"),pct(totals.rows,totals.requested));
+    metric(metrics,t("Értékelhető szöveg aránya","Usable text coverage"),pct(totals.usable,totals.rows));
+    metric(metrics,t("Nem értékelhető rekord","Unusable rows"),totals.samples?n(totals.rows-totals.usable):"—");
+    panel.append(metrics);
+    const tableWrap=el("div","fb-quality-scroll"),table=el("table","fb-quality-table"),thead=el("thead"),tr=el("tr");
+    for(const label of [t("UTC nap","UTC day"),t("Minta","Samples"),t("Rekord / kért","Rows / requested"),t("Szöveglefedettség","Text coverage"),t("Minőségi állapot","Quality status")])tr.append(el("th","",label));
+    thead.append(tr);table.append(thead);const body=el("tbody");
+    for(const r of days){
+      const row=el("tr"),missing=r.completed-r.slots.slice(0,r.completed).filter(Boolean).length;
+      const state=[];
+      if(missing>0)state.push(t("Hiányzó eltárolt félnap: ","Missing stored half-day: ")+n(missing));
+      if(r.day===today)state.push(t("Folyamatban lévő nap","Day in progress"));
+      if(r.samples){
+        if(!r.rows)state.push(t("Üres minta","Empty sample"));
+        else if(!r.usable)state.push(t("Nincs értékelhető szöveg","No usable text"));
+        else if(r.usable*2<r.rows)state.push(t("50% alatti szöveglefedettség","Text coverage below 50%"));
+        if(r.mixed)state.push(t("Eltérő besorolási módszerek","Mixed classification methods"));
+        else if(r.usable&&r.hits===0)state.push(t("Nincs kulcsszótalálat","No keyword hits"));
+      }else state.push(t("Nincs eltárolt minta","No stored sample"));
+      row.append(el("td","",r.day),el("td","",n(r.samples)+" / 2"),
+        el("td","",r.samples?n(r.rows)+" / "+n(r.requested):"—"),
+        el("td","",r.samples?pct(r.usable,r.rows):"—"),
+        el("td",missing||!r.samples||!r.usable||r.usable*2<r.rows?"fb-quality-warning":"",state.join(" · ")||t("Minta rendelkezésre áll","Sample available")));
+      body.append(row);
+    }
+    table.append(body);tableWrap.append(table);panel.append(tableWrap);
+    panel.append(el("p","",t("A mutatók csak az eltárolt, félnaponként utolsó mintákra vonatkoznak. Egy hiányzó minta oka lehet késés vagy sikertelen mentés; nem bizonyít gyűjtési hibát. A rekordok átfedhetnek, a szöveglefedettség nem a besorolás pontossága. Az 50%-os jelzőhatár tájékoztató, nem minőségi igazolás.","Metrics cover only the latest stored sample per half-day. A missing sample may indicate delay or failed storage; it does not prove a collection failure. Rows may overlap; text coverage is not classification accuracy. The 50% flag is indicative, not a quality certification.")));
+    host.append(panel);
+  }
   function render(host){
     host.replaceChildren();
     const head=el("div","fb-head"),label=el("div"),status=el("span","fb-status");
@@ -111,6 +169,7 @@
     host.append(grid);
     const quality=el("p","",t("Szöveglefedettség: ","Text coverage: ")+pct(s.usable_text_rows,s.rows_received)+" · "+t("Üres: ","Empty: ")+n(s.empty_text_rows)+" · "+t("Érvénytelen: ","Invalid: ")+n(s.invalid_rows)+" · "+t("Duplikáció: ","Duplicates: ")+n(s.duplicate_rows)+" · "+t("7 napnál régebbi: ","Older than 7 days: ")+n(s.older_than_7_days));host.append(quality);
     dailyPanel(host);
+    qualityPanel(host);
     if(host.dataset.facebookSample==="health"){
       // No fake HTTP or runtime metrics: the snapshot only contains sample counts.
     }else{
@@ -149,5 +208,3 @@
   document.getElementById("refreshBtn")?.addEventListener("click",load);
   renderAll();load();
 })();
-
-
