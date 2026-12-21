@@ -88,7 +88,7 @@ TIMELINE_ITEM_LIMIT = 5000
 # an empty INFORMATION layer. Instead, select a small number of filtered
 # posts using migration-operational context cues.
 TIMELINE_INFORMATION_CANDIDATE_LIMIT = 2500
-TIMELINE_INFORMATION_LIMIT = 400
+TIMELINE_INFORMATION_DAILY_LIMIT = 120
 TIMELINE_INFORMATION_MIN_SCORE = 2
 
 HIGH_CONFIDENCE_THRESHOLD = 0.75
@@ -3310,86 +3310,11 @@ def score_information_candidate(
     }
 
 
-def _get_signal_timeline_window(session, cutoff, end, historical=False):
-    """
-    Builds one unified timeline from the existing persistent database.
-
-    Layers:
-        INFORMATION
-            Selected non-operational, non-noise CollectedPost records that
-            were close enough to the operational threshold to remain useful
-            for analyst context.
-
-        EARLY_WARNING
-            Persistent InfluenceSignal records.
-
-        OPERATIONAL
-            Operational Post records.
-
-        CORRELATED
-            EventGroupSource records that were linked to an EventGroup with
-            a non-null correlation score.
-
-    No new database table is required. This function is an export/view layer
-    only and does not mutate the analytical pipeline.
-    """
-
-    items = []
-
-    # ------------------------------------------------------
-    # INFORMATION LAYER
-    # ------------------------------------------------------
-    #
-    # The full filtered-post history remains stored in CollectedPost.
-    # Timeline V1.1 does NOT expose every rejected post. Instead it ranks
-    # recent non-operational, non-noise, non-influence posts by concrete
-    # migration-operational context cues and keeps only a small analyst-
-    # useful subset.
-    # ------------------------------------------------------
-
-    information_candidates = (
-        session.execute(
-            select(
-                CollectedPost
-            )
-            .where(
-                CollectedPost.published_at
-                .is_not(None)
-            )
-            .where(
-                CollectedPost.published_at
-                >= cutoff
-            )
-            .where(
-                CollectedPost.published_at < end
-            )
-            .where(
-                CollectedPost.is_noise
-                == False  # noqa: E712
-            )
-            .where(
-                CollectedPost.is_operational
-                == False  # noqa: E712
-            )
-            .where(
-                CollectedPost.influence_detected
-                == False  # noqa: E712
-            )
-            .order_by(
-                CollectedPost.published_at.desc(),
-                CollectedPost.id.desc(),
-            )
-            .limit(
-                TIMELINE_INFORMATION_CANDIDATE_LIMIT
-            )
-        )
-        .scalars()
-        .all()
-    )
-
+def _rank_information_candidates(candidates):
+    """Keep the original context gate and ranking, with a per-UTC-day quota."""
     scored_information = []
 
-    for post in information_candidates:
+    for post in candidates:
         score_result = (
             score_information_candidate(
                 post
@@ -3442,10 +3367,89 @@ def _get_signal_timeline_window(session, cutoff, end, historical=False):
         reverse=True,
     )
 
-    scored_information = (
-        scored_information[
-            :TIMELINE_INFORMATION_LIMIT
-        ]
+    return scored_information[:TIMELINE_INFORMATION_DAILY_LIMIT], (
+        len(scored_information) > TIMELINE_INFORMATION_DAILY_LIMIT
+    )
+
+
+def _select_daily_information(session, cutoff, end):
+    """Select eligible records independently for each populated UTC publication day.
+
+    Query only dates present in the filtered database, not every historical day.
+    The two half-open window edges also apply to a partial UTC day.
+    """
+    eligible = (
+        CollectedPost.published_at >= cutoff,
+        CollectedPost.published_at < end,
+        CollectedPost.is_noise == False,  # noqa: E712
+        CollectedPost.is_operational == False,  # noqa: E712
+        CollectedPost.influence_detected == False,  # noqa: E712
+    )
+    populated_days = session.execute(
+        select(func.date(CollectedPost.published_at)).where(*eligible).distinct()
+    ).scalars().all()
+    selected, limited = [], False
+    for day in sorted(d for d in populated_days if d):
+        day_start = datetime.fromisoformat(day)
+        day_end = day_start + timedelta(days=1)
+        candidates = session.execute(
+            select(CollectedPost).where(
+                *eligible,
+                CollectedPost.published_at >= day_start,
+                CollectedPost.published_at < day_end,
+            ).order_by(
+                CollectedPost.published_at.desc(), CollectedPost.id.desc(),
+            ).limit(TIMELINE_INFORMATION_CANDIDATE_LIMIT + 1)
+        ).scalars().all()
+        ranked, rank_limited = _rank_information_candidates(
+            candidates[:TIMELINE_INFORMATION_CANDIDATE_LIMIT]
+        )
+        selected.extend(ranked)
+        limited = limited or rank_limited or (
+            len(candidates) > TIMELINE_INFORMATION_CANDIDATE_LIMIT
+        )
+    return selected, limited
+
+
+def _get_signal_timeline_window(session, cutoff, end, historical=False):
+    """
+    Builds one unified timeline from the existing persistent database.
+
+    Layers:
+        INFORMATION
+            Selected non-operational, non-noise CollectedPost records that
+            were close enough to the operational threshold to remain useful
+            for analyst context.
+
+        EARLY_WARNING
+            Persistent InfluenceSignal records.
+
+        OPERATIONAL
+            Operational Post records.
+
+        CORRELATED
+            EventGroupSource records that were linked to an EventGroup with
+            a non-null correlation score.
+
+    No new database table is required. This function is an export/view layer
+    only and does not mutate the analytical pipeline.
+    """
+
+    items = []
+
+    # ------------------------------------------------------
+    # INFORMATION LAYER
+    # ------------------------------------------------------
+    #
+    # The full filtered-post history remains stored in CollectedPost.
+    # Timeline V1.1 does NOT expose every rejected post. Instead it ranks
+    # recent non-operational, non-noise, non-influence posts by concrete
+    # migration-operational context cues and keeps only a small analyst-
+    # useful subset.
+    # ------------------------------------------------------
+
+    scored_information, information_limited = _select_daily_information(
+        session, cutoff, end
     )
 
     for (
@@ -4122,13 +4126,17 @@ def _get_signal_timeline_window(session, cutoff, end, historical=False):
         reverse=True,
     )
 
+    # Do not let a combined newest-first cap remove older daily INFORMATION
+    # selections. Preserve the existing non-information export bound separately.
+    information_items = [item for item in items if item["layer"] == "INFORMATION"]
+    other_items = [item for item in items if item["layer"] != "INFORMATION"]
     limits_reached = (
-        len(information_candidates) >= TIMELINE_INFORMATION_CANDIDATE_LIMIT
-        or len(scored_information) >= TIMELINE_INFORMATION_LIMIT
-        or max(len(influence_rows), len(operational_rows), len(correlated_rows), len(items))
+        information_limited
+        or max(len(influence_rows), len(operational_rows), len(correlated_rows), len(other_items))
            >= TIMELINE_ITEM_LIMIT
     )
-    items = items[:TIMELINE_ITEM_LIMIT]
+    items = sorted(information_items + other_items[:TIMELINE_ITEM_LIMIT],
+                   key=timeline_timestamp_value, reverse=True)
 
     return items, limits_reached
 
@@ -4163,10 +4171,10 @@ def _historical_month_windows(start, end):
 def get_signal_timeline(session, hours=TIMELINE_WINDOW_HOURS):
     """Read retained history without changing collection, DB or editorial gates."""
     end = utc_now()
-    recent_start = end - timedelta(hours=hours)
+    recent_start = (end - timedelta(hours=hours)).replace(hour=0, minute=0, second=0, microsecond=0)
     earliest = _timeline_history_start(session, end)
     start = earliest if earliest is not None else recent_start
-    # Keep the established latest 90-day selection and its limits intact.
+    # Keep the recent period and older month windows; use whole UTC days.
     intervals = [(recent_start, end, False)]
     if earliest is not None and earliest < recent_start:
         intervals += [(lo, hi, True)
@@ -4229,11 +4237,16 @@ def get_signal_timeline(session, hours=TIMELINE_WINDOW_HOURS):
         "history_days": (end.date() - start.date()).days + 1,
         "history_start": format_datetime(start),
         "history_end": format_datetime(end),
-        "history_method": "retained_database_recent_90d_plus_older_monthly_windows_v1",
+        "history_method": "retained_database_daily_information_v2",
         "recent_window_hours": hours,
         "history_windows": windows,
         "history_is_complete": False,
-        "history_note": "Reconstructed from retained database using current export rules; bounded per window, not original snapshot counts. Dates without published records are unknown, not zero activity.",
+        "information_selection": {
+            "unit": "UTC_PUBLICATION_DAY",
+            "candidate_limit_per_day": TIMELINE_INFORMATION_CANDIDATE_LIMIT,
+            "display_limit_per_day": TIMELINE_INFORMATION_DAILY_LIMIT,
+        },
+        "history_note": "Reconstructed from retained database using current export rules; INFORMATION bounded per UTC day; other layers bounded per window; not original snapshot counts. Dates without published records are unknown, not zero activity.",
         "available_windows_hours": [
             24,
             72,
