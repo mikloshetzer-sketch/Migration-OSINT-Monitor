@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2026-12-20T23:08:14.351269+00:00",
+  "generated_at": "2026-12-21T03:55:46.004850+00:00",
   "source": "dashboard-data.json / signal_timeline.items",
   "date_basis": "UTC source publication date; dashboard uses browser local dates",
   "selection": "daily dominant hotspot, matching matrixResolvedHotspot",
@@ -1053,7 +1053,7 @@
         "longitude": -5.3213,
         "precision": "configured_location"
       },
-      "total_timeline_items": 38
+      "total_timeline_items": 30
     },
     {
       "date": "2026-09-10",
@@ -1064,7 +1064,7 @@
         "X": 1
       },
       "marker": null,
-      "total_timeline_items": 14
+      "total_timeline_items": 13
     },
     {
       "date": "2026-09-11",
@@ -1238,7 +1238,7 @@
         "MASTODON": 1
       },
       "marker": null,
-      "total_timeline_items": 13
+      "total_timeline_items": 24
     },
     {
       "date": "2026-09-23",
@@ -1907,7 +1907,7 @@
         "longitude": -5.3213,
         "precision": "configured_location"
       },
-      "total_timeline_items": 20
+      "total_timeline_items": 19
     },
     {
       "date": "2026-11-13",
@@ -2414,7 +2414,7 @@
         "longitude": 13.0,
         "precision": "illustrative_region"
       },
-      "total_timeline_items": 133
+      "total_timeline_items": 121
     },
     {
       "date": "2026-12-20",
@@ -2430,7 +2430,22 @@
         "longitude": 13.0,
         "precision": "illustrative_region"
       },
-      "total_timeline_items": 169
+      "total_timeline_items": 173
+    },
+    {
+      "date": "2026-12-21",
+      "region": "CENTRAL_MEDITERRANEAN",
+      "location": null,
+      "records": 1,
+      "sources": {
+        "X": 1
+      },
+      "marker": {
+        "latitude": 35.7,
+        "longitude": 13.0,
+        "precision": "illustrative_region"
+      },
+      "total_timeline_items": 23
     }
   ],
   "seven_day_windows": [
@@ -10129,21 +10144,71 @@
         }
       ],
       "unresolved_records": 0
+    },
+    {
+      "start_date": "2026-12-15",
+      "end_date": "2026-12-21",
+      "hotspots": [
+        {
+          "region": "CENTRAL_MEDITERRANEAN",
+          "location": null,
+          "records": 67,
+          "active_days": 4,
+          "dates": [
+            "2026-12-18",
+            "2026-12-19",
+            "2026-12-20",
+            "2026-12-21"
+          ],
+          "marker": {
+            "latitude": 35.7,
+            "longitude": 13.0,
+            "precision": "illustrative_region"
+          }
+        },
+        {
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Canary Islands",
+          "records": 9,
+          "active_days": 2,
+          "dates": [
+            "2026-12-15",
+            "2026-12-17"
+          ],
+          "marker": {
+            "latitude": 28.2916,
+            "longitude": -16.6291,
+            "precision": "configured_location"
+          }
+        },
+        {
+          "region": "AMERICAS",
+          "location": null,
+          "records": 5,
+          "active_days": 1,
+          "dates": [
+            "2026-12-16"
+          ],
+          "marker": null
+        }
+      ],
+      "unresolved_records": 0
     }
   ],
   "latest_window": {
-    "start_date": "2026-12-14",
-    "end_date": "2026-12-20",
+    "start_date": "2026-12-15",
+    "end_date": "2026-12-21",
     "hotspots": [
       {
         "region": "CENTRAL_MEDITERRANEAN",
         "location": null,
-        "records": 66,
-        "active_days": 3,
+        "records": 67,
+        "active_days": 4,
         "dates": [
           "2026-12-18",
           "2026-12-19",
-          "2026-12-20"
+          "2026-12-20",
+          "2026-12-21"
         ],
         "marker": {
           "latitude": 35.7,
@@ -10175,26 +10240,12 @@
           "2026-12-16"
         ],
         "marker": null
-      },
-      {
-        "region": "EASTERN_EU_BORDER",
-        "location": "Moscow",
-        "records": 1,
-        "active_days": 1,
-        "dates": [
-          "2026-12-14"
-        ],
-        "marker": {
-          "latitude": 55.7558,
-          "longitude": 37.6173,
-          "precision": "configured_location"
-        }
       }
     ],
     "unresolved_records": 0
   },
   "summary": {
-    "days_with_data": 181,
-    "available_windows": 181
+    "days_with_data": 182,
+    "available_windows": 182
   }
 }
