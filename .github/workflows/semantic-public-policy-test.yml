@@ -1,0 +1,154 @@
+name: Semantic Model - public policy offline-data benchmark
+on:
+  workflow_dispatch:
+    inputs:
+      model_revision:
+        description: "Optional exact existing MiniLM model revision (40 hex characters)"
+        type: string
+        required: false
+        default: ""
+permissions: {}
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install existing Narrative Intelligence model dependencies
+        run: |
+          python -m pip install 'torch==2.15.0+cpu' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'sentence-transformers==5.7.0' 'transformers==5.27.1' 'numpy==2.4.6'
+      - name: Evaluate model on synthetic institutional policy examples
+        env:
+          TEST_MODEL_REVISION: ${{ inputs.model_revision }}
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          TOKENIZERS_PARALLELISM: 'false'
+        run: |
+          python - <<'PYCODE'
+          """Synthetic public-sector semantic benchmark. No live records."""
+          import json
+          import os
+          import re
+          import time
+          from datetime import datetime, timezone
+          from statistics import mean
+          import numpy as np
+          
+          MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+          LANGS = ("en", "ru", "ar", "fr", "es")
+          # Every pair is a fictional institutional announcement, not a quotation.
+          # Separate anchor and paraphrase for each broad policy theme.
+          EXAMPLES = {
+              "education": {
+                  "en": ("The education ministry announced funding for school libraries.", "Additional public money will support libraries in schools, the ministry said."),
+                  "ru": ("Министерство образования объявило о финансировании школьных библиотек.", "Ведомство сообщило, что школьные библиотеки получат дополнительные бюджетные средства."),
+                  "ar": ("أعلنت وزارة التعليم عن تمويل المكتبات المدرسية.", "قالت الوزارة إن مكتبات المدارس ستحصل على أموال عامة إضافية."),
+                  "fr": ("Le ministère de l'éducation a annoncé un financement des bibliothèques scolaires.", "Selon le ministère, les bibliothèques des écoles recevront des moyens publics supplémentaires."),
+                  "es": ("El ministerio de educación anunció financiación para las bibliotecas escolares.", "El ministerio comunicó que las bibliotecas de los colegios recibirán más fondos públicos."),
+              },
+              "transport": {
+                  "en": ("The city council approved lower fares for municipal buses.", "Local authorities voted to make bus tickets cheaper."),
+                  "ru": ("Городской совет одобрил снижение тарифов на муниципальные автобусы.", "Местные власти проголосовали за удешевление автобусных билетов."),
+                  "ar": ("وافق مجلس المدينة على خفض تعرفة حافلات البلدية.", "صوتت السلطات المحلية لجعل تذاكر الحافلات أرخص."),
+                  "fr": ("Le conseil municipal a approuvé une baisse des tarifs des autobus.", "Les élus locaux ont voté pour rendre les billets de bus moins chers."),
+                  "es": ("El ayuntamiento aprobó tarifas más bajas para los autobuses municipales.", "Las autoridades locales votaron para abaratar los billetes de autobús."),
+              },
+              "health": {
+                  "en": ("The health ministry introduced a free preventive dental examination program.", "A new public program will offer dental checkups at no charge."),
+                  "ru": ("Министерство здравоохранения ввело программу бесплатных профилактических осмотров зубов.", "Новая государственная программа предусматривает бесплатные стоматологические осмотры."),
+                  "ar": ("أطلقت وزارة الصحة برنامجا مجانيا لفحوص الأسنان الوقائية.", "سيقدم برنامج حكومي جديد فحوصا للأسنان دون رسوم."),
+                  "fr": ("Le ministère de la santé a lancé des examens dentaires préventifs gratuits.", "Un nouveau programme public offrira des consultations dentaires sans frais."),
+                  "es": ("El ministerio de sanidad lanzó un programa gratuito de revisiones dentales preventivas.", "Un nuevo programa público ofrecerá chequeos dentales sin coste."),
+              },
+              "energy": {
+                  "en": ("The government announced subsidies to insulate public buildings and reduce energy consumption.", "Public funds will pay for better insulation in government buildings to save energy."),
+                  "ru": ("Правительство объявило субсидии на утепление общественных зданий и экономию энергии.", "Бюджетные средства направят на теплоизоляцию государственных зданий для снижения энергопотребления."),
+                  "ar": ("أعلنت الحكومة دعما لعزل المباني العامة وتقليل استهلاك الطاقة.", "ستمول الدولة تحسين العزل في المباني الحكومية لتوفير الطاقة."),
+                  "fr": ("Le gouvernement a annoncé des aides pour isoler les bâtiments publics et réduire la consommation d'énergie.", "Des fonds publics financeront une meilleure isolation des édifices de l'État pour économiser l'énergie."),
+                  "es": ("El gobierno anunció ayudas para aislar edificios públicos y reducir el consumo energético.", "Los fondos públicos financiarán un mejor aislamiento de los edificios estatales para ahorrar energía."),
+              },
+              "administrative_law": {
+                  "en": ("Parliament approved a law requiring public agencies to publish clearer explanations of administrative decisions.", "Government offices must explain their administrative decisions more clearly under a new parliamentary law."),
+                  "ru": ("Парламент одобрил закон, требующий от государственных органов яснее объяснять административные решения.", "По новому закону ведомства должны более понятно обосновывать свои административные решения."),
+                  "ar": ("أقر البرلمان قانونا يلزم الهيئات العامة بتوضيح قراراتها الإدارية.", "يجب على الدوائر الحكومية شرح قراراتها الإدارية بشكل أوضح بموجب القانون الجديد."),
+                  "fr": ("Le parlement a adopté une loi obligeant les administrations à mieux expliquer leurs décisions.", "Selon une nouvelle loi parlementaire, les services publics doivent motiver plus clairement leurs décisions administratives."),
+                  "es": ("El parlamento aprobó una ley que exige explicaciones más claras de las decisiones administrativas.", "La nueva ley obliga a las oficinas públicas a justificar mejor sus decisiones administrativas."),
+              },
+          }
+          
+          def corpus():
+              return [(theme, lang, kind, pair[kind])
+                      for theme, by_lang in EXAMPLES.items()
+                      for lang, pair in by_lang.items() for kind in (0, 1)]
+          
+          def evaluate(rows, vectors):
+              v=np.asarray(vectors, dtype=np.float64)
+              if v.ndim!=2 or len(v)!=len(rows) or not np.isfinite(v).all():
+                  raise ValueError("Invalid embedding output")
+              norms=np.linalg.norm(v, axis=1)
+              if np.any(norms<=0):
+                  raise ValueError("Zero-length embedding")
+              v=v/norms[:,None]
+              index={(theme,lang,kind):i for i,(theme,lang,kind,_) in enumerate(rows)}
+              all_scores={"cross_language":[], "same_language":[]}
+              targets={lang:[] for lang in LANGS}
+              positive,negative=[],[]
+              # One held-out paraphrase per source theme/language; five anchor candidates
+              # in each target language. Tied first place counts as incorrect.
+              for theme in EXAMPLES:
+                  for query_lang in LANGS:
+                      q=v[index[theme,query_lang,1]]
+                      for target_lang in LANGS:
+                          scores={candidate:float(q@v[index[candidate,target_lang,0]])
+                                  for candidate in EXAMPLES}
+                          pos=scores[theme]
+                          neg=[s for candidate,s in scores.items() if candidate!=theme]
+                          right=pos>max(neg)+1e-10
+                          group="same_language" if query_lang==target_lang else "cross_language"
+                          all_scores[group].append(right)
+                          if group=="cross_language":
+                              targets[query_lang].append(right)
+                              positive.append(pos);negative.extend(neg)
+              def summary(values):
+                  return {"correct":sum(values),"trials":len(values),
+                          "top1_percent":round(100*mean(values),1)}
+              return {"same_language":summary(all_scores["same_language"]),
+                      "cross_language":summary(all_scores["cross_language"]),
+                      "cross_language_by_query_language":{k:summary(v) for k,v in targets.items()},
+                      "mean_related_cosine":round(mean(positive),4),
+                      "mean_unrelated_cosine":round(mean(negative),4)}
+          
+          def main():
+              from importlib.metadata import version
+              from huggingface_hub import model_info
+              from sentence_transformers import SentenceTransformer
+              rev=os.environ.get("TEST_MODEL_REVISION","").strip()
+              if not rev:
+                  rev=model_info(MODEL).sha
+              if not isinstance(rev,str) or not re.fullmatch(r"[a-fA-F0-9]{40}",rev):
+                  raise ValueError("Invalid model revision")
+              begin=time.monotonic()
+              model=SentenceTransformer(MODEL,revision=rev,device="cpu",trust_remote_code=False)
+              load_seconds=round(time.monotonic()-begin,2)
+              rows=corpus()
+              begin=time.monotonic()
+              vectors=model.encode([r[3] for r in rows],batch_size=16,show_progress_bar=False,convert_to_numpy=True)
+              encode_seconds=round(time.monotonic()-begin,2)
+              results={"status":"OK","scope":"synthetic_public_policy_similarity_only","model":MODEL,
+                       "revision":rev,"versions":{k:version(k) for k in ("torch","sentence-transformers","transformers","numpy")},
+                       "generated_at":datetime.now(timezone.utc).isoformat(),
+                       "texts":len(rows),"themes":len(EXAMPLES),"load_seconds":load_seconds,
+                       "encode_seconds":encode_seconds,**evaluate(rows,vectors),
+                       "representative":False,"live_records_used":False}
+              encoded=json.dumps(results,indent=2,ensure_ascii=False)
+              print(encoded,flush=True)
+              if os.environ.get("GITHUB_STEP_SUMMARY"):
+                  with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
+                      f.write("### Synthetic public-policy semantic benchmark\n\n```json\n"+encoded+"\n```\n")
+              print("SEMANTIC BENCHMARK COMPLETE",flush=True)
+          
+          if __name__=="__main__":
+              main()
+          PYCODE
