@@ -1,0 +1,41 @@
+name: Inoreader - egyszeri mintafrissites
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: inoreader-sample-once
+  cancel-in-progress: false
+
+jobs:
+  sample:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Local contract tests
+        run: python -m unittest discover -s tests -p test_inoreader_readonly_sample.py
+      - name: Read-only Inoreader sample
+        env:
+          INOREADER_ONESHOT_ACCESS_TOKEN: ${{ secrets.INOREADER_ONESHOT_ACCESS_TOKEN }}
+        run: python scripts/inoreader_readonly_sample.py
+      - name: Validate dashboard schema
+        run: |
+          node -e 'const fs=require("fs"); const {valid}=require("./inoreader-public-topic-sample.js"); const r=JSON.parse(fs.readFileSync("inoreader-public-topic-sample.json","utf8")); if(!valid(r)||r.status!=="OK") process.exit(1); console.log("Dashboard schema OK");'
+      - name: Publish only anonymous summary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- inoreader-public-topic-sample.json
+          if git diff --cached --quiet; then
+            echo "No change; not publishing duplicate."
+            exit 0
+          fi
+          git commit -m "Update Inoreader anonymous sample"
+          git push origin HEAD:main
