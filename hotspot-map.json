@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2026-12-21T23:58:47.749668+00:00",
+  "generated_at": "2026-12-22T03:06:02.377353+00:00",
   "source": "dashboard-data.json / signal_timeline.items",
   "date_basis": "UTC source publication date; dashboard uses browser local dates",
   "selection": "daily dominant hotspot, matching matrixResolvedHotspot",
@@ -1829,14 +1829,19 @@
     },
     {
       "date": "2026-11-07",
-      "region": "AMERICAS",
-      "location": null,
-      "records": 3,
+      "region": "WESTERN_MEDITERRANEAN",
+      "location": "Canary Islands",
+      "records": 4,
       "sources": {
+        "REDDIT": 1,
         "X": 3
       },
-      "marker": null,
-      "total_timeline_items": 53
+      "marker": {
+        "latitude": 28.2916,
+        "longitude": -16.6291,
+        "precision": "configured_location"
+      },
+      "total_timeline_items": 54
     },
     {
       "date": "2026-11-08",
@@ -1857,9 +1862,9 @@
       "date": "2026-11-09",
       "region": "EASTERN_MEDITERRANEAN",
       "location": "Crete",
-      "records": 5,
+      "records": 4,
       "sources": {
-        "X": 4,
+        "X": 3,
         "MASTODON": 1
       },
       "marker": {
@@ -1867,7 +1872,7 @@
         "longitude": 24.8093,
         "precision": "configured_location"
       },
-      "total_timeline_items": 47
+      "total_timeline_items": 46
     },
     {
       "date": "2026-11-10",
@@ -2067,17 +2072,16 @@
       "date": "2026-11-24",
       "region": "WESTERN_MEDITERRANEAN",
       "location": null,
-      "records": 2,
+      "records": 1,
       "sources": {
-        "X": 1,
-        "MASTODON": 1
+        "X": 1
       },
       "marker": {
         "latitude": 36.0,
         "longitude": -4.0,
         "precision": "illustrative_region"
       },
-      "total_timeline_items": 22
+      "total_timeline_items": 21
     },
     {
       "date": "2026-11-25",
@@ -2460,7 +2464,18 @@
         "MASTODON": 1
       },
       "marker": null,
-      "total_timeline_items": 159
+      "total_timeline_items": 165
+    },
+    {
+      "date": "2026-12-22",
+      "region": "ASIA_PACIFIC",
+      "location": null,
+      "records": 5,
+      "sources": {
+        "X": 5
+      },
+      "marker": null,
+      "total_timeline_items": 23
     }
   ],
   "seven_day_windows": [
@@ -7572,15 +7587,18 @@
       "end_date": "2026-11-07",
       "hotspots": [
         {
-          "region": "AMERICAS",
-          "location": null,
-          "records": 5,
-          "active_days": 2,
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Canary Islands",
+          "records": 4,
+          "active_days": 1,
           "dates": [
-            "2026-11-05",
             "2026-11-07"
           ],
-          "marker": null
+          "marker": {
+            "latitude": 28.2916,
+            "longitude": -16.6291,
+            "precision": "configured_location"
+          }
         },
         {
           "region": "WESTERN_MEDITERRANEAN",
@@ -7595,6 +7613,16 @@
             "longitude": -5.3213,
             "precision": "configured_location"
           }
+        },
+        {
+          "region": "AMERICAS",
+          "location": null,
+          "records": 2,
+          "active_days": 1,
+          "dates": [
+            "2026-11-05"
+          ],
+          "marker": null
         },
         {
           "region": "EASTERN_MEDITERRANEAN",
@@ -7633,13 +7661,26 @@
           }
         },
         {
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Canary Islands",
+          "records": 4,
+          "active_days": 1,
+          "dates": [
+            "2026-11-07"
+          ],
+          "marker": {
+            "latitude": 28.2916,
+            "longitude": -16.6291,
+            "precision": "configured_location"
+          }
+        },
+        {
           "region": "AMERICAS",
           "location": null,
-          "records": 5,
-          "active_days": 2,
+          "records": 2,
+          "active_days": 1,
           "dates": [
-            "2026-11-05",
-            "2026-11-07"
+            "2026-11-05"
           ],
           "marker": null
         },
@@ -7682,7 +7723,7 @@
         {
           "region": "EASTERN_MEDITERRANEAN",
           "location": "Crete",
-          "records": 6,
+          "records": 5,
           "active_days": 2,
           "dates": [
             "2026-11-03",
@@ -7695,13 +7736,26 @@
           }
         },
         {
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Canary Islands",
+          "records": 4,
+          "active_days": 1,
+          "dates": [
+            "2026-11-07"
+          ],
+          "marker": {
+            "latitude": 28.2916,
+            "longitude": -16.6291,
+            "precision": "configured_location"
+          }
+        },
+        {
           "region": "AMERICAS",
           "location": null,
-          "records": 5,
-          "active_days": 2,
+          "records": 2,
+          "active_days": 1,
           "dates": [
-            "2026-11-05",
-            "2026-11-07"
+            "2026-11-05"
           ],
           "marker": null
         }
@@ -7728,20 +7782,24 @@
           }
         },
         {
-          "region": "AMERICAS",
-          "location": null,
-          "records": 5,
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Canary Islands",
+          "records": 8,
           "active_days": 2,
           "dates": [
-            "2026-11-05",
-            "2026-11-07"
+            "2026-11-07",
+            "2026-11-10"
           ],
-          "marker": null
+          "marker": {
+            "latitude": 28.2916,
+            "longitude": -16.6291,
+            "precision": "configured_location"
+          }
         },
         {
           "region": "EASTERN_MEDITERRANEAN",
           "location": "Crete",
-          "records": 5,
+          "records": 4,
           "active_days": 1,
           "dates": [
             "2026-11-09"
@@ -7753,18 +7811,14 @@
           }
         },
         {
-          "region": "WESTERN_MEDITERRANEAN",
-          "location": "Canary Islands",
-          "records": 4,
+          "region": "AMERICAS",
+          "location": null,
+          "records": 2,
           "active_days": 1,
           "dates": [
-            "2026-11-10"
+            "2026-11-05"
           ],
-          "marker": {
-            "latitude": 28.2916,
-            "longitude": -16.6291,
-            "precision": "configured_location"
-          }
+          "marker": null
         }
       ],
       "unresolved_records": 8
@@ -7790,20 +7844,24 @@
           }
         },
         {
-          "region": "AMERICAS",
-          "location": null,
-          "records": 5,
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Canary Islands",
+          "records": 8,
           "active_days": 2,
           "dates": [
-            "2026-11-05",
-            "2026-11-07"
+            "2026-11-07",
+            "2026-11-10"
           ],
-          "marker": null
+          "marker": {
+            "latitude": 28.2916,
+            "longitude": -16.6291,
+            "precision": "configured_location"
+          }
         },
         {
           "region": "EASTERN_MEDITERRANEAN",
           "location": "Crete",
-          "records": 5,
+          "records": 4,
           "active_days": 1,
           "dates": [
             "2026-11-09"
@@ -7815,18 +7873,14 @@
           }
         },
         {
-          "region": "WESTERN_MEDITERRANEAN",
-          "location": "Canary Islands",
-          "records": 4,
+          "region": "AMERICAS",
+          "location": null,
+          "records": 2,
           "active_days": 1,
           "dates": [
-            "2026-11-10"
+            "2026-11-05"
           ],
-          "marker": {
-            "latitude": 28.2916,
-            "longitude": -16.6291,
-            "precision": "configured_location"
-          }
+          "marker": null
         }
       ],
       "unresolved_records": 0
@@ -7853,25 +7907,12 @@
           }
         },
         {
-          "region": "EASTERN_MEDITERRANEAN",
-          "location": "Crete",
-          "records": 5,
-          "active_days": 1,
-          "dates": [
-            "2026-11-09"
-          ],
-          "marker": {
-            "latitude": 35.2401,
-            "longitude": 24.8093,
-            "precision": "configured_location"
-          }
-        },
-        {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 4,
-          "active_days": 1,
+          "records": 8,
+          "active_days": 2,
           "dates": [
+            "2026-11-07",
             "2026-11-10"
           ],
           "marker": {
@@ -7881,14 +7922,18 @@
           }
         },
         {
-          "region": "AMERICAS",
-          "location": null,
-          "records": 3,
+          "region": "EASTERN_MEDITERRANEAN",
+          "location": "Crete",
+          "records": 4,
           "active_days": 1,
           "dates": [
-            "2026-11-07"
+            "2026-11-09"
           ],
-          "marker": null
+          "marker": {
+            "latitude": 35.2401,
+            "longitude": 24.8093,
+            "precision": "configured_location"
+          }
         }
       ],
       "unresolved_records": 0
@@ -7914,20 +7959,24 @@
           }
         },
         {
-          "region": "AMERICAS",
-          "location": null,
-          "records": 6,
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Canary Islands",
+          "records": 8,
           "active_days": 2,
           "dates": [
             "2026-11-07",
-            "2026-11-13"
+            "2026-11-10"
           ],
-          "marker": null
+          "marker": {
+            "latitude": 28.2916,
+            "longitude": -16.6291,
+            "precision": "configured_location"
+          }
         },
         {
           "region": "EASTERN_MEDITERRANEAN",
           "location": "Crete",
-          "records": 5,
+          "records": 4,
           "active_days": 1,
           "dates": [
             "2026-11-09"
@@ -7939,18 +7988,14 @@
           }
         },
         {
-          "region": "WESTERN_MEDITERRANEAN",
-          "location": "Canary Islands",
-          "records": 4,
+          "region": "AMERICAS",
+          "location": null,
+          "records": 3,
           "active_days": 1,
           "dates": [
-            "2026-11-10"
+            "2026-11-13"
           ],
-          "marker": {
-            "latitude": 28.2916,
-            "longitude": -16.6291,
-            "precision": "configured_location"
-          }
+          "marker": null
         }
       ],
       "unresolved_records": 0
@@ -7976,20 +8021,6 @@
           }
         },
         {
-          "region": "EASTERN_MEDITERRANEAN",
-          "location": "Crete",
-          "records": 5,
-          "active_days": 1,
-          "dates": [
-            "2026-11-09"
-          ],
-          "marker": {
-            "latitude": 35.2401,
-            "longitude": 24.8093,
-            "precision": "configured_location"
-          }
-        },
-        {
           "region": "AMERICAS",
           "location": null,
           "records": 4,
@@ -7999,6 +8030,20 @@
             "2026-11-14"
           ],
           "marker": null
+        },
+        {
+          "region": "EASTERN_MEDITERRANEAN",
+          "location": "Crete",
+          "records": 4,
+          "active_days": 1,
+          "dates": [
+            "2026-11-09"
+          ],
+          "marker": {
+            "latitude": 35.2401,
+            "longitude": 24.8093,
+            "precision": "configured_location"
+          }
         },
         {
           "region": "WESTERN_MEDITERRANEAN",
@@ -8037,20 +8082,6 @@
           }
         },
         {
-          "region": "EASTERN_MEDITERRANEAN",
-          "location": "Crete",
-          "records": 5,
-          "active_days": 1,
-          "dates": [
-            "2026-11-09"
-          ],
-          "marker": {
-            "latitude": 35.2401,
-            "longitude": 24.8093,
-            "precision": "configured_location"
-          }
-        },
-        {
           "region": "AMERICAS",
           "location": null,
           "records": 4,
@@ -8060,6 +8091,20 @@
             "2026-11-14"
           ],
           "marker": null
+        },
+        {
+          "region": "EASTERN_MEDITERRANEAN",
+          "location": "Crete",
+          "records": 4,
+          "active_days": 1,
+          "dates": [
+            "2026-11-09"
+          ],
+          "marker": {
+            "latitude": 35.2401,
+            "longitude": 24.8093,
+            "precision": "configured_location"
+          }
         },
         {
           "region": "WESTERN_MEDITERRANEAN",
@@ -8566,21 +8611,6 @@
       "hotspots": [
         {
           "region": "WESTERN_MEDITERRANEAN",
-          "location": null,
-          "records": 3,
-          "active_days": 2,
-          "dates": [
-            "2026-11-18",
-            "2026-11-24"
-          ],
-          "marker": {
-            "latitude": 36.0,
-            "longitude": -4.0,
-            "precision": "illustrative_region"
-          }
-        },
-        {
-          "region": "WESTERN_MEDITERRANEAN",
           "location": "Ceuta",
           "records": 3,
           "active_days": 1,
@@ -8591,6 +8621,21 @@
             "latitude": 35.8894,
             "longitude": -5.3213,
             "precision": "configured_location"
+          }
+        },
+        {
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": null,
+          "records": 2,
+          "active_days": 2,
+          "dates": [
+            "2026-11-18",
+            "2026-11-24"
+          ],
+          "marker": {
+            "latitude": 36.0,
+            "longitude": -4.0,
+            "precision": "illustrative_region"
           }
         },
         {
@@ -8627,7 +8672,7 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": null,
-          "records": 4,
+          "records": 3,
           "active_days": 2,
           "dates": [
             "2026-11-24",
@@ -8687,7 +8732,7 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": null,
-          "records": 5,
+          "records": 4,
           "active_days": 3,
           "dates": [
             "2026-11-24",
@@ -8748,7 +8793,7 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": null,
-          "records": 6,
+          "records": 5,
           "active_days": 4,
           "dates": [
             "2026-11-24",
@@ -8796,7 +8841,7 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": null,
-          "records": 6,
+          "records": 5,
           "active_days": 4,
           "dates": [
             "2026-11-24",
@@ -8842,23 +8887,6 @@
       "end_date": "2026-11-29",
       "hotspots": [
         {
-          "region": "WESTERN_MEDITERRANEAN",
-          "location": null,
-          "records": 6,
-          "active_days": 4,
-          "dates": [
-            "2026-11-24",
-            "2026-11-25",
-            "2026-11-26",
-            "2026-11-27"
-          ],
-          "marker": {
-            "latitude": 36.0,
-            "longitude": -4.0,
-            "precision": "illustrative_region"
-          }
-        },
-        {
           "region": "EASTERN_MEDITERRANEAN",
           "location": "Crete",
           "records": 5,
@@ -8870,6 +8898,23 @@
             "latitude": 35.2401,
             "longitude": 24.8093,
             "precision": "configured_location"
+          }
+        },
+        {
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": null,
+          "records": 5,
+          "active_days": 4,
+          "dates": [
+            "2026-11-24",
+            "2026-11-25",
+            "2026-11-26",
+            "2026-11-27"
+          ],
+          "marker": {
+            "latitude": 36.0,
+            "longitude": -4.0,
+            "precision": "illustrative_region"
           }
         },
         {
@@ -8911,7 +8956,7 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": null,
-          "records": 6,
+          "records": 5,
           "active_days": 4,
           "dates": [
             "2026-11-24",
@@ -10258,11 +10303,69 @@
         }
       ],
       "unresolved_records": 0
+    },
+    {
+      "start_date": "2026-12-16",
+      "end_date": "2026-12-22",
+      "hotspots": [
+        {
+          "region": "CENTRAL_MEDITERRANEAN",
+          "location": null,
+          "records": 66,
+          "active_days": 3,
+          "dates": [
+            "2026-12-18",
+            "2026-12-19",
+            "2026-12-20"
+          ],
+          "marker": {
+            "latitude": 35.7,
+            "longitude": 13.0,
+            "precision": "illustrative_region"
+          }
+        },
+        {
+          "region": "ASIA_PACIFIC",
+          "location": null,
+          "records": 17,
+          "active_days": 2,
+          "dates": [
+            "2026-12-21",
+            "2026-12-22"
+          ],
+          "marker": null
+        },
+        {
+          "region": "AMERICAS",
+          "location": null,
+          "records": 5,
+          "active_days": 1,
+          "dates": [
+            "2026-12-16"
+          ],
+          "marker": null
+        },
+        {
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Canary Islands",
+          "records": 5,
+          "active_days": 1,
+          "dates": [
+            "2026-12-17"
+          ],
+          "marker": {
+            "latitude": 28.2916,
+            "longitude": -16.6291,
+            "precision": "configured_location"
+          }
+        }
+      ],
+      "unresolved_records": 0
     }
   ],
   "latest_window": {
-    "start_date": "2026-12-15",
-    "end_date": "2026-12-21",
+    "start_date": "2026-12-16",
+    "end_date": "2026-12-22",
     "hotspots": [
       {
         "region": "CENTRAL_MEDITERRANEAN",
@@ -10283,27 +10386,13 @@
       {
         "region": "ASIA_PACIFIC",
         "location": null,
-        "records": 12,
-        "active_days": 1,
-        "dates": [
-          "2026-12-21"
-        ],
-        "marker": null
-      },
-      {
-        "region": "WESTERN_MEDITERRANEAN",
-        "location": "Canary Islands",
-        "records": 9,
+        "records": 17,
         "active_days": 2,
         "dates": [
-          "2026-12-15",
-          "2026-12-17"
+          "2026-12-21",
+          "2026-12-22"
         ],
-        "marker": {
-          "latitude": 28.2916,
-          "longitude": -16.6291,
-          "precision": "configured_location"
-        }
+        "marker": null
       },
       {
         "region": "AMERICAS",
@@ -10314,12 +10403,26 @@
           "2026-12-16"
         ],
         "marker": null
+      },
+      {
+        "region": "WESTERN_MEDITERRANEAN",
+        "location": "Canary Islands",
+        "records": 5,
+        "active_days": 1,
+        "dates": [
+          "2026-12-17"
+        ],
+        "marker": {
+          "latitude": 28.2916,
+          "longitude": -16.6291,
+          "precision": "configured_location"
+        }
       }
     ],
     "unresolved_records": 0
   },
   "summary": {
-    "days_with_data": 184,
-    "available_windows": 184
+    "days_with_data": 185,
+    "available_windows": 185
   }
 }
