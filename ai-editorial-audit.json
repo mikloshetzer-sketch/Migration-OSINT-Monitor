@@ -1,23 +1,14 @@
 {
-  "generated_at": "2026-12-22T18:50:27.421643+00:00",
+  "generated_at": "2026-12-22T22:42:29.296058+00:00",
   "version": "3.0",
-  "candidates": 1055,
-  "new_ai_calls": 25,
+  "candidates": 1057,
+  "new_ai_calls": 6,
   "conflicting_identity_ids": [
     "group:887",
     "group:891",
-    "group:899",
-    "group:970"
+    "group:899"
   ],
   "decisions": {
-    "post:1308": {
-      "decision": "REVIEW",
-      "reason": "Inconsistent approval: The post reports a concrete, contemporary migration-related event: a significant increase in migrants arriving at the Greek island of Crete via eastern Libya, supported by UNHCR data specifying over 28,000 arrivals in 2026 until December 6. This fits the BORDER_CROSSING event type and describes a current migration route acces"
-    },
-    "post:1309": {
-      "decision": "REVIEW",
-      "reason": "The post discusses European cooperation with Libyan authorities related to migration control, highlighting migration flow context and some data, but it does not report a specific, concrete, contemporary migration event such as a border crossing incident or specific operational action. The event_type BORDER_CROSSING is not clearly supported by a dir"
-    },
     "post:1312": {
       "decision": "EXCLUDE",
       "reason": "The event appears to relate to a legal proceeding regarding reports written about refugees, not a migration-specific operational event such as movement, arrival, or detention of migrants themselves. The detention is of a suspect in this context, not directly a migration event."
@@ -90,13 +81,13 @@
       "decision": "REVIEW",
       "reason": "The post claims an imminent deportation of a refugee to Syria, describing unsafe conditions, but lacks verifiable details such as credible sources, specific location or official confirmation. The claimed event is migration-related and contemporary but unverified and personal in nature."
     },
-    "signal:2038": {
+    "post:1330": {
       "decision": "PUBLISH",
-      "reason": "The content reports a concrete and contemporary migration-related event involving a violent interception of a refugee boat by Libyan patrols in the Mediterranean, which aligns with the route early warning event type."
+      "reason": "The post reports a contemporary and specific migration-related event involving the detention of 67 migrants by the U.S. Coast Guard off San Diego's coast. The event type DETENTION is appropriate and clearly supported by the content. The detail about the vessel attempting to disguise itself adds credibility to the operational event nature. Although "
     },
-    "signal:2039": {
+    "post:1331": {
       "decision": "PUBLISH",
-      "reason": "The report details a concrete, contemporary migration-related event involving a boat disaster with migrant fatalities near Italy, which constitutes a migration-specific event and matches the ROUTE_EARLY_WARNING type as it signals a route danger associated with migration."
+      "reason": "The post reports a concrete and contemporary migration-related event where the U.S. Coast Guard apprehended 67 migrants during seven incidents off the San Diego coast, which fits the BORDER_CROSSING event type and is relevant for publication."
     },
     "signal:2042": {
       "decision": "REVIEW",
@@ -170,6 +161,14 @@
       "decision": "EXCLUDE",
       "reason": "The content refers to a legal ruling against an individual involved in arresting Syrian refugees in Lebanon, which is retrospective and does not describe a contemporary migration event or early warning. It is also dated in the future relative to the knowledge cutoff, making it unverifiable. The event type 'ENFORCEMENT_EARLY_WARNING' is not supporte"
     },
+    "signal:2060": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete, contemporary migration-related event involving Coast Guard interdictions of suspected illegal migrants off Southern California, including details of multiple interdictions and specifics about the vessels involved. This supports the ROUTE_EARLY_WARNING type, as the interdictions indicate ongoing migrant movement along "
+    },
+    "signal:2061": {
+      "decision": "EXCLUDE",
+      "reason": "The post is primarily an opinion piece with unsubstantiated claims and historical narrative rather than a concrete, contemporary migration-related policy event or early warning. It does not report a specific current migration event or policy action but critiques the history of Muslim immigration in the US. The event_type 'POLICY_SIGNAL' is not supp"
+    },
     "group:887": {
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
@@ -186,17 +185,9 @@
       "decision": "EXCLUDE",
       "reason": "The post is an opinion article discussing ideological perspectives on Islam and borders, not an actual or contemporary migration event involving border crossing activity. It references past terrorist attacks and ideological stances rather than reporting an immediate migration-related event."
     },
-    "group:945": {
-      "decision": "REVIEW",
-      "reason": "The record describes preparatory steps and plans by the Italian Ministry of the Interior to establish a migrant repatriation hub in Rwanda, including a planned mission and bilateral discussions. This is an early operational phase but not confirmation of an actual completed deportation event. The event type 'DEPORTATION' is somewhat inaccurate as no"
-    },
     "group:950": {
       "decision": "REVIEW",
       "reason": "Inconsistent approval: The post describes a recent maritime incident involving Yemeni migrants attempting to reach Greece from Turkey. It reports casualties, injuries, detentions, and missing persons, which constitute a concrete and contemporary migration event. The specified event type 'DETENTION' is appropriate as it mentions seven migrants are d"
-    },
-    "group:970": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:974": {
       "decision": "PUBLISH",
@@ -209,6 +200,14 @@
     "group:976": {
       "decision": "EXCLUDE",
       "reason": "The content is a general historical commentary about internal migration restrictions in the USSR and border closures to non-socialist countries, with no report of a concrete, contemporary migration-related event or measure."
+    },
+    "group:977": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete, contemporary event of migrant detention by the U.S. Coast Guard off San Diego, consistent with the DETENTION event type. It describes an operational migration event involving 67 migrants and a vessel attempting to evade detection, which is directly migration-related."
+    },
+    "group:978": {
+      "decision": "PUBLISH",
+      "reason": "The message reports a concrete and contemporary migration-related event, specifically the apprehension of 67 migrants by the U.S. Coast Guard during seven incidents attempting illegal entry near San Diego. The event type 'BORDER_CROSSING' is appropriate given the description."
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -4221,6 +4220,14 @@
     "signal:2037": {
       "decision": "REVIEW",
       "reason": "Inconsistent approval: The record describes a concrete, upcoming migration-specific policy change effective from January 1, 2027, detailing new income and patent requirements for migrant workers in Russia. This constitutes a valid migration-related early warning signal about regulatory enforcement changes affecting migrants' employment conditions."
+    },
+    "signal:2038": {
+      "decision": "PUBLISH",
+      "reason": "The content reports a concrete and contemporary migration-related event involving a violent interception of a refugee boat by Libyan patrols in the Mediterranean, which aligns with the route early warning event type."
+    },
+    "signal:2039": {
+      "decision": "PUBLISH",
+      "reason": "The report details a concrete, contemporary migration-related event involving a boat disaster with migrant fatalities near Italy, which constitutes a migration-specific event and matches the ROUTE_EARLY_WARNING type as it signals a route danger associated with migration."
     },
     "signal:2040": {
       "decision": "PUBLISH",
