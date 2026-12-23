@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2026-12-22T22:42:30.627429+00:00",
+  "generated_at": "2026-12-23T00:14:21.233942+00:00",
   "source": "dashboard-data.json / signal_timeline.items",
   "date_basis": "UTC source publication date; dashboard uses browser local dates",
   "selection": "daily dominant hotspot, matching matrixResolvedHotspot",
@@ -1914,7 +1914,7 @@
         "longitude": -5.3213,
         "precision": "configured_location"
       },
-      "total_timeline_items": 33
+      "total_timeline_items": 35
     },
     {
       "date": "2026-11-13",
@@ -1958,9 +1958,9 @@
       "date": "2026-11-16",
       "region": "WESTERN_MEDITERRANEAN",
       "location": "Canary Islands",
-      "records": 13,
+      "records": 12,
       "sources": {
-        "X": 12,
+        "X": 11,
         "MASTODON": 1
       },
       "marker": {
@@ -1968,7 +1968,7 @@
         "longitude": -16.6291,
         "precision": "configured_location"
       },
-      "total_timeline_items": 37
+      "total_timeline_items": 36
     },
     {
       "date": "2026-11-17",
@@ -2467,17 +2467,28 @@
       "date": "2026-12-22",
       "region": "CENTRAL_MEDITERRANEAN",
       "location": null,
-      "records": 12,
+      "records": 13,
       "sources": {
-        "MASTODON": 5,
-        "X": 7
+        "X": 8,
+        "MASTODON": 5
       },
       "marker": {
         "latitude": 35.7,
         "longitude": 13.0,
         "precision": "illustrative_region"
       },
-      "total_timeline_items": 150
+      "total_timeline_items": 170
+    },
+    {
+      "date": "2026-12-23",
+      "region": "Unresolved / Global",
+      "location": null,
+      "records": 2,
+      "sources": {
+        "X": 2
+      },
+      "marker": null,
+      "total_timeline_items": 2
     }
   ],
   "seven_day_windows": [
@@ -8142,7 +8153,7 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 20,
+          "records": 19,
           "active_days": 3,
           "dates": [
             "2026-11-10",
@@ -8191,7 +8202,7 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 16,
+          "records": 15,
           "active_days": 2,
           "dates": [
             "2026-11-15",
@@ -8253,7 +8264,7 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 16,
+          "records": 15,
           "active_days": 2,
           "dates": [
             "2026-11-15",
@@ -8315,7 +8326,7 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 16,
+          "records": 15,
           "active_days": 2,
           "dates": [
             "2026-11-15",
@@ -8363,7 +8374,7 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 16,
+          "records": 15,
           "active_days": 2,
           "dates": [
             "2026-11-15",
@@ -8424,7 +8435,7 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 16,
+          "records": 15,
           "active_days": 2,
           "dates": [
             "2026-11-15",
@@ -8489,7 +8500,7 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 13,
+          "records": 12,
           "active_days": 1,
           "dates": [
             "2026-11-16"
@@ -10322,7 +10333,7 @@
         {
           "region": "CENTRAL_MEDITERRANEAN",
           "location": null,
-          "records": 78,
+          "records": 79,
           "active_days": 4,
           "dates": [
             "2026-12-18",
@@ -10372,16 +10383,64 @@
         }
       ],
       "unresolved_records": 0
+    },
+    {
+      "start_date": "2026-12-17",
+      "end_date": "2026-12-23",
+      "hotspots": [
+        {
+          "region": "CENTRAL_MEDITERRANEAN",
+          "location": null,
+          "records": 79,
+          "active_days": 4,
+          "dates": [
+            "2026-12-18",
+            "2026-12-19",
+            "2026-12-20",
+            "2026-12-22"
+          ],
+          "marker": {
+            "latitude": 35.7,
+            "longitude": 13.0,
+            "precision": "illustrative_region"
+          }
+        },
+        {
+          "region": "ASIA_PACIFIC",
+          "location": null,
+          "records": 12,
+          "active_days": 1,
+          "dates": [
+            "2026-12-21"
+          ],
+          "marker": null
+        },
+        {
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Canary Islands",
+          "records": 5,
+          "active_days": 1,
+          "dates": [
+            "2026-12-17"
+          ],
+          "marker": {
+            "latitude": 28.2916,
+            "longitude": -16.6291,
+            "precision": "configured_location"
+          }
+        }
+      ],
+      "unresolved_records": 2
     }
   ],
   "latest_window": {
-    "start_date": "2026-12-16",
-    "end_date": "2026-12-22",
+    "start_date": "2026-12-17",
+    "end_date": "2026-12-23",
     "hotspots": [
       {
         "region": "CENTRAL_MEDITERRANEAN",
         "location": null,
-        "records": 78,
+        "records": 79,
         "active_days": 4,
         "dates": [
           "2026-12-18",
@@ -10406,16 +10465,6 @@
         "marker": null
       },
       {
-        "region": "AMERICAS",
-        "location": null,
-        "records": 5,
-        "active_days": 1,
-        "dates": [
-          "2026-12-16"
-        ],
-        "marker": null
-      },
-      {
         "region": "WESTERN_MEDITERRANEAN",
         "location": "Canary Islands",
         "records": 5,
@@ -10430,10 +10479,10 @@
         }
       }
     ],
-    "unresolved_records": 0
+    "unresolved_records": 2
   },
   "summary": {
-    "days_with_data": 185,
-    "available_windows": 185
+    "days_with_data": 186,
+    "available_windows": 186
   }
 }
