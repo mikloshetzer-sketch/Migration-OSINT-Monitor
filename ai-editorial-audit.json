@@ -1,20 +1,17 @@
 {
-  "generated_at": "2026-12-24T13:00:08.229759+00:00",
+  "generated_at": "2026-12-24T15:29:36.214784+00:00",
   "version": "3.0",
-  "candidates": 1110,
-  "new_ai_calls": 16,
+  "candidates": 1114,
+  "new_ai_calls": 5,
   "conflicting_identity_ids": [
     "group:1001",
     "group:1002",
+    "group:1003",
     "group:997",
     "group:998",
     "group:999"
   ],
   "decisions": {
-    "post:1349": {
-      "decision": "EXCLUDE",
-      "reason": "The post contains general commentary without reporting a concrete, contemporary migration-related event such as an actual border crossing or enforcement action. No specific, actionable event is described to support publication."
-    },
     "post:1350": {
       "decision": "REVIEW",
       "reason": "Inconsistent approval: The post reports a concrete, contemporary migration-related operational event specifying that on New Year's Eve in Saint Petersburg, police will conduct migration raids and document checks at controlled access points. This fits the event type DETENTION as it involves enforcement actions against illegal migration."
@@ -91,25 +88,13 @@
       "decision": "EXCLUDE",
       "reason": "The post does not describe a concrete, contemporary migration-related event such as a border crossing or operation. It discusses past incidents and general commentary about attacks on Syrian refugees and political issues, with no specific event or date given, and the event type 'BORDER_CROSSING' is incorrect for the content."
     },
-    "signal:2094": {
-      "decision": "PUBLISH",
-      "reason": "The record reports a concrete current migration-specific early warning event: a judge has temporarily halted deportations of Somali refugees, which is a relevant migration policy action and early signal of migration management issues. The event type as MOVEMENT_EARLY_WARNING is appropriate. The event is contemporary and specific."
-    },
-    "signal:2095": {
-      "decision": "PUBLISH",
-      "reason": "The record reports a concrete, contemporary enforcement event involving immigration checks and detentions related to illegal work by visa holders and unlawful migrants, fitting the 'ENFORCEMENT_EARLY_WARNING' event type. This action is migration-specific and timely."
+    "post:1369": {
+      "decision": "EXCLUDE",
+      "reason": "The post discusses historical challenges faced by Somali refugees in the U.S. related to integration and immigration processes but does not report a concrete, contemporary migration-related event such as a current border crossing or new refugee arrival. The event_type 'BORDER_CROSSING' is incorrect for this content, which is retrospective commentar"
     },
     "signal:2096": {
       "decision": "EXCLUDE",
       "reason": "The post contains a political statement about non-deportation and judiciary resistance but does not report a concrete, contemporary migration-specific enforcement event or early warning action."
-    },
-    "signal:2097": {
-      "decision": "PUBLISH",
-      "reason": "The record reports a concrete migration-specific event—a migrant boat wreck off Lampedusa causing deaths and survivors—constituting an early warning signal regarding migrant crossing risks in the Central Mediterranean. The event is contemporary, specific to migration, and directly relevant to migration pressure and hazards."
-    },
-    "signal:2099": {
-      "decision": "EXCLUDE",
-      "reason": "The text is a general political commentary on conservative donor behavior and social trends; it does not report a concrete, contemporary migration-specific operational event or early warning. The event type MOBILIZATION_COORDINATION is not supported by the content, which lacks any specific migration-related information or actionable coordination de"
     },
     "signal:2100": {
       "decision": "EXCLUDE",
@@ -171,6 +156,22 @@
       "decision": "EXCLUDE",
       "reason": "The text reports a past criminal sentencing related to people smuggling, which is a historical event, not a new or early warning facilitation event. It does not describe a concrete, contemporary migration-related operational event or signal as required for publication under FACILITATION_EARLY_WARNING."
     },
+    "signal:2115": {
+      "decision": "REVIEW",
+      "reason": "The report concerns the sentencing of a people smuggler, which is a law enforcement event. However, it is not a migration-specific early warning or a current operational migration event. The event is related to criminal justice outcome, not an active facilitation or early warning signal."
+    },
+    "signal:2116": {
+      "decision": "REVIEW",
+      "reason": "The text reports on testimony regarding redirected taxpayer funds to immigration services, but it lacks a concrete, specific, and contemporary migration-related operational event or clear facilitation early warning action. It is more a political or financial commentary related to immigration rather than a direct migration event or early warning sig"
+    },
+    "signal:2117": {
+      "decision": "EXCLUDE",
+      "reason": "The text is a general narrative and speculation about political tensions and potential armed conflicts involving migrants, without reporting a concrete, contemporary migration-specific event or early warning. The event type does not match the content which lacks an actionable migration enforcement early warning."
+    },
+    "signal:2118": {
+      "decision": "REVIEW",
+      "reason": "The mention of 33 migrants being smuggled and the sentencing of Zahid Khan indicates a migration-related facilitation event and a deterrence outcome. However, the date '2026-12-24' is in the future relative to the knowledge cutoff and input, making the contemporaneity uncertain. Additionally, the location is unspecified and the information about th"
+    },
     "group:1000": {
       "decision": "EXCLUDE",
       "reason": "The post contains general political commentary and an unverified and vague claim about recent arrival and accommodation, without concrete details about a specific migration event. There is no clear contemporary migration event described."
@@ -183,9 +184,9 @@
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
-    "group:842": {
-      "decision": "EXCLUDE",
-      "reason": "The record summarizes multiple incidents of violence and occupation tactics across various locations involving the Zionist occupation apparatus, broadly framed with cumulative casualty figures and political developments through a prolonged conflict period, but does not report a concrete, single migration-related event nor a migration-specific early"
+    "group:1003": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:844": {
       "decision": "PUBLISH",
@@ -4447,9 +4448,25 @@
       "decision": "REVIEW",
       "reason": "The signal reports a US policy requiring Somali refugees to leave by a specific date or face deportation, which is a concrete, contemporary migration-related early warning. However, the source is a single unverified social media post with political commentary and lacks direct official confirmation or detailed factual context, so it requires review "
     },
+    "signal:2094": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete current migration-specific early warning event: a judge has temporarily halted deportations of Somali refugees, which is a relevant migration policy action and early signal of migration management issues. The event type as MOVEMENT_EARLY_WARNING is appropriate. The event is contemporary and specific."
+    },
+    "signal:2095": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete, contemporary enforcement event involving immigration checks and detentions related to illegal work by visa holders and unlawful migrants, fitting the 'ENFORCEMENT_EARLY_WARNING' event type. This action is migration-specific and timely."
+    },
+    "signal:2097": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete migration-specific event—a migrant boat wreck off Lampedusa causing deaths and survivors—constituting an early warning signal regarding migrant crossing risks in the Central Mediterranean. The event is contemporary, specific to migration, and directly relevant to migration pressure and hazards."
+    },
     "signal:2098": {
       "decision": "REVIEW",
       "reason": "Inconsistent approval: The post reports a concrete, recent event about sentencing related to a people-smuggling operation, which is a migration-specific criminal event. The event date (23 December 2026) matches publication date, making it contemporary. The event type 'RECRUITMENT_COORDINATION' is incorrect as it does not describe recruitment or coo"
+    },
+    "signal:2099": {
+      "decision": "EXCLUDE",
+      "reason": "The text is a general political commentary on conservative donor behavior and social trends; it does not report a concrete, contemporary migration-specific operational event or early warning. The event type MOBILIZATION_COORDINATION is not supported by the content, which lacks any specific migration-related information or actionable coordination de"
     }
   }
 }
