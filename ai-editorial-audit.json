@@ -1,28 +1,19 @@
 {
-  "generated_at": "2026-12-24T21:08:28.107911+00:00",
+  "generated_at": "2026-12-24T22:23:48.871686+00:00",
   "version": "3.0",
-  "candidates": 1120,
-  "new_ai_calls": 15,
+  "candidates": 1126,
+  "new_ai_calls": 9,
   "conflicting_identity_ids": [
-    "group:1001",
     "group:1002",
     "group:1003",
     "group:1004",
     "group:1006",
-    "group:999"
+    "group:1007"
   ],
   "decisions": {
     "post:1353": {
       "decision": "EXCLUDE",
       "reason": "The event describes a legal injunction blocking a government deportation policy affecting Somali refugees, which is a judicial/policy action rather than a concrete, contemporary migration event like border crossings or arrivals. The 'BORDER_CROSSING' event_type is incorrect. This is a policy/legal matter about refugee status and deportation suspens"
-    },
-    "post:1354": {
-      "decision": "EXCLUDE",
-      "reason": "The post contains a vague and hostile statement without reporting a concrete, contemporary migration-related event such as an actual detention or enforcement action. It is a general negative commentary rather than a verified operational event."
-    },
-    "post:1355": {
-      "decision": "EXCLUDE",
-      "reason": "The post contains vague, informal references to protests and arrests related to migrant landings but lacks a clear, concrete event description about a specific detention. No verifiable details about the event or its context are provided, and the message is primarily a personal rant without factual reporting of a migration-related event."
     },
     "post:1359": {
       "decision": "EXCLUDE",
@@ -92,21 +83,17 @@
       "decision": "EXCLUDE",
       "reason": "The post alleges criminal behavior and detention but provides no verifiable information about a concrete, contemporary migration-related event; the location is unspecified, the event details are vague and uncorroborated, and the source is a social media post without evidence. Therefore, it does not meet criteria for publishing as a migration event."
     },
-    "signal:2105": {
-      "decision": "PUBLISH",
-      "reason": "The text reports a specific and contemporary enforcement-related development at Istanbul airport involving increased checks on Uzbek nationals by a specialist group, aligning with an enforcement early warning that could impact migration flows."
+    "post:1376": {
+      "decision": "EXCLUDE",
+      "reason": "The post is a rhetorical question referencing a historical/religious story (the Magi) and does not report a concrete or contemporary migration-related event of border crossing."
+    },
+    "post:1377": {
+      "decision": "EXCLUDE",
+      "reason": "The post is a general commentary on refugees and economic conditions, without reporting a specific, contemporary migration event or concrete border crossing. The event type 'BORDER_CROSSING' is not supported by the content."
     },
     "signal:2106": {
       "decision": "REVIEW",
       "reason": "The report indicates a government deployment to borders aimed at stopping illegal migrants, which aligns with an early warning of potential migration movement. However, the source is a brief social media claim without independent verification or detailed context. The exact location details are vague, and the event timing is unclear. Further corrobo"
-    },
-    "signal:2107": {
-      "decision": "PUBLISH",
-      "reason": "The record describes ongoing rescue activities by Sea-Watch and the role of the Libyan coast guard in intercepting migrants, including documented abuses. This constitutes a migration-specific early warning signal about risks and conditions on the migration route through the Mediterranean and Libya. The event type ROUTE_EARLY_WARNING is appropriate."
-    },
-    "signal:2108": {
-      "decision": "EXCLUDE",
-      "reason": "The record describes a lawsuit related to a past incident and jurisdictional issues rather than a concrete or current migration-specific event or early warning. There is no clear, contemporary migration route or access early warning being signaled, and the event appears to be about legal claims following an incident rather than an operational migra"
     },
     "signal:2109": {
       "decision": "EXCLUDE",
@@ -119,18 +106,6 @@
     "signal:2111": {
       "decision": "EXCLUDE",
       "reason": "The content is a political commentary expressing an opinion about voting behavior and attitudes towards migrants, not reporting a concrete migration-specific event or early warning signal."
-    },
-    "signal:2112": {
-      "decision": "EXCLUDE",
-      "reason": "The report discusses a historical event from 2015 and its consequences, not a contemporary or future migration event or early warning, so it does not meet criteria for publication as a current migration-specific event."
-    },
-    "signal:2113": {
-      "decision": "EXCLUDE",
-      "reason": "The record refers to a historical event from 2015 during the European migrant crisis, not a contemporary migration-specific event or early warning for 2026. The mention of current consequences is general commentary without a specific, concrete migration event or policy action in 2026."
-    },
-    "signal:2114": {
-      "decision": "EXCLUDE",
-      "reason": "The text reports a past criminal sentencing related to people smuggling, which is a historical event, not a new or early warning facilitation event. It does not describe a concrete, contemporary migration-related operational event or signal as required for publication under FACILITATION_EARLY_WARNING."
     },
     "signal:2115": {
       "decision": "REVIEW",
@@ -172,13 +147,33 @@
       "decision": "REVIEW",
       "reason": "The report details serious allegations related to a past migration event in 2026, including human rights violations and incitement online, which could be relevant for migration monitoring. However, the event described pertains to border crossings in July and August 2026, so this is a retrospective report, not a new or ongoing operational migration "
     },
+    "signal:2125": {
+      "decision": "REVIEW",
+      "reason": "The text reports an increase in the number of Uzbek migrants in Russia with specific figures and percentages, indicating a trend rather than a specific early warning or pressure event. The event_type 'PRESSURE_EARLY_WARNING' is not fully supported as this is more statistical data without a clear pressure or early warning signal."
+    },
+    "signal:2126": {
+      "decision": "EXCLUDE",
+      "reason": "The text is a convoluted conspiracy narrative lacking a concrete, contemporary migration-related event or a clear migration-specific early warning supported by evidence. It primarily consists of unsupported allegations and general political commentary without specific operational details or verifiable signals."
+    },
+    "signal:2127": {
+      "decision": "EXCLUDE",
+      "reason": "The content is a general, forward-looking discussion of migration-related Sustainable Development Goals and policy frameworks, without reporting a concrete, contemporary migration-specific event or early warning. It is more a summary or narrative than an operational signal or event suitable for publication."
+    },
+    "signal:2128": {
+      "decision": "PUBLISH",
+      "reason": "The post clearly reports a concrete migration-specific early warning event: the US military dedicating aircraft for deportation flights, with a memorandum authorizing up to nine weekly flights and up to 5,000 National Guard troops deployed inside ICE facilities. This reflects a policy action and operational readiness signal relevant to migration en"
+    },
+    "signal:2129": {
+      "decision": "EXCLUDE",
+      "reason": "The event is reported as already completed (the migrants were deported), not an early warning or ongoing enforcement signal as claimed. The event_type 'ENFORCEMENT_EARLY_WARNING' is incorrect for a completed deportation event. The post describes a completed enforcement action, not a future or ongoing early warning."
+    },
+    "signal:2130": {
+      "decision": "EXCLUDE",
+      "reason": "The event date is in the future and publishing future deportation events as early warnings requires verifiable official announcements. This record appears to report a completed removal, not an early warning. The post's event_type 'ENFORCEMENT_EARLY_WARNING' is misapplied given the described completed action. Without corroboration, do not publish."
+    },
     "group:1000": {
       "decision": "EXCLUDE",
       "reason": "The post contains general political commentary and an unverified and vague claim about recent arrival and accommodation, without concrete details about a specific migration event. There is no clear contemporary migration event described."
-    },
-    "group:1001": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:1002": {
       "decision": "REVIEW",
@@ -200,6 +195,14 @@
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
+    "group:1007": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
+    },
+    "group:1008": {
+      "decision": "EXCLUDE",
+      "reason": "The post is a general political and social commentary about Egyptians in Europe and Egypt itself, containing no concrete or contemporary migration-related event such as border crossing or refugee movement."
+    },
     "group:844": {
       "decision": "PUBLISH",
       "reason": "The post reports a concrete, contemporary migration event involving the arrival of over 210 Sudanese refugees at Wedweil Refugee Settlement in South Sudan, fleeing conflict and hunger in East Darfur. The event type, BORDER_CROSSING, is appropriate as it describes refugees crossing into South Sudan."
@@ -207,10 +210,6 @@
     "group:950": {
       "decision": "REVIEW",
       "reason": "Inconsistent approval: The record reports a concrete, contemporary migration-related event involving Yemeni migrants who experienced a maritime incident in the Aegean Sea, resulting in deaths, injuries, detentions, and missing persons. The details clearly correspond to an ongoing operational migration event, matching the detention aspect mentioned."
-    },
-    "group:999": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -4491,6 +4490,30 @@
     "signal:2104": {
       "decision": "EXCLUDE",
       "reason": "The post is a political commentary about US domestic politics and immigration policy disputes, not a report of a specific, concrete, contemporary migration-related enforcement event or early warning. It does not describe an operational enforcement action or official early warning related to migration."
+    },
+    "signal:2105": {
+      "decision": "PUBLISH",
+      "reason": "The text reports a specific and contemporary enforcement-related development at Istanbul airport involving increased checks on Uzbek nationals by a specialist group, aligning with an enforcement early warning that could impact migration flows."
+    },
+    "signal:2107": {
+      "decision": "PUBLISH",
+      "reason": "The record describes ongoing rescue activities by Sea-Watch and the role of the Libyan coast guard in intercepting migrants, including documented abuses. This constitutes a migration-specific early warning signal about risks and conditions on the migration route through the Mediterranean and Libya. The event type ROUTE_EARLY_WARNING is appropriate."
+    },
+    "signal:2108": {
+      "decision": "EXCLUDE",
+      "reason": "The record describes a lawsuit related to a past incident and jurisdictional issues rather than a concrete or current migration-specific event or early warning. There is no clear, contemporary migration route or access early warning being signaled, and the event appears to be about legal claims following an incident rather than an operational migra"
+    },
+    "signal:2112": {
+      "decision": "EXCLUDE",
+      "reason": "The report discusses a historical event from 2015 and its consequences, not a contemporary or future migration event or early warning, so it does not meet criteria for publication as a current migration-specific event."
+    },
+    "signal:2113": {
+      "decision": "EXCLUDE",
+      "reason": "The record refers to a historical event from 2015 during the European migrant crisis, not a contemporary migration-specific event or early warning for 2026. The mention of current consequences is general commentary without a specific, concrete migration event or policy action in 2026."
+    },
+    "signal:2114": {
+      "decision": "EXCLUDE",
+      "reason": "The text reports a past criminal sentencing related to people smuggling, which is a historical event, not a new or early warning facilitation event. It does not describe a concrete, contemporary migration-related operational event or signal as required for publication under FACILITATION_EARLY_WARNING."
     }
   }
 }
