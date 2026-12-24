@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2026-12-24T00:03:02.942673+00:00",
+  "generated_at": "2026-12-24T05:04:16.147349+00:00",
   "source": "dashboard-data.json / signal_timeline.items",
   "date_basis": "UTC source publication date; dashboard uses browser local dates",
   "selection": "daily dominant hotspot, matching matrixResolvedHotspot",
@@ -1918,7 +1918,7 @@
         "longitude": -5.3213,
         "precision": "configured_location"
       },
-      "total_timeline_items": 34
+      "total_timeline_items": 35
     },
     {
       "date": "2026-11-13",
@@ -2157,7 +2157,7 @@
         "longitude": 24.8093,
         "precision": "configured_location"
       },
-      "total_timeline_items": 31
+      "total_timeline_items": 30
     },
     {
       "date": "2026-11-30",
@@ -2498,6 +2498,18 @@
         "precision": "illustrative_region"
       },
       "total_timeline_items": 114
+    },
+    {
+      "date": "2026-12-24",
+      "region": "Unresolved / Global",
+      "location": null,
+      "records": 9,
+      "sources": {
+        "X": 8,
+        "MASTODON": 1
+      },
+      "marker": null,
+      "total_timeline_items": 9
     }
   ],
   "seven_day_windows": [
@@ -10432,17 +10444,80 @@
         }
       ],
       "unresolved_records": 0
+    },
+    {
+      "start_date": "2026-12-18",
+      "end_date": "2026-12-24",
+      "hotspots": [
+        {
+          "region": "CENTRAL_MEDITERRANEAN",
+          "location": null,
+          "records": 83,
+          "active_days": 5,
+          "dates": [
+            "2026-12-18",
+            "2026-12-19",
+            "2026-12-20",
+            "2026-12-22",
+            "2026-12-23"
+          ],
+          "marker": {
+            "latitude": 35.7,
+            "longitude": 13.0,
+            "precision": "illustrative_region"
+          }
+        },
+        {
+          "region": "ASIA_PACIFIC",
+          "location": null,
+          "records": 12,
+          "active_days": 1,
+          "dates": [
+            "2026-12-21"
+          ],
+          "marker": null
+        }
+      ],
+      "unresolved_records": 9
     }
   ],
   "latest_window": {
     "start_date": "2026-12-18",
     "end_date": "2026-12-24",
-    "hotspots": [],
-    "unresolved_records": 0,
-    "status": "no_data_for_today"
+    "hotspots": [
+      {
+        "region": "CENTRAL_MEDITERRANEAN",
+        "location": null,
+        "records": 83,
+        "active_days": 5,
+        "dates": [
+          "2026-12-18",
+          "2026-12-19",
+          "2026-12-20",
+          "2026-12-22",
+          "2026-12-23"
+        ],
+        "marker": {
+          "latitude": 35.7,
+          "longitude": 13.0,
+          "precision": "illustrative_region"
+        }
+      },
+      {
+        "region": "ASIA_PACIFIC",
+        "location": null,
+        "records": 12,
+        "active_days": 1,
+        "dates": [
+          "2026-12-21"
+        ],
+        "marker": null
+      }
+    ],
+    "unresolved_records": 9
   },
   "summary": {
-    "days_with_data": 186,
-    "available_windows": 186
+    "days_with_data": 187,
+    "available_windows": 187
   }
 }

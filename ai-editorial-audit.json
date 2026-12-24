@@ -1,18 +1,14 @@
 {
-  "generated_at": "2026-12-24T00:03:01.713299+00:00",
+  "generated_at": "2026-12-24T05:04:14.960565+00:00",
   "version": "3.0",
-  "candidates": 1099,
-  "new_ai_calls": 12,
+  "candidates": 1100,
+  "new_ai_calls": 2,
   "conflicting_identity_ids": [
-    "group:891",
     "group:997",
-    "group:998"
+    "group:998",
+    "group:999"
   ],
   "decisions": {
-    "post:1342": {
-      "decision": "PUBLISH",
-      "reason": "The record reports a concrete, contemporary migration-related event involving the interception of 12 irregular migrants by the Libyan Border Guard, consistent with the 'INTERCEPTION' event type. It describes specifics about the location, actions taken, and subsequent procedures, fitting operational migration event criteria."
-    },
     "post:1344": {
       "decision": "REVIEW",
       "reason": "The event date is in the future (2026-12-23), which is beyond the current knowledge cutoff. The claim involves a migration event with a large number of arrivals on Crete from Libya, which is relevant for migration monitoring, but the future date makes current verification impossible. Event type matches the content description (BORDER_CROSSING)."
@@ -89,6 +85,10 @@
       "decision": "EXCLUDE",
       "reason": "The report details extensive conflict-related violence, casualties, military incursions, and territorial occupations, but does not describe a specific, contemporary migration event such as displacement, refugee movements, or forced migration explicitly tied to population flows at this time. Although there is mention of forced displacement linked to"
     },
+    "post:1364": {
+      "decision": "EXCLUDE",
+      "reason": "The post is a general commentary on law enforcement and refugee legal requirements, without reporting a concrete or specific deportation event. It contains argumentative and inflammatory language but no specific operational or confirmed event related to deportation."
+    },
     "signal:2084": {
       "decision": "PUBLISH",
       "reason": "The report details a contemporary migration-specific early warning about a specific migrant movement pattern within the U.S., focused on exploitation of homeless shelters by military-aged males entered via the Latin American corridor, which matches the given event type \"MOVEMENT_EARLY_WARNING.\" The information is recent and migration-specific, invo"
@@ -108,10 +108,6 @@
     "signal:2088": {
       "decision": "EXCLUDE",
       "reason": "The post is a future-dated claim from 2026, beyond the current knowledge cutoff and publication date, making it unverifiable and not a contemporary event. Additionally, it includes political commentary ('AKA Left Wing Hero's') which is irrelevant. The event type FACILITATION_EARLY_WARNING is not supported as no actual facilitation or early warning "
-    },
-    "signal:2089": {
-      "decision": "EXCLUDE",
-      "reason": "The record discusses the UN Sustainable Development Goals and policy frameworks related to migration from India, focusing on international migration management and development goals. However, it does not report a concrete, contemporary migration-specific event or early warning relevant to operational migration. It is a general policy and academic o"
     },
     "signal:2090": {
       "decision": "EXCLUDE",
@@ -169,13 +165,13 @@
       "decision": "EXCLUDE",
       "reason": "The record describes conditions of displaced Rohingya people in refugee camps but does not report a current event of migration mobility, coordination, or early warning. It is an observational narrative without a stated operational migration event or signal. The event_type MOBILIZATION_COORDINATION is not supported by the content which is general co"
     },
+    "signal:2104": {
+      "decision": "EXCLUDE",
+      "reason": "The post is a political commentary about US domestic politics and immigration policy disputes, not a report of a specific, concrete, contemporary migration-related enforcement event or early warning. It does not describe an operational enforcement action or official early warning related to migration."
+    },
     "group:842": {
       "decision": "EXCLUDE",
       "reason": "The record summarizes multiple incidents of violence and occupation tactics across various locations involving the Zionist occupation apparatus, broadly framed with cumulative casualty figures and political developments through a prolonged conflict period, but does not report a concrete, single migration-related event nor a migration-specific early"
-    },
-    "group:891": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:937": {
       "decision": "EXCLUDE",
@@ -206,6 +202,10 @@
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:998": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
+    },
+    "group:999": {
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
@@ -4404,6 +4404,10 @@
     "signal:2083": {
       "decision": "EXCLUDE",
       "reason": "The post contains unverified conspiracy claims about migrant smuggling and government involvement without concrete, verifiable information about an operational migration-specific event or early warning. It does not provide a specific, contemporary migration-related event or credible early warning signal."
+    },
+    "signal:2089": {
+      "decision": "EXCLUDE",
+      "reason": "The record discusses the UN Sustainable Development Goals and policy frameworks related to migration from India, focusing on international migration management and development goals. However, it does not report a concrete, contemporary migration-specific event or early warning relevant to operational migration. It is a general policy and academic o"
     }
   }
 }
