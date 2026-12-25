@@ -1,17 +1,12 @@
 {
-  "generated_at": "2026-12-25T18:23:26.424944+00:00",
+  "generated_at": "2026-12-25T22:21:14.533844+00:00",
   "version": "3.0",
-  "candidates": 1148,
-  "new_ai_calls": 13,
+  "candidates": 1152,
+  "new_ai_calls": 6,
   "conflicting_identity_ids": [
-    "group:887",
     "group:891"
   ],
   "decisions": {
-    "post:1372": {
-      "decision": "EXCLUDE",
-      "reason": "The post is a general political commentary expressing frustration about government and social conditions, with no concrete description of a specific migration event such as a border crossing, migration movement, or policy action."
-    },
     "post:1376": {
       "decision": "EXCLUDE",
       "reason": "The post is a rhetorical question referencing a historical/religious story (the Magi) and does not report a concrete or contemporary migration-related event of border crossing."
@@ -88,21 +83,9 @@
       "decision": "REVIEW",
       "reason": "The post claims migration flow data for a future date (2026) and compares migrant arrivals in Italy and Greece from Libya. The future date and lack of corroboration make it uncertain if this is a concrete, current migration event or reliable early warning signal. Verification is needed."
     },
-    "signal:2131": {
-      "decision": "EXCLUDE",
-      "reason": "The record references routine Coast Guard patrol flights historically conducted over the Florida Straits, with no indication of a new or heightened migration-specific early warning event. The description suggests normal ongoing operations without a novel or contemporaneous migration signal."
-    },
-    "signal:2132": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a concrete migration-related operational event involving the repatriation of migrants and investigation into human trafficking network with state links, which is a valid migration-specific early warning and operational update. The event type FACILITATION_EARLY_WARNING is appropriate given the context of anti-trafficking enforcement"
-    },
-    "signal:2134": {
+    "post:1395": {
       "decision": "REVIEW",
-      "reason": "The post describes a temporary judicial order related to public access to migrant detention site locations, involving an enforcement aspect, which fits an early warning signal. However, the event appears dated and lacks contextual corroboration or confirmation of contemporaneity. Verification of event timing and specificity to migration enforcement"
-    },
-    "signal:2136": {
-      "decision": "EXCLUDE",
-      "reason": "The post is a general commentary and query about migration conditions and criminal activity, without reporting a specific, concrete, contemporary migration-related event or early warning. It contains speculative questions and references to situations without concrete event data or specific timing supporting an actionable early warning."
+      "reason": "The post claims a recent arrival of 60 migrants at Tallanstown, verified by a group with unclear credibility. There is insufficient independent corroboration or detail to confidently confirm a concrete migration event now, and the location detail is ambiguous. Further verification needed."
     },
     "signal:2137": {
       "decision": "EXCLUDE",
@@ -168,6 +151,22 @@
       "decision": "EXCLUDE",
       "reason": "The post contains a political claim and rhetoric regarding potential future geopolitical and military support related to the Falklands/Malvinas dispute but does not report a concrete, contemporary migration-related event or early warning. The event type 'MOBILIZATION_COORDINATION' is not supported by specific evidence of migration or movement coord"
     },
+    "signal:2153": {
+      "decision": "REVIEW",
+      "reason": "Inconsistent approval: The record reports a specific, contemporary migration-related enforcement event in Morocco in 2026, including data on prevented migrants, dismantled smuggling networks, arrests, and seized boats, which constitutes a migration-specific early warning or signal about border control and smuggling activity. The assigned event_type"
+    },
+    "signal:2154": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains a general opinion and commentary on migration and economic conditions without reporting a concrete, contemporary migration-specific event or early warning. It does not provide verifiable information about facilitation, policy action, or migration routes/access."
+    },
+    "signal:2155": {
+      "decision": "EXCLUDE",
+      "reason": "The content describes a clan-related issue and a confiscation incident without any clear, concrete migration-related event or signal. It is more of a social/political commentary without an explicit migration movement or early warning. No actionable or specific migration event is reported."
+    },
+    "signal:2156": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete, contemporary migration-specific early warning regarding Greece considering asylum suspension due to nearing migrant arrivals from Libya in 2026. This fits the MOVEMENT_EARLY_WARNING type."
+    },
     "group:1012": {
       "decision": "EXCLUDE",
       "reason": "The text is historical commentary and does not report a concrete, contemporary migration-related event or border crossing. No specific migration event is described."
@@ -192,13 +191,13 @@
       "decision": "EXCLUDE",
       "reason": "This text provides general commentary on visa overstays and immigration legal processes without reporting a specific, concrete, contemporary migration event or early warning. The event type 'BORDER_CROSSING' is not supported by the content, which lacks any actual crossing or event details. It is a general narrative rather than an operational migrat"
     },
+    "group:1018": {
+      "decision": "REVIEW",
+      "reason": "The post claims a recent arrival of migrants but lacks a credible source or precise date for verification."
+    },
     "group:844": {
       "decision": "PUBLISH",
       "reason": "The record documents a concrete, contemporary migration event involving over 210 Sudanese refugees crossing into South Sudan and arriving at Wedweil Refugee Settlement on December 21. It specifies the reasons for flight, conditions during travel, and immediate humanitarian needs, aligning well with the BORDER_CROSSING event type. The event is recen"
-    },
-    "group:887": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:891": {
       "decision": "REVIEW",
@@ -4592,13 +4591,29 @@
       "decision": "EXCLUDE",
       "reason": "The event date is in the future and publishing future deportation events as early warnings requires verifiable official announcements. This record appears to report a completed removal, not an early warning. The post's event_type 'ENFORCEMENT_EARLY_WARNING' is misapplied given the described completed action. Without corroboration, do not publish."
     },
+    "signal:2131": {
+      "decision": "EXCLUDE",
+      "reason": "The record references routine Coast Guard patrol flights historically conducted over the Florida Straits, with no indication of a new or heightened migration-specific early warning event. The description suggests normal ongoing operations without a novel or contemporaneous migration signal."
+    },
+    "signal:2132": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete migration-related operational event involving the repatriation of migrants and investigation into human trafficking network with state links, which is a valid migration-specific early warning and operational update. The event type FACILITATION_EARLY_WARNING is appropriate given the context of anti-trafficking enforcement"
+    },
     "signal:2133": {
       "decision": "EXCLUDE",
       "reason": "The event describes multiple historical incidents from December 24, 2015, including shootings, abductions, and military actions, but it is a retrospective narrative rather than a contemporary or early-warning migration-related event. There is no specific migration movement or facilitation event currently occurring or warned about. The event type 'F"
     },
+    "signal:2134": {
+      "decision": "REVIEW",
+      "reason": "The post describes a temporary judicial order related to public access to migrant detention site locations, involving an enforcement aspect, which fits an early warning signal. However, the event appears dated and lacks contextual corroboration or confirmation of contemporaneity. Verification of event timing and specificity to migration enforcement"
+    },
     "signal:2135": {
       "decision": "PUBLISH",
       "reason": "The content presents a detailed early warning report debunking false claims about irregular migration to Poland and Croatia, using contemporary statistical data and analysis relevant to migration trends and disinformation campaigns. The type MOVEMENT_EARLY_WARNING is appropriate, as it warns about disinformation impacting migration narratives and p"
+    },
+    "signal:2136": {
+      "decision": "EXCLUDE",
+      "reason": "The post is a general commentary and query about migration conditions and criminal activity, without reporting a specific, concrete, contemporary migration-related event or early warning. It contains speculative questions and references to situations without concrete event data or specific timing supporting an actionable early warning."
     }
   }
 }
