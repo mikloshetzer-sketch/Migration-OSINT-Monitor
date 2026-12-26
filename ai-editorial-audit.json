@@ -1,17 +1,13 @@
 {
-  "generated_at": "2026-12-26T20:01:43.262604+00:00",
+  "generated_at": "2026-12-26T21:15:49.290701+00:00",
   "version": "3.0",
-  "candidates": 1180,
-  "new_ai_calls": 12,
+  "candidates": 1183,
+  "new_ai_calls": 5,
   "conflicting_identity_ids": [
     "group:1024",
     "group:1027"
   ],
   "decisions": {
-    "post:1396": {
-      "decision": "EXCLUDE",
-      "reason": "The record describes a historical humanitarian rescue event from 1950 during the Korean War and the later life of Captain Leonard LaRue. It is a historical recollection and not a contemporary migration-related event or early warning. The event is not current and the assigned event_type 'CASUALTY' is incorrect as the text reports no casualties and p"
-    },
     "post:1397": {
       "decision": "EXCLUDE",
       "reason": "The post contains a hostile opinion and general claim about deportation but does not report a concrete, specific, or recent deportation event. No verifiable migration-related event details are provided."
@@ -88,13 +84,9 @@
       "decision": "EXCLUDE",
       "reason": "The text is a general news summary containing multiple unrelated stories. Although it mentions a 'deported illegal migrant' involved in a crime, there is no specific, concrete migration event such as an operational deportation or migration movement report. The event type is inaccurately labeled as DEPORTATION as no deportation event itself is detai"
     },
-    "signal:2165": {
-      "decision": "REVIEW",
-      "reason": "The text mentions an increase in migratory pressure starting from July 25/26 with over 400 migrants gathered at a specific border area, referencing events around the '30J' incident. However, the publication date is December 26, 2026, which is in the future relative to the current date and cannot be verified. The text includes multiple news items bu"
-    },
-    "signal:2166": {
-      "decision": "PUBLISH",
-      "reason": "The report details a concrete, contemporary migration-specific early warning with precise figures of arrivals and incidents from a credible source (Hellenic Coast Guard). The event type ROUTE_EARLY_WARNING is appropriate as it signals an ongoing, severe influx of illegal immigrants on a specific route (Crete). The accompanying commentary, although "
+    "post:1416": {
+      "decision": "EXCLUDE",
+      "reason": "The post is a political commentary questioning the refugee agreement and does not report a concrete, contemporary migration-related event or confirmed border crossing. It reflects opinion without event indication."
     },
     "signal:2167": {
       "decision": "REVIEW",
@@ -111,10 +103,6 @@
     "signal:2170": {
       "decision": "EXCLUDE",
       "reason": "The text describes a viral video and general increase in African migration related to university attendance, but there is no concrete, contemporary migration-specific early warning event or policy action detailed. The event type 'PRESSURE_EARLY_WARNING' is unsupported by the information provided."
-    },
-    "signal:2171": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a concrete and current migration-related policy action involving the Pentagon authorizing additional military aircraft flight hours and deployment of National Guard troops to support immigration enforcement and deportation efforts in the US through September 2027. This is a verified migration-related early warning/signal of increas"
     },
     "signal:2172": {
       "decision": "REVIEW",
@@ -168,9 +156,17 @@
       "decision": "EXCLUDE",
       "reason": "The post describes various migration pathways and policies but does not report a concrete, contemporary migration-specific event or policy change. It is a general overview and guidance rather than an operational event or new signal."
     },
-    "group:1022": {
+    "signal:2185": {
       "decision": "REVIEW",
-      "reason": "Inconsistent approval: The post reports a concrete, contemporary migration-related event involving increased migrant smuggling operations by sea, which matches the 'SMUGGLING_ACTIVITY' event type. Although no exact location is given, the context refers to coastal communities and maritime routes, consistent with migration-related smuggling activity."
+      "reason": "The mention of drones, sabotage, migrant transportation, and threats is a mixture of various concerns rather than a specific, concrete migration-related early warning event. The claim about migrant transportation to the Polish border is vague and not corroborated with details to confirm a specific facilitation early warning event."
+    },
+    "signal:2186": {
+      "decision": "EXCLUDE",
+      "reason": "The text primarily contains general political commentary and unrelated legal/criminal matters without reporting a concrete, contemporary migration-specific event or policy action. The mention of David Miliband's charity criticizing immigration reforms is an opinion without a direct, verified policy announcement. Therefore, it does not meet the crit"
+    },
+    "signal:2187": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete and contemporary migration-specific early warning regarding Greece considering asylum suspension due to migrant arrivals nearing 30,000 in 2026, matching the MOVEMENT_EARLY_WARNING event type."
     },
     "group:1023": {
       "decision": "EXCLUDE",
@@ -195,6 +191,10 @@
     "group:1028": {
       "decision": "REVIEW",
       "reason": "The group mentions a deported illegal migrant involved in a criminal incident, but the event is embedded in a broader news digest without focus or detailed verification. The specific deportation event lacks clarity, specific contemporary details, and reliable sources. No direct, concrete deportation event can be supported for publication from this "
+    },
+    "group:1029": {
+      "decision": "EXCLUDE",
+      "reason": "The content is a general commentary about refugee agreements and does not report a concrete, contemporary migration-related event such as an actual border crossing or resettlement action. It lacks specifics about any operational migration event or policy action and is more of a rhetorical question or social media opinion."
     },
     "group:844": {
       "decision": "REVIEW",
@@ -4727,6 +4727,18 @@
     "signal:2164": {
       "decision": "PUBLISH",
       "reason": "The post reports a concrete, contemporary migration-specific early warning about Greece considering asylum suspension due to high migrant arrivals from Libya in 2026, which fits the 'MOVEMENT_EARLY_WARNING' event type."
+    },
+    "signal:2165": {
+      "decision": "REVIEW",
+      "reason": "The text mentions an increase in migratory pressure starting from July 25/26 with over 400 migrants gathered at a specific border area, referencing events around the '30J' incident. However, the publication date is December 26, 2026, which is in the future relative to the current date and cannot be verified. The text includes multiple news items bu"
+    },
+    "signal:2166": {
+      "decision": "PUBLISH",
+      "reason": "The report details a concrete, contemporary migration-specific early warning with precise figures of arrivals and incidents from a credible source (Hellenic Coast Guard). The event type ROUTE_EARLY_WARNING is appropriate as it signals an ongoing, severe influx of illegal immigrants on a specific route (Crete). The accompanying commentary, although "
+    },
+    "signal:2171": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete and current migration-related policy action involving the Pentagon authorizing additional military aircraft flight hours and deployment of National Guard troops to support immigration enforcement and deportation efforts in the US through September 2027. This is a verified migration-related early warning/signal of increas"
     }
   }
 }
