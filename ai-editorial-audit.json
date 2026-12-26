@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-25T23:46:53.582402+00:00",
+  "generated_at": "2026-12-26T04:35:22.771476+00:00",
   "version": "3.0",
-  "candidates": 1157,
+  "candidates": 1160,
   "new_ai_calls": 9,
   "conflicting_identity_ids": [],
   "decisions": {
@@ -16,18 +16,6 @@
     "post:1380": {
       "decision": "EXCLUDE",
       "reason": "The text is a general informational post about Botswana's economy, politics, and demographics without reporting any specific, contemporary migration-related event such as border crossings, migration movements, or policy changes. The event type 'BORDER_CROSSING' is not supported by the content. No actual migration event or early warning is described"
-    },
-    "post:1381": {
-      "decision": "EXCLUDE",
-      "reason": "The post discusses a figure related to Syrians currently practicing in Germany but does not report a specific or concrete migration event such as recent border crossing or arrival. The event type 'BORDER_CROSSING' is not supported by the content."
-    },
-    "post:1382": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a concrete, recent migration-related event by providing a specific figure (1,653 migrants crossing the Channel in small boats in December). This matches the event type BORDER_CROSSING and is contemporary. Although the post contains opinion and political commentary, the reported crossing figure is a valid migration event signal."
-    },
-    "post:1383": {
-      "decision": "EXCLUDE",
-      "reason": "The post is about planned migration-related legislative changes and administrative requirements starting in the future (from 2027), which constitutes a migration-specific policy signal but not a concrete contemporary operational migration event or completed event. The assigned event type 'CASUALTY' is incorrect and unrelated to the content. No actu"
     },
     "post:1384": {
       "decision": "REVIEW",
@@ -85,17 +73,17 @@
       "decision": "EXCLUDE",
       "reason": "The post contains a hostile opinion and general claim about deportation but does not report a concrete, specific, or recent deportation event. No verifiable migration-related event details are provided."
     },
-    "signal:2142": {
-      "decision": "REVIEW",
-      "reason": "The report describes U.S. military support for deportation efforts including flights and National Guard deployment, which is migration-related and contemporary (set in 2026). However, the event_type 'LEGAL_MIGRATION_SIGNAL' is incorrect as this concerns enforcement and deportation, not legal migration processes or signals. Also, the event is ongoin"
-    },
-    "signal:2143": {
+    "post:1398": {
       "decision": "EXCLUDE",
-      "reason": "The post is a general commentary on demographics and migrant appreciation, without reporting a concrete, contemporary migration-specific early warning or event. No specific facilitation early warning or policy action is detailed."
+      "reason": "The post describes a historical event from 1950 related to refugee evacuation during the Korean War. The event is not contemporary or ongoing, and the publication date is well after the event date. The event_type 'BORDER_CROSSING' is not supported for a historical evacuation event from over 70 years ago. No current migration-related event or early "
     },
-    "signal:2144": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a concrete contemporary event related to migration: a fire destroying shelters in a Rohingya refugee camp, causing urgent humanitarian needs. This is a clear migration-specific early warning signal with direct impact on refugees, matching the assigned type MOVEMENT_EARLY_WARNING."
+    "post:1399": {
+      "decision": "REVIEW",
+      "reason": "The event reports a general increase in maritime migrant smuggling operations, but lacks specific details on a concrete, contemporary event such as a particular intercepted vessel, operation, or verified incident. The publication date is in the future relative to the current knowledge cutoff, raising reliability concerns. The reported situation ali"
+    },
+    "post:1400": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains political commentary and opinion about migration and sanctions without reporting a concrete, contemporary migration-related event such as deportation or movement of migrants. The event_type 'DEPORTATION' is not supported by the content, which does not mention any actual deportation event."
     },
     "signal:2145": {
       "decision": "REVIEW",
@@ -165,13 +153,17 @@
       "decision": "REVIEW",
       "reason": "The report describes a military support plan for deportation operations through 2027, which is a future planned operation rather than a current or completed event. This makes it an early warning or policy signal, but lacks independent corroboration and specifics on implementation or activation timing. The event_type of FACILITATION_EARLY_WARNING is"
     },
-    "group:1013": {
-      "decision": "REVIEW",
-      "reason": "The post refers to a judicial order related to the treatment of migrant detainee location information under the Trump administration, which ended in January 2021. The event described is historical rather than contemporary; the event date is not specified but indicates a past policy issue rather than a current detention event. The event type 'DETENT"
+    "signal:2162": {
+      "decision": "PUBLISH",
+      "reason": "The report provides a concrete, contemporary early warning of illegal migrant activity involving multiple recent events along a California coastal route, consistent with the assigned event type ROUTE_EARLY_WARNING. The text references specific recent incidents with dates and locations fitting migration route signals."
     },
-    "group:1014": {
-      "decision": "EXCLUDE",
-      "reason": "The text contains derogatory language and does not report a concrete migration-related event such as a specific, contemporary border crossing or migration movement. It is general commentary with no verifiable event details."
+    "signal:2163": {
+      "decision": "REVIEW",
+      "reason": "The report contains a wide range of geopolitical and military events, including a brief mention of an increase in irregular migration attempts to the Canary Islands, which is migration-related. However, the entire post is a conglomerate of multiple unrelated signals and events, including military conflicts and cyberattack warnings, not exclusively "
+    },
+    "signal:2164": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete, contemporary migration-specific early warning about Greece considering asylum suspension due to high migrant arrivals from Libya in 2026, which fits the 'MOVEMENT_EARLY_WARNING' event type."
     },
     "group:1015": {
       "decision": "PUBLISH",
@@ -197,13 +189,21 @@
       "decision": "EXCLUDE",
       "reason": "The post expresses opinions and accusations about deportations but does not report a concrete, contemporary migration-related event. There is no verified or specific deportation event described."
     },
+    "group:1021": {
+      "decision": "EXCLUDE",
+      "reason": "The record describes a historical migration event from 1950, not a contemporary or future migration event. It does not represent a current operational migration event or early warning relevant to present-day migration monitoring."
+    },
+    "group:1022": {
+      "decision": "REVIEW",
+      "reason": "Inconsistent approval: The post reports a concrete, contemporary migration-related event involving increased migrant smuggling operations by sea, which matches the 'SMUGGLING_ACTIVITY' event type. Although no exact location is given, the context refers to coastal communities and maritime routes, consistent with migration-related smuggling activity."
+    },
+    "group:1023": {
+      "decision": "EXCLUDE",
+      "reason": "This is a general political commentary expressing opinions about sanctions and migration policy, without reporting a concrete, contemporary migration-related event or deportation."
+    },
     "group:844": {
       "decision": "PUBLISH",
       "reason": "The record documents a concrete, contemporary migration event involving over 210 Sudanese refugees crossing into South Sudan and arriving at Wedweil Refugee Settlement on December 21. It specifies the reasons for flight, conditions during travel, and immediate humanitarian needs, aligning well with the BORDER_CROSSING event type. The event is recen"
-    },
-    "group:937": {
-      "decision": "EXCLUDE",
-      "reason": "The post is an opinion piece discussing ideological views related to Islamism and borders rather than reporting a concrete, contemporary migration-related event involving border crossings. It contains historical references and political commentary without a specific operational migration event or verified current border crossing activity."
     },
     "signal:1034": {
       "decision": "REVIEW",
@@ -4632,6 +4632,18 @@
     "signal:2141": {
       "decision": "EXCLUDE",
       "reason": "The record describes a past event from February 2023 involving an alleged sexual assault and related police action at a school. This is not a migration-specific early warning or route/access signal; rather, it is a historical recount of a police investigation and related student protest about safety. The event is not contemporary nor migration oper"
+    },
+    "signal:2142": {
+      "decision": "REVIEW",
+      "reason": "The report describes U.S. military support for deportation efforts including flights and National Guard deployment, which is migration-related and contemporary (set in 2026). However, the event_type 'LEGAL_MIGRATION_SIGNAL' is incorrect as this concerns enforcement and deportation, not legal migration processes or signals. Also, the event is ongoin"
+    },
+    "signal:2143": {
+      "decision": "EXCLUDE",
+      "reason": "The post is a general commentary on demographics and migrant appreciation, without reporting a concrete, contemporary migration-specific early warning or event. No specific facilitation early warning or policy action is detailed."
+    },
+    "signal:2144": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete contemporary event related to migration: a fire destroying shelters in a Rohingya refugee camp, causing urgent humanitarian needs. This is a clear migration-specific early warning signal with direct impact on refugees, matching the assigned type MOVEMENT_EARLY_WARNING."
     }
   }
 }
