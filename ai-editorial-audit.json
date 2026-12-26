@@ -1,21 +1,14 @@
 {
-  "generated_at": "2026-12-26T21:15:49.290701+00:00",
+  "generated_at": "2026-12-26T23:28:44.856944+00:00",
   "version": "3.0",
-  "candidates": 1183,
-  "new_ai_calls": 5,
+  "candidates": 1187,
+  "new_ai_calls": 7,
   "conflicting_identity_ids": [
     "group:1024",
-    "group:1027"
+    "group:1027",
+    "group:891"
   ],
   "decisions": {
-    "post:1397": {
-      "decision": "EXCLUDE",
-      "reason": "The post contains a hostile opinion and general claim about deportation but does not report a concrete, specific, or recent deportation event. No verifiable migration-related event details are provided."
-    },
-    "post:1398": {
-      "decision": "EXCLUDE",
-      "reason": "The post describes a historical event from 1950 related to refugee evacuation during the Korean War. The event is not contemporary or ongoing, and the publication date is well after the event date. The event_type 'BORDER_CROSSING' is not supported for a historical evacuation event from over 70 years ago. No current migration-related event or early "
-    },
     "post:1399": {
       "decision": "REVIEW",
       "reason": "The event reports a general increase in maritime migrant smuggling operations, but lacks specific details on a concrete, contemporary event such as a particular intercepted vessel, operation, or verified incident. The publication date is in the future relative to the current knowledge cutoff, raising reliability concerns. The reported situation ali"
@@ -88,21 +81,13 @@
       "decision": "EXCLUDE",
       "reason": "The post is a political commentary questioning the refugee agreement and does not report a concrete, contemporary migration-related event or confirmed border crossing. It reflects opinion without event indication."
     },
-    "signal:2167": {
+    "post:1417": {
       "decision": "REVIEW",
-      "reason": "The event involves a previously deported illegal migrant wanted for a crime, relating to enforcement, but it is primarily a criminal incident (hit-and-run and evidence tampering) rather than a clear migration-specific enforcement or early warning event. The assigned type ENFORCEMENT_EARLY_WARNING is partly applicable but the event focus is more on "
+      "reason": "The post contains numerous claims about detentions and raids in the West Bank, which are migration-related events as they impact population movements and freedoms within a conflict zone. However, the incident date is December 26, 2019, which is historical and not contemporary. Also, the source is a single social media post without external verifica"
     },
-    "signal:2168": {
-      "decision": "PUBLISH",
-      "reason": "The record reports a migration-specific early warning about Greece considering asylum suspension due to approaching 30,000 migrant arrivals from Libya in 2026, fitting the MOVEMENT_EARLY_WARNING event type and providing a concrete, contemporary migration-related signal."
-    },
-    "signal:2169": {
-      "decision": "PUBLISH",
-      "reason": "The report details a concrete, current migration-related operational event: a raid by Libya's anti-illegal immigration agency detaining migrants in Tobruk. The event type 'MOVEMENT_EARLY_WARNING' is appropriate given this shows active enforcement affecting migration routes."
-    },
-    "signal:2170": {
-      "decision": "EXCLUDE",
-      "reason": "The text describes a viral video and general increase in African migration related to university attendance, but there is no concrete, contemporary migration-specific early warning event or policy action detailed. The event type 'PRESSURE_EARLY_WARNING' is unsupported by the information provided."
+    "post:1418": {
+      "decision": "REVIEW",
+      "reason": "The post claims large-scale deportations supported by military flights until 2027, a future timeframe relative to the publication date. It could represent a migration policy signal or early warning rather than a completed operational event. The event_type as DEPORTATION could be appropriate if the claimed flights and deportations are underway, but "
     },
     "signal:2172": {
       "decision": "REVIEW",
@@ -168,17 +153,25 @@
       "decision": "PUBLISH",
       "reason": "The post reports a concrete and contemporary migration-specific early warning regarding Greece considering asylum suspension due to migrant arrivals nearing 30,000 in 2026, matching the MOVEMENT_EARLY_WARNING event type."
     },
-    "group:1023": {
+    "signal:2188": {
       "decision": "EXCLUDE",
-      "reason": "This is a general political commentary expressing opinions about sanctions and migration policy, without reporting a concrete, contemporary migration-related event or deportation."
+      "reason": "The text describes a historical military escalation event from December 26, 2019, involving missile strikes and related violence, not a contemporary or migration-specific operational event or early warning. It also lacks direct reference to migration-specific mobilization or coordination. The event type MOBILIZATION_COORDINATION is not supported by"
+    },
+    "signal:2189": {
+      "decision": "PUBLISH",
+      "reason": "This is a migration-specific signal about the welfare monitoring process for unaccompanied migrant children who have been placed with sponsors, detailing a payment program to local police for welfare checks. This qualifies as a concrete migration-related early warning or monitoring action, supporting the event_type assigned as MOVEMENT_EARLY_WARNIN"
+    },
+    "signal:2190": {
+      "decision": "REVIEW",
+      "reason": "The post alleges a recent contract award and policy change affecting representation of migrant children, which relates to migration-specific policy and service conditions. However, the details lack independent verification and specificity about the timing and direct migration impact to fully confirm the FACILITATION_EARLY_WARNING event type."
+    },
+    "signal:2191": {
+      "decision": "PUBLISH",
+      "reason": "The report contains a concrete, contemporary migration-specific early warning related to the significant drop in illegal crossings at the Belarus-Poland border in 2026 relative to 2025, supported by official data. It details border security measures and policy actions relevant to migration control, fitting the PRESSURE_EARLY_WARNING type."
     },
     "group:1024": {
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
-    },
-    "group:1025": {
-      "decision": "EXCLUDE",
-      "reason": "This is a lengthy political opinion piece and critique focused on the behavior and attitudes of former US officials and their families, especially regarding immigration policy and social issues. It does not report a specific, concrete migration-related operational event, policy action, or route/access early warning. The post contains no verifiable "
     },
     "group:1026": {
       "decision": "EXCLUDE",
@@ -196,6 +189,10 @@
       "decision": "EXCLUDE",
       "reason": "The content is a general commentary about refugee agreements and does not report a concrete, contemporary migration-related event such as an actual border crossing or resettlement action. It lacks specifics about any operational migration event or policy action and is more of a rhetorical question or social media opinion."
     },
+    "group:1030": {
+      "decision": "REVIEW",
+      "reason": "The post claims a large-scale future deportation operation authorized until 2027 by a high-level official, but lacks any source or independent corroboration. The event date is in the future, and the identity and role of 'Pete Hegseth' as Secretary of War is questionable. This raises doubts about the authenticity and accuracy of the information. Mor"
+    },
     "group:844": {
       "decision": "REVIEW",
       "reason": "Inconsistent approval: A concrete, contemporary migration-related event is reported: over 210 Sudanese refugees arrived at Wedweil Refugee Settlement in South Sudan on December 21, fleeing conflict and hunger in East Darfur. The event type 'BORDER_CROSSING' is correct as it involves refugees crossing into South Sudan. The event is current based on "
@@ -203,6 +200,10 @@
     "group:865": {
       "decision": "EXCLUDE",
       "reason": "The record is an analytical discussion about media coverage and political treatment of migration issues in Spain, referencing reports and studies, but it does not report a specific concrete migration event such as a crossing, incident, or policy action. It also broadly refers to the Ceuta crisis in the past, which is historical within the context, "
+    },
+    "group:891": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:937": {
       "decision": "EXCLUDE",
@@ -4735,6 +4736,22 @@
     "signal:2166": {
       "decision": "PUBLISH",
       "reason": "The report details a concrete, contemporary migration-specific early warning with precise figures of arrivals and incidents from a credible source (Hellenic Coast Guard). The event type ROUTE_EARLY_WARNING is appropriate as it signals an ongoing, severe influx of illegal immigrants on a specific route (Crete). The accompanying commentary, although "
+    },
+    "signal:2167": {
+      "decision": "REVIEW",
+      "reason": "The event involves a previously deported illegal migrant wanted for a crime, relating to enforcement, but it is primarily a criminal incident (hit-and-run and evidence tampering) rather than a clear migration-specific enforcement or early warning event. The assigned type ENFORCEMENT_EARLY_WARNING is partly applicable but the event focus is more on "
+    },
+    "signal:2168": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a migration-specific early warning about Greece considering asylum suspension due to approaching 30,000 migrant arrivals from Libya in 2026, fitting the MOVEMENT_EARLY_WARNING event type and providing a concrete, contemporary migration-related signal."
+    },
+    "signal:2169": {
+      "decision": "PUBLISH",
+      "reason": "The report details a concrete, current migration-related operational event: a raid by Libya's anti-illegal immigration agency detaining migrants in Tobruk. The event type 'MOVEMENT_EARLY_WARNING' is appropriate given this shows active enforcement affecting migration routes."
+    },
+    "signal:2170": {
+      "decision": "EXCLUDE",
+      "reason": "The text describes a viral video and general increase in African migration related to university attendance, but there is no concrete, contemporary migration-specific early warning event or policy action detailed. The event type 'PRESSURE_EARLY_WARNING' is unsupported by the information provided."
     },
     "signal:2171": {
       "decision": "PUBLISH",
