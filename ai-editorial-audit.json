@@ -1,26 +1,15 @@
 {
-  "generated_at": "2026-12-26T23:28:44.856944+00:00",
+  "generated_at": "2026-12-27T04:14:02.778885+00:00",
   "version": "3.0",
-  "candidates": 1187,
-  "new_ai_calls": 7,
+  "candidates": 1191,
+  "new_ai_calls": 8,
   "conflicting_identity_ids": [
-    "group:1024",
     "group:1027",
+    "group:1032",
+    "group:1033",
     "group:891"
   ],
   "decisions": {
-    "post:1399": {
-      "decision": "REVIEW",
-      "reason": "The event reports a general increase in maritime migrant smuggling operations, but lacks specific details on a concrete, contemporary event such as a particular intercepted vessel, operation, or verified incident. The publication date is in the future relative to the current knowledge cutoff, raising reliability concerns. The reported situation ali"
-    },
-    "post:1400": {
-      "decision": "EXCLUDE",
-      "reason": "The post contains political commentary and opinion about migration and sanctions without reporting a concrete, contemporary migration-related event such as deportation or movement of migrants. The event_type 'DEPORTATION' is not supported by the content, which does not mention any actual deportation event."
-    },
-    "post:1401": {
-      "decision": "REVIEW",
-      "reason": "The post refers to a future scenario (year 2026) describing considerations for stronger naval presence and recent migrant arrivals; the timing and concrete event details are unclear or futuristic, making it uncertain if this is a current operational event or a speculative announcement. The event type 'BORDER_CROSSING' somewhat fits but the event it"
-    },
     "post:1402": {
       "decision": "REVIEW",
       "reason": "The post claims that migrants from Ukraine are crossing the border through the Tisza river and describes a criminal business exploiting them. However, it lacks concrete details such as specific dates, verified reports, numbers of migrants, or official sources confirming this event. The information is anecdotal and potentially involves allegations o"
@@ -89,25 +78,21 @@
       "decision": "REVIEW",
       "reason": "The post claims large-scale deportations supported by military flights until 2027, a future timeframe relative to the publication date. It could represent a migration policy signal or early warning rather than a completed operational event. The event_type as DEPORTATION could be appropriate if the claimed flights and deportations are underway, but "
     },
-    "signal:2172": {
-      "decision": "REVIEW",
-      "reason": "The post describes an incident involving a 15-year-old human smuggler driving a van with illegal migrants and discusses broader political and cartel-related claims. However, it does not provide a clear, concrete, contemporary migration event but rather commentary with an incident mention and generalized assertions about recruitment and policy. The "
+    "post:1419": {
+      "decision": "EXCLUDE",
+      "reason": "The content is a hostile, off-topic comment without any report of a concrete, contemporary migration-related event or specific migration action. The event type 'BORDER_CROSSING' is not supported by the text."
+    },
+    "post:1420": {
+      "decision": "EXCLUDE",
+      "reason": "The text discusses retrospective migration intake and opinions on job competition but does not report a concrete or current migration-related event such as a specific border crossing or policy action. The event type BORDER_CROSSING is not supported by the content."
+    },
+    "post:1421": {
+      "decision": "EXCLUDE",
+      "reason": "The post is a general commentary about Syrian refugees and public perceptions, expressing opinions rather than reporting a concrete, contemporary migration-related event such as a border crossing or an early warning. The event_type 'BORDER_CROSSING' is not supported by the content."
     },
     "signal:2173": {
       "decision": "PUBLISH",
       "reason": "The post reports a contemporary migration-specific early warning regarding Greece considering asylum suspension due to nearing 30,000 migrant arrivals from Libya in 2026. This is a concrete signal about policy considerations linked to migration movement, consistent with the MOVEMENT_EARLY_WARNING event type."
-    },
-    "signal:2174": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a contemporary migration-specific early warning concerning Greece potentially suspending asylum as migrant arrivals from Libya approach 30,000 in 2026. The event type MOVEMENT_EARLY_WARNING is correctly assigned, and the signal reflects an ongoing and specific migration-related policy consideration, qualifying it for publication."
-    },
-    "signal:2175": {
-      "decision": "EXCLUDE",
-      "reason": "The post shows a past event ('earlier this year') and general migration trend commentary, not a concrete, contemporary migration-specific early warning or operational event. The event type 'PRESSURE_EARLY_WARNING' is not adequately supported by the content, which focuses on a viral video of a past fight and general migration increase, lacking a spe"
-    },
-    "signal:2176": {
-      "decision": "EXCLUDE",
-      "reason": "The report describes a viral video and general rising migration trends but does not provide a concrete, contemporary migration-related event, pressure, or early warning specific enough for publication as a migration signal. The fighting video lacks verified connection to migration pressure and the information about university students is general an"
     },
     "signal:2177": {
       "decision": "PUBLISH",
@@ -169,13 +154,21 @@
       "decision": "PUBLISH",
       "reason": "The report contains a concrete, contemporary migration-specific early warning related to the significant drop in illegal crossings at the Belarus-Poland border in 2026 relative to 2025, supported by official data. It details border security measures and policy actions relevant to migration control, fitting the PRESSURE_EARLY_WARNING type."
     },
-    "group:1024": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
-    },
-    "group:1026": {
+    "signal:2192": {
       "decision": "EXCLUDE",
-      "reason": "The text discusses general demographic data and federal actions related to refugees and TPS holders but does not report a concrete, contemporary migration-specific event such as a border crossing incident. There is no specific event of unauthorized border crossing or migration occurring described, thus does not meet criteria for publication as a BO"
+      "reason": "The content is a historical and strategic analysis of the U.S. naval base in Guantanamo Bay, Cuba, not a contemporary migration-related event or migration-specific early warning. It does not report on any concrete migration event, policy action, or route/access signal."
+    },
+    "signal:2193": {
+      "decision": "EXCLUDE",
+      "reason": "The content is a general political commentary about Cuba and U.S. actions with no concrete, contemporary migration-specific event or early warning reported. It lacks any specific, actionable early warning about migration routes or policy changes and contains speculative opinions rather than factual event reporting."
+    },
+    "signal:2194": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete, current migration-specific early warning concerning Greece considering a temporary asylum suspension due to significantly increased migrant arrivals in Crete. Although no suspension has been decided yet, the signal about policy consideration and the rise in arrivals is relevant and timely."
+    },
+    "signal:2195": {
+      "decision": "EXCLUDE",
+      "reason": "This is a query about a historical legal case and compensation, not a concrete or current migration-related event or early warning. It does not report a specific migration event or signal."
     },
     "group:1027": {
       "decision": "REVIEW",
@@ -193,9 +186,17 @@
       "decision": "REVIEW",
       "reason": "The post claims a large-scale future deportation operation authorized until 2027 by a high-level official, but lacks any source or independent corroboration. The event date is in the future, and the identity and role of 'Pete Hegseth' as Secretary of War is questionable. This raises doubts about the authenticity and accuracy of the information. Mor"
     },
-    "group:844": {
+    "group:1031": {
+      "decision": "EXCLUDE",
+      "reason": "The content is a derogatory commentary with no concrete migration event or relevant operational information. It does not describe any specific migration-related incident such as a border crossing or policy action."
+    },
+    "group:1032": {
       "decision": "REVIEW",
-      "reason": "Inconsistent approval: A concrete, contemporary migration-related event is reported: over 210 Sudanese refugees arrived at Wedweil Refugee Settlement in South Sudan on December 21, fleeing conflict and hunger in East Darfur. The event type 'BORDER_CROSSING' is correct as it involves refugees crossing into South Sudan. The event is current based on "
+      "reason": "Conflicting content for the same ID across dashboard sections"
+    },
+    "group:1033": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:865": {
       "decision": "EXCLUDE",
@@ -4756,6 +4757,22 @@
     "signal:2171": {
       "decision": "PUBLISH",
       "reason": "The post reports a concrete and current migration-related policy action involving the Pentagon authorizing additional military aircraft flight hours and deployment of National Guard troops to support immigration enforcement and deportation efforts in the US through September 2027. This is a verified migration-related early warning/signal of increas"
+    },
+    "signal:2172": {
+      "decision": "REVIEW",
+      "reason": "The post describes an incident involving a 15-year-old human smuggler driving a van with illegal migrants and discusses broader political and cartel-related claims. However, it does not provide a clear, concrete, contemporary migration event but rather commentary with an incident mention and generalized assertions about recruitment and policy. The "
+    },
+    "signal:2174": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a contemporary migration-specific early warning concerning Greece potentially suspending asylum as migrant arrivals from Libya approach 30,000 in 2026. The event type MOVEMENT_EARLY_WARNING is correctly assigned, and the signal reflects an ongoing and specific migration-related policy consideration, qualifying it for publication."
+    },
+    "signal:2175": {
+      "decision": "EXCLUDE",
+      "reason": "The post shows a past event ('earlier this year') and general migration trend commentary, not a concrete, contemporary migration-specific early warning or operational event. The event type 'PRESSURE_EARLY_WARNING' is not adequately supported by the content, which focuses on a viral video of a past fight and general migration increase, lacking a spe"
+    },
+    "signal:2176": {
+      "decision": "EXCLUDE",
+      "reason": "The report describes a viral video and general rising migration trends but does not provide a concrete, contemporary migration-related event, pressure, or early warning specific enough for publication as a migration signal. The fighting video lacks verified connection to migration pressure and the information about university students is general an"
     }
   }
 }
