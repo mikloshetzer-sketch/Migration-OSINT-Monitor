@@ -12,22 +12,22 @@
     "platform": "facebook",
     "mode": "collect",
     "status": "OK",
-    "generated_at": "2026-12-27T07:39:49.315527+00:00",
+    "generated_at": "2026-12-27T12:19:18.979184+00:00",
     "aggregation_scope": "bounded_sample",
     "representative_sample": false,
     "sample_window_days": 7,
     "approved_groups": 3,
     "posts_per_group_requested": 5,
-    "rows_received": 14,
+    "rows_received": 11,
     "duplicate_rows": 0,
     "invalid_rows": 0,
     "older_than_7_days": 0,
-    "empty_text_rows": 10,
-    "unrelated_rows": 4,
-    "migration_keyword_matches": 0,
-    "usable_text_rows": 4,
+    "empty_text_rows": 1,
+    "unrelated_rows": 8,
+    "migration_keyword_matches": 2,
+    "usable_text_rows": 10,
     "language_estimates": {
-      "en": 0,
+      "en": 2,
       "ru": 0,
       "ar": 0,
       "fr": 0,
@@ -36,8 +36,8 @@
       "unknown": 0
     },
     "keyword_topic_hits": {
-      "policy_legal": 0,
-      "humanitarian": 0,
+      "policy_legal": 1,
+      "humanitarian": 1,
       "public_discourse": 0,
       "border_security": 0
     },
@@ -250,7 +250,7 @@
     },
     {
       "day": "2026-12-27",
-      "sample_count": 1,
+      "sample_count": 2,
       "morning": {
         "generated_at": "2026-12-27T07:39:49.315527+00:00",
         "classification_method": "shared_migration_lexicon_v2",
@@ -259,14 +259,21 @@
         "usable_text_rows": 4,
         "migration_keyword_matches": 0
       },
-      "evening": null,
+      "evening": {
+        "generated_at": "2026-12-27T12:19:18.979184+00:00",
+        "classification_method": "shared_migration_lexicon_v2",
+        "requested_rows": 15,
+        "rows_received": 11,
+        "usable_text_rows": 10,
+        "migration_keyword_matches": 2
+      },
       "classification_methods": [
         "shared_migration_lexicon_v2"
       ],
-      "requested_rows": 15,
-      "rows_received": 14,
-      "usable_text_rows": 4,
-      "migration_keyword_matches": 0
+      "requested_rows": 30,
+      "rows_received": 25,
+      "usable_text_rows": 14,
+      "migration_keyword_matches": 2
     }
   ],
   "daily_history": [
@@ -335,9 +342,9 @@
     },
     {
       "day": "2026-12-27",
-      "rows_received": 14,
-      "usable_text_rows": 4,
-      "migration_keyword_matches": 0,
+      "rows_received": 11,
+      "usable_text_rows": 10,
+      "migration_keyword_matches": 2,
       "classification_method": "shared_migration_lexicon_v2"
     }
   ]
