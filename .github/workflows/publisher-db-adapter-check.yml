@@ -1,0 +1,36 @@
+name: Publisher Database Adapter Check V1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test adapter on synthetic database
+        run: python -m unittest discover -s tests -p test_publisher_db_adapter.py -v
+      - name: Restore existing monitor database (read-only audit)
+        uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: publisher-db-adapter-check-${{ github.run_id }}
+          restore-keys: |
+            migration-osint-db-
+      - name: Validate reviewed publisher coverage
+        env:
+          PUBLIC_PUBLISHER_DB_REVIEW: ${{ secrets.PUBLIC_PUBLISHER_DB_REVIEW }}
+        run: python -m analysis.publisher_db_adapter --output "$RUNNER_TEMP/publisher-db-adapter-audit.json"
+      - name: Upload aggregate audit only
+        uses: actions/upload-artifact@v4
+        with:
+          name: publisher-db-adapter-audit
+          path: ${{ runner.temp }}/publisher-db-adapter-audit.json
+          retention-days: 7
+          if-no-files-found: error
