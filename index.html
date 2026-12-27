@@ -1986,6 +1986,7 @@
 
 
 <section class="fb-sample" id="facebookSample" data-facebook-sample="main" aria-label="Facebook aggregate sample"><p role="status">Facebook – adatok betöltése…</p></section>
+<div style="margin:8px 0 16px"><a class="source-link" href="./bot-coordination.html#narrativeDataQuality">Inoreader-minta és narratívaelemzés a Social Media dashboardon →</a></div>
       <section class="panel accent-red access-panel section-pad" id="accessPanel">
         <div class="section-head">
           <div>
@@ -2752,7 +2753,7 @@
               <div class="text">${escapeHtml(accessAnalyticalText(item))}</div>
             </div>
 
-            ${type === "LEGAL_MIGRATION_SIGNAL" ? `<div data-policy-card-context="policy_legal"></div>` : ""}
+            ${type === "LEGAL_MIGRATION_SIGNAL" ? `<div style="margin:.6rem 0"><a class="source-link" href="./bot-coordination.html#narratives">Közpolitikai narratívaelemzés a Social Media dashboardon →</a></div>` : ""}
 
             <div class="post-card-footer">
               <div class="system-class">
@@ -4184,7 +4185,6 @@
     loadDashboard();
   </script>
 <script src="./facebook-aggregate.js" defer></script>
-<script src="./inoreader-public-topic-sample.js?v=1.0" defer></script>
-<script src="./narrative-card-context.js?v=1.0" defer></script>
 </body>
 </html>
+
