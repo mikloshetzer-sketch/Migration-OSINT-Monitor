@@ -1,18 +1,13 @@
 {
-  "generated_at": "2026-12-27T20:27:07.613937+00:00",
+  "generated_at": "2026-12-27T21:44:56.857939+00:00",
   "version": "3.0",
-  "candidates": 1209,
-  "new_ai_calls": 8,
+  "candidates": 1211,
+  "new_ai_calls": 4,
   "conflicting_identity_ids": [
-    "group:1032",
     "group:1033",
     "group:887"
   ],
   "decisions": {
-    "post:1409": {
-      "decision": "EXCLUDE",
-      "reason": "The record discusses Somali population estimates and legal status in Columbus but does not report a concrete, contemporary migration event or early warning. The 'BORDER_CROSSING' event type is not supported by the content. No specific unauthorized entry event or significant migrant movement is described."
-    },
     "post:1410": {
       "decision": "EXCLUDE",
       "reason": "The post describes a historical retrospective documentary about deportations under the Trump administration, not a current or ongoing deportation event. The event date is not contemporary, and no specific current operational event is reported."
@@ -89,13 +84,9 @@
       "decision": "PUBLISH",
       "reason": "The post reports a concrete, contemporary migration-related event involving a migrant boat sinking and subsequent rescue operation, consistent with the assigned event type of RESCUE_OPERATION. This is a verified type of migration event and thus suitable for publication."
     },
-    "signal:2192": {
-      "decision": "EXCLUDE",
-      "reason": "The content is a historical and strategic analysis of the U.S. naval base in Guantanamo Bay, Cuba, not a contemporary migration-related event or migration-specific early warning. It does not report on any concrete migration event, policy action, or route/access signal."
-    },
-    "signal:2194": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a concrete, current migration-specific early warning concerning Greece considering a temporary asylum suspension due to significantly increased migrant arrivals in Crete. Although no suspension has been decided yet, the signal about policy consideration and the rise in arrivals is relevant and timely."
+    "post:1431": {
+      "decision": "REVIEW",
+      "reason": "The event involves a rescue of migrants and arrests in a human trafficking probe, which is migration-related and concrete. However, the publication date is in the future (2026), making it impossible to confirm timeliness or actuality now. The event type RESCUE_OPERATION fits the described event. Further temporal verification needed."
     },
     "signal:2196": {
       "decision": "REVIEW",
@@ -169,13 +160,17 @@
       "decision": "PUBLISH",
       "reason": "The report details a contemporary migration-related event — a migrant boat shipwreck off Crete with deaths and rescues, along with context about increased arrivals on the Libya-Greece route. This is a concrete, current event directly related to migration movements, verifying the early warning nature of the signal on a dangerous route. The event typ"
     },
+    "signal:2214": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete, contemporary migration-specific early warning in the form of a government policy announcement establishing a Remigration Coordination Office and outlining government plans affecting migration management. The event type FACILITATION_EARLY_WARNING is supported by the content describing measures to manage and reduce irregu"
+    },
+    "signal:2215": {
+      "decision": "EXCLUDE",
+      "reason": "The content discusses historical refugee movements during the 1971 liberation war and demographic changes over decades, which is historical and not a current migration-specific early warning or event. The event_type 'ENFORCEMENT_EARLY_WARNING' is not appropriate for this retrospective narrative without a present operational or policy signal."
+    },
     "group:1031": {
       "decision": "EXCLUDE",
       "reason": "The content is a derogatory commentary with no concrete migration event or relevant operational information. It does not describe any specific migration-related incident such as a border crossing or policy action."
-    },
-    "group:1032": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:1033": {
       "decision": "REVIEW",
@@ -192,6 +187,10 @@
     "group:1036": {
       "decision": "EXCLUDE",
       "reason": "The post claims a large number of refugees arriving from the Eastern Cape demanding housing but lacks any concrete event details, date, source, or corroboration. It presents an unverified narrative rather than reporting a specific, contemporary migration event. The event type 'BORDER_CROSSING' is not supported by the text as there is no mention of "
+    },
+    "group:1037": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete, contemporary migration-related event involving a human trafficking probe and the rescue of 240 Rohingya and Bangladeshi migrants from detention camps. The event is appropriately categorized as a rescue operation linked to migration."
     },
     "group:865": {
       "decision": "REVIEW",
@@ -4837,9 +4836,17 @@
       "decision": "PUBLISH",
       "reason": "The report contains a concrete, contemporary migration-specific early warning related to the significant drop in illegal crossings at the Belarus-Poland border in 2026 relative to 2025, supported by official data. It details border security measures and policy actions relevant to migration control, fitting the PRESSURE_EARLY_WARNING type."
     },
+    "signal:2192": {
+      "decision": "EXCLUDE",
+      "reason": "The content is a historical and strategic analysis of the U.S. naval base in Guantanamo Bay, Cuba, not a contemporary migration-related event or migration-specific early warning. It does not report on any concrete migration event, policy action, or route/access signal."
+    },
     "signal:2193": {
       "decision": "EXCLUDE",
       "reason": "The content is a general political commentary about Cuba and U.S. actions with no concrete, contemporary migration-specific event or early warning reported. It lacks any specific, actionable early warning about migration routes or policy changes and contains speculative opinions rather than factual event reporting."
+    },
+    "signal:2194": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete, current migration-specific early warning concerning Greece considering a temporary asylum suspension due to significantly increased migrant arrivals in Crete. Although no suspension has been decided yet, the signal about policy consideration and the rise in arrivals is relevant and timely."
     },
     "signal:2195": {
       "decision": "EXCLUDE",

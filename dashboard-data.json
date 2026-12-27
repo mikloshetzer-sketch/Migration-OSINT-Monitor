@@ -1,24 +1,24 @@
 {
   "schema_version": "3.0",
-  "updated_at": "2026-12-27T20:26:10Z",
-  "generated_at": "2026-12-27T20:26:10Z",
+  "updated_at": "2026-12-27T21:43:51Z",
+  "generated_at": "2026-12-27T21:43:51Z",
   "current_run": {
     "available": true,
-    "id": 587,
-    "run_uuid": "8fc25b20-b383-4d75-8560-b6071111ab5c",
-    "started_at": "2026-12-27T20:20:27Z",
-    "completed_at": "2026-12-27T20:25:36Z",
+    "id": 588,
+    "run_uuid": "41f84fbf-b09f-432f-a224-f55a218e8f66",
+    "started_at": "2026-12-27T21:38:08Z",
+    "completed_at": "2026-12-27T21:43:01Z",
     "status": "SUCCESS",
     "posts_returned": 793,
-    "unique_posts_collected": 579,
-    "x_posts_returned": 294,
+    "unique_posts_collected": 586,
+    "x_posts_returned": 296,
     "reddit_posts_returned": 0,
-    "mastodon_posts_returned": 429,
-    "unique_x_posts": 272,
+    "mastodon_posts_returned": 427,
+    "unique_x_posts": 281,
     "unique_reddit_posts": 0,
     "unique_mastodon_posts": 261,
     "noise_filtered": 0,
-    "non_operational_filtered": 563,
+    "non_operational_filtered": 569,
     "historical_references_filtered": 4,
     "influence_signals": 0,
     "influence_signals_detected": 0,
@@ -30,22 +30,22 @@
     "mobilization_report_signals": 0,
     "decision_influence_signals": 0,
     "online_influence_report_signals": 0,
-    "operational_events": 12,
-    "operational_events_analyzed": 12,
-    "historical_events_available": 180,
+    "operational_events": 13,
+    "operational_events_analyzed": 13,
+    "historical_events_available": 182,
     "new_correlations": 10,
     "correlated_events": 10,
-    "new_correlation_groups": 2,
-    "database_correlations": 9,
-    "current_run_correlations": 1,
-    "new_events": 3,
-    "new_events_saved": 3,
-    "events_already_existing": 9,
-    "new_event_groups": 0,
-    "updated_event_groups": 3,
+    "new_correlation_groups": 3,
+    "database_correlations": 10,
+    "current_run_correlations": 0,
+    "new_events": 1,
+    "new_events_saved": 1,
+    "events_already_existing": 12,
+    "new_event_groups": 1,
+    "updated_event_groups": 0,
     "bootstrapped_event_groups": 0,
-    "existing_event_groups_reused": 9,
-    "event_group_sources_linked": 3,
+    "existing_event_groups_reused": 12,
+    "event_group_sources_linked": 1,
     "x_collector_errors": 0,
     "reddit_collector_errors": 0,
     "mastodon_collector_errors": 0,
@@ -53,18 +53,18 @@
   },
   "kpis": {
     "operational_events": 15,
-    "new_events": 3,
+    "new_events": 1,
     "correlated_events": 7,
-    "active_event_groups": 1017,
+    "active_event_groups": 1018,
     "sources": 3,
     "regions": 6,
-    "collected_posts_24h": 1853,
-    "influence_signals": 29,
-    "access_signals": 3,
+    "collected_posts_24h": 1865,
+    "influence_signals": 28,
+    "access_signals": 2,
     "high_priority": 0,
-    "current_run_operational_events": 12,
-    "current_run_unique_posts": 579,
-    "access_signals_raw": 3,
+    "current_run_operational_events": 13,
+    "current_run_unique_posts": 586,
+    "access_signals_raw": 2,
     "influence_signals_raw": 20,
     "influence_narratives": 3
   },
@@ -118,7 +118,39 @@
       "ai_editorial_decision": "PUBLISH"
     }
   ],
-  "event_groups": [],
+  "event_groups": [
+    {
+      "id": 1037,
+      "group_id": 1037,
+      "event_type": "RESCUE_OPERATION",
+      "dominant_event_type": "RESCUE_OPERATION",
+      "title": "RESCUE_OPERATION",
+      "representative_text": "🇹🇭🇧🇩🇲🇲 Thai police have issued 14 arrest warrants and detained five suspects in a human trafficking probe after 240 Rohingya and Bangladeshi migrants were rescued from island detention camps off southern Krabi province, per police. https://t.co/kwXlleoE3J",
+      "region": "GLOBAL",
+      "primary_region": "GLOBAL",
+      "primary_location": "-",
+      "country": "-",
+      "latitude": null,
+      "longitude": null,
+      "first_seen": "2026-12-27T21:00:00Z",
+      "last_seen": "2026-12-27T21:00:00Z",
+      "source_count": 1,
+      "sources_count": 1,
+      "source_types": [
+        "X"
+      ],
+      "sources": [
+        "X"
+      ],
+      "status": "ACTIVE",
+      "confidence": 0.25,
+      "average_confidence": 0.25,
+      "created_at": "2026-12-27T21:39:47Z",
+      "updated_at": "2026-12-27T21:39:47Z",
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
+    }
+  ],
   "regions": [
     {
       "name": "GLOBAL",
@@ -167,23 +199,23 @@
     {
       "source": "X",
       "name": "X",
-      "count": 1403,
-      "posts": 1403,
-      "percentage": 75.72
+      "count": 1413,
+      "posts": 1413,
+      "percentage": 75.76
     },
     {
       "source": "MASTODON",
       "name": "MASTODON",
-      "count": 437,
-      "posts": 437,
-      "percentage": 23.58
+      "count": 438,
+      "posts": 438,
+      "percentage": 23.49
     },
     {
       "source": "TELEGRAM",
       "name": "TELEGRAM",
-      "count": 13,
-      "posts": 13,
-      "percentage": 0.7
+      "count": 14,
+      "posts": 14,
+      "percentage": 0.75
     }
   ],
   "region_activity": [
@@ -234,31 +266,31 @@
     {
       "source": "X",
       "name": "X",
-      "count": 1403,
-      "posts": 1403,
-      "percentage": 75.72
+      "count": 1413,
+      "posts": 1413,
+      "percentage": 75.76
     },
     {
       "source": "MASTODON",
       "name": "MASTODON",
-      "count": 437,
-      "posts": 437,
-      "percentage": 23.58
+      "count": 438,
+      "posts": 438,
+      "percentage": 23.49
     },
     {
       "source": "TELEGRAM",
       "name": "TELEGRAM",
-      "count": 13,
-      "posts": 13,
-      "percentage": 0.7
+      "count": 14,
+      "posts": 14,
+      "percentage": 0.75
     }
   ],
   "correlation": {
     "correlated_events": 7,
     "correlated_sources": 7,
     "grouped_sources": 15,
-    "event_groups": 1017,
-    "active_groups": 1017,
+    "event_groups": 1018,
+    "active_groups": 1018,
     "multi_source_groups": 114,
     "strongest_match": 1.0,
     "correlation_rate": 46.67
@@ -274,15 +306,15 @@
     "reddit_collector_errors": 0,
     "mastodon_collector_errors": 0,
     "database": "AVAILABLE",
-    "last_run_id": 587,
-    "last_completed_at": "2026-12-27T20:25:36Z"
+    "last_run_id": 588,
+    "last_completed_at": "2026-12-27T21:43:01Z"
   },
   "operational_assessment": {
     "operational_events_24h": 15,
     "influence_signals_24h": 20,
-    "access_signals_24h": 3,
+    "access_signals_24h": 2,
     "correlated_events_24h": 7,
-    "active_event_groups": 1017,
+    "active_event_groups": 1018,
     "dominant_region": "WESTERN_MEDITERRANEAN",
     "hotspot": "WESTERN_MEDITERRANEAN",
     "dominant_event_type": "BORDER_CROSSING",
@@ -292,16 +324,16 @@
     "correlation_rate": 46.67,
     "activity_level": "ELEVATED",
     "system_health": "HEALTHY",
-    "summary": "Az elmúlt 24 órában a rendszer 15 operatív migrációs eseményt, 20 influence/early-warning jelzést és 3 átkelési vagy bejutási jelzést tart nyilván. 7 friss eseményforrás korrelált más forrással. Jelenleg 1017 aktív eseménycsoport szerepel az adatbázisban. A legerősebb regionális aktivitás: Western Mediterranean. A domináns operatív eseménytípus: Border Crossing. A legaktívabb adatforrás: X. Az aktív eseménycsoportok átlagos konfidenciája 0.41. A jelenlegi aktivitási szint: ELEVATED.",
+    "summary": "Az elmúlt 24 órában a rendszer 15 operatív migrációs eseményt, 20 influence/early-warning jelzést és 2 átkelési vagy bejutási jelzést tart nyilván. 7 friss eseményforrás korrelált más forrással. Jelenleg 1018 aktív eseménycsoport szerepel az adatbázisban. A legerősebb regionális aktivitás: Western Mediterranean. A domináns operatív eseménytípus: Border Crossing. A legaktívabb adatforrás: X. Az aktív eseménycsoportok átlagos konfidenciája 0.41. A jelenlegi aktivitási szint: ELEVATED.",
     "historical_review_status": "PROVISIONAL_UNRECALCULATED",
     "historical_review_warning": "Before 2026-10-17: historical, not AI-reviewed. Only newly ingested candidates from cutoff onward are AI gated. REVIEW/EXCLUDE are withheld, not deleted from database. Legacy KPI/risk metrics remain provisional; no independent fact-checking."
   },
   "analytical_assessment": {
     "operational_events_24h": 15,
     "influence_signals_24h": 20,
-    "access_signals_24h": 3,
+    "access_signals_24h": 2,
     "correlated_events_24h": 7,
-    "active_event_groups": 1017,
+    "active_event_groups": 1018,
     "dominant_region": "WESTERN_MEDITERRANEAN",
     "hotspot": "WESTERN_MEDITERRANEAN",
     "dominant_event_type": "BORDER_CROSSING",
@@ -311,7 +343,7 @@
     "correlation_rate": 46.67,
     "activity_level": "ELEVATED",
     "system_health": "HEALTHY",
-    "summary": "Az elmúlt 24 órában a rendszer 15 operatív migrációs eseményt, 20 influence/early-warning jelzést és 3 átkelési vagy bejutási jelzést tart nyilván. 7 friss eseményforrás korrelált más forrással. Jelenleg 1017 aktív eseménycsoport szerepel az adatbázisban. A legerősebb regionális aktivitás: Western Mediterranean. A domináns operatív eseménytípus: Border Crossing. A legaktívabb adatforrás: X. Az aktív eseménycsoportok átlagos konfidenciája 0.41. A jelenlegi aktivitási szint: ELEVATED.",
+    "summary": "Az elmúlt 24 órában a rendszer 15 operatív migrációs eseményt, 20 influence/early-warning jelzést és 2 átkelési vagy bejutási jelzést tart nyilván. 7 friss eseményforrás korrelált más forrással. Jelenleg 1018 aktív eseménycsoport szerepel az adatbázisban. A legerősebb regionális aktivitás: Western Mediterranean. A domináns operatív eseménytípus: Border Crossing. A legaktívabb adatforrás: X. Az aktív eseménycsoportok átlagos konfidenciája 0.41. A jelenlegi aktivitási szint: ELEVATED.",
     "historical_review_status": "PROVISIONAL_UNRECALCULATED",
     "historical_review_warning": "Before 2026-10-17: historical, not AI-reviewed. Only newly ingested candidates from cutoff onward are AI gated. REVIEW/EXCLUDE are withheld, not deleted from database. Legacy KPI/risk metrics remain provisional; no independent fact-checking."
   },
@@ -496,8 +528,8 @@
       "language": null,
       "published_at": "2026-12-27T18:00:38Z",
       "first_detected_at": "2026-12-27T20:24:43Z",
-      "last_detected_at": "2026-12-27T20:24:43Z",
-      "detection_count": 1,
+      "last_detected_at": "2026-12-27T21:42:11Z",
+      "detection_count": 2,
       "text": "Il Fatto Quotidiano: Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia Almeno tre persone sono morte nel naufragio di un’imbarcazione al largo dell’isola greca di Creta. Altre 45 sono state tratte in salvo da un’unità navale di Frontex, l’Agenzia europea per il controllo delle frontiere. A dare l’allarme era stato un mercantile con bandiera panamense, che aveva avvistato l’imbarcazione di migranti a 25 miglia nautiche (46 chilometri) a sud di Ierapetra, sulla costa meridionale dell’isola. A rendere noto il numero delle vittime è la Guardia costiera greca. I superstiti sono stati successivamente condotti nel porto di Ierapetra. Non è stata resa nota la loro nazionalità, né si conosce il numero complessivo delle persone che si trovavano a bordo della barca prima che affondasse, e così il numero di eventuali dispersi. Il naufragio arriva a poche settimane da una drastica impennata degli arrivi lungo la rotta migratoria dalla Libia alla Grecia. A documentarla, il 3 dicembre scorso, era stato l’Alto commissariato delle Nazioni Unite per i rifugiati (Unhcr), secondo cui nella sola ultima settimana del mese di novembre erano arrivate a Creta, e in due altre isole minori, quasi 4mila persone: dieci volte quelle registrate nella settimana precedente, conn una media di circa 550 arrivi al giorno. L’agenzia delle Nazioni Unite definisce quella tra Libia e le isole greche una traversata “estremamente pericolosa”. A testimoniarlo è il bilancio delle vittime diffuso dallo stesso Unhcr all’inizio di dicembre: dall’inizio del 2026 almeno 62 persone hanno perso la vita su questa rotta, mentre altre 113 risultano disperse. Nelle prime informazioni sul naufragio di oggi non viene precisato da dove fosse partita l’imbarcazione affondata al largo di Creta. L'articolo Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia proviene da Il Fatto Quotidiano. Migrants, three dead in a shipwreck off Crete. Arrivals are increasing on the route linking Libya to Greece. At least three people died in the shipwreck of a boat off the Greek island of Crete. Another 45 were rescued by a Frontex (European Border and Coast Guard Agency) vessel. A Panamanian-flagged merchant ship had sounded the alarm, spotting the migrant vessel 25 nautical miles (46 kilometers) south of Ierapetra, on the southern coast of the island. The Greek Coast Guard has announced the number of fatalities. The survivors were subsequently taken to the port of Ierapetra. Their nationality has not been disclosed, and the total number of people on board the boat before it sank, and thus the number of missing persons, is unknown. The shipwreck comes just weeks after a sharp increase in arrivals along the migration route from Libya to Greece. This was documented on December 3rd by the United Nations High Commissioner for Refugees (UNHCR), which reported that in just the last week of November, nearly 4,000 people arrived on Crete and two other smaller islands, ten times the number recorded in the previous week, with an average of around 550 arrivals per day. The United Nations agency describes this route as “extremely dangerous.” This is evidenced by the death toll released by UNHCR at the beginning of December: at least 62 people have lost their lives on this route since the beginning of 2026, while another 113 are missing. The initial information about today’s shipwreck does not specify where the sunken vessel off Crete departed from. Migrants, three dead in a shipwreck off Crete. Arrivals increase on the route linking Libya to Greece comes from Il Fatto Quotidiano. # Libya # Greece # theGreekisland # Panamanian # 46kilometers # Ierapetra # TheGreekCoastGuard # theUnitedNations # UNHCR # UnitedNations # IlFattoQuotidiano https://www. ilfattoquotidiano.it/2026/12/2 7/naufragio-migranti-creta-sbarchi-notizie/8613811/",
       "text_excerpt": "Il Fatto Quotidiano: Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia Almeno tre persone sono morte nel naufragio di un’imbarcazione al largo dell’isola greca di Creta. Altre 45 sono state tratte in salvo da un’unità navale di Frontex, l’Agenzia europea per il controllo delle frontiere. A dare l’allarme era stato un mercantile con bandiera panamense, che aveva avvistato l’imbarcazione di migranti a 25 miglia nautiche (46 chilometri) a sud di Ierapetra, sulla costa meridionale dell’isola. A rendere noto il numero delle vittime è la Guardia costiera greca. I superstiti sono stati successivamente condotti nel porto di Ierap",
       "url": "https://mastodon.ozioso.online/@ItalianNews/117859577942514743",
@@ -850,8 +882,8 @@
       "language": null,
       "published_at": "2026-12-27T18:00:38Z",
       "first_detected_at": "2026-12-27T20:24:43Z",
-      "last_detected_at": "2026-12-27T20:24:43Z",
-      "detection_count": 1,
+      "last_detected_at": "2026-12-27T21:42:11Z",
+      "detection_count": 2,
       "text": "Il Fatto Quotidiano: Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia Almeno tre persone sono morte nel naufragio di un’imbarcazione al largo dell’isola greca di Creta. Altre 45 sono state tratte in salvo da un’unità navale di Frontex, l’Agenzia europea per il controllo delle frontiere. A dare l’allarme era stato un mercantile con bandiera panamense, che aveva avvistato l’imbarcazione di migranti a 25 miglia nautiche (46 chilometri) a sud di Ierapetra, sulla costa meridionale dell’isola. A rendere noto il numero delle vittime è la Guardia costiera greca. I superstiti sono stati successivamente condotti nel porto di Ierapetra. Non è stata resa nota la loro nazionalità, né si conosce il numero complessivo delle persone che si trovavano a bordo della barca prima che affondasse, e così il numero di eventuali dispersi. Il naufragio arriva a poche settimane da una drastica impennata degli arrivi lungo la rotta migratoria dalla Libia alla Grecia. A documentarla, il 3 dicembre scorso, era stato l’Alto commissariato delle Nazioni Unite per i rifugiati (Unhcr), secondo cui nella sola ultima settimana del mese di novembre erano arrivate a Creta, e in due altre isole minori, quasi 4mila persone: dieci volte quelle registrate nella settimana precedente, conn una media di circa 550 arrivi al giorno. L’agenzia delle Nazioni Unite definisce quella tra Libia e le isole greche una traversata “estremamente pericolosa”. A testimoniarlo è il bilancio delle vittime diffuso dallo stesso Unhcr all’inizio di dicembre: dall’inizio del 2026 almeno 62 persone hanno perso la vita su questa rotta, mentre altre 113 risultano disperse. Nelle prime informazioni sul naufragio di oggi non viene precisato da dove fosse partita l’imbarcazione affondata al largo di Creta. L'articolo Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia proviene da Il Fatto Quotidiano. Migrants, three dead in a shipwreck off Crete. Arrivals are increasing on the route linking Libya to Greece. At least three people died in the shipwreck of a boat off the Greek island of Crete. Another 45 were rescued by a Frontex (European Border and Coast Guard Agency) vessel. A Panamanian-flagged merchant ship had sounded the alarm, spotting the migrant vessel 25 nautical miles (46 kilometers) south of Ierapetra, on the southern coast of the island. The Greek Coast Guard has announced the number of fatalities. The survivors were subsequently taken to the port of Ierapetra. Their nationality has not been disclosed, and the total number of people on board the boat before it sank, and thus the number of missing persons, is unknown. The shipwreck comes just weeks after a sharp increase in arrivals along the migration route from Libya to Greece. This was documented on December 3rd by the United Nations High Commissioner for Refugees (UNHCR), which reported that in just the last week of November, nearly 4,000 people arrived on Crete and two other smaller islands, ten times the number recorded in the previous week, with an average of around 550 arrivals per day. The United Nations agency describes this route as “extremely dangerous.” This is evidenced by the death toll released by UNHCR at the beginning of December: at least 62 people have lost their lives on this route since the beginning of 2026, while another 113 are missing. The initial information about today’s shipwreck does not specify where the sunken vessel off Crete departed from. Migrants, three dead in a shipwreck off Crete. Arrivals increase on the route linking Libya to Greece comes from Il Fatto Quotidiano. # Libya # Greece # theGreekisland # Panamanian # 46kilometers # Ierapetra # TheGreekCoastGuard # theUnitedNations # UNHCR # UnitedNations # IlFattoQuotidiano https://www. ilfattoquotidiano.it/2026/12/2 7/naufragio-migranti-creta-sbarchi-notizie/8613811/",
       "text_excerpt": "Il Fatto Quotidiano: Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia Almeno tre persone sono morte nel naufragio di un’imbarcazione al largo dell’isola greca di Creta. Altre 45 sono state tratte in salvo da un’unità navale di Frontex, l’Agenzia europea per il controllo delle frontiere. A dare l’allarme era stato un mercantile con bandiera panamense, che aveva avvistato l’imbarcazione di migranti a 25 miglia nautiche (46 chilometri) a sud di Ierapetra, sulla costa meridionale dell’isola. A rendere noto il numero delle vittime è la Guardia costiera greca. I superstiti sono stati successivamente condotti nel porto di Ierap",
       "url": "https://mastodon.ozioso.online/@ItalianNews/117859577942514743",
@@ -919,8 +951,8 @@
       "language": null,
       "published_at": "2026-12-27T17:43:59Z",
       "first_detected_at": "2026-12-27T20:22:47Z",
-      "last_detected_at": "2026-12-27T20:22:47Z",
-      "detection_count": 1,
+      "last_detected_at": "2026-12-27T21:40:17Z",
+      "detection_count": 2,
       "text": "Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia https://www. ilfattoquotidiano.it/2026/12/2 7/naufragio-migranti-creta-sbarchi-notizie/8613811/",
       "text_excerpt": "Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia https://www. ilfattoquotidiano.it/2026/12/2 7/naufragio-migranti-creta-sbarchi-notizie/8613811/",
       "url": "https://www.ilfattoquotidiano.it/2026/12/27/naufragio-migranti-creta-sbarchi-notizie/8613811/",
@@ -1097,6 +1129,65 @@
       "ai_editorial_decision": "PUBLISH"
     },
     {
+      "id": 2214,
+      "source": "X",
+      "source_post_id": "2137301747148497190",
+      "author": "visegrad24",
+      "language": "en",
+      "published_at": "2026-12-27T21:37:00Z",
+      "first_detected_at": "2026-12-27T21:39:55Z",
+      "last_detected_at": "2026-12-27T21:39:55Z",
+      "detection_count": 1,
+      "text": "🇩🇪 Saxony-Anhalt's newly elected Minister-President Ulrich Siegmund (AfD) announced the immediate establishment of a Remigration Coordination Office within the State Chancellery.\n\nThe announcement came during his first government address to the state parliament in Magdeburg, just one week after becoming Germany's first AfD minister-president.\n\nThe new office will coordinate efforts across government ministries to eliminate welfare and other incentives that Siegmund says encourage illegal and uncontrolled immigration, while facilitating the voluntary departure of migrants without legal residency rights.\n\nThe AfD government's first 100-day programme also includes accelerating deportations and introducing mandatory work for asylum seekers.\n\nSiegmund said remigration would also encompass bringing back skilled German workers who left Saxony-Anhalt in search of better employment opportunities elsewhere.",
+      "text_excerpt": "🇩🇪 Saxony-Anhalt's newly elected Minister-President Ulrich Siegmund (AfD) announced the immediate establishment of a Remigration Coordination Office within the State Chancellery.\n\nThe announcement came during his first government address to the state parliament in Magdeburg, just one week after becoming Germany's first AfD minister-president.\n\nThe new office will coordinate efforts across government ministries to eliminate welfare and other incentives that Siegmund says encourage illegal and uncontrolled immigration, while facilitating the voluntary departure of migrants without legal residency rights.\n\nThe AfD government's first 100-day programme also includes accelerating deportations and ",
+      "url": "https://x.com/visegrad24/status/2137301747148497190",
+      "source_url": "https://x.com/visegrad24/status/2137301747148497190",
+      "primary_signal": "FACILITATION_EARLY_WARNING",
+      "signal_type": "FACILITATION_EARLY_WARNING",
+      "signal_mode": "ANALYST_REVIEW",
+      "signal_intent": "FACILITATION_REVIEW",
+      "priority": "MEDIUM",
+      "confidence": 0.62,
+      "score": 5.75,
+      "matched_signals": [
+        "FACILITATION_EARLY_WARNING"
+      ],
+      "matched_phrases": [
+        [
+          "facilitation",
+          "facilitating the voluntary departure of migrants"
+        ]
+      ],
+      "matched_groups": [
+        "FACILITATION"
+      ],
+      "context_matches": [
+        "migrants",
+        "asylum seekers"
+      ],
+      "high_value_matches": [
+        "facilitating the voluntary departure of migrants"
+      ],
+      "signal_context_rejections": [],
+      "migration_context": true,
+      "human_migration_context": true,
+      "historical_reference": false,
+      "historical_reason": null,
+      "historical_reference_text": null,
+      "location": "-",
+      "primary_location": "-",
+      "country": "-",
+      "region": "GLOBAL",
+      "primary_region": "GLOBAL",
+      "latitude": null,
+      "longitude": null,
+      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
+      "priority_score": 21.7,
+      "analyst_priority": "LOW",
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
+    },
+    {
       "id": 2207,
       "source": "X",
       "source_post_id": "2137195725192569242",
@@ -1209,64 +1300,6 @@
       "longitude": null,
       "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
       "priority_score": 25.7,
-      "analyst_priority": "LOW",
-      "ai_review_status": "AI_REVIEWED",
-      "ai_editorial_decision": "PUBLISH"
-    },
-    {
-      "id": 2194,
-      "source": "X",
-      "source_post_id": "2136992221991747947",
-      "author": "CodeRedAlertUS",
-      "language": "en",
-      "published_at": "2026-12-27T01:07:03Z",
-      "first_detected_at": "2026-12-27T04:11:36Z",
-      "last_detected_at": "2026-12-27T04:11:36Z",
-      "detection_count": 1,
-      "text": "🚨 🇬🇷Greece is WEIGHING a temporary asylum suspension as migrant arrivals in Crete from Libya near 30,000 in 2026‼️\n⛵ Arrivals are up ~43% from ~21,000 in 2025; nearly 2,000 reached Crete in recent days. NO decision to suspend has been announced.\n#Greece #Crete #Migration https://t.co/djTrUAvBoP",
-      "text_excerpt": "🚨 🇬🇷Greece is WEIGHING a temporary asylum suspension as migrant arrivals in Crete from Libya near 30,000 in 2026‼️\n⛵ Arrivals are up ~43% from ~21,000 in 2025; nearly 2,000 reached Crete in recent days. NO decision to suspend has been announced.\n#Greece #Crete #Migration https://t.co/djTrUAvBoP",
-      "url": "https://x.com/CodeRedAlertUS/status/2136992221991747947",
-      "source_url": "https://x.com/CodeRedAlertUS/status/2136992221991747947",
-      "primary_signal": "MOVEMENT_EARLY_WARNING",
-      "signal_type": "MOVEMENT_EARLY_WARNING",
-      "signal_mode": "ANALYST_REVIEW",
-      "signal_intent": "MOVEMENT_REVIEW",
-      "priority": "MEDIUM",
-      "confidence": 0.62,
-      "score": 5.75,
-      "matched_signals": [
-        "MOVEMENT_EARLY_WARNING"
-      ],
-      "matched_phrases": [
-        [
-          "movement",
-          "migrant arrivals in Crete from Libya near 30,000 in 2026‼️ ⛵ Arrivals"
-        ]
-      ],
-      "matched_groups": [
-        "MOVEMENT"
-      ],
-      "context_matches": [
-        "migrant"
-      ],
-      "high_value_matches": [
-        "migrant arrivals in Crete from Libya near 30,000 in 2026‼️ ⛵ Arrivals"
-      ],
-      "signal_context_rejections": [],
-      "migration_context": true,
-      "human_migration_context": true,
-      "historical_reference": false,
-      "historical_reason": null,
-      "historical_reference_text": null,
-      "location": "Crete",
-      "primary_location": "Crete",
-      "country": "Greece",
-      "region": "EASTERN_MEDITERRANEAN",
-      "primary_region": "EASTERN_MEDITERRANEAN",
-      "latitude": 35.2401,
-      "longitude": 24.8093,
-      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
-      "priority_score": 32.7,
       "analyst_priority": "LOW",
       "ai_review_status": "AI_REVIEWED",
       "ai_editorial_decision": "PUBLISH"
@@ -1281,8 +1314,8 @@
       "language": null,
       "published_at": "2026-12-27T18:00:38Z",
       "first_detected_at": "2026-12-27T20:24:43Z",
-      "last_detected_at": "2026-12-27T20:24:43Z",
-      "detection_count": 1,
+      "last_detected_at": "2026-12-27T21:42:11Z",
+      "detection_count": 2,
       "text": "Il Fatto Quotidiano: Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia Almeno tre persone sono morte nel naufragio di un’imbarcazione al largo dell’isola greca di Creta. Altre 45 sono state tratte in salvo da un’unità navale di Frontex, l’Agenzia europea per il controllo delle frontiere. A dare l’allarme era stato un mercantile con bandiera panamense, che aveva avvistato l’imbarcazione di migranti a 25 miglia nautiche (46 chilometri) a sud di Ierapetra, sulla costa meridionale dell’isola. A rendere noto il numero delle vittime è la Guardia costiera greca. I superstiti sono stati successivamente condotti nel porto di Ierapetra. Non è stata resa nota la loro nazionalità, né si conosce il numero complessivo delle persone che si trovavano a bordo della barca prima che affondasse, e così il numero di eventuali dispersi. Il naufragio arriva a poche settimane da una drastica impennata degli arrivi lungo la rotta migratoria dalla Libia alla Grecia. A documentarla, il 3 dicembre scorso, era stato l’Alto commissariato delle Nazioni Unite per i rifugiati (Unhcr), secondo cui nella sola ultima settimana del mese di novembre erano arrivate a Creta, e in due altre isole minori, quasi 4mila persone: dieci volte quelle registrate nella settimana precedente, conn una media di circa 550 arrivi al giorno. L’agenzia delle Nazioni Unite definisce quella tra Libia e le isole greche una traversata “estremamente pericolosa”. A testimoniarlo è il bilancio delle vittime diffuso dallo stesso Unhcr all’inizio di dicembre: dall’inizio del 2026 almeno 62 persone hanno perso la vita su questa rotta, mentre altre 113 risultano disperse. Nelle prime informazioni sul naufragio di oggi non viene precisato da dove fosse partita l’imbarcazione affondata al largo di Creta. L'articolo Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia proviene da Il Fatto Quotidiano. Migrants, three dead in a shipwreck off Crete. Arrivals are increasing on the route linking Libya to Greece. At least three people died in the shipwreck of a boat off the Greek island of Crete. Another 45 were rescued by a Frontex (European Border and Coast Guard Agency) vessel. A Panamanian-flagged merchant ship had sounded the alarm, spotting the migrant vessel 25 nautical miles (46 kilometers) south of Ierapetra, on the southern coast of the island. The Greek Coast Guard has announced the number of fatalities. The survivors were subsequently taken to the port of Ierapetra. Their nationality has not been disclosed, and the total number of people on board the boat before it sank, and thus the number of missing persons, is unknown. The shipwreck comes just weeks after a sharp increase in arrivals along the migration route from Libya to Greece. This was documented on December 3rd by the United Nations High Commissioner for Refugees (UNHCR), which reported that in just the last week of November, nearly 4,000 people arrived on Crete and two other smaller islands, ten times the number recorded in the previous week, with an average of around 550 arrivals per day. The United Nations agency describes this route as “extremely dangerous.” This is evidenced by the death toll released by UNHCR at the beginning of December: at least 62 people have lost their lives on this route since the beginning of 2026, while another 113 are missing. The initial information about today’s shipwreck does not specify where the sunken vessel off Crete departed from. Migrants, three dead in a shipwreck off Crete. Arrivals increase on the route linking Libya to Greece comes from Il Fatto Quotidiano. # Libya # Greece # theGreekisland # Panamanian # 46kilometers # Ierapetra # TheGreekCoastGuard # theUnitedNations # UNHCR # UnitedNations # IlFattoQuotidiano https://www. ilfattoquotidiano.it/2026/12/2 7/naufragio-migranti-creta-sbarchi-notizie/8613811/",
       "text_excerpt": "Il Fatto Quotidiano: Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia Almeno tre persone sono morte nel naufragio di un’imbarcazione al largo dell’isola greca di Creta. Altre 45 sono state tratte in salvo da un’unità navale di Frontex, l’Agenzia europea per il controllo delle frontiere. A dare l’allarme era stato un mercantile con bandiera panamense, che aveva avvistato l’imbarcazione di migranti a 25 miglia nautiche (46 chilometri) a sud di Ierapetra, sulla costa meridionale dell’isola. A rendere noto il numero delle vittime è la Guardia costiera greca. I superstiti sono stati successivamente condotti nel porto di Ierap",
       "url": "https://mastodon.ozioso.online/@ItalianNews/117859577942514743",
@@ -1350,8 +1383,8 @@
       "language": null,
       "published_at": "2026-12-27T17:43:59Z",
       "first_detected_at": "2026-12-27T20:22:47Z",
-      "last_detected_at": "2026-12-27T20:22:47Z",
-      "detection_count": 1,
+      "last_detected_at": "2026-12-27T21:40:17Z",
+      "detection_count": 2,
       "text": "Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia https://www. ilfattoquotidiano.it/2026/12/2 7/naufragio-migranti-creta-sbarchi-notizie/8613811/",
       "text_excerpt": "Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia https://www. ilfattoquotidiano.it/2026/12/2 7/naufragio-migranti-creta-sbarchi-notizie/8613811/",
       "url": "https://www.ilfattoquotidiano.it/2026/12/27/naufragio-migranti-creta-sbarchi-notizie/8613811/",
@@ -1528,6 +1561,65 @@
       "ai_editorial_decision": "PUBLISH"
     },
     {
+      "id": 2214,
+      "source": "X",
+      "source_post_id": "2137301747148497190",
+      "author": "visegrad24",
+      "language": "en",
+      "published_at": "2026-12-27T21:37:00Z",
+      "first_detected_at": "2026-12-27T21:39:55Z",
+      "last_detected_at": "2026-12-27T21:39:55Z",
+      "detection_count": 1,
+      "text": "🇩🇪 Saxony-Anhalt's newly elected Minister-President Ulrich Siegmund (AfD) announced the immediate establishment of a Remigration Coordination Office within the State Chancellery.\n\nThe announcement came during his first government address to the state parliament in Magdeburg, just one week after becoming Germany's first AfD minister-president.\n\nThe new office will coordinate efforts across government ministries to eliminate welfare and other incentives that Siegmund says encourage illegal and uncontrolled immigration, while facilitating the voluntary departure of migrants without legal residency rights.\n\nThe AfD government's first 100-day programme also includes accelerating deportations and introducing mandatory work for asylum seekers.\n\nSiegmund said remigration would also encompass bringing back skilled German workers who left Saxony-Anhalt in search of better employment opportunities elsewhere.",
+      "text_excerpt": "🇩🇪 Saxony-Anhalt's newly elected Minister-President Ulrich Siegmund (AfD) announced the immediate establishment of a Remigration Coordination Office within the State Chancellery.\n\nThe announcement came during his first government address to the state parliament in Magdeburg, just one week after becoming Germany's first AfD minister-president.\n\nThe new office will coordinate efforts across government ministries to eliminate welfare and other incentives that Siegmund says encourage illegal and uncontrolled immigration, while facilitating the voluntary departure of migrants without legal residency rights.\n\nThe AfD government's first 100-day programme also includes accelerating deportations and ",
+      "url": "https://x.com/visegrad24/status/2137301747148497190",
+      "source_url": "https://x.com/visegrad24/status/2137301747148497190",
+      "primary_signal": "FACILITATION_EARLY_WARNING",
+      "signal_type": "FACILITATION_EARLY_WARNING",
+      "signal_mode": "ANALYST_REVIEW",
+      "signal_intent": "FACILITATION_REVIEW",
+      "priority": "MEDIUM",
+      "confidence": 0.62,
+      "score": 5.75,
+      "matched_signals": [
+        "FACILITATION_EARLY_WARNING"
+      ],
+      "matched_phrases": [
+        [
+          "facilitation",
+          "facilitating the voluntary departure of migrants"
+        ]
+      ],
+      "matched_groups": [
+        "FACILITATION"
+      ],
+      "context_matches": [
+        "migrants",
+        "asylum seekers"
+      ],
+      "high_value_matches": [
+        "facilitating the voluntary departure of migrants"
+      ],
+      "signal_context_rejections": [],
+      "migration_context": true,
+      "human_migration_context": true,
+      "historical_reference": false,
+      "historical_reason": null,
+      "historical_reference_text": null,
+      "location": "-",
+      "primary_location": "-",
+      "country": "-",
+      "region": "GLOBAL",
+      "primary_region": "GLOBAL",
+      "latitude": null,
+      "longitude": null,
+      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
+      "priority_score": 21.7,
+      "analyst_priority": "LOW",
+      "ai_review_status": "AI_REVIEWED",
+      "ai_editorial_decision": "PUBLISH"
+    },
+    {
       "id": 2207,
       "source": "X",
       "source_post_id": "2137195725192569242",
@@ -1643,64 +1735,6 @@
       "analyst_priority": "LOW",
       "ai_review_status": "AI_REVIEWED",
       "ai_editorial_decision": "PUBLISH"
-    },
-    {
-      "id": 2194,
-      "source": "X",
-      "source_post_id": "2136992221991747947",
-      "author": "CodeRedAlertUS",
-      "language": "en",
-      "published_at": "2026-12-27T01:07:03Z",
-      "first_detected_at": "2026-12-27T04:11:36Z",
-      "last_detected_at": "2026-12-27T04:11:36Z",
-      "detection_count": 1,
-      "text": "🚨 🇬🇷Greece is WEIGHING a temporary asylum suspension as migrant arrivals in Crete from Libya near 30,000 in 2026‼️\n⛵ Arrivals are up ~43% from ~21,000 in 2025; nearly 2,000 reached Crete in recent days. NO decision to suspend has been announced.\n#Greece #Crete #Migration https://t.co/djTrUAvBoP",
-      "text_excerpt": "🚨 🇬🇷Greece is WEIGHING a temporary asylum suspension as migrant arrivals in Crete from Libya near 30,000 in 2026‼️\n⛵ Arrivals are up ~43% from ~21,000 in 2025; nearly 2,000 reached Crete in recent days. NO decision to suspend has been announced.\n#Greece #Crete #Migration https://t.co/djTrUAvBoP",
-      "url": "https://x.com/CodeRedAlertUS/status/2136992221991747947",
-      "source_url": "https://x.com/CodeRedAlertUS/status/2136992221991747947",
-      "primary_signal": "MOVEMENT_EARLY_WARNING",
-      "signal_type": "MOVEMENT_EARLY_WARNING",
-      "signal_mode": "ANALYST_REVIEW",
-      "signal_intent": "MOVEMENT_REVIEW",
-      "priority": "MEDIUM",
-      "confidence": 0.62,
-      "score": 5.75,
-      "matched_signals": [
-        "MOVEMENT_EARLY_WARNING"
-      ],
-      "matched_phrases": [
-        [
-          "movement",
-          "migrant arrivals in Crete from Libya near 30,000 in 2026‼️ ⛵ Arrivals"
-        ]
-      ],
-      "matched_groups": [
-        "MOVEMENT"
-      ],
-      "context_matches": [
-        "migrant"
-      ],
-      "high_value_matches": [
-        "migrant arrivals in Crete from Libya near 30,000 in 2026‼️ ⛵ Arrivals"
-      ],
-      "signal_context_rejections": [],
-      "migration_context": true,
-      "human_migration_context": true,
-      "historical_reference": false,
-      "historical_reason": null,
-      "historical_reference_text": null,
-      "location": "Crete",
-      "primary_location": "Crete",
-      "country": "Greece",
-      "region": "EASTERN_MEDITERRANEAN",
-      "primary_region": "EASTERN_MEDITERRANEAN",
-      "latitude": 35.2401,
-      "longitude": 24.8093,
-      "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
-      "priority_score": 32.7,
-      "analyst_priority": "LOW",
-      "ai_review_status": "AI_REVIEWED",
-      "ai_editorial_decision": "PUBLISH"
     }
   ],
   "influence_narratives": [
@@ -1712,8 +1746,8 @@
       "language": null,
       "published_at": "2026-12-27T18:00:38Z",
       "first_detected_at": "2026-12-27T20:24:43Z",
-      "last_detected_at": "2026-12-27T20:24:43Z",
-      "detection_count": 1,
+      "last_detected_at": "2026-12-27T21:42:11Z",
+      "detection_count": 2,
       "text": "Il Fatto Quotidiano: Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia Almeno tre persone sono morte nel naufragio di un’imbarcazione al largo dell’isola greca di Creta. Altre 45 sono state tratte in salvo da un’unità navale di Frontex, l’Agenzia europea per il controllo delle frontiere. A dare l’allarme era stato un mercantile con bandiera panamense, che aveva avvistato l’imbarcazione di migranti a 25 miglia nautiche (46 chilometri) a sud di Ierapetra, sulla costa meridionale dell’isola. A rendere noto il numero delle vittime è la Guardia costiera greca. I superstiti sono stati successivamente condotti nel porto di Ierapetra. Non è stata resa nota la loro nazionalità, né si conosce il numero complessivo delle persone che si trovavano a bordo della barca prima che affondasse, e così il numero di eventuali dispersi. Il naufragio arriva a poche settimane da una drastica impennata degli arrivi lungo la rotta migratoria dalla Libia alla Grecia. A documentarla, il 3 dicembre scorso, era stato l’Alto commissariato delle Nazioni Unite per i rifugiati (Unhcr), secondo cui nella sola ultima settimana del mese di novembre erano arrivate a Creta, e in due altre isole minori, quasi 4mila persone: dieci volte quelle registrate nella settimana precedente, conn una media di circa 550 arrivi al giorno. L’agenzia delle Nazioni Unite definisce quella tra Libia e le isole greche una traversata “estremamente pericolosa”. A testimoniarlo è il bilancio delle vittime diffuso dallo stesso Unhcr all’inizio di dicembre: dall’inizio del 2026 almeno 62 persone hanno perso la vita su questa rotta, mentre altre 113 risultano disperse. Nelle prime informazioni sul naufragio di oggi non viene precisato da dove fosse partita l’imbarcazione affondata al largo di Creta. L'articolo Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia proviene da Il Fatto Quotidiano. Migrants, three dead in a shipwreck off Crete. Arrivals are increasing on the route linking Libya to Greece. At least three people died in the shipwreck of a boat off the Greek island of Crete. Another 45 were rescued by a Frontex (European Border and Coast Guard Agency) vessel. A Panamanian-flagged merchant ship had sounded the alarm, spotting the migrant vessel 25 nautical miles (46 kilometers) south of Ierapetra, on the southern coast of the island. The Greek Coast Guard has announced the number of fatalities. The survivors were subsequently taken to the port of Ierapetra. Their nationality has not been disclosed, and the total number of people on board the boat before it sank, and thus the number of missing persons, is unknown. The shipwreck comes just weeks after a sharp increase in arrivals along the migration route from Libya to Greece. This was documented on December 3rd by the United Nations High Commissioner for Refugees (UNHCR), which reported that in just the last week of November, nearly 4,000 people arrived on Crete and two other smaller islands, ten times the number recorded in the previous week, with an average of around 550 arrivals per day. The United Nations agency describes this route as “extremely dangerous.” This is evidenced by the death toll released by UNHCR at the beginning of December: at least 62 people have lost their lives on this route since the beginning of 2026, while another 113 are missing. The initial information about today’s shipwreck does not specify where the sunken vessel off Crete departed from. Migrants, three dead in a shipwreck off Crete. Arrivals increase on the route linking Libya to Greece comes from Il Fatto Quotidiano. # Libya # Greece # theGreekisland # Panamanian # 46kilometers # Ierapetra # TheGreekCoastGuard # theUnitedNations # UNHCR # UnitedNations # IlFattoQuotidiano https://www. ilfattoquotidiano.it/2026/12/2 7/naufragio-migranti-creta-sbarchi-notizie/8613811/",
       "text_excerpt": "Il Fatto Quotidiano: Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia Almeno tre persone sono morte nel naufragio di un’imbarcazione al largo dell’isola greca di Creta. Altre 45 sono state tratte in salvo da un’unità navale di Frontex, l’Agenzia europea per il controllo delle frontiere. A dare l’allarme era stato un mercantile con bandiera panamense, che aveva avvistato l’imbarcazione di migranti a 25 miglia nautiche (46 chilometri) a sud di Ierapetra, sulla costa meridionale dell’isola. A rendere noto il numero delle vittime è la Guardia costiera greca. I superstiti sono stati successivamente condotti nel porto di Ierap",
       "url": "https://mastodon.ozioso.online/@ItalianNews/117859577942514743",
@@ -1863,43 +1897,48 @@
       "platform_count": 1
     },
     {
-      "id": 2194,
-      "source": "X",
-      "source_post_id": "2136992221991747947",
-      "author": "CodeRedAlertUS",
-      "language": "en",
-      "published_at": "2026-12-27T01:07:03Z",
-      "first_detected_at": "2026-12-27T04:11:36Z",
-      "last_detected_at": "2026-12-27T04:11:36Z",
-      "detection_count": 1,
-      "text": "🚨 🇬🇷Greece is WEIGHING a temporary asylum suspension as migrant arrivals in Crete from Libya near 30,000 in 2026‼️\n⛵ Arrivals are up ~43% from ~21,000 in 2025; nearly 2,000 reached Crete in recent days. NO decision to suspend has been announced.\n#Greece #Crete #Migration https://t.co/djTrUAvBoP",
-      "text_excerpt": "🚨 🇬🇷Greece is WEIGHING a temporary asylum suspension as migrant arrivals in Crete from Libya near 30,000 in 2026‼️\n⛵ Arrivals are up ~43% from ~21,000 in 2025; nearly 2,000 reached Crete in recent days. NO decision to suspend has been announced.\n#Greece #Crete #Migration https://t.co/djTrUAvBoP",
-      "url": "https://x.com/CodeRedAlertUS/status/2136992221991747947",
-      "source_url": "https://x.com/CodeRedAlertUS/status/2136992221991747947",
+      "id": 2212,
+      "source": "MASTODON",
+      "source_post_id": "mastodon_e84e7a0d376c5f86eae9",
+      "author": null,
+      "language": null,
+      "published_at": "2026-12-27T17:43:59Z",
+      "first_detected_at": "2026-12-27T20:22:47Z",
+      "last_detected_at": "2026-12-27T21:40:17Z",
+      "detection_count": 2,
+      "text": "Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia https://www. ilfattoquotidiano.it/2026/12/2 7/naufragio-migranti-creta-sbarchi-notizie/8613811/",
+      "text_excerpt": "Migranti, tre morti in un naufragio al largo di Creta. Crescono gli sbarchi sulla rotta che collega la Libia alla Grecia https://www. ilfattoquotidiano.it/2026/12/2 7/naufragio-migranti-creta-sbarchi-notizie/8613811/",
+      "url": "https://www.ilfattoquotidiano.it/2026/12/27/naufragio-migranti-creta-sbarchi-notizie/8613811/",
+      "source_url": "https://www.ilfattoquotidiano.it/2026/12/27/naufragio-migranti-creta-sbarchi-notizie/8613811/",
       "primary_signal": "MOVEMENT_EARLY_WARNING",
       "signal_type": "MOVEMENT_EARLY_WARNING",
       "signal_mode": "ANALYST_REVIEW",
       "signal_intent": "MOVEMENT_REVIEW",
       "priority": "MEDIUM",
-      "confidence": 0.62,
-      "score": 5.75,
+      "confidence": 0.8,
+      "score": 8.25,
       "matched_signals": [
         "MOVEMENT_EARLY_WARNING"
       ],
       "matched_phrases": [
         [
           "movement",
-          "migrant arrivals in Crete from Libya near 30,000 in 2026‼️ ⛵ Arrivals"
+          "migranti-creta-sbarchi"
+        ],
+        [
+          "route",
+          "rotta"
         ]
       ],
       "matched_groups": [
-        "MOVEMENT"
+        "MOVEMENT",
+        "ROUTE"
       ],
       "context_matches": [
-        "migrant"
+        "migranti"
       ],
       "high_value_matches": [
-        "migrant arrivals in Crete from Libya near 30,000 in 2026‼️ ⛵ Arrivals"
+        "migranti-creta-sbarchi"
       ],
       "signal_context_rejections": [],
       "migration_context": true,
@@ -1907,30 +1946,28 @@
       "historical_reference": false,
       "historical_reason": null,
       "historical_reference_text": null,
-      "location": "Crete",
-      "primary_location": "Crete",
-      "country": "Greece",
+      "location": "-",
+      "primary_location": "-",
+      "country": "-",
       "region": "EASTERN_MEDITERRANEAN",
       "primary_region": "EASTERN_MEDITERRANEAN",
-      "latitude": 35.2401,
-      "longitude": 24.8093,
+      "latitude": null,
+      "longitude": null,
       "rules_version": "EARLY_WARNING_REVIEW_V1_3_7_NORWEGIAN",
-      "priority_score": 32.7,
+      "priority_score": 32.0,
       "analyst_priority": "LOW",
       "related_posts_count": 1,
       "related_post_ids": [
-        "2136992221991747947"
+        "mastodon_e84e7a0d376c5f86eae9"
       ],
-      "related_authors": [
-        "CodeRedAlertUS"
-      ],
+      "related_authors": [],
       "related_urls": [
-        "https://x.com/CodeRedAlertUS/status/2136992221991747947"
+        "https://www.ilfattoquotidiano.it/2026/12/27/naufragio-migranti-creta-sbarchi-notizie/8613811/"
       ],
       "related_sources": [
-        "X"
+        "MASTODON"
       ],
-      "independent_author_count": 1,
+      "independent_author_count": 0,
       "platform_count": 1
     }
   ],
@@ -2079,77 +2116,6 @@
       ],
       "independent_author_count": 1,
       "platform_count": 1
-    },
-    {
-      "id": 2186,
-      "source": "X",
-      "source_post_id": "2136923630487642524",
-      "author": "ryan_blahblah",
-      "language": "en",
-      "published_at": "2026-12-26T20:34:30Z",
-      "first_detected_at": "2026-12-26T21:11:20Z",
-      "last_detected_at": "2026-12-26T21:11:20Z",
-      "detection_count": 1,
-      "text": "Last round called for Boxing Day, and Britain still can't get out of its own way.\n\nDouble killer Simon Levy is now being investigated over at least nine more sex attacks. He's already serving a whole-life sentence for murdering two women, and police believe he may have been attacking victims for 20 years. He was released on bail while facing earlier assault charges, and the CPS later admitted it had not opposed bail.\n\nIn Scotland, the SNP talks about backing Scottish business, but more than half of its government's contracts over the last five years went to firms based outside Scotland. About £1.8 billion was spent outside Scotland, against £1.4 billion with Scottish firms.\n\nAnd David Miliband's refugee charity says Shabana Mahmood's immigration reforms would put Britain \"out of step\" with Europe. Those plans include reviewing a refugee's right to stay every 30 months, and a 20-year wait for permanent settlement for people who arrived illegally.\n\nWhich of these bothers you most? 👇",
-      "text_excerpt": "Last round called for Boxing Day, and Britain still can't get out of its own way.\n\nDouble killer Simon Levy is now being investigated over at least nine more sex attacks. He's already serving a whole-life sentence for murdering two women, and police believe he may have been attacking victims for 20 years. He was released on bail while facing earlier assault charges, and the CPS later admitted it had not opposed bail.\n\nIn Scotland, the SNP talks about backing Scottish business, but more than half of its government's contracts over the last five years went to firms based outside Scotland. About £1.8 billion was spent outside Scotland, against £1.4 billion with Scottish firms.\n\nAnd David Miliba",
-      "url": "https://x.com/ryan_blahblah/status/2136923630487642524",
-      "source_url": "https://x.com/ryan_blahblah/status/2136923630487642524",
-      "primary_signal": "LEGAL_MIGRATION_SIGNAL",
-      "signal_type": "LEGAL_MIGRATION_SIGNAL",
-      "signal_mode": "DIRECT",
-      "signal_intent": "LEGAL_ACCESS",
-      "priority": "MEDIUM",
-      "confidence": 0.99,
-      "score": 20.0,
-      "matched_signals": [
-        "LEGAL_MIGRATION_SIGNAL"
-      ],
-      "matched_phrases": [
-        [
-          "legal_signal",
-          "right to stay"
-        ],
-        [
-          "legal_protection",
-          "right to stay"
-        ]
-      ],
-      "matched_groups": [],
-      "context_matches": [
-        "refugee"
-      ],
-      "high_value_matches": false,
-      "signal_context_rejections": {},
-      "migration_context": true,
-      "human_migration_context": null,
-      "historical_reference": false,
-      "historical_reason": null,
-      "historical_reference_text": null,
-      "location": "-",
-      "primary_location": "-",
-      "country": "-",
-      "region": "GLOBAL",
-      "primary_region": "GLOBAL",
-      "latitude": null,
-      "longitude": null,
-      "rules_version": "2.6",
-      "priority_score": 50.65,
-      "analyst_priority": "MEDIUM",
-      "related_posts_count": 1,
-      "related_post_ids": [
-        "2136923630487642524"
-      ],
-      "related_authors": [
-        "ryan_blahblah"
-      ],
-      "related_urls": [
-        "https://x.com/ryan_blahblah/status/2136923630487642524"
-      ],
-      "related_sources": [
-        "X"
-      ],
-      "independent_author_count": 1,
-      "platform_count": 1
     }
   ],
   "information_activity_weekly": [
@@ -2273,14 +2239,14 @@
       "label": "W52",
       "week_label": "W52",
       "week_start": "2026-12-21T00:00:00Z",
-      "posts": 10872,
-      "post_count": 10872,
-      "operational_posts": 230,
-      "influence_signals": 254,
+      "posts": 11077,
+      "post_count": 11077,
+      "operational_posts": 232,
+      "influence_signals": 256,
       "source_counts": {
-        "MASTODON": 2744,
-        "X": 8027,
-        "TELEGRAM": 101
+        "MASTODON": 2773,
+        "X": 8202,
+        "TELEGRAM": 102
       }
     }
   ],
@@ -2405,40 +2371,40 @@
       "label": "W52",
       "week_label": "W52",
       "week_start": "2026-12-21T00:00:00Z",
-      "posts": 10872,
-      "post_count": 10872,
-      "operational_posts": 230,
-      "influence_signals": 254,
+      "posts": 11077,
+      "post_count": 11077,
+      "operational_posts": 232,
+      "influence_signals": 256,
       "source_counts": {
-        "MASTODON": 2744,
-        "X": 8027,
-        "TELEGRAM": 101
+        "MASTODON": 2773,
+        "X": 8202,
+        "TELEGRAM": 102
       }
     }
   ],
   "information_activity_summary": {
-    "current_week": 10872,
-    "previous_week": 10291,
-    "current_week_to_date": 10872,
-    "previous_week_same_period": 10291,
+    "current_week": 11077,
+    "previous_week": 10464,
+    "current_week_to_date": 11077,
+    "previous_week_same_period": 10464,
     "previous_week_full": 10677,
     "comparison_basis": "WEEK_TO_DATE_SAME_PERIOD",
-    "change_percent": 5.65,
-    "change_label": "+5.7%",
+    "change_percent": 5.86,
+    "change_label": "+5.9%",
     "direction": "UP",
     "comparable": true,
-    "elapsed_hours": 164.4,
+    "elapsed_hours": 165.7,
     "current_period_start": "2026-12-21T00:00:00Z",
     "previous_period_start": "2026-12-14T00:00:00Z",
-    "previous_period_end": "2026-12-20T20:25:37Z"
+    "previous_period_end": "2026-12-20T21:43:19Z"
   },
   "signal_timeline": {
     "schema_version": "2.0",
-    "window_hours": 170008,
+    "window_hours": 170009,
     "default_window": "7D",
     "history_days": 7084,
     "history_start": "2007-08-06T05:16:39Z",
-    "history_end": "2026-12-27T20:25:37Z",
+    "history_end": "2026-12-27T21:43:19Z",
     "history_method": "retained_database_daily_information_v2",
     "recent_window_hours": 2160,
     "history_windows": [
@@ -3824,7 +3790,7 @@
       },
       {
         "start": "2026-09-28T00:00:00Z",
-        "end_exclusive": "2026-12-27T20:25:37Z",
+        "end_exclusive": "2026-12-27T21:43:19Z",
         "historical": false,
         "limits_reached": true
       }
@@ -3841,31 +3807,31 @@
       72,
       168
     ],
-    "generated_at": "2026-12-27T20:25:37Z",
-    "total_items": 8066,
-    "information_count": 4879,
-    "early_warning_count": 1410,
-    "operational_count": 1388,
-    "correlated_count": 389,
+    "generated_at": "2026-12-27T21:43:19Z",
+    "total_items": 8077,
+    "information_count": 4887,
+    "early_warning_count": 1411,
+    "operational_count": 1389,
+    "correlated_count": 390,
     "layer_counts": {
-      "INFORMATION": 4879,
-      "OPERATIONAL": 1388,
-      "CORRELATED": 389,
-      "EARLY_WARNING": 1410
+      "INFORMATION": 4887,
+      "EARLY_WARNING": 1411,
+      "OPERATIONAL": 1389,
+      "CORRELATED": 390
     },
     "source_counts": {
-      "X": 6243,
+      "X": 6253,
       "MASTODON": 529,
-      "TELEGRAM": 93,
+      "TELEGRAM": 94,
       "REDDIT": 1201
     },
     "type_counts": {
-      "INFORMATION_SIGNAL": 4879,
+      "INFORMATION_SIGNAL": 4887,
+      "FACILITATION_EARLY_WARNING": 257,
       "RESCUE_OPERATION": 139,
       "MOVEMENT_EARLY_WARNING": 460,
-      "BORDER_CROSSING": 664,
+      "BORDER_CROSSING": 666,
       "DEPORTATION": 306,
-      "FACILITATION_EARLY_WARNING": 256,
       "PRESSURE_EARLY_WARNING": 79,
       "DETENTION": 187,
       "ROUTE_EARLY_WARNING": 237,
@@ -3889,6 +3855,358 @@
       "BORDER_CONDITION": 2
     },
     "items": [
+      {
+        "timeline_id": "information:53051",
+        "timestamp": "2026-12-27T21:38:20Z",
+        "layer": "INFORMATION",
+        "type": "INFORMATION_SIGNAL",
+        "signal_type": "INFORMATION_SIGNAL",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2137302081417752951",
+        "author": "AndyKasprzyk",
+        "url": "https://x.com/AndyKasprzyk/status/2137302081417752951",
+        "source_url": "https://x.com/AndyKasprzyk/status/2137302081417752951",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.0,
+        "priority": "INFO",
+        "priority_score": 70,
+        "information_score": 7,
+        "matched_information_cues": [
+          "border",
+          "crossing",
+          "channel",
+          "sea",
+          "rescue",
+          "deportation"
+        ],
+        "freshness_cues": [
+          "today"
+        ],
+        "text": "Who is behind the relentless propaganda of the renewable energy industry in Poland?\n\nWho is behind the narrative aimed at instilling a sense of guilt among Poles?\n\nWho is behind the policy of shaping or perpetuating a narrative that accuses Poles of complicity in the crimes of World War II?\n\nCould it be that German corporations once again want to create an “economic miracle” at the expense of all of Europe?\n\nWhy are NGOs and foundations in Poland often funded by German NGOs and foundations, which in turn are funded by German corporations owned or founded by old German industrial and banking families?\n\nWhy are German elites imposing a historical narrative that benefits German corporations that collaborated with the Third Reich and the Nazis?\n\nHow do old German industrial and banking families envision beneficial Polish-German cooperation?\n\nWhy are the German elites striving to shape Polish-German reconciliation exclusively according to their own vision?\n********************************************************\n\n➡️ Private banks and investment structures belonging to historic German dynasties (such as B. Metzler Bank or the family funds of the Kwandts, Hanieks, and Boschs), as well as large German universal banks linked to former financial elites (Deutsche Bank, Commerzbank/Dresdner), are actively financing the energy transition in the European Union through the issuance of “green” bonds (Green Bonds), the provision of investment loans for wind and solar power plants (Project Finance), and through venture capital funds investing in climate technologies (Climate Tech).\n\nHowever, it is important to distinguish between two levels of this capital: traditional private dynastic banks and the investment and financial funds of the industrial families themselves (so-called “Family Offices” and “factory banks”).\n\n➡️ The connection between German dynastic families and their conglomerates (including Siemens, Bosch, thyssenkrupp, the Volkswagen/Porsche-Piëch Group, and BMW/Quandt) and the EU ETS system and “European Green Deal” funds is based on a two-way business interdependence: on the one hand, their energy-intensive plants (metallurgical, chemical, and automotive companies) must themselves purchase CO₂ emission allowances and meet standards; on the other hand, their technology divisions are the main suppliers of equipment (wind turbines, heat pumps, electrolyzers, batteries), paid for with funds from auctions under the EU ETS and subsidies from the “Green Deal,” which generates tens of billions of euros in annual revenue for these corporations.\n\nThe EU Emissions Trading System (EU ETS) and “Green Deal” funds create a closed financial cycle: they shift the costs associated with emissions onto the energy-intensive economies of Central Europe (primarily to Poland, whose economy is based on coal), and then channel the funds collected in this way—through national and European subsidy programs—toward the purchase of “green” technologies, the main suppliers of which are corporations from Western Europe (primarily Germany, Denmark, and France) and Asia.\n\nMechanism of financial flows: from consumers in Central Europe to Western corporations:\n👉CO₂ emission fees (EU ETS) paid by the energy sector and industry,\n👉Accumulation of funds in national budgets and EU funds,\n👉Conditional nature of expenditures (compulsory transition),\n👉Capital transfer through the purchase of off-the-shelf technologies.\n************************* *******************************\n\n➡️ Additional effect: industrial flight and takeovers in Central Europe\n\nThe high cost of allowances under the EU ETS causes two additional capital-related phenomena in countries such as Poland:\n\n👉 Loss of competitiveness among local producers: On average, European steel mills, chemical plants, cement plants, and fertilizer producers pay higher electricity bills (due to the ETS surcharge on coal) than their competitors in France (which relies on nuclear power) or in Scandinavia (which relies on hydro and wind power), which weakens their ability to invest independently.\n\n👉 Dependence on PPAs and Western developers: to reduce their carbon footprint and energy costs, plants in Central Europe enter into long-term contracts to purchase “green” energy (so-called Corporate PPAs) with owners of wind and solar power plants in the region—and the owners of the largest portfolios of renewable energy sources in Poland are largely Western energy companies and infrastructure funds (including Equinor, Ørsted, RWE, E.ON, EDP Renewables, and Iberdrola).\n\nFrom the perspective of political economy, the “European Green Deal” and the EU ETS system function as an industrial mechanism: by raising the costs of energy derived from fossil fuels and offering subsidies for decarbonization, they force an acceleration of modernization in Central Europe, but at the same time, they ensure that the majority of the added value resulting from this transformation goes to the owners of patents and manufacturers of “green” technologies in Western Europe and China.\n********************************************************\n\n➡️ The descendants of German industrial and banking dynasties (such as Bosch, Quandt, Reimann, Krupp, Bertelsmann/Mohn, Henkel, “Porsche-Piech” , “Siemens,” or “Merck”) have transferred a significant portion of their shares in these companies to private corporate foundations (Unternehmensstiftungen), which are today among the most influential entities funding nongovernmental organizations (NGOs), think tanks, and civic, environmental, and educational programs in Poland and throughout Europe.\n\nThis model combines charitable activities and the cultivation of a positive image (often as a form of reconciliation with the past, specifically the years 1933–1945) with tax optimization—under German law, transferring a corporation’s shares to a family foundation allows the family to avoid paying a massive inheritance tax, while allowing the family to retain control over the company.\n********************************************************\n\n➡️ Why do these foundations so actively fund NGOs in Poland and Europe? (Three main objectives)\n\n👉 Tax optimization regarding inheritance (Stiftungsmodell): In Germany, transferring corporate assets to a charitable foundation or a family foundation allows one to avoid paying inheritance tax, which might otherwise force the family to sell the company’s shares. At the same time, the foundation is required to allocate a portion of its dividends to social causes—hence the massive budgets for grants to NGOs.\n\n👉 Building “soft power” (Soft Power) and social legitimacy: Funding civic, environmental, media, and educational projects in Poland and throughout the European Union improves the image of major German brands, fosters networking among influential figures and local authorities, and strengthens support for European integration and the energy transition (from which these corporations profit).\n\n3. Management of historical memory: In the case of dynasties burdened by their collaboration with the Third Reich (such as the Reimanns, Kwandt, Krupp, or Thyssen), funding organizations that combat anti-Semitism, defend democracy, and support Polish-German dialogue serves as an official form of atonement for past wrongs and a means of neutralizing criticism from the media.\n******************************************* *************\n\n➡️ Foundations of German industrial and media dynasties (including the Robert Bosch Stiftung, the Alfred Landeker Foundation, the Bertelsmann Foundation, the Fritz Henkel Foundation, and the Dr. Oetker Group) award grants in Poland primarily to leading Polish civic foundations, “watchdog” organizations, journalists’ associations, educational and historical centers, and humanitarian organizations — promoting the model of liberal democracy, deeper European integration, Polish-German dialogue, the fight against antisemitism and disinformation, as well as climate transition; their influence on legislation is exerted indirectly through expert opinions, reports, establishing contacts between leaders, and lobbying within EU institutions.\n\n******************************* *************************\n\n➡️ Specific nongovernmental organizations (NGOs) and institutions in Poland receiving support from these foundations\n\nFinancial support is provided both in the form of direct, targeted grants and through multi-year program partnerships:\n👉 Robert Bosch Stiftung (the Bosch dynasty):\n\n• Stefan Batory Foundation — a multi-year partnership within programs focused on civil society, local government, and Eastern Europe.\n\n• The Jan Nowak-Jeziorński College of Eastern Europe (KEW) in Wrocław — support for publications, conferences, and dialogue between Central and Eastern Europe.\n\n• Foundation for Polish-German Cooperation (FWPN) and the “Krzyszowa” Association for European Understanding — joint projects in the fields of education, history, and youth exchange.\n\n• Journalists’ Association / Reporters’ Foundation — support for investigative and cross-border journalism, as well as independent local media (e.g., through the “Reporters in the Field” programs).\n\n👉 Alfred Landecker Foundation (Reimann dynasty — JAB Holding):\n• “Never Again” Association and the Center for Monitoring Racism and Xenophobia / “Demagog” project — grants to combat hate speech, antisemitism, and disinformation online (Polish social activists and lawyers, including those from “Action for Democracy” and the Helsinki Foundation for Human Rights, also participated in the Landecker Democracy Fellowship program).\n\n• POLIN Museum of the History of Polish Jews and the “Zapomniani” Foundation / “Brama Grodzka – Teatr NN” Center in Lublin — support for educational projects and projects commemorating Holocaust victims in the Lublin region (where the foundation’s patron,\nAlfred Landecker, who was deported to the Izbica ghetto, came from).\n\n👉 Bertelsmann Stiftung (the Mohn–Bertelsmann dynasty):\n• The Institute of Public Affairs (ISP) in Warsaw — joint sociological research, reports on the labor market, migration, and European integration.\n\n• Center for International Relations (CSM) and the Prof. Bronisław Gerełek Center Foundation — debates and analytical materials on the future of the European Union and foreign policy.\n\n👉 The Herbert Kwantt BMW Foundation (the Kwantt dynasty — BMW):\n\n• It typically does not fund large institutional grants in Poland, but it includes Polish leaders of nongovernmental organizations in the global Responsible Leaders Network—participants have included representatives of the Polish Humanitarian Action (PAH), the “Dajemy dzieciom siłę” Foundation , the “Tech To The Rescue” Foundation, as well as Polish think tanks addressing climate and social issues.\n\n👉 The Fritz Henkel Foundation (the Henkel dynasty) and the Oetker Group (the Oetker dynasty):\n\n• The “SOS Children’s Villages” Association in Poland—a long-standing strategic recipient of financial support from the Dr. Oetker Group (the company co-financed the construction and maintenance of homes as part of the “Children’s Villages” program in Poland, including in Krasnik and Bilgoraj).\n\n• The Polish Red Cross (PCK), Polish Humanitarian Action (PAH), and the “Ocalenie” Foundation—recipients of donations from the Fritz Henkel Stiftung and Bertelsmann Stiftung (particularly as part of humanitarian aid for refugees from Ukraine after 2022).\n******************** ************************************\n\n➡️ What values and approaches do these foundations promote in Poland?\n\nThe activities of these organizations align with the main direction of German foreign, cultural, and EU policy:\n\n👉 Liberal democracy, the rule of law, and civil society: strengthening civic oversight of government (monitoring organizations), the independence of the judiciary, media freedom, and participation at the local level.\n\n👉 Deepened European integration and EU federalism: promoting the idea of a strong, integrated European Union, as well as common migration, climate, and economic policies (combating nationalism and Euroskepticism).\n\n👉 Holocaust remembrance and the fight against discrimination: combating antisemitism and xenophobia, protecting the rights of minorities (ethnic, religious, and LGBT+), and educating the public about the crimes of the 20th century (which, for the founders themselves, also serves as a form of reconciliation with their families’ Nazi past).\n\n👉 Ecological transformation and sustainable development (“Green Arc”): building public support for phasing out coal, developing renewable energy sources, promoting a circular economy, and advancing UN and EU climate goals.\n\n👉 Polish-German reconciliation: building partnerships and trust among influential elites, local government representatives, and young people from Poland and Germany.\n********************************************************\n\n➡️ German corporations with roots in historic industrial dynasties—primarily Siemens, Bosch, thyssenkrupp, the Volkswagen/Porsche-Piëch Group (MAN Energy Solutions, Elli), and VARTA—are profiting from the green transition in Poland and Europe by supplying key technologies for the EU’s “Green Deal” (offshore wind turbines, heat pumps, electrolysers, and energy storage systems), taking advantage of multi-billion state subsidies and EU regulations forcing the phase-out of fossil fuels.\n\n➡️ The Mechanism for Profiting from “Green Initiatives” (“Green Deal”)\nThe profits of these companies in the renewable energy sector stem not only from free market competition but are also driven by the regulatory and subsidy systems of the European Union and its member states (including Poland):\n\n👉 Massive demand driven by legislation and bans: EU directives (including the Energy Performance of Buildings Directive (EPBD), the Emissions Trading System (ETS), and targets for the share of renewable energy in the energy mix) are gradually phasing out coal- and gas-fired boilers, as well as traditional power plants. Businesses and citizens in Poland and Europe are compelled, for legal or economic reasons, to purchase heat pumps, photovoltaic systems, energy storage solutions, and wind turbines.\n\n👉 Access to state subsidies amounting to billions (KPO, FEnIKS, “Clean Air”): A significant portion of procurement in Poland and the EU is directly co-financed from state budgets and EU funds. When a Polish citizen or a combined heat and power plant receives a subsidy for a heat pump or a renewable energy system, funds from the state budget go directly to the accounts of equipment manufacturers (including German corporations).\n\n👉 Long-term service and technology contracts: In the case of large investments (such as offshore wind farms in the Polish part of the Baltic Sea), the sale of the turbine itself is just the beginning: companies like Siemens Gamesa enter into service contracts lasting 25–30 years, securing a steady, guaranteed stream of revenue for decades.\n\n👉 Margins on rebranding and certification: in segments dominated by Chinese manufacturing (such as battery cells for energy storage or photovoltaic components), European companies leverage the strength of their brands, distribution networks, and EU certification to sell equipment assembled or branded with their own logo at a significantly higher margin than direct Asian manufacturers.\n********************************************************\n\n➡️ Conclusion: the constant adaptation of capital\n\nThe history of these companies demonstrates the exceptional ability of big capital to adapt to changing political and economic eras:\n\n👉 From 1933 to 1945, these corporations maximized their profits by fulfilling the Third Reich’s state defense contracts.\n\n👉 In the 1950s and 1960s, they profited from postwar reconstruction and the European automotive industry as part of the “economic miracle” (Wirtschaftswunder).\n\n👉 In the 2020s, these same entities (or their direct legal successors) became the main beneficiaries of the EU’s climate policy, transforming subsidies for the energy transition into a new source of long-term revenue and dividends.\n************************************* *******************\n\nWhy does the EU, through its actions and legislation, support the conglomerates of German industrial and banking dynasties?\n\nWhy have Polish governments for over 20 years supported the purchase of renewable energy equipment from companies founded by German industrial dynasties that exploited and plundered Poles?\n\nWhy do Polish governments allow the promotion within the country of an ideology that is foreign to the traditional values of reasonable Poles?\n\nWhy does the EU copy many solutions from Germany that will lead to the impoverishment of Europeans?\n\nWhy don’t the Germans themselves oppose their own elites, who are once again leading them into poverty and seeking to drag them into another war with Russia?\n\nDo Poles who support renewable energy sources realize who is profiting from this business and how their ancestors were treated?\n\nAre rising bills for gas, electricity, and fuel a result of the fact that these corporations flourished during the Third Reich?\n\nAre old German families, their companies, and foundations—which influence decision-makers and mainstream public opinion in Poland—behind the mass closure of mines in Poland? Why do these NGOs and foundations ruthlessly reject a diplomatic compromise in the conflict in Ukraine?\n\nWhy do these NGOs and foundations frequently warn of an imminent Russian attack on the Baltic states or Poland within the next few years?\n\nWhy are NGOs and foundations calling for a continuous increase in defense spending and deeper involvement by NATO countries?\n\nDo Germans still trust their elites, NGOs, and foundations?\n\n#WWII #Germany #dynasties #NGOs #foundations #GreenBonds #GreenDeal #ETS #ETS2 #Wirtschaftswunder # InheritanceTax #Germany #economy #ThirdReich #law #EU #dynasties #banks #Brussels #Frankfurt #elites #families #dynastic capitalism #ECB #Einheitswert #wine #ecology #taxes #devaluation #elections #Ashkenazi #EU #land registry #Russia #exiles #armaments",
+        "text_excerpt": "Who is behind the relentless propaganda of the renewable energy industry in Poland?\n\nWho is behind the narrative aimed at instilling a sense of guilt among Poles?\n\nWho is behind the policy of shaping or perpetuating a narrative that accuses Poles of complicity in the crimes of World War II?\n\nCould it be that German corporations once again want to create an “economic miracle” at the expense of all of Europe?\n\nWhy are…",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "is_operational": false,
+        "influence_detected": false,
+        "first_collected_at": "2026-12-27T21:39:27Z",
+        "last_collected_at": "2026-12-27T21:39:27Z",
+        "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "early_warning:2214",
+        "timestamp": "2026-12-27T21:37:00Z",
+        "layer": "EARLY_WARNING",
+        "type": "FACILITATION_EARLY_WARNING",
+        "signal_type": "FACILITATION_EARLY_WARNING",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2137301747148497190",
+        "author": "visegrad24",
+        "url": "https://x.com/visegrad24/status/2137301747148497190",
+        "source_url": "https://x.com/visegrad24/status/2137301747148497190",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.62,
+        "priority": "MEDIUM",
+        "priority_score": 21.7,
+        "analyst_priority": "LOW",
+        "text": "🇩🇪 Saxony-Anhalt's newly elected Minister-President Ulrich Siegmund (AfD) announced the immediate establishment of a Remigration Coordination Office within the State Chancellery.\n\nThe announcement came during his first government address to the state parliament in Magdeburg, just one week after becoming Germany's first AfD minister-president.\n\nThe new office will coordinate efforts across government ministries to eliminate welfare and other incentives that Siegmund says encourage illegal and uncontrolled immigration, while facilitating the voluntary departure of migrants without legal residency rights.\n\nThe AfD government's first 100-day programme also includes accelerating deportations and introducing mandatory work for asylum seekers.\n\nSiegmund said remigration would also encompass bringing back skilled German workers who left Saxony-Anhalt in search of better employment opportunities elsewhere.",
+        "text_excerpt": "🇩🇪 Saxony-Anhalt's newly elected Minister-President Ulrich Siegmund (AfD) announced the immediate establishment of a Remigration Coordination Office within the State Chancellery.\n\nThe announcement came during his first government address to the state parliament in Magdeburg, just one week after becoming Germany's first AfD minister-president.\n\nThe new office will coordinate efforts across government ministries to eli…",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "signal_mode": "ANALYST_REVIEW",
+        "signal_intent": "FACILITATION_REVIEW",
+        "detection_count": 1,
+        "first_detected_at": "2026-12-27T21:39:55Z",
+        "last_detected_at": "2026-12-27T21:39:55Z",
+        "ai_review_status": "AI_REVIEWED",
+        "ai_editorial_decision": "PUBLISH"
+      },
+      {
+        "timeline_id": "information:53053",
+        "timestamp": "2026-12-27T21:33:48Z",
+        "layer": "INFORMATION",
+        "type": "INFORMATION_SIGNAL",
+        "signal_type": "INFORMATION_SIGNAL",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2137300941619564800",
+        "author": "skipz",
+        "url": "https://x.com/skipz/status/2137300941619564800",
+        "source_url": "https://x.com/skipz/status/2137300941619564800",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.1,
+        "priority": "INFO",
+        "priority_score": 20,
+        "information_score": 2,
+        "matched_information_cues": [
+          "border",
+          "arrival"
+        ],
+        "freshness_cues": [],
+        "text": "What Your Post Gets Right\n\nDate and signature. President Bill Clinton signed IIRIRA into law on September 30, 1996, as part of the Omnibus Consolidated Appropriations Act.\nNo immigration judge hearing. Under the statute (8 U.S.C. § 1225(b)(1)), an immigration officer can issue a removal order directly without a standard hearing before an immigration judge or an appeal to the Board of Immigration Appeals. [1, 2, 3, 4]\n\nImportant Context Left Out\n\nBipartisan passage. A Republican-led Congress introduced and passed the bill (370–37 in the House and by voice vote in the Senate on the conference report) before Clinton signed it. [1]\nWho it covers. Expedited removal targets noncitizens lacking valid entry documents or committing fraud or misrepresentation—specifically arrivals at ports of entry and people who entered without inspection and cannot prove two years of continuous physical presence in the U.S.. From 2004 to 2019, administrations limited interior use to within 100 air miles of a land border and 14 days of entry, before the full two-year nationwide scope took effect again in January 2025. [1, 2]\nBuilt-in exceptions and checks. As detailed in the Congressional Research Service overview of expedited removal, anyone who expresses a fear of persecution or intent to seek asylum must receive a credible fear screening (with immigration judge review if denied). Officers must also verify claims of U.S. citizenship, lawful permanent residency, refugee status, or asylum before ordering removal, and unaccompanied children are exempt. [1, 2]",
+        "text_excerpt": "What Your Post Gets Right\n\nDate and signature. President Bill Clinton signed IIRIRA into law on September 30, 1996, as part of the Omnibus Consolidated Appropriations Act.\nNo immigration judge hearing. Under the statute (8 U.S.C. § 1225(b)(1)), an immigration officer can issue a removal order directly without a standard hearing before an immigration judge or an appeal to the Board of Immigration Appeals. [1, 2, 3, 4]…",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "is_operational": false,
+        "influence_detected": false,
+        "first_collected_at": "2026-12-27T21:39:27Z",
+        "last_collected_at": "2026-12-27T21:39:27Z",
+        "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "information:53073",
+        "timestamp": "2026-12-27T21:33:47Z",
+        "layer": "INFORMATION",
+        "type": "INFORMATION_SIGNAL",
+        "signal_type": "INFORMATION_SIGNAL",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2137300937597178053",
+        "author": "MAYussuf1",
+        "url": "https://x.com/MAYussuf1/status/2137300937597178053",
+        "source_url": "https://x.com/MAYussuf1/status/2137300937597178053",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.1,
+        "priority": "INFO",
+        "priority_score": 30,
+        "information_score": 3,
+        "matched_information_cues": [
+          "channel",
+          "arrival"
+        ],
+        "freshness_cues": [
+          "now"
+        ],
+        "text": "@MarkJCarney \n\nDear the Prime Minister of Canada Mark Carney Please review my history dated April 10, 2016, available at https://t.co/rUXokahE9I. I previously sent three emails connecting the White House during President Barack Obama's administration, which also included former Prime Minister of Canada Justin Trudeau and the Office of the United Nations Secretary-General.\nDear the Prime Minister of Canada Mark Carney,Please be advised that I have informed my family human rights matters have been submitted to both the Government of Canada committee and the Secretary-General of the United Nations committee.Please see my email dated  November/27/2014 , November/17/2015,,MARCH/2015,APRIL/01/2015,APRIL/10/2016, JULY/18/2016,AND OCTOBER/22/2025, Thursday, January 1, 2026, Saturday, April 11, 2026 , Friday, May 15, 2026, Friday, May 22, 2026,Thursday, June 11, 2026,Tuesday, July 7, 2026,Monday, August 3, 2026.Wednesday, August 12, 2026, Saturday, September 5, 2026, Wednesday, September 23, 2026, Monday, October 19, 2026, Saturday, November 14, 2026\nDear the united nations committee, since November/27/2014,I sent three emails connecting all of the various organizations  and government of Canada I mentioned here about my family's human rights case here at the Canada, https://t.co/rUXokahE9I. pm@pm.gc.ca Prime Minister of Canada , scheduling@who.eop.gov, the White House during President Barack Obama's administration, ps.ministerofpublicsafety-ministredelasecuritepublique.sp@canada.ca, :  Minister of Public Safety of Canada.registry@ohchr.org, United Nations Office at Geneva.sgcentral@un.org, United Nations Secretary-General.rlandry@holyseemission.org,The Vatican (Holy See) Mission at the United Nations.information@icj-cij.org> The International Court of Justice (ICJ).Premier of Ontario | Premier ministre de l’Ontario,<premier@ontario.ca.,- The minister of justice and attorney general of Canada, .,lghc.minister-ministre.lgcc@pco-bcp.gc.ca, Leader of the Government in the House of Commons here at Canada. The Minister of National Defence CANADA The Honourable David McGuinty  .ethiopia@un.int,The Ethiopian Mission at the United Nations.,.contact@ndp.ca, The leader of the New Democratic Party Canada The Honourable Tom Mulcair.\nI MOHAMED YUSSUF ABDURAHMAN Arrived to Canada on February/25/1992; the Canadian government sponsored me as refugee from Italy, Under the United Nations High Commissioner for Refugees (UNHCR) Law. MY UNIVERSITY DEGREE WAS EVALUATED BY YORK UNIVERSITY HERE AT CANADA.\n\nI MOHAMED YUSSUF CITIZEN. MY ETHIOPIAN ORIGIN ID#017947\".I MOHAMEDYUSSUF WAS BORN IN ETHIOPIA. I MOHAMED YUSSUF FATHER OF FOUR SONS AND ONE DAUGHTER MARYAM MOHAMED .I HAVE DISCOVERED THE FOUR PRINCIPLE OF THE HUMAN BEINGS BRAIN CAPACITY. MY BIRTH SIGN WAS Jupiter,INSHA’ALLAH\nDEAR The Prime Minister of Canada Mark Carney You are familiar with my family's human rights case in Ontario, Canada, more than anyone else, and you are uniquely positioned to help resolve it.I urge the Government of Canada committee to please resolve my family's human rights case. Furthermore, I request that the Government of Canada protect myself, I Mohamed Yussuf, and my family from Ontario white police, Ontario Italian, Canadian Vatican Church, Ontario white people and Canadian Jewish Community  Persecution\n\nDear United Nations Committee I am writing to document what happened to me, I Mohamed Yussuf. Following my release from the Canadian Armed Forces, just a few months later, I fell into a mental health crisis. This has lasted from October 1993 to the present time, here in Ontario, Canada.\"\nDear United Nations Committee,I have provided all necessary proof regarding my situation. I urgently request that you contact the Government of Canada to protect my family and I MOHAMED YUSSUF from Ontario white people ,Ontario white police , Canadian Vatican Church and Ontario Italian peoples ongoing persecution, harassment, and discrimination in Ontario,Canada.\n\nAs a veteran—referencing my Canadian Armed Forces service number R40 827 957—I am appealing to you under international law and human rights standards to address these grave concerns.\nPlease respond to this communication as soon as possible. You can reach me, I Mohamed Yussuf, directly at 647-701-9381.\nMY United Nations Log Reference: #14-02078\nMY Family Human Rights History / Background: https://t.co/rUXokahE9I\nDear the Secretary-General of the United Nations António Guterres, and the Members of the United Nations Committee Please review my email history dated Sunday, September3, 2017,I previously sent three emails connecting the Governor General of Canada His Excellency  David Johnston which also included the United Nations High Commissioner for Human Rights office Geneva and the Office of the United Nations https://t.co/asW38BWAtx the fall of 2002, I went to the office of Judy Sgro, PC, MP—a Canadian politician and former Minister of Immigration, Refugees and Citizenship—here in Toronto, Ontario, Canada. I met with her office manager, whose name was either Mr. Ihor or Mr. Igor.I gave him my paper Canadian Forces Certificate of Service, which listed the name of my former military unit, the Governor General's Horse Guards.After a few weeks had passed, I went back to the office of Member of Parliament Judy Sgro, PC. Her manager, Ihor (or Igor), returned my Canadian Forces Certificate of Service to me. However, when I looked at the certificate, I noticed that some words had been changed or altered. Where it had originally been written as \"Governor General's,\" it now read \"Covernor General's.\". I have been asking myself why an office of the Government of Canada changed the spelling of my military unit's name, and what forced them to do so. I was completely shocked and confused by this incident.Dear Government of Canada, please look into how your staff were able to alter official Government of Canada documents. This is a clear abuse of power by the staff members involved.\nDear The United Nations and the Government of Canada I am writing to bring the following matter to your attention for your information.I, Mohamed Yussuf, wish to state that, from January 1995 to the present year, 2026, I believe I have been under continuous investigation by Canadian government law enforcement agencies, allegedly 24 hours a day, seven days a week, without interruption.I am bringing this matter to your attention because I believe that this situation is widely known among members of the European and Canadian communities here in Ontario, Canada.I respectfully request that the appropriate authorities review this matter and provide clarification regarding my concerns.\nDear The Prime Minister of Canada Mark Carney Please be advised that Vassy Kapelos, reporter for CTV Question Period, and the CTV News committee declined to air my family's human rights matter on the CTV News channel. Consequently, the Canadian media agency has denied my request to share my family's human rights story with the Canadian public on CTV News Canada. https://t.co/rUXokahE9I  . Dear Vassy Kapelos, Host of CTV Question Period, and the CTV News Committee, Please be advised that the information I have provided is entirely truthful and accurate.\nDEAR THE GOVERNMENT OF CANADA AND THE UNITED NATIONS For your information THAT THE ONTARIO WHITE PEOPLE SAYING In January 1994, when Mohamed Yussuf (who arrived using the name Malik Joseph Hebrews) arrived at the Yonge and Dundas immigration shelter in Toronto, Ontario,Canada,the shelter staff informed both the Toronto Police (along with the Ontario Provincial Police) and the Jewish Canadian community about Mohamed Yussuf situation within less than five minutes.The Toronto immigration shelter staff stated that the way the Toronto Police and Ontario Police handled Mohamed Yussuf's case was not according to the law. Following this, we observed that the Ontario Police handled Mohamed Yussuf's matter and case in an unjust manner.DEAR THE UNITED NATIONS PLEASE SEE MY EMAIL DATED APRIL/1/2025, PLEASE SEE MY UN LOG #14-02078.  https://t.co/rUXokahE9I  I believe it was February /1994 the Jewish Canadian community centre social worker his name  is Mr. Ian Wine, The Jewish Canadian community Social worker took me to the Ontario Court  here at  60 Queen st West (Old City Hall) in Toronto,Ontario,canada.the Ontario court Judge and the Jewish Canadian community social worker they could not agreed my  Abduction (abandoned) case because the Ontario court judge disagreed that I am a 12 years old because the Ontario court judge saw my face unfortunately the Ontario court judge could not  help me to ordered   me  to have a  mental health assessment evaluation  because all the story which the Jewish Canadian community social worker told Ontario court judge does not make sense. Unfortunately the Jewish Canadian community social worker and I left the Ontario court without any help. The Jewish Canadian community social worker informed that the Ontario court judge could not believe that you are 12 year old. Please see my united nations Case ,February/1994,Ontario Court 60 Queen st West Toronto,Canada,the court Judge man could not defend the Law. FOR ALL THOSE CRISIS I MOHAMED YUSSUF FACE IT IS FULLY RESPONSIBLE BY TORONTO POLICE BECAUSE THE TORONTO POLICE COMMITTEE THEY DID NOT ACT ACCORDING TO THE LAW BECAUSE THAT REASONS I END UP TO BY BOTH THE JEWISH COMMUNITY TORONTO,CANADA HERE AT 4588 Bathurst Street Toronto,ON M2R 1W6 ,416-638-1881 AND the Ontario Court  here at  60 Queen st West (Old City Hall)  TORONTO,ONTARIO,CANADA. Dear the Government of Canada Now you can see your own eyes that everyone (ALL THOSE professional MEN Medical Doctor, Dentist, Social worker, elementary School principal, Lawyer,ONTARIO COURT JUDGE\" in a stage impaired judgment) NO ONE ACTED ACCORDING TO THE LAW.\n\nNOVEMBER/1994 , Toronto and Region Islamic Congregation HERE AT JANE AND WILSON IN TORONTO,CANADA PUT PHONE CALL TORONTO POLICE EMERGENCY 911,AFTER FIFTEEN MINUTES FROM THAT PHONE CALL,TWO WHITE MEN TORONTO POLICE SHOWN UP THE TARIC CENTRE, HERE AT TORONTO,CANADA. NOVEMBER/1994 , Toronto and Region Islamic HERE TORONTO,CANADA,TWO WHIITE MEN TORONTO POLICE OFFICERS SHOWN UP THE TARIC CENTRE, HERE AT TORONTO,I MOHAMED YUSSUF INFORMED THAT JEWISH CANADIAN COMMUNITY HERE AT TORONTO THEY KNEW MY FAKE NAME AS MALIK JOSEPH HEBREWS. I MOHAMED YUSSUF HAD EXPLAINED WHAT HAPPENED TO I MOHAMED YUSSUF DURING January/1994 UNTIL MAY/1994 I HAD STAYED HERE AT JEWISH CANADIAN COMMUNITY CENTRE HERE AT TORONTO,CANADA.I MOHAMED YUSSUF INFORMED BOTH WHITE MEN TORONTO POLICE THAT I WAS HIJACKED. THE BOTH MEN WHITE TORONTO POLICE OFFICERS DANIED TO PUT ORDER INVESTIGATE CAUSE THAT I MOHAMED YUSSUF WAS HIJACKED AND I MOHAMED YUSSUF LIVED WITH JEWISH COMMUNITY TORONTO,CANADA.THE RUMORS WAS SPREAD REST OF THE EUROPEAN CANADIAN COMMUNITY. SINCE MAY/1995 TO PRESENT TIME THE YEAR 2026 THE REST OF THE EUROPEAN CANADIAN WAS HUNTING FOR I MOHAMED YUSSUF LIKE A fu•gi•tive MAN .THEREFORE,FOR THAT REASON I MOHAMED YUSSUF SUFFERING HARDSHIP AND CRISIS CALAMITY FROM EUROPEAN CANADIAN COMMUNITIES. I MOHAMEDYUSSUF SUFFERING HARDSHIP AND CRISIS CALAMITY FROM EUROPEAN CANADIAN COMMUNITIES ONTARIO SPECIALLY TORONTO,CANADA.FOR ALL THOSE CRISIS I MOHAMED YUSSUF FACE IT IS FULLY RESPONSIBLE BY TORONTO POLICE DIVISION 31, 40 Norfinch Dr,ON,M3N 1X1 ·TEL:416-808-2222 .\n\nDEAR GOVERNMENT OF CANADA COMMITTEE SEE MY UNITED NATIONS LOG NUMBER 14-02078. February/1994,THE JEWISH CANADIAN SOCIAL WORKER MR.IAN WINE TOOK FOR I MOHAMED YUSSUF TO THE ONTARIO COURT HERE AT ONTARIO MINISTER JUSTICE HERE AT 60 Queen Street West,Toronto ONTARIO,M5H 2M4. THE WHITE ONTARIO COURT JUDGE MAN WAS ESCAPING THE REALITY NOT TO RESOLVED MY CASE THAT JEWISH COMMUNITY HELD FOR I MOHAMED YUSSUF ON February/1994 DUE THAT I MOHAMED YUSSUF SUFFER CALAMITY BY JEWISH CANADIAN COMMUNITY HERE AT TORONTO, ,CANADA. February/1994 THE ONTARIO COURT JUDGE MAN WAS ESCAPE THE REALITY BECAUSE THE JEWISH CANADA SOCIAL WORKER INFORMED FAKE INFORMATION THAT JEWISHCOMMUNITY WANTS Abducting THIS BOY fortunately I MOHAMEDYUSSUF 22 YEARS OLD AND I JUST LEFT YEAR BEFORE FROM CANADIAN ARMED FORCES.DEAR THE UN February/1994 THE JEWISH COMMUNITY TOOK AND ENROLLED FOR I MOHAMED YUSSUF MIDDLE SCHOOL GRADE 8 STUDENT WITHOUT CANADIAN GOVERNMENT DOCUMENT AND ALSO I MOHAMED JUST LEFT FROM CANADIAN FORCES . Unfortunately the Jewish Canadian community took me to Dentist doctor here at Finch ave  west and Bathurst in Toronto, Ontario, the Dentist Doctor did teeth examinations on me after he finish the examination the dentist Doctor told me that  you are not 12 years old and you are 22 years old because I can tell your teeth. Fortunately The Dentist doctor declared that I am not 12 years old.THE GOVERNMENT CANADA WAS HIJACKED BY MAFIA JEWISH MAN. Dear THE UNITED NATIONS THE JEWISH COMMUNITY TORONTO,CANADA AND YONGE AND DUNDAS IMMIGRATION SHELTER STAFF SAID JEWISH COMMUNITY INSULT WRONG PROVIDED MOHAMED YUSSUF AS CHILD TWELVE YEARS OLD DURING January/1994 THAT MOHAMED STAY WITH JEWISH CENTRE.\n\nAccording to information I received from the East African Canadian community, an East African Canadian lawyer named Abdirahman Hosh—who graduated from York University Law School in Toronto, Ontario—shared the following account:'In February 1994, I met with Malik Joseph Hebrews at my law office here in Toronto, Ontario, Canada. I later found out that his real name was Mohamed Yussuf Abdurahman and that he is a native Ethiopian. Lawyers from the Jewish Canadian community asked me about him, such as regarding his tribe in Africa, but I had no idea about his clan or his true identity at that https://t.co/m7dYZbWPDd May 1994, the Toronto Police came to my house in Toronto and asked if I knew a twelve-year-old boy named Malik Joseph Hebrews. I told them that I knew the person—although I had not seen him in a long time—and that I had talked to him over the phone the previous night. I wondered why the Ontario police did not seem to know whether they were looking for a boy or a man, noting how Canadian forces can make someone look like a twelve-year-old.\n\nTHE MEDICAL DOCTOR CANNOT TREAT THE PATIENT BLINDLY. .The Canada democratic Justice System is broken. See I MOHAMED YUSSUF MY United Nations case log #14-02078. THERE IS NO JUSTICE,THERE IS NO PROTECTION,THERE IS NO FREEDOM HERE AT ONTARIO  ,CANADA.\n\nTHE GOVERNMENT CANADA COULD NOT DEFEND I MOHAMED YUSSUF AND MY FAMILY FROM THE HARM AND GENOCIDE THAT WAS DONE TO MY FAMILY BY THE VATICAN CHURCH.EYE OF SCIENCE AND CANADIANS PEOPLE COMMUNITIES EYES.\n\nTHE GOVERNMENT OF CANADA COULD NOT DEFEND I MOHAMED YUSSUF FROM THE HARM AND GENOCIDE THAT WAS DONE TO ME BY JEWISH CANADIAN.SEE MY UNITED NATIONS LOG#14-02078.\nThe VATICAN CHURCH MISSION UNITED NATIONS MUST INFORM MY CASE IF WAS FALSE CASE TO The secretary-general of the United Nations TEL:212-963-5012 WITHIN 72 HOURS. MY United Nations log #14-02078. MY DIRECT 647-701-9381. the secretary-general United Nations no one can lie.\nDear the PRIME MINISTER OF CANADA Mark Carney  for your information that Albany Muslim Canadian informed my Muslim community that the Prime Minister Of Canada Pual Martin did this scandal and this is truth story happened Mohamed Yussuf life here at Canada.\n\nThe Government of Canada knows that You Mohamed Yussuf was suffering from Mental Illness but the Jewish Canadian Community forced the Government CANADA not to protect Mohamed Yussuf AND HIS FAMILY HUMAN RIGHTS.\nThe Jewish Canadian community advised to the Canadian Government to destroyed Mohamed Yussuf his Human Rights here at Canada. The Jewish Canadian Community advised all of the White Canadian community to spread lie history about Mohamed Yussuf Life.\nDear the PRIME MINISTER OF CANADA Mark Carney  for your information that Albany Muslim Canadian informed my Muslim community that the Prime Minister Of Canada Pual Martin did this scandal and this is truth story happened Mohamed Yussuf life here at Canada.\nDear Prime Minister of Canada Mark Carney If you were to ask me, Mohamed Yussuf, \"What are the takeaway points regarding the Ontario white police, the Ontario Italian community, the Vatican Church, Ontario white people, and the Canadian Jewish community?\", my answer to the Prime Minister of Canada is that the Ontario white police misled both the government of Jean Chrétien and the Canadian parliamentary committee regarding my case matter here within the Canadian Jewish community, dating back to January 1994. PLEASE DEAR THE PRIME MINISTER OF CANADA  Mark Carney VISIT MYWEBSITE https://t.co/UHfQ5Pl7sZ AND MY SOCIAL MEDIA TWITTERX:@MAYUSSUF1\nDear The PRIME MINISTER OF CANADA For your information on 1995 that Ontario Police informed Government Of Canada that there is suspicious  terror activities going on Mohamed Yussuf case during that Mohamed Yussuf stayed in Jewish  Canadian community here at Toronto,Ontario,Canada and this report was given the Government of the Jean Chrétien and Government of the Jean Chrétien given permission  to investigate this case on Mohamed Yussuf .During January 1995 to December 2003, this investigation was going on .unfortunately the Ontario police could not find out any suspicious terror activity on  my life Mohamed Yussuf.when the Prime Minister Paul martin took over the Government of Canada.  then Ontario police, Canadian Vatican church , Jewish Canadian community and government of Canada decided to end this investigation  on  the case Mohamed Yussuf injustice way.\nOn December/2003, The Prime Minister of Canada Jean Chrétien left from the Office. Now Canada   the Liberal party of Canada elected as Prime Minister Paul Martin. According the secret news information which I received from the White Canadian people was that, it was hard and not possible that Pope John Paul II here at Vatican Church to win his agenda what he wants from me because the Prime Minister of Canada Jean Chrétien never allowed what the Pope John Paul II Vatican Church wants from me (Mohamed Yussuf). When The Prime Minister Paul Martin becomes the Prime Minister of Canada then the Pope John Paul II won his agenda that what he wants from me (Mohamed Yussuf). the Pope John Paul II Vatican Church and the Prime Minister Paul Martin there was agreement between the Pope John Paul II Vatican leader and  the Prime Minister of Canada  Paul Martin, the deal was  to invited me a church Vatican  ceremony here at Niagara falls, Ontario, Canada on October/2/2004 and if I denied to attend that  church  Vatican ceremony to destroyed  my brain just to put me dismantled  so I can hanged around in the winter and summer without brain and If I accepted that ceremony and attended that Vatican church here at Niagara falls ,Ontario, Canada then  saved from that  brain not  to dismantled  and  also I am a saint because my brain saved from dismantled .On October/2/2004 I went that Vatican church here at Niagara falls, Ontario,canada and I attended Vatican Church ceremony and priest prayed for me and my brain saved from dismantled . The priest said in lower voice Allah is behind you. https://t.co/UHfQ5Pl7sZ\nThe Central Intelligence Agency “CIA“and The Federal Bureau of Investigation “FBI“knows MY story OCT/2/2004 ABOUT VATICAN CHURCH IN Niagara Falls,MORE than anybody. If I dead I have left MY story in the mind of the President Barack Obama and the United Nations COMMITTEE.\nIn May 1993, during my military training here in Ontario, Canada, a member of the Department of National Defence, Second Lieutenant Kennedy, arranged an assassination attempt against me, I Mohamed Yussuf, by putting a toxic substance into my orange juice. Because of this, I ended up experiencing a mental health crisis at the Toronto Jewish Canadian Community in January 1994. Dear Government of Canada, for your information, I have never used alcohol or drugs, and all of this information can be found in my medical records in Ontario hospitals.\"\n\nDuring my Canadian military training on May 4, 1993, I had a mental breakdown. From October 1993 to October 2004, I spent my adult life in a psychiatric hospital here in Ontario, Canada.All of us Canadian soldiers lined up in the lunchroom, and a Canadian military cook gave me lunch and an orange fruit drink. I went up to the upstairs lunchroom, and at that moment, I took some of the orange juice into my mouth and swallowed it. The moment I swallowed the orange juice, I shouted or screamed out—that was the first time I had a mental breakdown.I spent my adult life in a psychiatric hospital here in Ontario, Canada. Since then, my life in Canada has been upside down. By \"upside down,\" I mean a state of great confusion or great https://t.co/dOT6JMSkJT February 1993, during my Canadian Forces training, someone in a high position in the Army wronged me and caused my mental illness. I believe it was Saturday, May 1, 1993. The Canadian military training took place here in Toronto, Ontario, Canada.\n\nDear Minister,of Public Safety Canada Gary Anandasangaree My family's human rights email history, dated July 18, 2016, was received by the office of the Minister of Public Safety Canada, Ralph Goodale. Furthermore, My family's human rights matter in Canada was brought to the attention of Minister of Public Safety Canada Bill Blair via a letter from my attorney, Fese Elango, dated November 22, 2020.\n\nI, Mohamed Yussuf, have since updated my family's human rights case in Canada with subsequent Ministers of Public Safety, including Marco Mendicino, Dominic LeBlanc, David J. McGuinty, and Gary Anandasangaree.\nDespite these updates over the span of more than six years, the Minister of Public Safety Canada has not responded to my family's human rights case here in Ontario, Canada..\nDear Minister,of Public Safety Canada Gary Anandasangaree I am writing to formally request a response regarding the human rights and safety case of myself, I Mohamed Yussuf, and my family here in Ontario, Canada.\n\nOn November 22, 2020, my attorney, Fese Elango, provided a three-day notice to the Office of the Minister of Public Safety (then held by Minister Bill Blair) concerning our urgent family matter. Nearly five years have passed, and neither the Minister nor the committee has responded or addressed this critical issue.\nAs Canadian citizens, my family and I look to the Ministry of Public Safety for protection, yet we feel our safety and rights have been neglected in the face of ongoing persecution and harassment. If the Ministry of Public Safety and its committee are unable or unwilling to address My Family human rights matter and protect my family, I urge you, Minister Gary Anandasangaree, and the committee members to step down from your official duties and responsibilities.We expect accountability, attention, and a prompt response to our attorney, Fese Elango.. MY WEBSITE: https://t.co/zjk454Meny   ,MY TWITTER SOCIAL MEDIA: @MAYUSSUF1.\nDear the Government of Canada and the United Nations CommitteeFor your information, Ontario Italians, Ontario white people, the Canadian Vatican Church, and the Ontario white police act against the rights guaranteed by the Canadian Charter of Rights and Freedoms. The Ontario democratic justice system is broken.\n\nDear the United Nations Committee and the Government of Canada When reviewing MY family human rights case in Canada, both the United Nations and the Government of Canada will see how the Canadian Constitution has been compromised by the Vatican Church and white residents of Ontario.I, Mohamed Yussuf, provide evidence and facts regarding my family's human rights case to both the Government of Canada and the United Nations Committee. Please refer to my United Nations case log 14-02078 and my website at https://t.co/zjk454Meny\n\nDear the Government of Canada and the United Nations Committee for your information that\nA rumor is circulating in Canada within the white Canadian community claiming that, during January 1994, Mohamed Yussuf was spying for the Jewish Canadian community while staying in Toronto, Canada.Unfortunately, the information that Mohamed Yussuf provided to the United Nations Human Rights Treaty Bodies in Geneva was erased and dismantled, which dispelled the false belief previously held by the UN Treaty Bodies in Geneva. Now, the European staff members of the United Nations Human Rights Treaty Bodies in Geneva believe Mohamed Yussuf's side of the story.Dear Government of Canada, you can see how the United Nations Human Rights Treaty Bodies and their European staff in Geneva were misled by a group from the Canadian Vatican Church.\nThree Essential Requirements for Law",
+        "text_excerpt": "@MarkJCarney \n\nDear the Prime Minister of Canada Mark Carney Please review my history dated April 10, 2016, available at https://t.co/rUXokahE9I. I previously sent three emails connecting the White House during President Barack Obama's administration, which also included former Prime Minister of Canada Justin Trudeau and the Office of the United Nations Secretary-General.\nDear the Prime Minister of Canada Mark Carney…",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "is_operational": false,
+        "influence_detected": false,
+        "first_collected_at": "2026-12-27T21:39:55Z",
+        "last_collected_at": "2026-12-27T21:39:55Z",
+        "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "information:53054",
+        "timestamp": "2026-12-27T21:32:56Z",
+        "layer": "INFORMATION",
+        "type": "INFORMATION_SIGNAL",
+        "signal_type": "INFORMATION_SIGNAL",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2137300725822857351",
+        "author": "BPickle",
+        "url": "https://x.com/BPickle/status/2137300725822857351",
+        "source_url": "https://x.com/BPickle/status/2137300725822857351",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.1,
+        "priority": "INFO",
+        "priority_score": 20,
+        "information_score": 2,
+        "matched_information_cues": [
+          "border",
+          "arrival"
+        ],
+        "freshness_cues": [],
+        "text": "Don’t worry this money doesn’t come from the social security trust fund and isn’t for Americans who paid into the system.  \n\nShort-term resettlement aid for legally admitted refugees: According to the Office of Refugee Resettlement (ORR) and https://t.co/GCQzKrV8ai, people formally admitted as refugees (not unauthorized border crossers) are connected upon arrival to temporary resettlement support—including State Department start-up funds and time-limited Refugee Cash Assistance (RCA) funded by HHS, or referrals to SNAP/Medicaid/TANF—and to SSI (general-revenue aid, not the Social Security trust fund) only if they are 65+, blind, or disabled. (Under the 2025 federal tax-and-spending law, as the Star Tribune reported this month, Congress also narrowed Medicaid, Medicare, and ACA eligibility for legal immigrants without green cards, including refugees and asylees.)",
+        "text_excerpt": "Don’t worry this money doesn’t come from the social security trust fund and isn’t for Americans who paid into the system.  \n\nShort-term resettlement aid for legally admitted refugees: According to the Office of Refugee Resettlement (ORR) and https://t.co/GCQzKrV8ai, people formally admitted as refugees (not unauthorized border crossers) are connected upon arrival to temporary resettlement support—including State Depa…",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "is_operational": false,
+        "influence_detected": false,
+        "first_collected_at": "2026-12-27T21:39:28Z",
+        "last_collected_at": "2026-12-27T21:39:28Z",
+        "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "information:53057",
+        "timestamp": "2026-12-27T21:31:33Z",
+        "layer": "INFORMATION",
+        "type": "INFORMATION_SIGNAL",
+        "signal_type": "INFORMATION_SIGNAL",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2137300378014433564",
+        "author": "Michael0Hoss",
+        "url": "https://x.com/Michael0Hoss/status/2137300378014433564",
+        "source_url": "https://x.com/Michael0Hoss/status/2137300378014433564",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.1,
+        "priority": "INFO",
+        "priority_score": 20,
+        "information_score": 2,
+        "matched_information_cues": [
+          "border",
+          "crossing"
+        ],
+        "freshness_cues": [],
+        "text": "Women and children made up nearly 60% of migrants who crossed the southern border and were released into the United States between October 2018 and July 2025. This marks a major shift from earlier years, when most migrants were men. Cities like Oklahoma City have seen growing immigrant families settle in their communities.",
+        "text_excerpt": "Women and children made up nearly 60% of migrants who crossed the southern border and were released into the United States between October 2018 and July 2025. This marks a major shift from earlier years, when most migrants were men. Cities like Oklahoma City have seen growing immigrant families settle in their communities.",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "is_operational": false,
+        "influence_detected": false,
+        "first_collected_at": "2026-12-27T21:39:28Z",
+        "last_collected_at": "2026-12-27T21:39:28Z",
+        "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "information:53242",
+        "timestamp": "2026-12-27T21:04:40Z",
+        "layer": "INFORMATION",
+        "type": "INFORMATION_SIGNAL",
+        "signal_type": "INFORMATION_SIGNAL",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2137293610118939042",
+        "author": "In4mationOverld",
+        "url": "https://x.com/In4mationOverld/status/2137293610118939042",
+        "source_url": "https://x.com/In4mationOverld/status/2137293610118939042",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.1,
+        "priority": "INFO",
+        "priority_score": 30,
+        "information_score": 3,
+        "matched_information_cues": [
+          "border",
+          "crossing"
+        ],
+        "freshness_cues": [
+          "now"
+        ],
+        "text": "Sudan's civil war just acquired a second state on the other side of the border.\n\nOn Sunday, Sudan's Security and Defence Council — the country's highest security body, meeting in Khartoum under army chief General Abdel Fattah al-Burhan — formally declared Ethiopia an \"aggressor state.\" Defence Minister Hassan Daoud Kabroun announced the decision, said Sudan holds \"sufficient evidence\" of Ethiopian aggression, and said Khartoum would take all necessary measures to protect its sovereignty, territory and people. The Council urged the UN Security Council, the African Union and other international bodies to act.\n\nThe declaration did not come out of nowhere. On December 25, RSF fighters attacked Sudanese army positions around the Gallabat crossing in Gedaref state, opposite Ethiopia's Metema. Khartoum says the assault was launched from Ethiopian territory. On Saturday, the United States said the RSF had launched \"ground and drone attacks from across international borders\" against army positions and other sites in Gedaref and Blue Nile states that day — a formulation that corroborates the cross-border character of the attack without naming Ethiopia as its author. Sudan's foreign minister went further on Saturday, calling the offensive a \"declaration of war.\"\n\nEthiopia denies it. Its Foreign Ministry on Saturday rejected any responsibility for the RSF's actions, said it would prevent any party from using its territory to launch attacks, and called for an immediate ceasefire and a negotiated settlement. The RSF-led Tasis administration, for its part, claimed its forces seized Gallabat, called the fighting an internal Sudanese matter, and denied Ethiopian involvement. Who held the crossing after the fighting is contested; what is not contested is the human cost of the days since.\n\nThe International Organization for Migration reported that 4,975 people fled Gallabat on December 25 alone, and more than 6,000 had been displaced from the wider Gallabat area by December 27. Sudan has closed the Gallabat crossing — a key trade corridor — indefinitely. On Sunday the UN's humanitarian coordinator in Sudan, Denise Brown, warned that the escalation in Gedaref directly threatens the more than 55,000 refugees and 150,000 displaced people already sheltering there. Saudi Arabia, Egypt, Qatar, Kuwait, Türkiye and Pakistan issued a joint statement Sunday urging Sudan's neighbours to secure their borders and calling for an end to cross-border military support.\n\nThat is the shape of the danger. A war that began in April 2023 as a fight between two Sudanese armed forces is now, by formal act of one of them, a dispute between two states — with a closed border, a displaced border population, and an army that has publicly reserved \"all necessary measures.\" Declarations like this are not rhetoric for its own sake. They are the legal and political groundwork a government lays before it acts, or before it asks others to.\n\nThe test comes quickly. The UN Security Council holds an emergency briefing on the border escalation on Monday at 3:00 PM New York time, at Sudan's request. What Khartoum presents as its evidence there — and whether Addis Ababa answers the declaration or lets it stand unanswered — will say whether this stays a war of words over a border crossing, or becomes the Horn of Africa's next interstate war.\n\nFull article: https://t.co/cHPOsAyHIw\n\nSources: https://t.co/wvCM5U5tA9 https://t.co/lZkAuhbknE https://t.co/5QYhgZnL6J",
+        "text_excerpt": "Sudan's civil war just acquired a second state on the other side of the border.\n\nOn Sunday, Sudan's Security and Defence Council — the country's highest security body, meeting in Khartoum under army chief General Abdel Fattah al-Burhan — formally declared Ethiopia an \"aggressor state.\" Defence Minister Hassan Daoud Kabroun announced the decision, said Sudan holds \"sufficient evidence\" of Ethiopian aggression, and sai…",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "is_operational": false,
+        "influence_detected": false,
+        "first_collected_at": "2026-12-27T21:42:59Z",
+        "last_collected_at": "2026-12-27T21:42:59Z",
+        "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "information:53066",
+        "timestamp": "2026-12-27T21:01:08Z",
+        "layer": "INFORMATION",
+        "type": "INFORMATION_SIGNAL",
+        "signal_type": "INFORMATION_SIGNAL",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2137292721291169938",
+        "author": "MoniFunGirl",
+        "url": "https://x.com/MoniFunGirl/status/2137292721291169938",
+        "source_url": "https://x.com/MoniFunGirl/status/2137292721291169938",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.1,
+        "priority": "INFO",
+        "priority_score": 30,
+        "information_score": 3,
+        "matched_information_cues": [
+          "sea",
+          "trafficking"
+        ],
+        "freshness_cues": [
+          "today"
+        ],
+        "text": "I wonder what these Lefty loonies would do if they learned that Black people are still being bought and sold into slavery in Africa.\n\nI could buy a black man for $400 US today. Children go for a higher rate for trafficking in sex on the dark web, women as well demand a premium. $1,000 children more.\n\nThe media wrote about it for a while then stopped caring. \n\nOne of the main ports and barter trade centers is in Libya because Hillary and Obama decided regime change was best.\n\nThey also caused boatloads of refugees that we see capsize and hundreds drown in the sea trying to flee to Europe as illegal migrants.\n\nI mean look, Im just an average dummy in my kitchen with a laptop and I know this ... the world no longer cares about anything good.",
+        "text_excerpt": "I wonder what these Lefty loonies would do if they learned that Black people are still being bought and sold into slavery in Africa.\n\nI could buy a black man for $400 US today. Children go for a higher rate for trafficking in sex on the dark web, women as well demand a premium. $1,000 children more.\n\nThe media wrote about it for a while then stopped caring. \n\nOne of the main ports and barter trade centers is in Libya…",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "is_operational": false,
+        "influence_detected": false,
+        "first_collected_at": "2026-12-27T21:39:46Z",
+        "last_collected_at": "2026-12-27T21:39:46Z",
+        "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "information:53069",
+        "timestamp": "2026-12-27T20:43:25Z",
+        "layer": "INFORMATION",
+        "type": "INFORMATION_SIGNAL",
+        "signal_type": "INFORMATION_SIGNAL",
+        "event_type": null,
+        "source": "X",
+        "source_post_id": "2137288263509422339",
+        "author": "Azar3700",
+        "url": "https://x.com/Azar3700/status/2137288263509422339",
+        "source_url": "https://x.com/Azar3700/status/2137288263509422339",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "confidence": 0.1,
+        "priority": "INFO",
+        "priority_score": 30,
+        "information_score": 3,
+        "matched_information_cues": [
+          "route",
+          "smuggling"
+        ],
+        "freshness_cues": [
+          "now"
+        ],
+        "text": "No, Brazil is a communist regime that is part of an economic alliance made to compete with us, and will most likely destabilize the country and cause more mass migration just like what happened with Venezuela.\n\nCanada is now a major cartel hub that's smuggling drugs into the US, also allowing illegal migration routes (and terrorists). Canada has a very high number of Chinese diplomats (176) and is a major Chinese spy hub, and works with China in many other ways that cause a national security threat.",
+        "text_excerpt": "No, Brazil is a communist regime that is part of an economic alliance made to compete with us, and will most likely destabilize the country and cause more mass migration just like what happened with Venezuela.\n\nCanada is now a major cartel hub that's smuggling drugs into the US, also allowing illegal migration routes (and terrorists). Canada has a very high number of Chinese diplomats (176) and is a major Chinese spy…",
+        "event_group_id": null,
+        "correlation_score": null,
+        "related_source_count": null,
+        "is_operational": false,
+        "influence_detected": false,
+        "first_collected_at": "2026-12-27T21:39:47Z",
+        "last_collected_at": "2026-12-27T21:39:47Z",
+        "collection_count": 1,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
       {
         "timeline_id": "information:52973",
         "timestamp": "2026-12-27T20:22:56Z",
@@ -4304,8 +4622,8 @@
         "country": "-",
         "confidence": 0.1,
         "priority": "INFO",
-        "priority_score": 50,
-        "information_score": 5,
+        "priority_score": 60,
+        "information_score": 6,
         "matched_information_cues": [
           "border",
           "detention",
@@ -4323,8 +4641,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-12-27T20:21:39Z",
-        "last_collected_at": "2026-12-27T20:21:39Z",
-        "collection_count": 1,
+        "last_collected_at": "2026-12-27T21:39:13Z",
+        "collection_count": 2,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -4388,8 +4706,8 @@
         "country": "-",
         "confidence": 0.1,
         "priority": "INFO",
-        "priority_score": 20,
-        "information_score": 2,
+        "priority_score": 30,
+        "information_score": 3,
         "matched_information_cues": [
           "border",
           "route"
@@ -4403,8 +4721,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-12-27T20:25:05Z",
-        "last_collected_at": "2026-12-27T20:25:05Z",
-        "collection_count": 1,
+        "last_collected_at": "2026-12-27T21:42:32Z",
+        "collection_count": 2,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -4426,8 +4744,8 @@
         "country": "-",
         "confidence": 0.1,
         "priority": "INFO",
-        "priority_score": 20,
-        "information_score": 2,
+        "priority_score": 30,
+        "information_score": 3,
         "matched_information_cues": [
           "route",
           "trafficking"
@@ -4441,8 +4759,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-12-27T20:24:33Z",
-        "last_collected_at": "2026-12-27T20:24:33Z",
-        "collection_count": 1,
+        "last_collected_at": "2026-12-27T21:42:03Z",
+        "collection_count": 2,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -4539,9 +4857,9 @@
         "related_source_count": null,
         "signal_mode": "ANALYST_REVIEW",
         "signal_intent": "MOVEMENT_REVIEW",
-        "detection_count": 1,
+        "detection_count": 2,
         "first_detected_at": "2026-12-27T20:24:43Z",
-        "last_detected_at": "2026-12-27T20:24:43Z",
+        "last_detected_at": "2026-12-27T21:42:11Z",
         "ai_review_status": "AI_REVIEWED",
         "ai_editorial_decision": "PUBLISH"
       },
@@ -4564,8 +4882,8 @@
         "country": "-",
         "confidence": 0.1,
         "priority": "INFO",
-        "priority_score": 30,
-        "information_score": 3,
+        "priority_score": 40,
+        "information_score": 4,
         "matched_information_cues": [
           "crossing",
           "channel",
@@ -4580,8 +4898,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-12-27T20:25:11Z",
-        "last_collected_at": "2026-12-27T20:25:11Z",
-        "collection_count": 1,
+        "last_collected_at": "2026-12-27T21:42:37Z",
+        "collection_count": 2,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -4612,9 +4930,9 @@
         "related_source_count": null,
         "signal_mode": "ANALYST_REVIEW",
         "signal_intent": "MOVEMENT_REVIEW",
-        "detection_count": 1,
+        "detection_count": 2,
         "first_detected_at": "2026-12-27T20:22:47Z",
-        "last_detected_at": "2026-12-27T20:22:47Z",
+        "last_detected_at": "2026-12-27T21:40:17Z",
         "ai_review_status": "AI_REVIEWED",
         "ai_editorial_decision": "PUBLISH"
       },
@@ -4677,8 +4995,8 @@
         "country": "-",
         "confidence": 0.1,
         "priority": "INFO",
-        "priority_score": 30,
-        "information_score": 3,
+        "priority_score": 40,
+        "information_score": 4,
         "matched_information_cues": [
           "vessel",
           "arrival",
@@ -4693,8 +5011,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-12-27T20:24:44Z",
-        "last_collected_at": "2026-12-27T20:24:44Z",
-        "collection_count": 1,
+        "last_collected_at": "2026-12-27T21:42:12Z",
+        "collection_count": 2,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -4716,8 +5034,8 @@
         "country": "-",
         "confidence": 0.1,
         "priority": "INFO",
-        "priority_score": 30,
-        "information_score": 3,
+        "priority_score": 40,
+        "information_score": 4,
         "matched_information_cues": [
           "crossing",
           "channel",
@@ -4732,8 +5050,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-12-27T20:25:11Z",
-        "last_collected_at": "2026-12-27T20:25:11Z",
-        "collection_count": 1,
+        "last_collected_at": "2026-12-27T21:42:37Z",
+        "collection_count": 2,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -5214,8 +5532,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-12-27T15:03:24Z",
-        "last_collected_at": "2026-12-27T20:22:07Z",
-        "collection_count": 2,
+        "last_collected_at": "2026-12-27T21:39:38Z",
+        "collection_count": 3,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -5319,8 +5637,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-12-27T15:03:24Z",
-        "last_collected_at": "2026-12-27T20:22:07Z",
-        "collection_count": 2,
+        "last_collected_at": "2026-12-27T21:39:38Z",
+        "collection_count": 3,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -5357,8 +5675,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-12-27T15:06:10Z",
-        "last_collected_at": "2026-12-27T20:24:43Z",
-        "collection_count": 2,
+        "last_collected_at": "2026-12-27T21:42:11Z",
+        "collection_count": 3,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -5868,8 +6186,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-12-27T12:15:56Z",
-        "last_collected_at": "2026-12-27T20:22:08Z",
-        "collection_count": 3,
+        "last_collected_at": "2026-12-27T21:39:38Z",
+        "collection_count": 4,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -8909,8 +9227,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-12-26T19:59:21Z",
-        "last_collected_at": "2026-12-27T20:25:00Z",
-        "collection_count": 8,
+        "last_collected_at": "2026-12-27T21:42:26Z",
+        "collection_count": 9,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -9358,8 +9676,8 @@
         "is_operational": false,
         "influence_detected": false,
         "first_collected_at": "2026-12-26T19:57:46Z",
-        "last_collected_at": "2026-12-27T20:25:11Z",
-        "collection_count": 8,
+        "last_collected_at": "2026-12-27T21:42:38Z",
+        "collection_count": 9,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -9702,6 +10020,38 @@
         "source_types": [
           "X"
         ],
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "operational:1409",
+        "timestamp": "2026-12-26T13:55:47Z",
+        "layer": "OPERATIONAL",
+        "type": "BORDER_CROSSING",
+        "signal_type": "BORDER_CROSSING",
+        "event_type": "BORDER_CROSSING",
+        "source": "X",
+        "source_post_id": "2136823291574727066",
+        "author": "grok",
+        "url": "https://x.com/grok/status/2136823291574727066",
+        "source_url": "https://x.com/grok/status/2136823291574727066",
+        "region": "GLOBAL",
+        "primary_region": "GLOBAL",
+        "location": "-",
+        "primary_location": "-",
+        "country": "-",
+        "latitude": null,
+        "longitude": null,
+        "confidence": 0.25,
+        "priority": "LOW",
+        "priority_score": 25.0,
+        "text": "No precise public count exists for undocumented Somalis specifically in Columbus. Census data shows about 11,750 Somalia-born residents in the city and 25,000+ with Somali ancestry; community estimates reach 45,000-75,000 including U.S.-born. The large majority arrived as legal refugees, with over 80% in Ohio now citizens or U.S.-born.\n\nTrue undocumented numbers from Somalia are not broken out by DHS estimates or local data and appear small. Current federal actions target certain refugees without green cards and TPS holders (hundreds locally, not unauthorized entrants).\n\nPublic benefits data is not tracked by nationality for undocumented individuals, who are generally ineligible for most federal means-tested programs. Refugees receive time-limited federal resettlement aid, SNAP, and Medicaid upon arrival.",
+        "text_excerpt": "No precise public count exists for undocumented Somalis specifically in Columbus. Census data shows about 11,750 Somalia-born residents in the city and 25,000+ with Somali ancestry; community estimates reach 45,000-75,000 including U.S.-born. The large majority arrived as legal refugees, with over 80% in Ohio now citizens or U.S.-born.\n\nTrue undocumented numbers from Somalia are not broken out by DHS estimates or loc…",
+        "event_group_id": 1026,
+        "correlation_score": null,
+        "related_source_count": null,
+        "event_time_text": null,
+        "event_time_normalized": null,
+        "event_time_confidence": null,
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -77438,6 +77788,38 @@
         "event_time_text": null,
         "event_time_normalized": null,
         "event_time_confidence": null,
+        "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
+      },
+      {
+        "timeline_id": "correlated:1032",
+        "timestamp": "2026-12-06T08:10:33Z",
+        "layer": "CORRELATED",
+        "type": "BORDER_CROSSING",
+        "signal_type": "BORDER_CROSSING",
+        "event_type": "BORDER_CROSSING",
+        "source": "TELEGRAM",
+        "source_post_id": "1980940690:16853",
+        "author": "migranty_RUS",
+        "url": "https://t.me/migranty_RUS/16853",
+        "source_url": "https://t.me/migranty_RUS/16853",
+        "region": "EASTERN_EU_BORDER",
+        "primary_region": "EASTERN_EU_BORDER",
+        "location": "Moscow",
+        "primary_location": "Moscow",
+        "country": "Russia",
+        "latitude": 55.7558,
+        "longitude": 37.6173,
+        "confidence": 0.45,
+        "priority": "MEDIUM",
+        "priority_score": 45.0,
+        "text": "⚡️С 1 января 2027 года мигрантов обяжут содержать себя и свои семьи официально. \n\n1) Иностранный гражданин будет вносить фиксированный авансовый платеж за себя и каждого члена семьи, находящегося на его иждивении.\n\nНапример, при московском патенте в 10 000 ₽ с одним ребёнком выйдет 10 000 руб. + 10 000 руб. / 2 = 15 000 руб.\n\n2) Требование к минимальному доходу.\n\nНапример, для Москвы с региональным коэффициентом равным 1, иностранец должен будет зарабатывать в среднем за месяц 101 368 ₽: 25 342 ₽ × 1 × 4 человека. Это семья из четырёх человек, где работает только отец.\n\nСведения о доходах МВД получает от налоговой. С 1 октября 2026 года ФНС начала передавать в МВД России данные о доходах мигрантов. \n\nЕсли у налоговых органов нет данных о доходе мигранта или доход ниже установленного уровня, патент не выдадут или не продлят.\n\nЕсли годовой доход ниже порога, аннулируют патент, разрешение на работу, РВП или ВНЖ. Мигрант и его несовершеннолетние дети должны выехать из России в течение 15 дней.\n\nЗакон бомба. До завываний о притеснениях осталось 3 ... 2 ... 1\n\nP.S. Думаю, противодействие будет огромным. Сейчас диаспоры подключат всех своих агентов влияния, чтобы меру отложить или вовсе отменить. Удивительно, что они вообще его пропустили.",
+        "text_excerpt": "⚡️С 1 января 2027 года мигрантов обяжут содержать себя и свои семьи официально. \n\n1) Иностранный гражданин будет вносить фиксированный авансовый платеж за себя и каждого члена семьи, находящегося на его иждивении.\n\nНапример, при московском патенте в 10 000 ₽ с одним ребёнком выйдет 10 000 руб. + 10 000 руб. / 2 = 15 000 руб.\n\n2) Требование к минимальному доходу.\n\nНапример, для Москвы с региональным коэффициентом равн…",
+        "event_group_id": 806,
+        "correlation_score": 0.96,
+        "related_source_count": 2,
+        "source_types": [
+          "TELEGRAM"
+        ],
         "ai_review_status": "HISTORICAL_NOT_AI_REVIEWED"
       },
       {
@@ -301388,18 +301770,18 @@
     "decisions": {
       "EXCLUDE": 450,
       "REVIEW": 363,
-      "PUBLISH": 396
+      "PUBLISH": 398
     },
     "removed_display_items": {
       "live_events": 18,
       "high_confidence_events": 0,
-      "event_groups": 10,
+      "event_groups": 9,
       "influence_signals": 13,
       "early_warning_signals": 13,
-      "crossing_access_signals": 3,
-      "top_crossing_access_posts": 3,
+      "crossing_access_signals": 2,
+      "top_crossing_access_posts": 2,
       "high_priority_intelligence": 0,
-      "access_signals": 3,
+      "access_signals": 2,
       "timeline": 806
     },
     "historical_review_status": "HISTORICAL_NOT_AI_REVIEWED",
@@ -301409,6 +301791,6 @@
     ],
     "risk_metrics_recalculated": false,
     "warning": "Before 2026-10-17: historical, not AI-reviewed. Only newly ingested candidates from cutoff onward are AI gated. REVIEW/EXCLUDE are withheld, not deleted from database. Legacy KPI/risk metrics remain provisional; no independent fact-checking.",
-    "conflicting_identity_count": 3
+    "conflicting_identity_count": 2
   }
 }
