@@ -2752,6 +2752,8 @@
               <div class="text">${escapeHtml(accessAnalyticalText(item))}</div>
             </div>
 
+            ${type === "LEGAL_MIGRATION_SIGNAL" ? `<div data-policy-card-context="policy_legal"></div>` : ""}
+
             <div class="post-card-footer">
               <div class="system-class">
                 System classification: <strong>${escapeHtml(String(type))}</strong>
@@ -4183,5 +4185,6 @@
   </script>
 <script src="./facebook-aggregate.js" defer></script>
 <script src="./inoreader-public-topic-sample.js?v=1.0" defer></script>
+<script src="./narrative-card-context.js?v=1.0" defer></script>
 </body>
 </html>
