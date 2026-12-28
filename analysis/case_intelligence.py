@@ -653,7 +653,7 @@ def selected_narrative_context(payload,source,state):
     for r in reviewed:
         if not isinstance(r,dict) or set(r)!= {'key','sha256'} or not all(isinstance(v,str) and re.fullmatch('[a-f0-9]{64}',v) for v in r.values()):raise ValueError('review manifest')
         approved[r['key']]=r['sha256']
-    result={'mode':'narrative_context','status':'unavailable','total':None,'platforms':[],'themes':[],'months':[],'examples':[]}
+    result={'mode':'narrative_context','status':'unavailable','total':None,'platforms':[],'themes':[],'months':[],'examples':[],'group_summary':None}
     def masked(n):return n if n==0 or n>=5 else None
     def publisher(p,u):
         try:
@@ -679,7 +679,12 @@ def selected_narrative_context(payload,source,state):
         scope=digest(['anchor-v1',digest(['exact-semantic-v1',mk,72,.85])])
         with connect(state) as db:
             if not db.execute('SELECT 1 FROM narrative_clusters WHERE scope=? AND cluster_id=?',(scope,gid)).fetchone():return result
-            members={r[0]:r[1] for r in db.execute('SELECT m.post_key,p.fingerprint FROM narrative_members m JOIN processed_posts p ON p.post_key=m.post_key WHERE m.scope=? AND m.cluster_id=?',(scope,gid))}
+            group_rows=db.execute('SELECT m.post_key,p.fingerprint,p.platform FROM narrative_members m JOIN processed_posts p ON p.post_key=m.post_key WHERE m.scope=? AND m.cluster_id=?',(scope,gid)).fetchall()
+            members={r[0]:r[1] for r in group_rows}
+            # Existing public narrative-level totals only. No individual membership is returned.
+            aggregate=Counter(str(r[2] or '').lower() for r in group_rows)
+            if len(members)>=5:
+                result['group_summary']={'total':len(members),'platforms':[{'platform':p,'count':masked(aggregate[p])} for p in platforms]}
     except (OSError,ValueError,KeyError,ImportError):
         return result
     except Exception:
@@ -793,6 +798,8 @@ def main():
             except Exception as notify_exc:diagnostic('notify Cloudflare of failure',notify_exc)
         raise SystemExit(1) from None
 if __name__=='__main__':main()
+
+
 
 
 
