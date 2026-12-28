@@ -1,21 +1,13 @@
 {
-  "generated_at": "2026-12-27T21:44:56.857939+00:00",
+  "generated_at": "2026-12-28T02:02:33.401436+00:00",
   "version": "3.0",
-  "candidates": 1211,
-  "new_ai_calls": 4,
+  "candidates": 1215,
+  "new_ai_calls": 7,
   "conflicting_identity_ids": [
-    "group:1033",
+    "group:1038",
     "group:887"
   ],
   "decisions": {
-    "post:1410": {
-      "decision": "EXCLUDE",
-      "reason": "The post describes a historical retrospective documentary about deportations under the Trump administration, not a current or ongoing deportation event. The event date is not contemporary, and no specific current operational event is reported."
-    },
-    "post:1412": {
-      "decision": "EXCLUDE",
-      "reason": "The post is a general online narrative with derogatory language, providing unverified claims about migrants without reporting a specific, contemporary migration-related event or concrete border crossing incident."
-    },
     "post:1414": {
       "decision": "EXCLUDE",
       "reason": "The post contains commentary rather than reporting a concrete, contemporary migration event or early warning. It does not report a specific border crossing event or migration operation."
@@ -88,17 +80,13 @@
       "decision": "REVIEW",
       "reason": "The event involves a rescue of migrants and arrests in a human trafficking probe, which is migration-related and concrete. However, the publication date is in the future (2026), making it impossible to confirm timeliness or actuality now. The event type RESCUE_OPERATION fits the described event. Further temporal verification needed."
     },
-    "signal:2196": {
+    "post:1432": {
       "decision": "REVIEW",
-      "reason": "The content describes broad policy goals and frameworks related to migration (the 2030 Agenda and SDGs), focusing on India’s role as a country of origin and migration management but does not report a specific, current migration event or concrete operational early warning. The event type FACILITATION_EARLY_WARNING is not clearly supported by the abs"
+      "reason": "The post claims border closure and net negative migration, which suggests a concrete migration event, but does not provide specific details or independent corroboration. The mention of refugee nationality is unverified and lacks context. Further verification needed."
     },
-    "signal:2197": {
-      "decision": "EXCLUDE",
-      "reason": "This record discusses migration policies and international development agendas in a general and future-oriented manner, without reporting a concrete, contemporary migration-specific event, early warning, or policy action. The text is primarily informative about high-level frameworks and does not present an operational or current migration event."
-    },
-    "signal:2198": {
-      "decision": "EXCLUDE",
-      "reason": "The content describes a general service advertisement for visa consultation and extension of Resident Return Visa (Subclass 155), not reporting a concrete, specific migration enforcement event or early warning. It lacks any operational migration event or enforcement-specific measure relevant to migration control or restriction."
+    "post:1433": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete, contemporary migration-related event involving a migrant boat sinking off the coast of Crete, with casualties and rescues confirmed by Greece's coast guard, fitting the RESCUE_OPERATION event type."
     },
     "signal:2199": {
       "decision": "EXCLUDE",
@@ -115,10 +103,6 @@
     "signal:2202": {
       "decision": "EXCLUDE",
       "reason": "The record is a political commentary referencing historical events and current migration deaths but does not report a concrete, contemporary migration event or specific migration-related early warning. It does not meet criteria for PRESSURE_EARLY_WARNING or other migration event types."
-    },
-    "signal:2203": {
-      "decision": "PUBLISH",
-      "reason": "The record reports a concrete, contemporary migration-specific early warning about a significant increase in migrant arrivals and boat landings in the Canary Islands, indicating potential future movement from Spain to other countries. This fits the criteria for a migration-specific early warning and is supported by location and statistics."
     },
     "signal:2204": {
       "decision": "PUBLISH",
@@ -168,13 +152,25 @@
       "decision": "EXCLUDE",
       "reason": "The content discusses historical refugee movements during the 1971 liberation war and demographic changes over decades, which is historical and not a current migration-specific early warning or event. The event_type 'ENFORCEMENT_EARLY_WARNING' is not appropriate for this retrospective narrative without a present operational or policy signal."
     },
+    "signal:2216": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a specific migration-related early warning involving unaccompanied migrant children located in Minnesota during a named operation, directly relevant to migration movement and supported by a timestamped official statement from a government official."
+    },
+    "signal:2217": {
+      "decision": "PUBLISH",
+      "reason": "The report describes a concrete and contemporary migration-related event involving a migrant boat sinking near Crete with casualties and rescues, fitting the ROUTE_EARLY_WARNING event type as it signals a migration route incident."
+    },
+    "signal:2218": {
+      "decision": "PUBLISH",
+      "reason": "The record reports on recent legal judgments by the ECtHR Grand Chamber regarding migration instrumentalisation and border pushbacks, which constitute a concrete migration-specific early warning or policy signal relevant to border management at locations such as Melilla."
+    },
+    "signal:2219": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete migration-specific legal signal regarding recent Grand Chamber rulings and evaluations of NGO sea rescues and border policies, which are relevant to migration-related legal frameworks and policies. The event type legal migration signal is appropriate and contemporary, supporting publication."
+    },
     "group:1031": {
       "decision": "EXCLUDE",
       "reason": "The content is a derogatory commentary with no concrete migration event or relevant operational information. It does not describe any specific migration-related incident such as a border crossing or policy action."
-    },
-    "group:1033": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:1034": {
       "decision": "EXCLUDE",
@@ -192,6 +188,10 @@
       "decision": "PUBLISH",
       "reason": "The record reports a concrete, contemporary migration-related event involving a human trafficking probe and the rescue of 240 Rohingya and Bangladeshi migrants from detention camps. The event is appropriately categorized as a rescue operation linked to migration."
     },
+    "group:1038": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
+    },
     "group:865": {
       "decision": "REVIEW",
       "reason": "The post covers multiple events in Spain during 2026, with only one brief mention of a migration-related event: at the end of July, near 72,000 migrants entered Ceuta irregularly with 141 deaths. However, the event is summarized within a broader political and social timeline without detailed or specific reporting on the migration event itself, and "
@@ -201,8 +201,8 @@
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:919": {
-      "decision": "REVIEW",
-      "reason": "The post describes an attack involving ships and drones, with details of damage and a rescue operation, but lacks clear connection to a migration event such as migrant rescue or related migration movements. Event type 'RESCUE_OPERATION' is too vague without migration context. No source or location verification is provided, and the event does not sp"
+      "decision": "EXCLUDE",
+      "reason": "The event described involves a rescue operation with drones and ships but does not specifically relate to migration or migration-related events, early warnings, or signals. The event type 'RESCUE_OPERATION' is not migration-specific in this context."
     },
     "group:937": {
       "decision": "EXCLUDE",
@@ -4851,6 +4851,22 @@
     "signal:2195": {
       "decision": "EXCLUDE",
       "reason": "This is a query about a historical legal case and compensation, not a concrete or current migration-related event or early warning. It does not report a specific migration event or signal."
+    },
+    "signal:2196": {
+      "decision": "REVIEW",
+      "reason": "The content describes broad policy goals and frameworks related to migration (the 2030 Agenda and SDGs), focusing on India’s role as a country of origin and migration management but does not report a specific, current migration event or concrete operational early warning. The event type FACILITATION_EARLY_WARNING is not clearly supported by the abs"
+    },
+    "signal:2197": {
+      "decision": "EXCLUDE",
+      "reason": "This record discusses migration policies and international development agendas in a general and future-oriented manner, without reporting a concrete, contemporary migration-specific event, early warning, or policy action. The text is primarily informative about high-level frameworks and does not present an operational or current migration event."
+    },
+    "signal:2198": {
+      "decision": "EXCLUDE",
+      "reason": "The content describes a general service advertisement for visa consultation and extension of Resident Return Visa (Subclass 155), not reporting a concrete, specific migration enforcement event or early warning. It lacks any operational migration event or enforcement-specific measure relevant to migration control or restriction."
+    },
+    "signal:2203": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete, contemporary migration-specific early warning about a significant increase in migrant arrivals and boat landings in the Canary Islands, indicating potential future movement from Spain to other countries. This fits the criteria for a migration-specific early warning and is supported by location and statistics."
     }
   }
 }
