@@ -66,6 +66,7 @@ from database.author_metadata import (
     store_author_metadata,
     author_metadata_summary,
 )
+from database.native_share_metadata import store_native_share_observation
 from database.database import get_session
 from database.event_repository import EventRepository
 from database.correlation_repository import CorrelationRepository
@@ -972,8 +973,12 @@ def get_or_create_collected_post(
             source_post_id,
         )
 
+        store_native_share_observation(
+            session.connection().exec_driver_sql, post, source, monitor_run.id
+        )
         return record, True
 
+    new_observation_in_run = record.last_run_id != monitor_run.id
     record.author = (
         post.get("author")
         or record.author
@@ -1035,6 +1040,10 @@ def get_or_create_collected_post(
         source_post_id,
     )
 
+    if new_observation_in_run:
+        store_native_share_observation(
+            session.connection().exec_driver_sql, post, source, monitor_run.id
+        )
     return record, False
 
 
