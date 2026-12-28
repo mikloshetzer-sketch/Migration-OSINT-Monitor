@@ -1,0 +1,45 @@
+name: Narrative Coverage Audit V1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: narrative-coverage-source-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            migration-osint-db-
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/narrative-state
+          key: narrative-coverage-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            narrative-state-v1-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify source snapshots
+        run: |
+          test -s database/migration_osint_monitor.db
+          sha256sum database/migration_osint_monitor.db > "$RUNNER_TEMP/narrative-coverage.sha256"
+          state="$RUNNER_TEMP/narrative-state/narrative_intelligence.db"
+          if [ -f "$state" ]; then sha256sum "$state" >> "$RUNNER_TEMP/narrative-coverage.sha256"; fi
+      - name: Test and audit existing coverage
+        run: |
+          python -m unittest discover -s tests -p test_narrative_coverage_audit.py -v
+          python -m analysis.narrative_coverage_audit --state "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --output "$RUNNER_TEMP/narrative-coverage-audit.json"
+      - name: Verify databases unchanged
+        if: always()
+        run: sha256sum -c "$RUNNER_TEMP/narrative-coverage.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narrative-coverage-audit
+          path: ${{ runner.temp }}/narrative-coverage-audit.json
+          if-no-files-found: error
+          retention-days: 7
