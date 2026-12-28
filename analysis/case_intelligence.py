@@ -543,6 +543,99 @@ def analyze(query,source,state,threshold=.75):
         activity={'status':'unavailable','accounts':[],'scope':'existing_collected_posts'}
     return dict(author_activity=activity,threshold=threshold,nearest=[{'score':round(v,4),'platform':posts[k]['source'],'url':posts[k]['url']} for v,k in sorted(nearest,reverse=True)],total=len(ordered),covered=covered,semantic=len(scores),platforms=dict(counts),languages=dict(langs),first=first,groups=len(groups),pairs=dict(pairs),timelines=timelines[:30],evidence=evidence,limitations='A hasonlóság és narratívakapcsolat nem bizonyít átvételt vagy bottevékenységet. A vektorlefedettség részleges lehet; URL-only bemenetnél nincs szemantikai keresés. Legfeljebb 100 forrás és 30 narratíva jelenik meg. A hiányzó nyelvi címke automatikus becslés. A küszöb nem valószínűség.')
 
+def selected_content_context(payload,source,state):
+    """Existing SQLite and model state, no author activity or record-level output.
+
+    All non-noise, non-operational records may contribute to broad public-policy
+    counts. Individualized text comparisons are confined to the existing
+    reviewed editorial sample, verified again against unchanged text.
+    """
+    import hashlib
+    from datetime import datetime, timezone
+    from analysis.publisher_semantics import lexical, clean_text
+    platforms=('facebook','x','reddit','mastodon','telegram')
+    labels=('policy_legal','humanitarian_services','public_discourse')
+    requested=payload.get('query','')
+    if not isinstance(requested,str) or not re.fullmatch('[a-f0-9]{64}',requested):raise ValueError('record key')
+    supplied=payload.get('reviewed',[])
+    if not isinstance(supplied,list) or len(supplied)>100:raise ValueError('reviewed sample')
+    approved={}
+    for r in supplied:
+        if not isinstance(r,dict) or set(r)!= {'key','sha256'} or not all(isinstance(v,str) and re.fullmatch('[a-f0-9]{64}',v) for v in r.values()):raise ValueError('review manifest')
+        approved[r['key']]=r['sha256']
+    def mask(n):return n if n==0 or n>=5 else None
+    def source_ok(p,u):
+        from urllib.parse import urlsplit
+        try:
+            x=urlsplit(u or '')
+            if x.scheme!='https' or x.port or x.username or x.password or x.query or x.fragment:return False
+            return bool((p=='x' and x.hostname=='x.com' and re.fullmatch(r'/(?:infomigrants|gbnews)/status/\d+',x.path,re.I)) or (p=='telegram' and x.hostname=='t.me' and re.fullmatch(r'/elfarodeceuta/\d+',x.path,re.I)))
+        except (ValueError,TypeError):return False
+    def broad(text):
+        if not isinstance(text,str) or not text.strip():return None
+        value=lexical(clean_text(text))
+        return value if value in labels else None
+    def month(value):
+        try:
+            d=datetime.fromisoformat(str(value).replace('Z','+00:00'))
+            if d.tzinfo is None:d=d.replace(tzinfo=timezone.utc)
+            return d.astimezone(timezone.utc).strftime('%Y-%m')
+        except (ValueError,TypeError):return None
+    all_totals=Counter(); theme_counts=Counter(); temporal=Counter(); sample={}; seed=None
+    with connect(source) as db:
+        db.execute('PRAGMA query_only=ON')
+        cols={r[1] for r in db.execute('PRAGMA table_info(collected_posts)')}
+        if not {'source','source_post_id','text','url','published_at','is_noise','is_operational'}<=cols:raise ValueError('source schema')
+        for r in db.execute('SELECT source,source_post_id,text,url,published_at FROM collected_posts WHERE is_noise=0 AND is_operational=0'):
+            p=str(r['source'] or '').strip().lower()
+            if p not in platforms or not r['source_post_id']:continue
+            k=digest([p,str(r['source_post_id'])]); t=r['text']; label=broad(t); m=month(r['published_at'])
+            all_totals[p]+=1
+            if label:
+                theme_counts[p,label]+=1
+                if m:temporal[m,p,label]+=1
+            if k==requested:seed=(k,p,label)
+            if k in approved and label and source_ok(p,r['url']) and isinstance(t,str) and 30<=len(t.strip())<=2500 and hashlib.sha256(t.encode()).hexdigest()==approved[k]:sample[k]=(p,t)
+    result={'mode':'content_context','status':'ok' if seed else 'unavailable','theme':seed[2] if seed else None,'platforms':[],'months':[],'comparison':None,'verified_reposts':None,'total':sum(all_totals.values())}
+    if not seed:return result
+    theme=seed[2]
+    result['platforms']=[{'platform':p,'sample':mask(all_totals[p]),'topic':mask(theme_counts[p,theme]) if theme and all_totals[p]>=5 else None} for p in platforms]
+    if theme:
+        result['months']=[{'month':m,'platform':p,'count':n} for (m,p,label),n in sorted(temporal.items()) if label==theme and n>=5]
+    if requested not in sample:return result
+    # These are reviewed editorial records only; no account or post-level result
+    # is exported. Reuse the current engine's normalization and stored vectors.
+    q=normalize(sample[requested][1]); qlinks=urls(sample[requested][1]); hosts={'elfarodeceuta.es','infomigrants.net','gbnews.com'}
+    qlinks={u for u in qlinks if u[0].removeprefix('www.') in hosts and u[2]!='/' and not u[1] and not u[3]}
+    bins={p:{'platform':p,'sample':0,'exact':0,'url':0,'semantic':0,'vector_sample':0} for p in platforms}
+    for k,(p,t) in sample.items():
+        if k==requested:continue
+        b=bins[p]; b['sample']+=1
+        if len(q)>=30 and normalize(t)==q:b['exact']+=1
+        if qlinks & urls(t):b['url']+=1
+    semantics='unavailable'; vectors={}
+    try:
+        revision=(Path(state).parent/'model-revision.txt').read_text().strip()
+        if not re.fullmatch('[0-9a-f]{40}',revision):raise ValueError('revision')
+        mk=digest([MODEL,revision,'normalize-v18.2','unit-float32',version('sentence-transformers'),version('transformers'),version('torch')])
+        with connect(state) as db:
+            for k,(_,t) in sample.items():
+                row=db.execute('SELECT e.dimensions,e.vector FROM processed_posts p JOIN semantic_embeddings e ON p.fingerprint=e.fingerprint WHERE p.post_key=? AND p.fingerprint=? AND e.model_key=?',(k,digest(normalize(t)),mk)).fetchone()
+                if row:
+                    v=np.frombuffer(row[1],dtype='<f4'); norm=np.linalg.norm(v)
+                    if len(v)==row[0] and np.isfinite(v).all() and norm>0:vectors[k]=v/norm
+        if requested in vectors:
+            for k,v in vectors.items():
+                if k==requested or v.shape!=vectors[requested].shape:continue
+                b=bins[sample[k][0]];b['vector_sample']+=1
+                if float(v@vectors[requested])>=.85:b['semantic']+=1
+            semantics='available'
+    except Exception:pass
+    # Counts in small cells suppressed; no post IDs, links, texts or exact times.
+    result['comparison']={'semantic_status':semantics,'platforms':[{k:(p if k=='platform' else mask(v) if b['sample']>=5 and (k!='semantic' or b['vector_sample']>=5) else None) for k,v in b.items()} for p,b in bins.items()]}
+    return result
+
+
 def enrich(result):
     # Optional AI; only public source excerpts, no identifiers or query sent.
     token=os.environ.get('OPENAI_API_KEY')
@@ -589,7 +682,9 @@ def main():
         if not isinstance(query,str) or not query.strip():raise ValueError('Invalid query')
         stage='analyze case'
         print('Stage: '+stage, flush=True)
-        if payload.get('mode')=='author':
+        if payload.get('mode')=='content_context':
+            result=selected_content_context(payload,source,state)
+        elif payload.get('mode')=='author':
             result=author_search(source,query,payload.get('platform',''),payload.get('match_mode','exact'))
         else:
             result=analyze(query,source,state,threshold)
@@ -615,6 +710,7 @@ def main():
             except Exception as notify_exc:diagnostic('notify Cloudflare of failure',notify_exc)
         raise SystemExit(1) from None
 if __name__=='__main__':main()
+
 
 
 
