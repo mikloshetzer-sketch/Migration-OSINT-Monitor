@@ -1,25 +1,15 @@
 {
-  "generated_at": "2026-12-28T07:45:00.054356+00:00",
+  "generated_at": "2026-12-28T09:30:10.143992+00:00",
   "version": "3.0",
-  "candidates": 1221,
-  "new_ai_calls": 8,
+  "candidates": 1223,
+  "new_ai_calls": 5,
   "conflicting_identity_ids": [
     "group:1038",
-    "group:887"
+    "group:1039",
+    "group:887",
+    "group:899"
   ],
   "decisions": {
-    "post:1414": {
-      "decision": "EXCLUDE",
-      "reason": "The post contains commentary rather than reporting a concrete, contemporary migration event or early warning. It does not report a specific border crossing event or migration operation."
-    },
-    "post:1416": {
-      "decision": "EXCLUDE",
-      "reason": "The post is a political commentary questioning the refugee agreement and does not report a concrete, contemporary migration-related event or confirmed border crossing. It reflects opinion without event indication."
-    },
-    "post:1417": {
-      "decision": "REVIEW",
-      "reason": "The post contains numerous claims about detentions and raids in the West Bank, which are migration-related events as they impact population movements and freedoms within a conflict zone. However, the incident date is December 26, 2019, which is historical and not contemporary. Also, the source is a single social media post without external verifica"
-    },
     "post:1418": {
       "decision": "REVIEW",
       "reason": "The post claims large-scale deportations supported by military flights until 2027, a future timeframe relative to the publication date. It could represent a migration policy signal or early warning rather than a completed operational event. The event_type as DEPORTATION could be appropriate if the claimed flights and deportations are underway, but "
@@ -88,13 +78,21 @@
       "decision": "EXCLUDE",
       "reason": "The post discusses general changes to migration rules and policies in Russia over the past year, including updates to medical examination procedures, increased fees, and expanded grounds for administrative expulsion. However, it does not report a concrete, contemporary migration-related event or a specific deportation incident. Therefore, it does n"
     },
+    "post:1435": {
+      "decision": "EXCLUDE",
+      "reason": "The post does not report a specific, concrete migration-related event such as a border crossing or migrant movement. It is a general, personal statement of gratitude related to the user's migration experience, without details on an operational migration event or early warning. The assigned event type 'BORDER_CROSSING' is not supported by the conten"
+    },
+    "post:1436": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete, recent event involving migration—a boat carrying migrants sank off Crete, resulting in deaths and rescues. This is a direct and current migration-specific casualty event."
+    },
+    "post:1437": {
+      "decision": "REVIEW",
+      "reason": "The post claims a refugee woman and her newborn died on a boat in Greece, indicating a migration casualty event. However, there is no concrete information on date, location specifics, or corroboration. The event timing is unclear; publication date is in the future relative to current knowledge cutoff. Verification needed for details and timing."
+    },
     "signal:2205": {
       "decision": "EXCLUDE",
       "reason": "The content is a political opinion rant discussing gun rights and immigration policy, with no concrete, contemporary migration-specific event or early warning. It does not describe a verifiable migration event or signal and contains no operational or early warning information related to migration routes or policy implementations."
-    },
-    "signal:2207": {
-      "decision": "PUBLISH",
-      "reason": "The signal reports a concrete, current migration-related event involving the arrival of approximately 500 displaced families in Khazan Jadid camps, East Darfur, with detailed information about the humanitarian situation and urgent needs. This fits the criteria for a migration-specific early warning and humanitarian appeal, correctly categorized as "
     },
     "signal:2208": {
       "decision": "EXCLUDE",
@@ -103,10 +101,6 @@
     "signal:2209": {
       "decision": "EXCLUDE",
       "reason": "The post contains general political commentary and unverified claims about economic migrants and government facilitation. It does not report a concrete, contemporary migration-related event or a specific migration-specific early warning with verifiable details."
-    },
-    "signal:2210": {
-      "decision": "EXCLUDE",
-      "reason": "The text discusses policy dissatisfaction and questions regarding refugee residency renewals and state roles, but does not report a concrete or specific migration-related enforcement action or early warning event itself. It is a general commentary with no clear operational event or confirmed early warning signal."
     },
     "signal:2211": {
       "decision": "EXCLUDE",
@@ -168,21 +162,21 @@
       "decision": "EXCLUDE",
       "reason": "The post describes a political festival and cooperation among right-wing leaders in Europe but does not report a specific, concrete migration-related event or early warning. The event is primarily political and cultural with no direct, immediate migration operational content or policy action indicated. The event type RECRUITMENT_COORDINATION is not"
     },
+    "signal:2226": {
+      "decision": "REVIEW",
+      "reason": "The report describes the number of migrants forcibly expelled from Russia in 2026 as a completed enforcement event, but since it is year-end summary data and no specific operational timing or early warning is given, it is unclear if this qualifies as a contemporary early warning signal. Verification is needed to confirm event timing and type."
+    },
+    "signal:2227": {
+      "decision": "EXCLUDE",
+      "reason": "The text is a general political commentary and opinion on historical foreign policy and migration issues, not a concrete, specific migration-related event or mobilization coordination. It does not report any actual event or action currently occurring related to migration."
+    },
     "group:1028": {
       "decision": "REVIEW",
       "reason": "The text mentions a deported illegal migrant related to a fatal hit-and-run in Texas but does not describe a specific, concrete deportation event. The event type 'DEPORTATION' is not adequately supported by the content; the report references migrant crime arrests, not a deportation operation or event. Further detail or verified information is neede"
     },
-    "group:1034": {
-      "decision": "EXCLUDE",
-      "reason": "The text is a general commentary on European deportation plans with Rwanda, without reporting a concrete, contemporary migration-related event or a completed deportation event. No specific operational migration event is described."
-    },
     "group:1035": {
       "decision": "EXCLUDE",
       "reason": "The post does not report a concrete, contemporary migration-related event. It is a commentary comparing responses to protests and uses vague language without describing an actual border crossing or migration event. The event type 'BORDER_CROSSING' is not supported by the content."
-    },
-    "group:1036": {
-      "decision": "EXCLUDE",
-      "reason": "The post claims a large number of refugees arriving from the Eastern Cape demanding housing but lacks any concrete event details, date, source, or corroboration. It presents an unverified narrative rather than reporting a specific, contemporary migration event. The event type 'BORDER_CROSSING' is not supported by the text as there is no mention of "
     },
     "group:1037": {
       "decision": "PUBLISH",
@@ -192,11 +186,19 @@
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
+    "group:1039": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
+    },
     "group:865": {
       "decision": "REVIEW",
       "reason": "The post covers multiple events in Spain during 2026, with only one brief mention of a migration-related event: at the end of July, near 72,000 migrants entered Ceuta irregularly with 141 deaths. However, the event is summarized within a broader political and social timeline without detailed or specific reporting on the migration event itself, and "
     },
     "group:887": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
+    },
+    "group:899": {
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
@@ -4891,6 +4893,14 @@
     "signal:2206": {
       "decision": "REVIEW",
       "reason": "The post broadly discusses India's alignment with UN migration-related sustainable development goals and policies, such as SDG 10.7 and the Global Compact for Migration. It summarises documents and government initiatives but does not describe a specific, concrete, contemporary migration operational event or early warning. The 'Great Replacement' cl"
+    },
+    "signal:2207": {
+      "decision": "PUBLISH",
+      "reason": "The signal reports a concrete, current migration-related event involving the arrival of approximately 500 displaced families in Khazan Jadid camps, East Darfur, with detailed information about the humanitarian situation and urgent needs. This fits the criteria for a migration-specific early warning and humanitarian appeal, correctly categorized as "
+    },
+    "signal:2210": {
+      "decision": "EXCLUDE",
+      "reason": "The text discusses policy dissatisfaction and questions regarding refugee residency renewals and state roles, but does not report a concrete or specific migration-related enforcement action or early warning event itself. It is a general commentary with no clear operational event or confirmed early warning signal."
     }
   }
 }
