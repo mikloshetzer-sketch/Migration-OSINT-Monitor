@@ -1,0 +1,38 @@
+name: Native Share Metadata Audit V1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: native-share-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            migration-osint-db-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify existing database
+        run: |
+          test -s database/migration_osint_monitor.db
+          sha256sum database/migration_osint_monitor.db > "$RUNNER_TEMP/native-share-source.sha256"
+      - name: Test metadata and read-only inventory
+        run: |
+          python -m py_compile main.py database/init_db.py database/native_share_metadata.py analysis/native_share_metadata_audit.py
+          python -m unittest discover -s tests -p test_native_share_metadata.py -v
+          python -m analysis.native_share_metadata_audit --output "$RUNNER_TEMP/native-share-metadata-audit.json"
+      - name: Verify source unchanged
+        if: always()
+        run: sha256sum -c "$RUNNER_TEMP/native-share-source.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-share-metadata-audit
+          path: ${{ runner.temp }}/native-share-metadata-audit.json
+          if-no-files-found: error
+          retention-days: 7
