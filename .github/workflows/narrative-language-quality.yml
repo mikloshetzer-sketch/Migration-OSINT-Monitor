@@ -1,0 +1,39 @@
+name: Narrative Language Quality V1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: narrative-language-source-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            migration-osint-db-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify source snapshot
+        run: |
+          test -s database/migration_osint_monitor.db
+          sha256sum database/migration_osint_monitor.db > "$RUNNER_TEMP/narrative-language.sha256"
+      - name: Install existing detector dependency
+        run: python -m pip install langdetect==1.0.9
+      - name: Test and audit
+        run: |
+          python -m unittest discover -s tests -p test_narrative_language_quality.py -v
+          python -m analysis.narrative_language_quality --output "$RUNNER_TEMP/narrative-language-quality.json"
+      - name: Verify database unchanged
+        if: always()
+        run: sha256sum -c "$RUNNER_TEMP/narrative-language.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narrative-language-quality
+          path: ${{ runner.temp }}/narrative-language-quality.json
+          retention-days: 7
+          if-no-files-found: error
