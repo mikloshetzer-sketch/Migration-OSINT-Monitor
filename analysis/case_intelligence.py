@@ -636,6 +636,87 @@ def selected_content_context(payload,source,state):
     return result
 
 
+def selected_narrative_context(payload,source,state):
+    """Read the existing narrative membership. Only aggregate non-operational
+    public-policy counts and explicitly reviewed editorial examples are returned."""
+    import hashlib
+    from datetime import datetime, timezone
+    from urllib.parse import urlsplit
+    from analysis.publisher_semantics import lexical, clean_text
+    platforms=('facebook','x','reddit','mastodon','telegram')
+    labels=('policy_legal','humanitarian_services','public_discourse')
+    gid=payload.get('query')
+    if not isinstance(gid,str) or not re.fullmatch('[a-f0-9]{64}',gid):raise ValueError('narrative id')
+    reviewed=payload.get('reviewed',[])
+    if not isinstance(reviewed,list) or len(reviewed)>100:raise ValueError('review manifest')
+    approved={}
+    for r in reviewed:
+        if not isinstance(r,dict) or set(r)!= {'key','sha256'} or not all(isinstance(v,str) and re.fullmatch('[a-f0-9]{64}',v) for v in r.values()):raise ValueError('review manifest')
+        approved[r['key']]=r['sha256']
+    result={'mode':'narrative_context','status':'unavailable','total':None,'platforms':[],'themes':[],'months':[],'examples':[]}
+    def masked(n):return n if n==0 or n>=5 else None
+    def publisher(p,u):
+        try:
+            a=urlsplit(u or '')
+            if a.scheme!='https' or a.port or a.username or a.password or a.query or a.fragment:return None
+            if p=='x' and a.hostname=='x.com':
+                m=re.fullmatch(r'/(infomigrants|gbnews)/status/\d+',a.path,re.I)
+                if m:return {'infomigrants':'InfoMigrants','gbnews':'GB News'}[m[1].lower()]
+            if p=='telegram' and a.hostname=='t.me' and re.fullmatch(r'/elfarodeceuta/\d+',a.path,re.I):return 'El Faro de Ceuta'
+        except (ValueError,TypeError):pass
+        return None
+    def published_day(v):
+        try:
+            d=datetime.fromisoformat(str(v).replace('Z','+00:00'))
+            if d.tzinfo is None:d=d.replace(tzinfo=timezone.utc)
+            return d.astimezone(timezone.utc).date().isoformat()
+        except (ValueError,TypeError):return None
+    # Match the existing pinned algorithm and scope, never search alternate scopes.
+    try:
+        revision=(Path(state).parent/'model-revision.txt').read_text().strip()
+        if not re.fullmatch('[a-f0-9]{40}',revision):return result
+        mk=digest([MODEL,revision,'normalize-v18.2','unit-float32',version('sentence-transformers'),version('transformers'),version('torch')])
+        scope=digest(['anchor-v1',digest(['exact-semantic-v1',mk,72,.85])])
+        with connect(state) as db:
+            if not db.execute('SELECT 1 FROM narrative_clusters WHERE scope=? AND cluster_id=?',(scope,gid)).fetchone():return result
+            members={r[0]:r[1] for r in db.execute('SELECT m.post_key,p.fingerprint FROM narrative_members m JOIN processed_posts p ON p.post_key=m.post_key WHERE m.scope=? AND m.cluster_id=?',(scope,gid))}
+    except (OSError,ValueError,KeyError,ImportError):
+        return result
+    except Exception:
+        return result
+    if not members:return result
+    by_platform=Counter();by_theme=Counter();by_month=Counter();examples=[];seen=set()
+    with connect(source) as db:
+        cols={r[1] for r in db.execute('PRAGMA table_info(collected_posts)')}
+        if not {'source','source_post_id','text','url','published_at','is_noise','is_operational'}<=cols:return result
+        for r in db.execute('SELECT source,source_post_id,text,url,published_at FROM collected_posts WHERE is_noise=0 AND is_operational=0'):
+            p=str(r['source'] or '').strip().lower()
+            if p not in platforms or not r['source_post_id']:continue
+            k=digest([p,str(r['source_post_id'])])
+            if k not in members or k in seen:continue
+            txt=r['text']
+            if not isinstance(txt,str) or not txt.strip() or digest(normalize(txt))!=members[k]:continue
+            label=lexical(clean_text(txt))
+            if label not in labels:continue
+            seen.add(k);day=published_day(r['published_at'])
+            by_platform[p]+=1;by_theme[label]+=1
+            if day:by_month[day[:7]]+=1
+            name=publisher(p,r['url']) if k in approved else None
+            if name and day and 30<=len(txt.strip())<=2500 and hashlib.sha256(txt.encode()).hexdigest()==approved[k]:
+                # No account identifiers from non-editorial records; bounded excerpt only.
+                examples.append({'publisher':name,'platform':p,'day':day,'url':r['url'],'excerpt':txt.strip()[:280]})
+    n=len(seen)
+    result['status']='ok'
+    # Never reveal small private-topic cells or identifiers. No individual post
+    # membership for personal sources is returned, even in the protected view.
+    if n>=5:
+        result.update(total=n,platforms=[{'platform':p,'count':masked(by_platform[p])} for p in platforms],
+                      themes=[{'theme':l,'count':masked(by_theme[l])} for l in labels],
+                      months=[{'month':m,'count':v} for m,v in sorted(by_month.items()) if v>=5])
+    result['examples']=sorted(examples,key=lambda r:(r['day'],r['url']),reverse=True)[:20]
+    return result
+
+
 def enrich(result):
     # Optional AI; only public source excerpts, no identifiers or query sent.
     token=os.environ.get('OPENAI_API_KEY')
@@ -684,6 +765,8 @@ def main():
         print('Stage: '+stage, flush=True)
         if payload.get('mode')=='content_context':
             result=selected_content_context(payload,source,state)
+        elif payload.get('mode')=='narrative_context':
+            result=selected_narrative_context(payload,source,state)
         elif payload.get('mode')=='author':
             result=author_search(source,query,payload.get('platform',''),payload.get('match_mode','exact'))
         else:
