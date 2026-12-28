@@ -79,7 +79,7 @@ jobs:
         if: steps.gate.outputs.allowed == 'true'
         run: |
           pip install 'torch==2.15.0+cpu' --index-url https://download.pytorch.org/whl/cpu
-          pip install 'sentence-transformers==5.7.0' 'transformers==5.27.1' 'numpy==2.4.6'
+          pip install 'sentence-transformers==5.7.0' 'transformers==5.27.1' 'numpy==2.4.6' 'langdetect==1.0.9'
       - name: Verify source and test modules
         if: steps.gate.outputs.allowed == 'true'
         run: |
@@ -89,6 +89,7 @@ jobs:
           python -m analysis.narrative_incremental --self-test
           python -m analysis.narrative_clusters --self-test
           python -m analysis.narrative_timeline --self-test
+          python -m unittest discover -s tests -p test_narrative_language_summary.py -v
       - name: Prepare embeddings and compare incrementally
         if: steps.gate.outputs.allowed == 'true'
         run: |
@@ -171,6 +172,12 @@ jobs:
           print('Integration checks PASS:',len(rows),'clusters')
           (p/'narrative-integration-summary.json').write_text(json.dumps({'clusters':c,'labels':l,'timeline_count':len(rows)},indent=2))
           PY
+      - name: Estimate missing languages in existing narrative groups
+        if: steps.gate.outputs.allowed == 'true'
+        run: |
+          if ! timeout 900 python -m analysis.narrative_language_summary --state "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" --timeline "$RUNNER_TEMP/narrative-timelines.json"; then
+            echo "::warning::Language estimate unavailable; original verified timeline remains unchanged."
+          fi
       - name: Verify source unchanged
         if: always() && steps.gate.outputs.allowed == 'true'
         run: sha256sum -c "$RUNNER_TEMP/source.sha256"
