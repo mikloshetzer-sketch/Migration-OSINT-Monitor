@@ -134,7 +134,7 @@ jobs:
         if: steps.gate.outputs.allowed == 'true'
         run: |
           set -o pipefail
-          python -m analysis.narrative_labels --store "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" --model-key "$(cat "$RUNNER_TEMP/model-key.txt")" --model-revision "$(cat "$RUNNER_TEMP/narrative-state/model-revision.txt")" --clusters-log "$RUNNER_TEMP/clusters.log" --corpus-output "$RUNNER_TEMP/narrative-corpus-topics.json" | tee "$RUNNER_TEMP/labels.log"
+          python -m analysis.narrative_labels --store "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" --model-key "$(cat "$RUNNER_TEMP/model-key.txt")" --model-revision "$(cat "$RUNNER_TEMP/narrative-state/model-revision.txt")" --clusters-log "$RUNNER_TEMP/clusters.log" --corpus-output "$RUNNER_TEMP/narrative-corpus-topics.json" --ai-profile-output "$RUNNER_TEMP/narrative-ai-profiles.json" | tee "$RUNNER_TEMP/labels.log"
           python - <<'PY'
           import json, os
           from pathlib import Path
@@ -192,8 +192,11 @@ jobs:
         if: steps.gate.outputs.allowed == 'true'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AI_MANUAL: ${{ steps.gate.outputs.manual }}
         run: |
-          if ! timeout 360 python -m analysis.narrative_ai_context --timeline "$RUNNER_TEMP/narrative-timelines.json" --previous narrative-timelines.json; then
+          budget=6
+          if [ "$AI_MANUAL" = "true" ]; then budget=16; fi
+          if ! timeout 900 python -m analysis.narrative_ai_context --timeline "$RUNNER_TEMP/narrative-timelines.json" --previous narrative-timelines.json --semantic-profiles "$RUNNER_TEMP/narrative-ai-profiles.json" --max-calls "$budget"; then
             echo "::warning::AI interpretation unavailable; existing validated timeline remains usable."
           fi
       - name: Verify source unchanged
@@ -249,6 +252,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+
+
+
+
 
 
 
