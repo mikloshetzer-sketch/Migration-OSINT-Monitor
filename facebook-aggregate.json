@@ -12,7 +12,7 @@
     "platform": "facebook",
     "mode": "collect",
     "status": "OK",
-    "generated_at": "2026-12-28T15:04:13.040980+00:00",
+    "generated_at": "2026-12-29T01:24:07.078946+00:00",
     "aggregation_scope": "bounded_sample",
     "representative_sample": false,
     "sample_window_days": 7,
@@ -22,12 +22,12 @@
     "duplicate_rows": 0,
     "invalid_rows": 0,
     "older_than_7_days": 0,
-    "empty_text_rows": 2,
-    "unrelated_rows": 7,
-    "migration_keyword_matches": 2,
-    "usable_text_rows": 9,
+    "empty_text_rows": 9,
+    "unrelated_rows": 2,
+    "migration_keyword_matches": 0,
+    "usable_text_rows": 2,
     "language_estimates": {
-      "en": 2,
+      "en": 0,
       "ru": 0,
       "ar": 0,
       "fr": 0,
@@ -38,7 +38,7 @@
     "keyword_topic_hits": {
       "policy_legal": 0,
       "humanitarian": 0,
-      "public_discourse": 1,
+      "public_discourse": 0,
       "border_security": 0
     },
     "classification_method": "shared_migration_lexicon_v2"
@@ -301,6 +301,26 @@
       "rows_received": 25,
       "usable_text_rows": 14,
       "migration_keyword_matches": 2
+    },
+    {
+      "day": "2026-12-29",
+      "sample_count": 1,
+      "morning": {
+        "generated_at": "2026-12-29T01:24:07.078946+00:00",
+        "classification_method": "shared_migration_lexicon_v2",
+        "requested_rows": 15,
+        "rows_received": 11,
+        "usable_text_rows": 2,
+        "migration_keyword_matches": 0
+      },
+      "evening": null,
+      "classification_methods": [
+        "shared_migration_lexicon_v2"
+      ],
+      "requested_rows": 15,
+      "rows_received": 11,
+      "usable_text_rows": 2,
+      "migration_keyword_matches": 0
     }
   ],
   "daily_history": [
@@ -379,6 +399,13 @@
       "rows_received": 11,
       "usable_text_rows": 9,
       "migration_keyword_matches": 2,
+      "classification_method": "shared_migration_lexicon_v2"
+    },
+    {
+      "day": "2026-12-29",
+      "rows_received": 11,
+      "usable_text_rows": 2,
+      "migration_keyword_matches": 0,
       "classification_method": "shared_migration_lexicon_v2"
     }
   ]
