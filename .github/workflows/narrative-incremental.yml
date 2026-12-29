@@ -91,6 +91,7 @@ jobs:
           python -m analysis.narrative_timeline --self-test
           python -m unittest discover -s tests -p test_narrative_language_summary.py -v
           python -m unittest discover -s tests -p test_narrative_labels_hybrid.py -v
+          python -m unittest discover -s tests -p test_narrative_ai_context.py -v
       - name: Prepare embeddings and compare incrementally
         if: steps.gate.outputs.allowed == 'true'
         run: |
@@ -187,6 +188,14 @@ jobs:
           if ! timeout 900 python -m analysis.narrative_language_summary --state "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" --timeline "$RUNNER_TEMP/narrative-timelines.json"; then
             echo "::warning::Language estimate unavailable; original verified timeline remains unchanged."
           fi
+      - name: AI context for existing aggregate narrative groups
+        if: steps.gate.outputs.allowed == 'true'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if ! timeout 360 python -m analysis.narrative_ai_context --timeline "$RUNNER_TEMP/narrative-timelines.json" --previous narrative-timelines.json; then
+            echo "::warning::AI interpretation unavailable; existing validated timeline remains usable."
+          fi
       - name: Verify source unchanged
         if: always() && steps.gate.outputs.allowed == 'true'
         run: sha256sum -c "$RUNNER_TEMP/source.sha256"
@@ -240,6 +249,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+
+
+
 
 
 
