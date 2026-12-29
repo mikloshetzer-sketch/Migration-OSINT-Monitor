@@ -10,7 +10,7 @@
 <script defer="" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
 <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
 <script defer="" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer="" src="bot-coordination.js?v=20.13"></script>
+<script defer="" src="bot-coordination.js?v=20.14"></script>
 <link rel="stylesheet" href="./facebook-aggregate.css">
 </head>
 <body>
@@ -766,8 +766,10 @@ function E(tag,attrs={},txt){const el=document.createElementNS(ns,tag);for(const
 function D(tag,cls='',txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el}
 const active=()=>list[idx];
 const title=n=>display('topics',n.label?.topic||'uncategorized');
-const aiTitle=n=>{const a=n?.ai_context;if(a?.method!=='aggregate_narrative_ai_v1'||a.assessment!=='supported')return '';const v=t(a.title_hu,a.title_en);return typeof v==='string'&&v.length<=120?v:'';};
+const aiTitle=n=>{const a=n?.ai_context;if(!['aggregate_narrative_ai_v1','aggregate_narrative_ai_v2'].includes(a?.method)||a.assessment!=='supported')return '';const v=t(a.title_hu,a.title_en);return typeof v==='string'&&v.length<=120?v:'';};
 const titleWithAI=n=>title(n)+(aiTitle(n)?' · '+aiTitle(n):'');
+const aiStatus=n=>{const a=n?.ai_context;if(aiTitle(n))return t('AI-jelölt, összesített tematikus adatokból.','AI candidate from aggregate thematic data.');if(a?.assessment==='consistent')return t('AI: szemantikai összhang a meglévő témával.','AI: semantic alignment with existing topic.');if(a?.assessment==='review')return t('AI: ellenőrzendő témabetartozás.','AI: topic requires review.');if(a?.assessment==='insufficient')return t('AI: nem elegendő tartalmi jelzés.','AI: insufficient content signal.');return '';};
+
 
 const region=n=>display('regions',n.label?.region||'UNKNOWN');
 const option=n=>titleWithAI(n)+' · '+region(n)+' · '+num(n.posts)+' · '+String(n.narrative_id).slice(0,8);
@@ -808,7 +810,7 @@ function drawOrder(n){
  out.append(D('p','',t('T+ = eltérés a legkorábbi megfigyelt közzétételtől. A sávok arányosak az eltelt idővel. A sorrend nem bizonyít információátadást.','T+ = time since the earliest observed publication. Bars are proportional to elapsed time. The order does not prove transmission.')))
 }
 function describe(n){const d=$('nnDetail');d.replaceChildren();if(!n)return;
- if(!choice||choice.type==='center'){d.append(D('div','nn-detail-title',titleWithAI(n)),D('p','',aiTitle(n)?t('AI-jelölt, összesített kulcsszóadatokból.','AI candidate from aggregate keyword data.'):''),D('p','',region(n)+' · '+t('Azonosító: ','ID: ')+String(n.narrative_id).slice(0,12)),D('p','',t('Kattints egy csomópontra az előfordulásszámhoz, vagy egy kategóriára az összes címke megnyitásához.','Select a node for its count, or a category to see all its labels.')));return}
+ if(!choice||choice.type==='center'){d.append(D('div','nn-detail-title',titleWithAI(n)),D('p','',aiStatus(n)),D('p','',region(n)+' · '+t('Azonosító: ','ID: ')+String(n.narrative_id).slice(0,12)),D('p','',t('Kattints egy csomópontra az előfordulásszámhoz, vagy egy kategóriára az összes címke megnyitásához.','Select a node for its count, or a category to see all its labels.')));return}
  const k=choice.k;
  if(choice.type==='group'){d.append(D('div','nn-detail-title',category(k)+' · '+num(counts(n,k).length)));const l=D('div','nn-detail-list');for(const [raw,v] of counts(n,k)){const row=D('div','nn-detail-row'),dot=D('span','nn-dot');dot.style.background=color(k,raw);row.append(dot,D('span','',display(k,raw)),D('b','',num(v)));l.append(row)}d.append(l);return}
  const val=counts(n,k).find(([key])=>key===choice.raw)?.[1];d.append(D('div','nn-detail-title',display(k,choice.raw)),D('p','',category(k)),D('div','nn-detail-metric',num(val)),D('p','',t('Megfigyelt címke-előfordulás','Observed label occurrences')));if(Number.isFinite(val)&&Number.isFinite(n.posts)&&n.posts>0&&val<=n.posts)d.append(D('p','',num(Math.round(val/n.posts*1000)/10)+'% · '+t('a narratíva bejegyzéseinek arányában','relative to narrative posts')));if(k==='platforms'){const r=timeRows(n).find(a=>a.raw===choice.raw);if(r&&r.lag!==null)d.append(D('p','',t('Első megfigyelt közzététel: ','First observed publication: ')+absoluteDate(r.absolute)),D('p','','T+'+exactDuration(r.lag)+' · '+t('Megfigyelt sorrend: ','Observed rank: ')+r.rank));else d.append(D('p','',t('Ehhez a platformhoz nincs időadat.','No timing data for this platform.')))}if(k==='keywords')d.append(D('p','',t('Eredeti kulcsszó; a nyelvi változatok külön szerepelnek.','Original keyword; language variants are kept separate.')))
@@ -942,6 +944,15 @@ fetch('./narrative-timelines.json',{cache:'no-cache',signal:controller.signal}).
 <script defer src="./publisher-content-compare.js?v=2.0"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
 
 
 
