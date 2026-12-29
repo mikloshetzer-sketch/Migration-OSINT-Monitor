@@ -90,6 +90,7 @@ jobs:
           python -m analysis.narrative_clusters --self-test
           python -m analysis.narrative_timeline --self-test
           python -m unittest discover -s tests -p test_narrative_language_summary.py -v
+          python -m unittest discover -s tests -p test_narrative_labels_hybrid.py -v
       - name: Prepare embeddings and compare incrementally
         if: steps.gate.outputs.allowed == 'true'
         run: |
@@ -122,6 +123,7 @@ jobs:
               result=compare(s,keys,key)
               print(json.dumps({'new_embeddings':new,**result}),flush=True)
               (Path(os.environ['RUNNER_TEMP'])/'algorithm-key.txt').write_text(result['algorithm_key'])
+              (Path(os.environ['RUNNER_TEMP'])/'model-key.txt').write_text(key)
               assert s.db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
           finally:
               s.db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
@@ -136,7 +138,7 @@ jobs:
         if: steps.gate.outputs.allowed == 'true'
         run: |
           set -o pipefail
-          python -m analysis.narrative_labels --store "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" | tee "$RUNNER_TEMP/labels.log"
+          python -m analysis.narrative_labels --store "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" --model-key "$(cat "$RUNNER_TEMP/model-key.txt")" --model-revision "$(cat "$RUNNER_TEMP/narrative-state/model-revision.txt")" | tee "$RUNNER_TEMP/labels.log"
           python - <<'PY'
           import json, os
           from pathlib import Path
@@ -158,6 +160,11 @@ jobs:
           rows=d['timelines']
           assert d['schema_version']=='1.0'
           assert len(rows)==d['clusters']==c['clusters']==l['clusters']
+          assert l['topic_method']=='hybrid_group_topic_v2'
+          assert sum(x['hybrid_groups'] for x in l['categories']) == len(rows)
+          assert sum(x['baseline_groups'] for x in l['categories']) == len(rows)
+          assert 0 <= l['theme_vote_posts'] <= l['compatible_vector_posts'] <= l['eligible_grouped_posts'] <= c['grouped_posts']
+          assert l['hybrid_labeled_groups']==sum(r['label']['topic']!='uncategorized' for r in rows)
           assert sum(r['posts'] for r in rows)==c['grouped_posts']
           assert len({r['narrative_id'] for r in rows})==len(rows)
           assert d['cross_platform_clusters']==c['cross_platform_clusters']
@@ -230,4 +237,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+
+
 
