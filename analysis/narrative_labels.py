@@ -325,6 +325,25 @@ def source_texts(path, normalize):
     return texts,eligible
 
 
+def ai_semantic_profiles(store, algorithm, eligible, memo):
+    """Temporary aggregate-only profile for AI; do not change production labels."""
+    from analysis.narrative_ai_context import semantic_profile
+    scope = digest(['anchor-v1', algorithm])
+    result = {}
+    groups = store.db.execute('SELECT cluster_id FROM narrative_clusters WHERE scope=? ORDER BY cluster_id',(scope,)).fetchall()
+    for (cid,) in groups:
+        rows = store.db.execute('SELECT p.post_key,p.fingerprint FROM narrative_members m JOIN processed_posts p ON p.post_key=m.post_key WHERE m.scope=? AND m.cluster_id=?',(scope,cid)).fetchall()
+        votes = []
+        for key,fp in rows:
+            if eligible.get(key)!=fp:
+                continue
+            valid,topic,basis,_ = memo.get(fp,(False,None,None,None))
+            if valid:
+                votes.append((topic,basis))
+        result[cid] = semantic_profile(len(rows),votes)
+    return result
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--store',type=Path,default=DEFAULT_DB)
@@ -334,6 +353,7 @@ def main():
     p.add_argument('--model-revision',required=True)
     p.add_argument('--clusters-log',type=Path,required=True)
     p.add_argument('--corpus-output',type=Path,required=True)
+    p.add_argument('--ai-profile-output',type=Path)
     a=p.parse_args()
     if a.store.resolve()==a.db.resolve(): raise ValueError('Source and store must differ')
     if not re.fullmatch('[0-9a-f]{40}',a.model_revision): p.error('Immutable model revision required')
@@ -378,9 +398,14 @@ def main():
         a.corpus_output.write_text(json.dumps(summary,ensure_ascii=False,allow_nan=False),encoding='utf-8')
         print('[INFO] Full corpus summary: '+json.dumps(summary,ensure_ascii=False),flush=True)
         a.clusters_log.write_text(json.dumps(clusters)+'\n',encoding='utf-8')
+        if a.ai_profile_output:
+            profiles=ai_semantic_profiles(s,a.algorithm_key,eligible,memo)
+            a.ai_profile_output.write_text(json.dumps(profiles,ensure_ascii=False),encoding='utf-8')
         print(json.dumps(label(s,a.algorithm_key,texts,classify,key,lexical_key=lexical_key,
             eligible=eligible,model_key=expected,topic_model=topic_model,corpus_memo=memo)),flush=True)
     finally:s.close()
 
 if __name__=='__main__':main()
+
+
 
