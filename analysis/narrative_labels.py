@@ -1,4 +1,4 @@
-"""Existing narrative labels, V18.9: conservative hybrid theme voting.
+"""Existing narrative labels, V19: full-corpus theme voting before grouping.
 Same cluster identities and timeline schema; only aggregate theme votes exported.
 """
 import argparse
@@ -56,13 +56,26 @@ PROTOTYPES = {
         'Public reporting on legislation against human trafficking and protection of affected people.',
         'Public debate about prevention of trafficking in persons and migrant exploitation.'),
 }
-SEMANTIC_MIN = .48
-SEMANTIC_MARGIN = .055
+EXTRA_REFERENCES = {
+    'migration_routes': ('Migration statistics and changes in overall refugee arrivals.', 'Tendencias y estadísticas generales de migración internacional.'),
+    'border_security': ('Immigration border governance and border control laws.', 'Politique publique de contrôle des frontières et immigration.'),
+    'human_smuggling': ('Laws against migrant smuggling and protection of affected migrants.', 'مكافحة تهريب المهاجرين وحماية الضحايا'),
+    'migration_policy': ('Immigration law, asylum applications, visas, deportation policy and residence permits.', 'Política migratoria, derecho de asilo y regulación de la inmigración.', 'миграционная политика, законодательство и право на убежище'),
+    'humanitarian_situation': ('Help, healthcare and humanitarian assistance for refugees and displaced people.', 'Aide humanitaire et protection des réfugiés.', 'المساعدات الإنسانية وحماية اللاجئين'),
+    'security_related': ('Geopolitical and national security implications of migration policy.', 'Геополитика и общественная дискуссия о миграционной политике и безопасности'),
+    'pro_migration_messaging': ('Public arguments supporting refugee rights and welcoming immigrants.', 'Débat public en faveur de l accueil et des droits des migrants.'),
+    'anti_migration_messaging': ('Public arguments supporting tighter immigration restrictions.', 'Debate público a favor de restricciones a la inmigración.'),
+    'verification_related': ('Fact checking and verification of claims in migration news.', 'Verificación de información y desinformación sobre migración.'),
+    'human_trafficking': ('Human trafficking prevention, legal accountability and victim support.', 'مكافحة الاتجار بالبشر ودعم الضحايا'),
+}
+PROTOTYPES = {k: v + EXTRA_REFERENCES[k] for k,v in PROTOTYPES.items()}
+SEMANTIC_MIN = .42
+SEMANTIC_MARGIN = .045
 RULE_MIN = .32
 RULE_MARGIN = .015
 MIN_SUPPORT = 2
-MIN_FRACTION = .60
-METHOD = 'hybrid_group_topic_v2'
+MIN_FRACTION = .50
+METHOD = 'hybrid_corpus_topic_v3'
 
 
 def unit(v):
@@ -80,28 +93,37 @@ class TopicModel:
         if set(examples) != set(PROTOTYPES):
             raise ValueError('Topic prototypes do not match production IDs')
         self.keys = sorted(examples)
-        self.centroids = np.stack([unit(np.mean(np.stack([unit(v) for v in examples[k]]), axis=0)) for k in self.keys])
+        self.matrix = np.stack([unit(v) for k in self.keys for v in examples[k]])
+        self.splits = np.cumsum([len(examples[k]) for k in self.keys])[:-1]
 
-    def vote(self, vector, rule_topics):
+    def decide(self, vector, rule_topics):
         if vector is None:
-            return None
+            return None, 'missing_vector'
         a = unit(vector)
-        if a.size != self.centroids.shape[1]:
+        if a.size != self.matrix.shape[1]:
             raise ValueError('Incompatible stored embedding dimensions')
-        scores = self.centroids @ a
+        scores = np.array([max(v) for v in np.split(self.matrix @ a, self.splits)])
         order = np.argsort(-scores, kind='stable')
         best = self.keys[int(order[0])]
         top = float(scores[order[0]])
         margin = top - float(scores[order[1]])
         lexical = set(rule_topics) & set(self.keys)
-        # Disagreement with a unique rule hit is not resolved by force.
-        if len(lexical) == 1 and best not in lexical:
-            return None
-        if top >= SEMANTIC_MIN and margin >= SEMANTIC_MARGIN:
-            return best
-        if lexical == {best} and top >= RULE_MIN and margin >= RULE_MARGIN:
-            return best
-        return None
+        strong = top >= SEMANTIC_MIN and margin >= SEMANTIC_MARGIN
+        if strong and lexical and best not in lexical:
+            return None, 'conflicting_evidence'
+        if len(lexical)==1:
+            # Preserve the existing unique lexical candidate, with separately
+            # reported evidence quality; not verified truth or author intent.
+            winner=next(iter(lexical))
+            if best==winner and top>=RULE_MIN and margin>=RULE_MARGIN:
+                return winner,'corroborated'
+            return winner,'rule_only'
+        if strong and (not lexical or best in lexical):
+            return best,'semantic_only' if not lexical else 'corroborated'
+        return None,'uncertain'
+
+    def vote(self, vector, rule_topics):
+        return self.decide(vector,rule_topics)[0]
 
 
 def choose_topic(votes, total):
@@ -116,8 +138,88 @@ def choose_topic(votes, total):
     return key
 
 
+def classify_corpus(store, texts, classifier, lexical_key, eligible, model_key, topic_model):
+    """Classify current eligible records using existing cached vectors.
+    Per-text results stay in memory only, then feed the existing group labeler.
+    """
+    processed=dict(store.db.execute('SELECT post_key,fingerprint FROM processed_posts'))
+    memo={}
+    counts=Counter()
+    bases=Counter()
+    baseline=Counter()
+    coverage=Counter()
+    hits=misses=0
+    with store.transaction():
+        for k,fp in eligible.items():
+            current=processed.get(k)
+            if current is None:
+                coverage['missing_processed']+=1
+                continue
+            if current!=fp:
+                coverage['changed_text']+=1
+                continue
+            coverage['matching_processed']+=1
+            if fp not in memo:
+                vector=store.get_embedding(fp,model_key)
+                if vector is None:
+                    memo[fp]=(False,None,'missing_vector',None)
+                else:
+                    data=store.get_classification(fp,lexical_key)
+                    if data is None:
+                        data=classifier(texts[fp]);store.put_classification(fp,lexical_key,data);misses+=1
+                    else:
+                        hits+=1
+                    lexical=set(data.get('topics',[])) & set(PROTOTYPES)
+                    vote,basis=topic_model.decide(vector,lexical)
+                    memo[fp]=(True,vote,basis,next(iter(lexical)) if len(lexical)==1 else None)
+            valid,topic,basis,old=memo[fp]
+            if not valid:
+                coverage['missing_vector']+=1
+                continue
+            coverage['compatible_vector']+=1
+            counts[topic or 'uncategorized']+=1
+            baseline[old or 'uncategorized']+=1
+            bases[basis]+=1
+    total=coverage['compatible_vector']
+    result={'method':METHOD,'classification_validated':False,'source_eligible_keys':len(eligible),
+        'matching_processed':coverage['matching_processed'],'not_processed':coverage['missing_processed'],
+        'changed_text':coverage['changed_text'],'missing_vector':coverage['missing_vector'],
+        'compatible_vector_posts':total,'classified':total-counts['uncategorized'],
+        'unclassified_with_vector':counts['uncategorized'],'unique_eligible_texts_evaluated':len(memo),
+        'baseline_unique_rule_classified':total-baseline['uncategorized'],
+        'evidence_counts':dict(bases),'lexical_cache_hits':hits,'lexical_cache_misses':misses,
+        'categories':[{'id':k,'records':counts[k],'baseline_unique_rule_records':baseline[k]}
+                      for k in sorted(PROTOTYPES)+['uncategorized']],
+        'limitations':['Theme categories, not individual intent or verified claims. Rule-only and semantic-only candidates are not validated.',
+        'Only current non-noise, non-operational records with matching cached vector evaluated; no per-post results exported.',
+        'Counts cover stored post records, not unique stories. Group construction remains unchanged to preserve IDs.']}
+    assert sum(counts.values())==total
+    assert total+coverage['missing_vector']==coverage['matching_processed']
+    assert coverage['matching_processed']+coverage['missing_processed']+coverage['changed_text']==len(eligible)
+    return memo,result
+
+
+def add_group_coverage(store, algorithm, eligible, memo, summary):
+    scope=digest(['anchor-v1',algorithm])
+    grouped=Counter()
+    for k,fp in store.db.execute(
+        'SELECT p.post_key,p.fingerprint FROM narrative_members m JOIN processed_posts p ON p.post_key=m.post_key WHERE m.scope=?',(scope,)):
+        if eligible.get(k)!=fp or fp not in memo:
+            continue
+        valid,topic,_,_=memo[fp]
+        if valid:
+            grouped[topic or 'uncategorized']+=1
+    for cat in summary['categories']:
+        cat['grouped_records']=grouped[cat['id']]
+        cat['ungrouped_records']=cat['records']-cat['grouped_records']
+        assert cat['ungrouped_records']>=0
+    summary['grouped_classified']=sum(c['grouped_records'] for c in summary['categories'] if c['id']!='uncategorized')
+    summary['ungrouped_classified']=summary['classified']-summary['grouped_classified']
+    return summary
+
+
 def label(store, algorithm, texts, classifier, rules_key, *,
-          lexical_key, eligible, model_key, topic_model):
+          lexical_key, eligible, model_key, topic_model, corpus_memo=None):
     scope = digest(['anchor-v1', algorithm])
     db = store.db
     if store.pending(algorithm):
@@ -130,7 +232,7 @@ def label(store, algorithm, texts, classifier, rules_key, *,
     before_posts, after_posts = Counter(), Counter()
     eligible_total = vector_total = vote_total = 0
     # In-memory memo only. No individual semantic scores or labels saved/exported.
-    memo = {}
+    memo = {} if corpus_memo is None else corpus_memo
     for i,(cid,) in enumerate(groups,1):
         counts = {k:Counter() for k in ('regions','topics','countries','keywords','platforms','languages')}
         rows = db.execute('SELECT p.post_key,p.fingerprint,p.platform,p.language FROM narrative_members m JOIN processed_posts p ON p.post_key=m.post_key WHERE m.scope=? AND m.cluster_id=?',(scope,cid)).fetchall()
@@ -162,10 +264,11 @@ def label(store, algorithm, texts, classifier, rules_key, *,
                 if fp not in memo:
                     v=store.get_embedding(fp,model_key)
                     if v is None:
-                        memo[fp]=(False,None)
+                        memo[fp]=(False,None,'missing_vector',None)
                     else:
-                        memo[fp]=(True,topic_model.vote(v,data.get('topics',[])))
-                valid,vote=memo[fp]
+                        vote,basis=topic_model.decide(v,data.get('topics',[]))
+                        memo[fp]=(True,vote,basis,None)
+                valid,vote,_,_=memo[fp]
                 vector_total+=int(valid)
                 if vote is not None:
                     counts['topics'][vote]+=1
@@ -180,7 +283,7 @@ def label(store, algorithm, texts, classifier, rules_key, *,
             ranked={k:dict(sorted(v.items(),key=lambda x:(-x[1],x[0]))) for k,v in counts.items()}
             region=next(iter(ranked['regions']),'UNKNOWN')
             payload={'topic':topic,'region':region,'posts':len(rows),'classified_posts':covered,'counts':ranked,
-                     'topic_method':METHOD}
+                     'topic_method':METHOD,'legacy_topic_candidate':old_topic}
             db.execute('INSERT OR REPLACE INTO narrative_labels VALUES(?,?,?,?)',(scope,cid,rules_key,json.dumps(payload,ensure_ascii=False)))
         if i%100==0 or i==len(groups):
             print(f'[INFO] Labels: {i}/{len(groups)}; cache hits: {hits}; new: {misses}',flush=True)
@@ -229,6 +332,8 @@ def main():
     p.add_argument('--algorithm-key',required=True)
     p.add_argument('--model-key',required=True)
     p.add_argument('--model-revision',required=True)
+    p.add_argument('--clusters-log',type=Path,required=True)
+    p.add_argument('--corpus-output',type=Path,required=True)
     a=p.parse_args()
     if a.store.resolve()==a.db.resolve(): raise ValueError('Source and store must differ')
     if not re.fullmatch('[0-9a-f]{40}',a.model_revision): p.error('Immutable model revision required')
@@ -265,8 +370,16 @@ def main():
         pos+=len(items)
     s=NarrativeStore(a.store)
     try:
+        from analysis.narrative_clusters import build
+        topic_model=TopicModel(examples)
+        memo,summary=classify_corpus(s,texts,classify,lexical_key,eligible,expected,topic_model)
+        clusters=build(s,a.algorithm_key)
+        summary=add_group_coverage(s,a.algorithm_key,eligible,memo,summary)
+        a.corpus_output.write_text(json.dumps(summary,ensure_ascii=False,allow_nan=False),encoding='utf-8')
+        print('[INFO] Full corpus summary: '+json.dumps(summary,ensure_ascii=False),flush=True)
+        a.clusters_log.write_text(json.dumps(clusters)+'\n',encoding='utf-8')
         print(json.dumps(label(s,a.algorithm_key,texts,classify,key,lexical_key=lexical_key,
-            eligible=eligible,model_key=expected,topic_model=TopicModel(examples))),flush=True)
+            eligible=eligible,model_key=expected,topic_model=topic_model,corpus_memo=memo)),flush=True)
     finally:s.close()
 
 if __name__=='__main__':main()
