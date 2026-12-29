@@ -1,0 +1,37 @@
+name: Narrative Taxonomy Preview V1
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: database/migration_osint_monitor.db
+          key: narrative-taxonomy-source-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            migration-osint-db-
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify source snapshot
+        run: |
+          test -s database/migration_osint_monitor.db
+          sha256sum database/migration_osint_monitor.db > "$RUNNER_TEMP/narrative-taxonomy.sha256"
+      - name: Test and classify stored corpus
+        run: |
+          python -m unittest discover -s tests -p test_narrative_taxonomy_preview.py -v
+          python -m analysis.narrative_taxonomy_preview --output "$RUNNER_TEMP/narrative-taxonomy-preview.json"
+      - name: Verify database unchanged
+        if: always()
+        run: sha256sum -c "$RUNNER_TEMP/narrative-taxonomy.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: narrative-taxonomy-preview
+          path: ${{ runner.temp }}/narrative-taxonomy-preview.json
+          retention-days: 7
+          if-no-files-found: error
