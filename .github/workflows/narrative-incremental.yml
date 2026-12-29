@@ -129,16 +129,11 @@ jobs:
               s.db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
               s.close()
           PY
-      - name: Build narrative clusters
+      - name: Classify full corpus, build and label narratives
         if: steps.gate.outputs.allowed == 'true'
         run: |
           set -o pipefail
-          python -m analysis.narrative_clusters --store "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" | tee "$RUNNER_TEMP/clusters.log"
-      - name: Classify narratives
-        if: steps.gate.outputs.allowed == 'true'
-        run: |
-          set -o pipefail
-          python -m analysis.narrative_labels --store "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" --model-key "$(cat "$RUNNER_TEMP/model-key.txt")" --model-revision "$(cat "$RUNNER_TEMP/narrative-state/model-revision.txt")" | tee "$RUNNER_TEMP/labels.log"
+          python -m analysis.narrative_labels --store "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" --model-key "$(cat "$RUNNER_TEMP/model-key.txt")" --model-revision "$(cat "$RUNNER_TEMP/narrative-state/model-revision.txt")" --clusters-log "$RUNNER_TEMP/clusters.log" --corpus-output "$RUNNER_TEMP/narrative-corpus-topics.json" | tee "$RUNNER_TEMP/labels.log"
           python - <<'PY'
           import json, os
           from pathlib import Path
@@ -158,9 +153,16 @@ jobs:
           c=json.loads((p/'clusters.log').read_text().splitlines()[-1])
           l=json.loads((p/'labels.log').read_text().splitlines()[-1])
           rows=d['timelines']
+          corpus=json.loads((p/'narrative-corpus-topics.json').read_text())
+          assert corpus['method']==l['topic_method']
+          assert corpus['classified']+corpus['unclassified_with_vector']==corpus['compatible_vector_posts']
+          assert sum(x['records'] for x in corpus['categories'])==corpus['compatible_vector_posts']
+          assert corpus['compatible_vector_posts']>=l['compatible_vector_posts']
+          d['corpus_topic_summary']=corpus
+          (p/'narrative-timelines.json').write_text(json.dumps(d,ensure_ascii=False,allow_nan=False),encoding='utf-8')
           assert d['schema_version']=='1.0'
           assert len(rows)==d['clusters']==c['clusters']==l['clusters']
-          assert l['topic_method']=='hybrid_group_topic_v2'
+          assert l['topic_method']=='hybrid_corpus_topic_v3'
           assert sum(x['hybrid_groups'] for x in l['categories']) == len(rows)
           assert sum(x['baseline_groups'] for x in l['categories']) == len(rows)
           assert 0 <= l['theme_vote_posts'] <= l['compatible_vector_posts'] <= l['eligible_grouped_posts'] <= c['grouped_posts']
@@ -177,7 +179,7 @@ jobs:
               assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
               db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
           print('Integration checks PASS:',len(rows),'clusters')
-          (p/'narrative-integration-summary.json').write_text(json.dumps({'clusters':c,'labels':l,'timeline_count':len(rows)},indent=2))
+          (p/'narrative-integration-summary.json').write_text(json.dumps({'clusters':c,'labels':l,'corpus_topics':corpus,'timeline_count':len(rows)},indent=2))
           PY
       - name: Estimate missing languages in existing narrative groups
         if: steps.gate.outputs.allowed == 'true'
@@ -202,6 +204,7 @@ jobs:
           path: |
             ${{ runner.temp }}/narrative-timelines.json
             ${{ runner.temp }}/narrative-integration-summary.json
+            ${{ runner.temp }}/narrative-corpus-topics.json
           retention-days: 7
           if-no-files-found: error
       - name: Publish validated narrative data
@@ -237,6 +240,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+
 
 
 
