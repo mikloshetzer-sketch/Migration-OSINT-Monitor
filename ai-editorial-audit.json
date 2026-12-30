@@ -1,25 +1,19 @@
 {
-  "generated_at": "2026-12-30T17:38:09.771950+00:00",
+  "generated_at": "2026-12-30T18:22:28.598052+00:00",
   "version": "3.0",
   "candidates": 1319,
-  "new_ai_calls": 5,
+  "new_ai_calls": 4,
   "conflicting_identity_ids": [
     "group:1086",
     "group:1088",
     "group:1089",
+    "group:1090",
+    "group:1091",
     "group:887",
     "group:899",
     "signal:1063"
   ],
   "decisions": {
-    "post:1489": {
-      "decision": "EXCLUDE",
-      "reason": "The post contains a hostile opinion about immigration and deportation but does not describe a concrete, contemporary migration-related event such as an actual deportation or policy action."
-    },
-    "post:1491": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a concrete and contemporary migration event involving a migrant boat from Africa reaching Spain's Canary Islands. The event type BORDER_CROSSING is appropriate. The included details and reference to official Interior Ministry data support its relevance for publication as a migration event."
-    },
     "post:1493": {
       "decision": "EXCLUDE",
       "reason": "The post contains political commentary and opinions on migration policy without reporting any concrete, contemporary migration-related event such as border crossing, arrival, or enforcement action. The event_type 'BORDER_CROSSING' is not supported by the content, which is mainly a critique of migration policy referencing historical salaries and soc"
@@ -31,10 +25,6 @@
     "post:1495": {
       "decision": "EXCLUDE",
       "reason": "The text is a historical and political commentary about Cuban refugees and policies from the Clinton administration era, with no report of a concrete, contemporary migration-related event or rescue operation."
-    },
-    "post:1496": {
-      "decision": "REVIEW",
-      "reason": "Inconsistent approval: The post reports a concrete and recent migration-related event involving a rescue operation of migrants after a boat capsized near Faraba Bolong, with details on the operation and people involved, matching the 'RESCUE_OPERATION' event type and containing migration-specific content."
     },
     "post:1497": {
       "decision": "EXCLUDE",
@@ -91,6 +81,18 @@
     "post:1510": {
       "decision": "REVIEW",
       "reason": "The post claims an imminent deportation of a refugee to Syria and describes unsafe conditions, but no detailed or verifiable event information is provided. The location is unspecified, and the event date is not confirmed. Further corroboration is needed to confirm an actual deportation event rather than a personal or general statement."
+    },
+    "post:1511": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains commentary and opinion about border closure and a health-related incubation period but does not report a concrete, contemporary migration-related event such as a confirmed border crossing incident or official border closure event. There is no specific border crossing event or verified migration event described."
+    },
+    "post:1512": {
+      "decision": "EXCLUDE",
+      "reason": "The post discusses a legislative bill related to immigrant support funding but does not report a concrete, contemporary migration-related event such as border crossing or operational movement. The event_type 'BORDER_CROSSING' is not supported by the content of the post."
+    },
+    "post:1513": {
+      "decision": "EXCLUDE",
+      "reason": "The content is a political commentary and does not report a concrete or contemporary migration-related event, such as a rescue operation. The assigned event type 'RESCUE_OPERATION' is unsupported by the data."
     },
     "signal:2300": {
       "decision": "EXCLUDE",
@@ -176,13 +178,9 @@
       "decision": "EXCLUDE",
       "reason": "The text discusses the impact of border policies on smugglers and mentions deportations in a general context but does not report a specific, concrete, contemporary migration-related deportation event or operation. It is a narrative commentary rather than an event report."
     },
-    "group:1079": {
-      "decision": "PUBLISH",
-      "reason": "The record reports a concrete and contemporary migration-related event of border patrol agents rescuing migrants who fell in a border mountain area, consistent with the assigned event type RESCUE_OPERATION."
-    },
-    "group:1083": {
+    "group:1052": {
       "decision": "EXCLUDE",
-      "reason": "The post is a general commentary about Palestinian refugees allegedly residing in Egypt, with no concrete report of a specific migration event, border crossing, or early warning. It lacks details on a specific, contemporary migration event or operational signal."
+      "reason": "The record describes a planned protest or march but not a concrete, contemporary migration-related event such as a rescue operation. The event type 'RESCUE_OPERATION' is unsupported by the content, which is about a political protest, not migration operational activity."
     },
     "group:1085": {
       "decision": "EXCLUDE",
@@ -192,15 +190,19 @@
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
-    "group:1087": {
-      "decision": "EXCLUDE",
-      "reason": "The text discusses historical and cultural information about Taoism and its geographic spread, with no migration or border-crossing event reported. The event type 'BORDER_CROSSING' is not supported by the content."
-    },
     "group:1088": {
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
     "group:1089": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
+    },
+    "group:1090": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
+    },
+    "group:1091": {
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
