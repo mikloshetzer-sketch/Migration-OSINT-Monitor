@@ -12,7 +12,7 @@
     "platform": "facebook",
     "mode": "collect",
     "status": "OK",
-    "generated_at": "2026-12-29T22:59:40.297266+00:00",
+    "generated_at": "2026-12-30T13:21:28.270388+00:00",
     "aggregation_scope": "bounded_sample",
     "representative_sample": false,
     "sample_window_days": 7,
@@ -22,15 +22,15 @@
     "duplicate_rows": 0,
     "invalid_rows": 0,
     "older_than_7_days": 0,
-    "empty_text_rows": 6,
-    "unrelated_rows": 6,
-    "migration_keyword_matches": 2,
-    "usable_text_rows": 8,
+    "empty_text_rows": 8,
+    "unrelated_rows": 5,
+    "migration_keyword_matches": 1,
+    "usable_text_rows": 6,
     "language_estimates": {
-      "en": 2,
+      "en": 0,
       "ru": 0,
       "ar": 0,
-      "fr": 0,
+      "fr": 1,
       "es": 0,
       "other": 0,
       "unknown": 0
@@ -38,7 +38,7 @@
     "keyword_topic_hits": {
       "policy_legal": 0,
       "humanitarian": 0,
-      "public_discourse": 0,
+      "public_discourse": 1,
       "border_security": 0
     },
     "classification_method": "shared_migration_lexicon_v2"
@@ -328,6 +328,26 @@
       "rows_received": 25,
       "usable_text_rows": 11,
       "migration_keyword_matches": 2
+    },
+    {
+      "day": "2026-12-30",
+      "sample_count": 1,
+      "morning": null,
+      "evening": {
+        "generated_at": "2026-12-30T13:21:28.270388+00:00",
+        "classification_method": "shared_migration_lexicon_v2",
+        "requested_rows": 15,
+        "rows_received": 14,
+        "usable_text_rows": 6,
+        "migration_keyword_matches": 1
+      },
+      "classification_methods": [
+        "shared_migration_lexicon_v2"
+      ],
+      "requested_rows": 15,
+      "rows_received": 14,
+      "usable_text_rows": 6,
+      "migration_keyword_matches": 1
     }
   ],
   "daily_history": [
@@ -413,6 +433,13 @@
       "rows_received": 14,
       "usable_text_rows": 8,
       "migration_keyword_matches": 2,
+      "classification_method": "shared_migration_lexicon_v2"
+    },
+    {
+      "day": "2026-12-30",
+      "rows_received": 14,
+      "usable_text_rows": 6,
+      "migration_keyword_matches": 1,
       "classification_method": "shared_migration_lexicon_v2"
     }
   ]
