@@ -7,7 +7,12 @@ import os
 import re
 import subprocess
 import sys
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
+from collections import Counter
+from contextlib import closing
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import inoreader_live_store as live
 
 from inoreader_readonly_sample import (
     FOLDER, LIMIT, ProbeError, request_json, summarize, body_text, topic_sample, write_summary
@@ -84,6 +89,9 @@ def collect(access, now, request=request_json):
         response=request("/reader/api/0/stream/contents/"+quote(feed,safe="")+"?n="+str(LIMIT),token=access,stage="STREAM_"+str(number))
         reports.append(summarize(response))
         texts.extend(body_text(x) for x in response["items"] if isinstance(x,dict))
+    return aggregate_sample(reports,texts,total_sources,now)
+
+def aggregate_sample(reports,texts,total_sources,now):
     with_records=sum(r["items_returned"]>0 for r in reports)
     status="OK" if with_records==len(reports) else "EMPTY_SAMPLE" if with_records==0 else "PARTIAL_EMPTY_SAMPLE"
     out={"status":status,"sources_tested":len(reports),"sources_available":total_sources,
@@ -99,9 +107,60 @@ def collect(access, now, request=request_json):
     return out
 
 
+def collect_live(access, now, db_path, run_id, request=request_json, gate=live.classify):
+    if not re.fullmatch(r"[0-9]{1,30}",run_id): raise ProbeError("INVALID_RUN_ID")
+    batch,total_sources=choose_daily_feeds(request("/reader/api/0/subscription/list",token=access,stage="SUBSCRIPTIONS"),now)
+    reports=[]; texts=[]
+    stats=dict.fromkeys(("inserted","updated","existing","duplicate_in_run","invalid","short","noise","operational","contact","pages","items_received","feeds_complete","feeds_pending","feeds_failed"),0)
+    stats.update(feeds_selected=len(batch),feeds_available=total_sources)
+    # No more than 40 stream calls per run; current six feeds receive up to six each.
+    page_cap=min(6,40//len(batch))
+    with closing(live.open_db(db_path)) as db:
+        with db: live.init(db)
+        for i,feed in enumerate(batch,1):
+            since,continuation=live.cursor(db,feed,now)
+            sample=[]
+            for page in range(page_cap):
+                params={"n":100,"r":"o","ot":since}
+                if continuation: params["c"]=continuation
+                try:
+                    response=request("/reader/api/0/stream/contents/"+quote(feed,safe="")+"?"+urlencode(params),token=access,stage="STREAM_"+str(i))
+                    items=response.get("items")
+                    if not isinstance(items,list) or len(items)>100: raise ProbeError("INVALID_PAGE")
+                    nxt=response.get("continuation")
+                    if nxt is not None and (not isinstance(nxt,str) or len(nxt)>4096 or nxt==continuation): raise ProbeError("INVALID_CONTINUATION")
+                except ProbeError:
+                    stats["feeds_failed"]+=1
+                    # Keep last committed page and its resume position.
+                    break
+                sample.extend(items[:max(0,LIMIT-len(sample))])
+                page_counts=Counter()
+                with db:
+                    for item in items:
+                        page_counts[live.store_item(db,item,feed,run_id,now,gate)]+=1
+                    live.save_cursor(db,feed,since,nxt,now)
+                for k,v in page_counts.items(): stats[k]+=v
+                stats["pages"]+=1
+                stats["items_received"]+=len(items)
+                continuation=nxt
+                if not continuation:
+                    stats["feeds_complete"]+=1
+                    break
+            else:
+                if continuation: stats["feeds_pending"]+=1
+            reports.append(summarize({"items":sample}))
+            texts.extend(body_text(x) for x in sample if isinstance(x,dict))
+        stats["coverage_complete"]=stats["feeds_complete"]==total_sources
+        with db: live.finish(db,run_id,now,stats)
+    report=aggregate_sample(reports,texts,total_sources,now)
+    return report,stats
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--db",type=Path,required=True)
+    p.add_argument("--run-id",required=True)
     args=p.parse_args()
     client=os.environ.pop("INOREADER_CLIENT_ID","").strip()
     secret=os.environ.pop("INOREADER_CLIENT_SECRET","").strip()
@@ -113,7 +172,10 @@ def main():
     rotator=GitHubSecretRotator(os.environ.get("GITHUB_REPOSITORY"),pat)
     rotator.preflight()
     access=token_refresh(request_json,client,secret,refresh,rotator.persist)
-    total=collect(access,datetime.now(timezone.utc))
+    total,stats=collect_live(access,datetime.now(timezone.utc),args.db,args.run_id)
+    print("INOREADER_LIVE_IMPORT",json.dumps(stats,sort_keys=True),flush=True)
+    if stats["feeds_failed"]:
+        raise ProbeError("LIVE_IMPORT_PARTIAL_API_FAILURE; completed pages preserved")
     write_summary(total,args.output)
     print("INOREADER_DAILY_OK",total["status"],"feeds",total["sources_tested"],"available",total["sources_available"],"records",total["items_returned"])
     return 0
@@ -128,3 +190,4 @@ if __name__=="__main__":
     except Exception:
         print("INOREADER_DAILY_FAILED: unexpected error; no API response printed")
         sys.exit(1)
+
