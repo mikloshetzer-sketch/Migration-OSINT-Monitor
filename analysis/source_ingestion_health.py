@@ -8,7 +8,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from database.native_share_metadata import summarize_x_native_posts
+from database.native_share_metadata import summarize_x_native_posts, summarize_telegram_native_posts
 from analysis.mastodon_native_metadata import summary as mastodon_native_summary
 
 DB=Path("database/migration_osint_monitor.db")
@@ -117,6 +117,7 @@ def export(path, now=None):
                 if row:result["native_share_latest_run"].append(dict(row))
         result["native_x_post_metadata"]=summarize_x_native_posts(db)
         result["native_mastodon_post_metadata"]=mastodon_native_summary(db)
+        result["native_telegram_post_metadata"]=summarize_telegram_native_posts(db)
         return result
 
 
@@ -147,9 +148,11 @@ def main():
         atomic(args.output,report)
         print("NATIVE_X_POST_METADATA",json.dumps(report["native_x_post_metadata"],sort_keys=True))
         print("NATIVE_MASTODON_POST_METADATA",json.dumps(report["native_mastodon_post_metadata"],sort_keys=True))
+        print("NATIVE_TELEGRAM_POST_METADATA",json.dumps(report["native_telegram_post_metadata"],sort_keys=True))
         print("SOURCE_INGESTION_HEALTH_OK")
 
 if __name__=="__main__":
     main()
+
 
 
