@@ -13,7 +13,7 @@ import tempfile
 import urllib.request
 from collections import Counter
 
-METHOD = "aggregate_narrative_ai_v2"
+METHOD = "aggregate_narrative_ai_v3"
 MODEL = "gpt-4.1-mini"
 MIN_COUNT = 5
 BATCH = 24
@@ -37,7 +37,145 @@ CUES = {
     "verification": (("verification_related",), "Információellenőrzés és dezinformációs közbeszéd", "Verification and disinformation discourse", ("fake news","disinformation","misinformation","desinformación","désinformation","fact check","fact checking")),
     "immigration_debate": (("anti_migration_messaging","pro_migration_messaging","migration_policy"), "Migrációs közéleti vita", "Public migration debate", ("anti immigration","pro immigration","anti-immigration","pro-immigration","immigration debate")),
 }
-STATUSES = ("supported", "consistent", "review", "insufficient")
+# Additional broad thematic focuses, not routes, locations or operational instructions.
+CUES.update({
+    "flow_statistics": (("migration_routes",), "Migrációs trendek és statisztikák", "Migration trends and statistics", ()),
+    "public_security": (("security_related",), "Közbiztonsági és migrációs közpolitikai vita", "Public security and migration policy debate", ()),
+})
+STATUSES = ("supported", "candidate", "consistent", "review", "insufficient")
+# Original general-public-discourse reference sentences, not observed claims.
+# Third column is a separate synthetic test sentence; not used for fitting.
+FOCUS_EXAMPLES = {
+    "asylum": ("Changes to asylum applications, eligibility for refugee status and the asylum procedure.",
+               "Public debate about legal access to international protection and refugee status determination.",
+               "Se debate la reforma de los procedimientos para los solicitantes de protección internacional."),
+    "return_policy": ("Government policy on deportation, removal orders and the return of migrants.",
+                      "Legal disputes over deportation and the right to appeal an expulsion decision.",
+                      "Суд рассматривает соответствие правил депортации законодательству о правах человека."),
+    "regulation": ("Parliament debates a new immigration law and a reform of the migration policy framework.",
+                   "Legislation sets immigration rules and the conditions for legal residence.",
+                   "Le Parlement examine une réforme de la législation sur l’immigration et les titres de séjour."),
+    "border_policy": ("A public policy debate about border controls, border management and the legal framework for border checks.",
+                      "Institutional oversight and public governance of border protection policy.",
+                      "A parlament a határellenőrzés közpolitikáját vizsgálja."),
+    "humanitarian_crisis": ("Humanitarian crisis involving displaced populations and urgent shortages of food, shelter and healthcare.",
+                            "Humanitarian organisations warn of severe hardship and inadequate relief for displaced people.",
+                            "تبلغ منظمات الإغاثة عن احتياجات إنسانية عاجلة للنازحين بسبب الأزمة الإنسانية."),
+    "refugee_aid": ("Public reporting about refugee accommodation, assistance services and humanitarian support programmes.",
+                    "Aid programmes provide healthcare, education and temporary shelter for refugees.",
+                    "Un programme d’aide aux réfugiés offre un hébergement et un accès aux services essentiels."),
+    "maritime_safety": ("Public reporting on maritime tragedies, deaths at sea and humanitarian rescue policy.",
+                        "A news report discusses a migrant shipwreck and the humanitarian response to loss of life at sea.",
+                        "Un naufragio ha provocado un debate sobre la búsqueda y el rescate humanitario."),
+    "trafficking": ("Public debate about human trafficking, victim protection and anti-trafficking policy.",
+                    "Institutional reports on trafficking in persons and support for trafficking victims.",
+                    "В новом обзоре государственной политики рассматривается защита жертв торговли людьми."),
+    "exploitation": ("Reports about labour exploitation, forced labour and measures to protect vulnerable workers.",
+                     "Public discussion of labour rights and protections against coercive or exploitative employment.",
+                     "Une enquête examine le travail forcé et les violations des droits des travailleurs."),
+    "smuggling_discourse": ("Public reporting about migrant smuggling as a criminal justice and policy issue.",
+                            "A public policy discussion examines enforcement against organised migrant smuggling and related criminal justice measures.",
+                            "Los legisladores debaten la respuesta de la justicia penal al tráfico ilícito de migrantes."),
+    "verification": ("Fact-checking of misleading public claims and discussion of disinformation in news coverage.",
+                     "A media literacy report evaluates false information in public debate about migration.",
+                     "يتحقق الصحفيون من صحة المعلومات المضللة والادعاءات العامة حول الهجرة."),
+    "immigration_debate": ("Public debate over immigration and contrasting attitudes to migration policy.",
+                           "Political discussion of migration, social integration and the public response to immigration.",
+                           "A közéleti vitában eltérő vélemények jelennek meg a bevándorlásról és az integrációról."),
+    "flow_statistics": ("Official aggregate statistics show changes in migration arrivals and departures over a reporting period.",
+                        "Research compares long-term aggregate immigration trends and migration statistics.",
+                        "Un informe estadístico anual describe los cambios en los flujos migratorios totales."),
+    "public_security": ("Public debate about evidence, community safety and the relationship between migration and security policy.",
+                        "Researchers discuss aggregate public safety statistics and migration-related policy claims.",
+                        "A parliamentary discussion examines community safety policy in the context of migration."),
+}
+NEGATIVE_EXAMPLES = (
+    "Germany France Spain Italy Mexico Russia Ukraine are names of countries.",
+    "The article mentions a place name but provides no information about migration.",
+    "A general news headline about politics and international affairs.",
+    "A sports team won its match and the fans celebrated.",
+    "The weather forecast predicts heavy rain and cold temperatures.",
+    "An advertisement sells products at discounted prices.",
+    "A brief general statement that migration is a complex issue.",
+    "A report discusses international conflict without describing migrants or migration policy.",
+)
+# Separate negative smoke-test examples. No actual user records in this fixture.
+NEGATIVE_HOLDOUT = (
+    "Germany and Mexico were mentioned in an unrelated sports report.",
+    "Les actualités évoquent la campagne électorale sans parler d’immigration.",
+    "نشر شخص صورة لأفق المدينة.",
+    "A report on the economy mentions several countries but no policy about migration.",
+    "Общее высказывание о мире и последних событиях.",
+    "Az időjárás-jelentés havazást jelez.",
+    "Un anuncio recomienda un destino turístico.",
+    "An article discusses the latest football results.",
+)
+FOCUS_MIN = .50
+FOCUS_MARGIN = .06
+FOCUS_NEG_MARGIN = .04
+
+class FocusModel:
+    """Small semantic probes on the existing locally stored multilingual vectors."""
+    def __init__(self, examples, negatives):
+        import numpy as np
+        self.np = np
+        self.keys = sorted(FOCUS_EXAMPLES)
+        self.allowed = set(self.keys)
+        if set(examples) != set(self.keys):
+            raise ValueError("Invalid focus vocabulary")
+        self.matrix = np.stack([self.unit(v) for k in self.keys for v in examples[k]])
+        self.splits = np.cumsum([len(examples[k]) for k in self.keys])[:-1]
+        self.negatives = np.stack([self.unit(v) for v in negatives])
+    def unit(self, vector):
+        a = self.np.asarray(vector, dtype=self.np.float32)
+        norm = self.np.linalg.norm(a)
+        if a.ndim != 1 or not self.np.isfinite(a).all() or not self.np.isfinite(norm) or norm<=0:
+            raise ValueError("Invalid semantic vector")
+        return a/norm
+    def decide(self, vector):
+        np=self.np
+        if vector is None:
+            return None
+        a=self.unit(vector)
+        if a.size!=self.matrix.shape[1]:
+            raise ValueError("Incompatible focus model dimensions")
+        scores=np.array([max(v) for v in np.split(self.matrix @ a,self.splits)])
+        order=np.argsort(-scores,kind="stable")
+        top=float(scores[order[0]])
+        if top<FOCUS_MIN or top-float(scores[order[1]])<FOCUS_MARGIN:
+            return None
+        if top-float(max(self.negatives @ a))<FOCUS_NEG_MARGIN:
+            return None
+        winner=self.keys[int(order[0])]
+        return winner if winner in self.allowed else None
+
+def build_focus_model(model, normalize):
+    # Reuse the pinned existing sentence-transformer; no new model, data, or network provider.
+    keys=sorted(FOCUS_EXAMPLES)
+    anchors=[t for k in keys for t in FOCUS_EXAMPLES[k][:2]]
+    vectors=model.encode([normalize(t) for t in anchors+list(NEGATIVE_EXAMPLES)],batch_size=32,normalize_embeddings=True,show_progress_bar=False)
+    fm=FocusModel({k:vectors[i*2:i*2+2] for i,k in enumerate(keys)},vectors[len(anchors):])
+    probe=model.encode([normalize(FOCUS_EXAMPLES[k][2]) for k in keys]+[normalize(t) for t in NEGATIVE_HOLDOUT],batch_size=32,normalize_embeddings=True,show_progress_bar=False)
+    passing={k for k,v in zip(keys,probe[:len(keys)]) if fm.decide(v)==k}
+    positives=len(passing)
+    # Disable untested/failed focus prototypes individually, then test negatives.
+    fm.allowed=passing
+    false_positives=sum(fm.decide(v) is not None for v in probe[len(keys):])
+    passed=positives>=math.ceil(len(keys)/2) and false_positives<=1
+    audit={"method":"focus_probe_synthetic_v1","positive_total":len(keys),"positive_correct":positives,
+           "negative_total":len(NEGATIVE_HOLDOUT),"negative_false_positive":false_positives,
+           "passed":passed,"real_world_validated":False}
+    return (fm if passed else None),audit
+
+def group_focus(total,votes):
+    ranked=Counter(v for v in votes if v in CUES).most_common()
+    if not ranked:
+        return {"focus_state":"unavailable","focus_topic":"none"}
+    best,n=ranked[0]
+    if n>=2 and n/total>=.60 and (len(ranked)==1 or ranked[1][1]<n):
+        return {"focus_state":"consensus","focus_topic":best}
+    return {"focus_state":"mixed" if len(ranked)>1 else "weak","focus_topic":"none"}
+
 TOPICS = frozenset({"migration_policy","humanitarian_situation","border_security",
                     "human_trafficking","human_smuggling","verification_related",
                     "anti_migration_messaging","pro_migration_messaging",
@@ -93,63 +231,92 @@ def evidence(row, semantic=None):
         candidate = "none"
     else:
         state,candidate = "unavailable","none"
+    fs,ft=signal.get("focus_state"),signal.get("focus_topic")
+    if fs=="consensus" and ft in CUES:
+        pass
+    elif fs in {"mixed","weak","unavailable"}:
+        ft="none"
+    else:
+        fs,ft="unavailable","none"
     return {"topic":topic,"size":posts if posts>=MIN_COUNT else "2-4",
             "topic_votes":votes,"cue_counts":cues,
-            "semantic_state":state,"semantic_topic":candidate}
+            "semantic_state":state,"semantic_topic":candidate,
+            "focus_state":fs,"focus_topic":ft}
 
 def fingerprint(e):
     return hashlib.sha256(json.dumps([METHOD,MODEL,e],sort_keys=True,separators=(",",":")).encode()).hexdigest()
 
+def allowed_decisions(e):
+    """Make every model answer an admissible, evidence-grounded decision.
+    No name or focus is based only on a country, keyword without support,
+    shared topic label, or general semantic similarity.
+    """
+    topic=e["topic"]
+    semantic=e["semantic_topic"]
+    ss=e["semantic_state"]
+    fs,ft=e["focus_state"],e["focus_topic"]
+    choices=[]
+    conflict=(ss=="mixed" or fs=="mixed" or
+              (ss=="consensus" and topic in TOPICS and semantic!=topic))
+    if fs=="consensus":
+        compatible=CUES[ft][0]
+        if ss=="consensus" and semantic not in compatible:
+            conflict=True
+        elif not conflict:
+            if topic in compatible:
+                choices.append("supported:"+ft)
+            else:
+                choices.append("candidate:"+ft)
+        elif ss=="consensus" and semantic in compatible and topic not in compatible and ss!="mixed":
+            # Concordant finer and coarse evidence can flag a proposed alternative.
+            choices.append("candidate:"+ft)
+    # Lexical signal is only admissible for naming if coarse semantic evidence agrees,
+    # and a finer semantic result does not contradict it.
+    if not conflict and ss=="consensus" and semantic==topic:
+        for focus in e["cue_counts"]:
+            if topic in CUES[focus][0] and (fs!="consensus" or focus==ft):
+                c="supported:"+focus
+                if c not in choices:
+                    choices.append(c)
+        choices.append("consistent:none")
+    if choices or conflict or e["cue_counts"] or fs=="consensus" or len(e["topic_votes"])>1 or (ss=="consensus" and semantic!=topic):
+        choices.append("review:none")
+    choices.append("insufficient:none")
+    return choices
+
 def validate(e, status, focus):
-    if not isinstance(status,str) or not isinstance(focus,str) or status not in STATUSES:
-        return False
-    if status == "supported":
-        return (focus in e["cue_counts"] and e["topic"] in CUES[focus][0] and
-                e["semantic_state"]!="mixed" and
-                not (e["semantic_state"]=="consensus" and e["semantic_topic"]!=e["topic"]))
-    if focus != "none":
-        return False
-    if status == "consistent":
-        return e["semantic_state"]=="consensus" and e["semantic_topic"]==e["topic"] and e["topic"] in TOPICS
-    if status == "review":
-        return (bool(e["cue_counts"]) or len(e["topic_votes"]) > 1 or
-                e["semantic_state"]=="mixed" or
-                (e["semantic_state"]=="consensus" and e["semantic_topic"]!=e["topic"]))
-    return True
+    return isinstance(status,str) and isinstance(focus,str) and status+":"+focus in allowed_decisions(e)
 
 def record(e, status, focus):
     out = {"method":METHOD,"model":MODEL,"fingerprint":fingerprint(e),
            "assessment":status,"focus":focus,"source":"aggregate_profile_review",
            "validated_accuracy":False}
-    if status == "supported":
-        out.update(title_hu=CUES[focus][1], title_en=CUES[focus][2],
-                   cue_records=e["cue_counts"][focus])
+    if status in {"supported","candidate"}:
+        basis=("semantic_and_keyword" if e["focus_topic"]==focus and focus in e["cue_counts"]
+               else "semantic_focus" if e["focus_topic"]==focus else "semantic_theme_and_keyword")
+        out.update(title_hu=CUES[focus][1], title_en=CUES[focus][2],evidence_basis=basis)
+        if focus in e["cue_counts"]:
+            out["cue_records"]=e["cue_counts"][focus]
     return out
 
 def model_batch(batch):
-    props = {"index":{"type":"integer"},"assessment":{"type":"string","enum":list(STATUSES)},
-             "focus":{"type":"string","enum":["none",*CUES]}}
-    schema = {"type":"object","properties":{"results":{"type":"array","items":{
-        "type":"object","properties":props,"required":list(props),"additionalProperties":False}}},
-        "required":["results"],"additionalProperties":False}
-    # IDs local to one batch; no group identifiers.
-    payload = [{"index":i,**e} for i,e in enumerate(batch)]
+    # A separate strict enum for every input profile. It is impossible to select
+    # a different profile's option under the schema. No index duplication.
+    props = {"r"+str(i):{"type":"string","enum":allowed_decisions(e)} for i,e in enumerate(batch)}
+    schema = {"type":"object","properties":props,"required":list(props),"additionalProperties":False}
+    payload = [{"key":"r"+str(i),**e,"allowed_decisions":allowed_decisions(e)} for i,e in enumerate(batch)]
     mapping = {k:{"compatible_topics":v[0],"meaning":v[2]} for k,v in CUES.items()}
-    prompt = ("Interpret aggregate public-discourse keyword counts, never infer a specific claim, "
-              "event, person, behaviour, causation, migration route, or actual repost. "
-              "Counts overlap. Small group size 2-4 has suppressed keyword and vote cells. "
-              "Every index must receive one result. A pre-existing topic label is not independently verified. "
-              "Choose supported only when a compatible cue clearly describes the broad topic AND the semantic state is not mixed and does not disagree. "
-              "The semantic_state and semantic_topic are coarse summaries of existing local multilingual vector votes, not raw text. "
-              "If there is no suitable finer cue but semantic consensus matches the existing topic, choose consistent with focus none. "
-              "Choose review when semantic consensus disagrees with the existing topic (including uncategorized), "
-              "when semantic_state is mixed, for conflicting cues, an unclassified group with a cue, or mixed topic votes. "
-              "Otherwise choose insufficient with focus none; do not infer missing content. "
-              "For consistent, review or insufficient return focus none. Do not equate topic labels with verified facts. "
-              "No free-form text. Vocabulary: "+json.dumps(mapping,ensure_ascii=False))
+    prompt = ("Interpret only supplied aggregate public-discourse signals. Never infer a specific event, "
+              "person, behaviour, migration route, repost, or factual claim. No raw texts are provided. "
+              "For every key choose exactly one listed decision. The first option is the most specific "
+              "admissible candidate, based on existing multilingual semantic evidence. Prefer it when "
+              "there are no contradictions. Candidate is a proposed thematic subtitle, not a change of topic. "
+              "Choose review for conflicting or ambiguous signals, consistent if existing theme aligns "
+              "but no narrower focus is supported, insufficient if evidence does not justify interpretation. "
+              "Do not use missing data as evidence. No free-form output. Vocabulary: "+json.dumps(mapping,ensure_ascii=False))
     body = {"model":MODEL,"store":False,"instructions":prompt,
             "input":json.dumps(payload,ensure_ascii=False),"max_output_tokens":2400,
-            "text":{"format":{"type":"json_schema","name":"narrative_context_v2","strict":True,"schema":schema}}}
+            "text":{"format":{"type":"json_schema","name":"narrative_context_v3","strict":True,"schema":schema}}}
     req = urllib.request.Request("https://api.openai.com/v1/responses",data=json.dumps(body).encode(),
         headers={"Authorization":"Bearer "+os.environ["OPENAI_API_KEY"],"Content-Type":"application/json"})
     with urllib.request.urlopen(req,timeout=45) as reply:
@@ -158,9 +325,19 @@ def model_batch(batch):
         raise RuntimeError("AI response incomplete")
     parts = [p["text"] for item in raw.get("output",[]) if item.get("type")=="message"
              for p in item.get("content",[]) if p.get("type")=="output_text"]
-    return json.loads("".join(parts))["results"]
+    parsed=json.loads("".join(parts))
+    if not isinstance(parsed,dict) or set(parsed)!=set(props):
+        raise ValueError("Invalid response keys")
+    result=[]
+    for i,e in enumerate(batch):
+        decision=parsed["r"+str(i)]
+        if not isinstance(decision,str) or decision not in allowed_decisions(e):
+            raise ValueError("Invalid response decision")
+        status,focus=decision.split(":",1)
+        result.append({"index":i,"assessment":status,"focus":focus})
+    return result
 
-def enrich(data, previous, call=None, max_calls=MAX_CALLS, semantic_profiles=None):
+def enrich(data, previous, call=None, max_calls=MAX_CALLS, semantic_profiles=None, focus_audit=None):
     """Review all groups, sharing a result only when the exact allowed evidence matches."""
     if type(max_calls) is not int or not 0 <= max_calls <= BACKFILL_CALLS:
         raise ValueError("Invalid AI call budget")
@@ -178,7 +355,9 @@ def enrich(data, previous, call=None, max_calls=MAX_CALLS, semantic_profiles=Non
     profiles = {}
     summary = {"method":METHOD,"model":MODEL,"groups":len(rows),"eligible":len(rows),
                "no_public_cue":0,"outside_scope":0,"reused":0,"calls":0,"errors":0,
-               "supported":0,"consistent":0,"review":0,"insufficient":0,"pending":0,
+               "supported":0,"candidate":0,"consistent":0,"review":0,"insufficient":0,"pending":0,
+               "focus_consensus_groups":0,"semantic_focus_titles":0,"keyword_and_semantic_titles":0,
+               "api_errors":0,"invalid_responses":0,"focus_audit":focus_audit or {"passed":False,"real_world_validated":False},
                "semantic_consensus_groups":0,
                "max_calls":max_calls,"api_available":call is not None,"classification_validated":False,
                "scope":"all_narrative_groups_aggregate_profiles_no_raw_text_no_individual_data",
@@ -193,6 +372,8 @@ def enrich(data, previous, call=None, max_calls=MAX_CALLS, semantic_profiles=Non
         fp = fingerprint(e)
         if e["semantic_state"]=="consensus":
             summary["semantic_consensus_groups"] += 1
+        if e["focus_state"]=="consensus":
+            summary["focus_consensus_groups"] += 1
         if not e["cue_counts"]:
             summary["no_public_cue"] += 1
         entry = profiles.setdefault(fp,{"e":e,"rows":[]})
@@ -209,7 +390,7 @@ def enrich(data, previous, call=None, max_calls=MAX_CALLS, semantic_profiles=Non
         else:
             queue.append(entry)
     # First cover largest numbers of waiting groups, then prefer informative profiles.
-    queue.sort(key=lambda e:(-len(e["rows"]),not bool(e["e"]["cue_counts"]),fingerprint(e["e"])))
+    queue.sort(key=lambda e:(len(allowed_decisions(e["e"]))==1,-len(e["rows"]),fingerprint(e["e"])))
     if call:
         for i in range(0,min(len(queue),BATCH*max_calls),BATCH):
             items = queue[i:i+BATCH]
@@ -235,13 +416,25 @@ def enrich(data, previous, call=None, max_calls=MAX_CALLS, semantic_profiles=Non
                     summary["profiles_new"] += 1
                 if bad:
                     summary["errors"] += 1
-            except Exception:
-                # Do not log request content, credentials, or model output.
+                    summary["invalid_responses"] += 1
+            except ValueError:
+                # Structured invalid response, distinct from transport/incomplete failures.
                 summary["errors"] += 1
+                summary["invalid_responses"] += 1
+                continue
+            except Exception:
+                # No credential, request text, or response text in logs.
+                summary["errors"] += 1
+                summary["api_errors"] += 1
                 break
     for r in rows:
         if r.get("ai_context"):
             summary[r["ai_context"]["assessment"]] += 1
+            basis=r["ai_context"].get("evidence_basis")
+            if basis in {"semantic_focus","semantic_and_keyword"}:
+                summary["semantic_focus_titles"] += 1
+            if basis in {"semantic_and_keyword","semantic_theme_and_keyword"}:
+                summary["keyword_and_semantic_titles"] += 1
             summary["reviewed_group_member_records"] += r["posts"]
     summary["reviewed_groups"] = sum(summary[s] for s in STATUSES)
     summary["pending"] = summary["eligible"]-summary["reviewed_groups"]
@@ -258,10 +451,12 @@ def main():
     args=parser.parse_args()
     data=json.loads(args.timeline.read_text(encoding="utf-8"))
     previous=json.loads(args.previous.read_text(encoding="utf-8")) if args.previous.exists() else {}
-    semantic = json.loads(args.semantic_profiles.read_text(encoding="utf-8")) if args.semantic_profiles else {}
+    sidecar=json.loads(args.semantic_profiles.read_text(encoding="utf-8")) if args.semantic_profiles else {}
+    semantic=sidecar.get("profiles",sidecar)
+    audit=sidecar.get("focus_audit")
     if args.semantic_profiles and set(semantic) != {r["narrative_id"] for r in data["timelines"]}:
         raise ValueError("Semantic profiles do not match current timeline")
-    summary=enrich(data,previous,model_batch if os.getenv("OPENAI_API_KEY") else None,args.max_calls,semantic)
+    summary=enrich(data,previous,model_batch if os.getenv("OPENAI_API_KEY") else None,args.max_calls,semantic,audit)
     # Atomic replacement; existing validated timeline remains if interrupted.
     fd,tmp=tempfile.mkstemp(dir=args.timeline.parent,prefix=".ai-context-")
     try:
@@ -274,5 +469,7 @@ def main():
 
 if __name__=="__main__":
     main()
+
+
 
 
