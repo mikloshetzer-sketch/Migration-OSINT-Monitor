@@ -81,6 +81,18 @@ def export(path, now=None):
                 if row:
                     success={"at":row["generated_at"],"status":row["status"],"sample":{"items_returned":row["rows_received"],"migration_keyword_matches":row["migration_keyword_matches"]}}
             result["providers"][provider]={"latest_attempt":latest,"last_saved_sample":success,"individual_records_ingested":False}
+        if "inoreader_editorial_items_v1" in tables and "inoreader_editorial_runs_v1" in tables:
+            n=db.execute("""SELECT count(*) FROM collected_posts p JOIN inoreader_editorial_items_v1 i
+                ON p.source_post_id=i.source_post_id WHERE p.source='FACEBOOK'""").fetchone()[0]
+            row=db.execute("SELECT completed_at,report_json FROM inoreader_editorial_runs_v1 ORDER BY completed_at DESC LIMIT 1").fetchone()
+            provider=result["providers"]["inoreader"]
+            provider["individual_records_ingested"]=n>0
+            provider["stored_editorial_records"]=n
+            if row:
+                report=json.loads(row["report_json"])
+                fields=("inserted","updated","existing","duplicate_in_run","invalid","short","noise","operational","contact","pages","items_received","feeds_complete","feeds_pending","feeds_failed","feeds_selected","feeds_available")
+                provider["live_ingestion"]={"at":row["completed_at"],**{k:report[k] for k in fields if type(report.get(k)) is int and report[k]>=0},
+                    "coverage_complete":report.get("coverage_complete") is True}
         cols={r[1] for r in db.execute("PRAGMA table_info(collected_posts)")}
         required={"source","source_post_id","text","url","published_at","first_collected_at","language"}
         if not required<=cols:raise ValueError("Source schema missing")
@@ -131,3 +143,4 @@ def main():
 
 if __name__=="__main__":
     main()
+
