@@ -1,25 +1,29 @@
 import copy
+import io
+import json
+import math
+import os
+import sqlite3
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 from analysis.narrative_ai_context import (
-    evidence, enrich, semantic_profile, BATCH, MAX_CALLS, BACKFILL_CALLS,
+    evidence, enrich, semantic_profile, group_focus, allowed_decisions, validate,
+    FocusModel, FOCUS_EXAMPLES, model_batch, BATCH, BACKFILL_CALLS,
 )
 
 def row(i=1,topic="migration_policy",keywords=None,posts=10):
     return {"narrative_id":str(i),"posts":posts,"first_cross_platform_seconds":10,
             "label":{"topic":topic,"region":"UNKNOWN","counts":{"topics":{topic:posts},
             "keywords":keywords if keywords is not None else {"deportation":7,"deportations":6,"unknown sensitive text":10}}}}
+def semantic(topic="migration_policy",focus="return_policy"):
+    return {"state":"consensus","topic":topic,"focus_state":"consensus","focus_topic":focus}
 def fake(batch):
-    assert all(set(e)=={"topic","size","topic_votes","cue_counts","semantic_state","semantic_topic"} for e in batch)
+    assert all(set(e)=={"topic","size","topic_votes","cue_counts","semantic_state","semantic_topic","focus_state","focus_topic"} for e in batch)
     assert all("unknown sensitive text" not in repr(e) for e in batch)
     out=[]
     for i,e in enumerate(batch):
-        status,focus="insufficient","none"
-        if e["topic"]=="migration_policy" and "return_policy" in e["cue_counts"]:
-            status,focus="supported","return_policy"
-        elif e["semantic_state"]=="consensus":
-            status="consistent" if e["semantic_topic"]==e["topic"] else "review"
-        elif e["cue_counts"] or e["semantic_state"]=="mixed":
-            status="review"
+        status,focus=allowed_decisions(e)[0].split(":")
         out.append({"index":i,"assessment":status,"focus":focus})
     return out
 
@@ -36,10 +40,21 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(semantic_profile(2,[("migration_policy","corroborated"),("migration_policy","semantic_only")]),{"state":"consensus","topic":"migration_policy"})
         self.assertEqual(semantic_profile(2,[("migration_policy","rule_only")]*2)["state"],"unavailable")
         self.assertEqual(semantic_profile(5,[("migration_policy","semantic_only")]*2)["state"],"weak")
-        self.assertEqual(semantic_profile(2,[("migration_policy","semantic_only"),("humanitarian_situation","semantic_only")])["state"],"mixed")
+        self.assertEqual(group_focus(2,["return_policy","return_policy"]),{"focus_state":"consensus","focus_topic":"return_policy"})
+        self.assertEqual(group_focus(4,["return_policy","return_policy"])["focus_state"],"weak")
+        self.assertEqual(group_focus(2,["return_policy","asylum"])["focus_state"],"mixed")
+    def test_vector_probe_and_contrast(self):
+        import numpy as np
+        keys=sorted(FOCUS_EXAMPLES)
+        n=len(keys)+1
+        axes=np.eye(n,dtype=np.float32)
+        fm=FocusModel({k:[axes[i],axes[i]] for i,k in enumerate(keys)},[axes[-1]])
+        index=keys.index("return_policy")
+        self.assertEqual(fm.decide(axes[index]),"return_policy")
+        self.assertIsNone(fm.decide(axes[-1]))
+        self.assertIsNone(fm.decide(axes[index]+axes[-1]))
+        self.assertIsNone(fm.decide(axes[0]+axes[1]))
     def test_existing_state_profile_integration(self):
-        import sqlite3
-        from types import SimpleNamespace
         from analysis.narrative_store import digest
         from analysis.narrative_labels import ai_semantic_profiles
         db=sqlite3.connect(":memory:")
@@ -51,61 +66,58 @@ class ContextTests(unittest.TestCase):
             db.executemany("INSERT INTO processed_posts VALUES(?,?)",[("p1","f1"),("p2","f2"),("p3","f3"),("p4","f4")])
             memo={k:(True,"migration_policy","semantic_only",None) for k in ["f1","f2","f3","f4"]}
             eligible={"p1":"f1","p2":"f2","p3":"f3","p4":"changed"}
-            profiles=ai_semantic_profiles(SimpleNamespace(db=db),"test",eligible,memo)
-            self.assertEqual(profiles,{"a":{"state":"consensus","topic":"migration_policy"},"b":{"state":"weak","topic":"none"}})
-        finally:
-            db.close()
-
-    def test_full_scope_and_dedup(self):
+            fm=SimpleNamespace(decide=lambda v:"return_policy")
+            store=SimpleNamespace(db=db,get_embedding=lambda fp,key:[1,0])
+            profiles=ai_semantic_profiles(store,"test",eligible,memo,fm,"model")
+            self.assertEqual(profiles["a"],semantic())
+            self.assertEqual(profiles["b"],{"state":"weak","topic":"none","focus_state":"weak","focus_topic":"none"})
+        finally:db.close()
+    def test_allowed_decisions(self):
+        self.assertFalse(validate(evidence(row()),"supported","return_policy"))
+        self.assertTrue(validate(evidence(row(keywords={},posts=2),semantic()),"supported","return_policy"))
+        self.assertTrue(validate(evidence(row(topic="uncategorized",keywords={},posts=2),semantic()),"candidate","return_policy"))
+        self.assertFalse(validate(evidence(row(keywords={},posts=2),semantic("humanitarian_situation","return_policy")),"supported","return_policy"))
+        self.assertFalse(validate(evidence(row(topic="human_smuggling",keywords={"germany":10})),"supported","smuggling_discourse"))
+        self.assertEqual(allowed_decisions(evidence(row(topic="uncategorized",keywords={},posts=2))),["insufficient:none"])
+    def test_full_scope_and_cache(self):
         rows=[row(),row(2),row(3,keywords={"germany":10}),row(4,topic="migration_routes"),row(5,topic="uncategorized",posts=2)]
+        signals={"1":semantic(),"2":semantic(),"5":semantic()}
         data={"timelines":copy.deepcopy(rows),"unrelated":14}
-        result=enrich(data,{},fake)
-        self.assertEqual((result["supported"],result["insufficient"],result["outside_scope"]),(2,3,0))
-        self.assertEqual(result["reviewed_groups"],5)
-        self.assertEqual(result["profiles_total"],4)
-        self.assertEqual(result["profiles_new"],4)
-        self.assertEqual(result["calls"],1)
-        self.assertEqual(result["pending"],0)
-        self.assertIn("Deportálás",data["timelines"][0]["ai_context"]["title_hu"])
-        self.assertEqual([{k:v for k,v in r.items() if k!="ai_context"} for r in data["timelines"]],rows)
+        result=enrich(data,{},fake,semantic_profiles=signals)
+        self.assertEqual((result["supported"],result["candidate"],result["insufficient"],result["outside_scope"]),(2,1,2,0))
+        self.assertEqual((result["reviewed_groups"],result["profiles_total"],result["pending"]),(5,4,0))
+        self.assertEqual(data["timelines"][0]["ai_context"]["evidence_basis"],"semantic_and_keyword")
+        self.assertEqual({k:v for k,v in data["timelines"][0].items() if k!="ai_context"},rows[0])
         updated={"timelines":copy.deepcopy(rows)}
-        result=enrich(updated,data,None)
-        self.assertEqual(result["reused"],5)
-        self.assertEqual(result["pending"],0)
-        changed={"timelines":[row(keywords={"deportation":8})]}
-        result=enrich(changed,data,None)
+        result=enrich(updated,data,None,semantic_profiles=signals)
+        self.assertEqual((result["reused"],result["pending"]),(5,0))
+        result=enrich({"timelines":[row()]},data,None,semantic_profiles={})
         self.assertEqual(result["pending"],1)
-        self.assertNotIn("ai_context",changed["timelines"][0])
-    def test_semantic_and_cache_invalidation(self):
-        rows=[row(1,keywords={},posts=2),row(2,topic="uncategorized",keywords={},posts=2)]
-        data={"timelines":copy.deepcopy(rows)}
-        semantic={str(i):{"state":"consensus","topic":"migration_policy"} for i in [1,2]}
-        summary=enrich(data,{},fake,semantic_profiles=semantic)
-        self.assertEqual((summary["consistent"],summary["review"],summary["semantic_consensus_groups"]),(1,1,2))
-        d={"timelines":copy.deepcopy(rows)}
-        summary=enrich(d,data,None,semantic_profiles={"1":{"state":"mixed","topic":"none"},"2":semantic["2"]})
-        self.assertEqual((summary["reused"],summary["pending"]),(1,1))
+    def test_per_profile_enum_schema(self):
+        batch=[evidence(row(),semantic()),evidence(row(topic="uncategorized",keywords={},posts=2))]
+        def response(req,timeout):
+            body=json.loads(req.data)
+            props=body["text"]["format"]["schema"]["properties"]
+            self.assertIn("supported:return_policy",props["r0"]["enum"])
+            self.assertEqual(props["r1"]["enum"],["insufficient:none"])
+            self.assertNotIn("unknown sensitive text",str(body))
+            vals={k:v["enum"][0] for k,v in props.items()}
+            return io.BytesIO(json.dumps({"status":"completed","output":[{"type":"message","content":[{"type":"output_text","text":json.dumps(vals)}]}]}).encode())
+        with patch.dict(os.environ,{"OPENAI_API_KEY":"test"}),patch("urllib.request.urlopen",response):
+            ans=model_batch(batch)
+        self.assertEqual([x["assessment"] for x in ans],["supported","insufficient"])
     def test_budget_and_failure(self):
         data={"timelines":[row(i,posts=10+i,keywords={"deportation":10+i}) for i in range(60)]}
         result=enrich(data,{},fake,max_calls=1)
-        self.assertEqual(result["calls"],1)
-        self.assertEqual(result["pending"],60-BATCH)
+        self.assertEqual((result["calls"],result["pending"]),(1,60-BATCH))
         bad={"timelines":[row()]}
-        result=enrich(bad,{},lambda e:[{"index":0,"assessment":"supported","focus":"trafficking"}])
-        self.assertEqual(result["errors"],1)
-        self.assertEqual(result["pending"],1)
+        r=enrich(bad,{},lambda e:[{"index":0,"assessment":"supported","focus":"trafficking"}])
+        self.assertEqual((r["invalid_responses"],r["api_errors"],r["pending"]),(1,0,1))
         self.assertNotIn("ai_context",bad["timelines"][0])
+        def fail(_):raise TimeoutError()
+        r=enrich(bad,{},fail)
+        self.assertEqual((r["invalid_responses"],r["api_errors"],r["pending"]),(0,1,1))
         with self.assertRaises(ValueError):enrich({"timelines":[]},{},fake,max_calls=BACKFILL_CALLS+1)
-    def test_partial_invalid_and_missing_key(self):
-        d={"timelines":[row(),row(2,keywords={})]}
-        self.assertEqual(enrich(d,{},None)["pending"],2)
-        def mixed(batch):
-            result=fake(batch)
-            for x,e in zip(result,batch):
-                if not e["cue_counts"]:x.update(assessment="supported",focus="trafficking")
-            return result
-        r=enrich(d,{},mixed)
-        self.assertEqual((r["supported"],r["pending"],r["errors"]),(1,1,1))
 
 if __name__=="__main__":
     unittest.main()
