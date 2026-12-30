@@ -325,10 +325,92 @@ def source_texts(path, normalize):
     return texts,eligible
 
 
-def ai_semantic_profiles(store, algorithm, eligible, memo, focus_model=None, model_key=None):
+def corpus_semantic_focus(store, algorithm, eligible, memo, model_key, focus_model, corpus, source_rows=None):
+    """Apply the existing public-theme focus probe to all current compatible vectors.
+    Per-text decisions stay in a transient memo; only aggregate counts are exported.
+    Never change classifications, cluster membership, or the source DB.
+    """
+    from analysis.narrative_ai_context import CUES
+    expected=corpus['compatible_vector_posts']
+    base={'method':'corpus_semantic_focus_v1','status':'unavailable',
+          'stored_source_rows':source_rows,'eligible_source_keys':corpus['source_eligible_keys'],
+          'compatible_vector_posts':expected,'classification_validated':False,
+          'per_post_results_exported':False,'external_ai_text_requests':False}
+    if focus_model is None:
+        return base,{}
+    scope=digest(['anchor-v1',algorithm])
+    grouped={k for (k,) in store.db.execute('SELECT DISTINCT post_key FROM narrative_members WHERE scope=?',(scope,))}
+    ids=sorted(PROTOTYPES)+['uncategorized']
+    categories={k:Counter() for k in ids}
+    focuses={k:Counter() for k in CUES}
+    total=Counter()
+    focus_memo={}
+    for key,fp in store.db.execute('SELECT post_key,fingerprint FROM processed_posts'):
+        if eligible.get(key)!=fp or fp not in memo:
+            continue
+        valid,topic,_,_=memo[fp]
+        if not valid:
+            continue
+        topic=topic if topic in PROTOTYPES else 'uncategorized'
+        if fp not in focus_memo:
+            v=store.get_embedding(fp,model_key)
+            if v is None:
+                raise ValueError('Missing previously verified vector')
+            focus_memo[fp]=focus_model.decide(v)
+        focus=focus_memo[fp]
+        if focus is not None and focus not in CUES:
+            raise ValueError('Unknown focus ID')
+        member=key in grouped
+        cohort='grouped' if member else 'ungrouped'
+        # Alternative focus is a candidate for human review, never a new main label.
+        status=('no_focus' if focus is None else 'new_candidate' if topic=='uncategorized'
+                else 'aligned' if topic in CUES[focus][0] else 'alternative')
+        for counter in (total,categories[topic]):
+            counter['evaluated']+=1
+            counter[status]+=1
+            counter[cohort]+=1
+            if focus is not None:
+                counter['with_focus']+=1
+                counter[cohort+'_with_focus']+=1
+        if focus is not None:
+            focuses[focus]['records']+=1
+            focuses[focus][cohort]+=1
+            focuses[focus][status]+=1
+    fields=('evaluated','with_focus','aligned','new_candidate','alternative','no_focus',
+            'grouped','ungrouped','grouped_with_focus','ungrouped_with_focus')
+    def pack(c):
+        return {k:c[k] for k in fields}
+    def check(c):
+        if not (c['evaluated']==c['with_focus']+c['no_focus']==
+                c['grouped']+c['ungrouped'] and
+                c['with_focus']==c['aligned']+c['new_candidate']+c['alternative']==
+                c['grouped_with_focus']+c['ungrouped_with_focus']):
+            raise ValueError('Inconsistent focus aggregate')
+    check(total)
+    old={x['id']:x for x in corpus['categories']}
+    if total['evaluated']!=expected:
+        raise ValueError('Full corpus focus denominator mismatch')
+    for k,c in categories.items():
+        check(c)
+        if c['evaluated']!=old[k]['records'] or c['grouped']!=old[k]['grouped_records'] or c['ungrouped']!=old[k]['ungrouped_records']:
+            raise ValueError('Focus category denominator mismatch')
+    for k,c in focuses.items():
+        if c['records']!=c['grouped']+c['ungrouped'] or c['records']!=c['aligned']+c['new_candidate']+c['alternative']:
+            raise ValueError('Focus count mismatch')
+    if sum(c['records'] for c in focuses.values())!=total['with_focus']:
+        raise ValueError('Focus totals mismatch')
+    base.update(status='complete',**pack(total),unique_texts_evaluated=len(focus_memo),
+        categories=[{'id':k,**pack(categories[k])} for k in ids],
+        focuses=[{'id':k,'label_hu':CUES[k][1],'label_en':CUES[k][2],
+                  **{field:focuses[k][field] for field in ('records','grouped','ungrouped','aligned','new_candidate','alternative')}}
+                 for k in sorted(CUES)])
+    return base,focus_memo
+
+
+def ai_semantic_profiles(store, algorithm, eligible, memo, focus_model=None, model_key=None, focus_memo=None):
     """Temporary aggregate-only profile for AI; do not change production labels."""
     from analysis.narrative_ai_context import semantic_profile, group_focus
-    focus_memo={}
+    focus_memo={} if focus_memo is None else focus_memo
     scope = digest(['anchor-v1', algorithm])
     result = {}
     groups = store.db.execute('SELECT cluster_id FROM narrative_clusters WHERE scope=? ORDER BY cluster_id',(scope,)).fetchall()
@@ -410,11 +492,29 @@ def main():
             from analysis.narrative_ai_context import build_focus_model
             try:
                 focus_model,focus_audit=build_focus_model(model,normalize)
-                profiles=ai_semantic_profiles(s,a.algorithm_key,eligible,memo,focus_model,expected)
             except Exception:
-                # The optional naming probe must never prevent the original narrative analysis.
+                focus_model=None
                 focus_audit={'method':'focus_probe_synthetic_v1','passed':False,'error':True,'real_world_validated':False}
+            try:
+                with sqlite3.connect(a.db.resolve().as_uri()+'?mode=ro',uri=True) as db:
+                    source_rows=db.execute('SELECT COUNT(*) FROM collected_posts').fetchone()[0]
+                focus_summary,focus_memo=corpus_semantic_focus(s,a.algorithm_key,eligible,memo,expected,focus_model,summary,source_rows)
+            except Exception:
+                # A failed corpus extension must not disable the existing group probe.
+                focus_memo={}
+                focus_summary={'method':'corpus_semantic_focus_v1','status':'unavailable','error':True,
+                    'eligible_source_keys':summary['source_eligible_keys'],
+                    'compatible_vector_posts':summary['compatible_vector_posts'],
+                    'classification_validated':False,'per_post_results_exported':False,'external_ai_text_requests':False}
+            try:
+                profiles=ai_semantic_profiles(s,a.algorithm_key,eligible,memo,focus_model,expected,focus_memo)
+            except Exception:
                 profiles=ai_semantic_profiles(s,a.algorithm_key,eligible,memo)
+                print('[WARN] Group focus probe failed; general semantic profiles retained.',flush=True)
+            focus_summary['focus_audit']=focus_audit
+            summary['semantic_focus_summary']=focus_summary
+            a.corpus_output.write_text(json.dumps(summary,ensure_ascii=False,allow_nan=False),encoding='utf-8')
+            print('[INFO] Full corpus semantic focus: '+json.dumps(focus_summary,ensure_ascii=False),flush=True)
             print('[INFO] AI focus quality: '+json.dumps(focus_audit),flush=True)
             a.ai_profile_output.write_text(json.dumps({'profiles':profiles,'focus_audit':focus_audit},ensure_ascii=False),encoding='utf-8')
         print(json.dumps(label(s,a.algorithm_key,texts,classify,key,lexical_key=lexical_key,
@@ -422,6 +522,12 @@ def main():
     finally:s.close()
 
 if __name__=='__main__':main()
+
+
+
+
+
+
 
 
 
