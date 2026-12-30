@@ -59,6 +59,9 @@ jobs:
       - name: Validate native content metadata (offline)
         run: python -m unittest discover -s tests -p 'test_native_share_metadata.py' -v
 
+      - name: Validate Mastodon metadata (offline)
+        run: python -m unittest discover -s tests -p test_mastodon_native_metadata.py -v
+
       - name: Run monitor
         env:
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
@@ -71,6 +74,10 @@ jobs:
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
           TELEGRAM_SESSION: ${{ secrets.TELEGRAM_SESSION }}
         run: python main.py
+
+      - name: Enrich already stored public Mastodon status metadata
+        continue-on-error: true
+        run: python -m analysis.mastodon_native_metadata --run-id "$GITHUB_RUN_ID"
 
       - name: Twice-daily or manually requested Facebook aggregate collection and database storage
         id: facebook-aggregate
