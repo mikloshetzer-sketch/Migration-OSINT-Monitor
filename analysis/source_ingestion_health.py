@@ -8,6 +8,8 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
+from database.native_share_metadata import summarize_x_native_posts
+
 DB=Path("database/migration_osint_monitor.db")
 TABLE="source_ingestion_attempt_v1"
 DDL=f"""CREATE TABLE IF NOT EXISTS {TABLE} (
@@ -112,6 +114,7 @@ def export(path, now=None):
             for p in ("X","TELEGRAM"):
                 row=db.execute("SELECT "+",".join(fields)+" FROM native_share_run_v1 WHERE platform=? ORDER BY run_id DESC LIMIT 1",(p,)).fetchone()
                 if row:result["native_share_latest_run"].append(dict(row))
+        result["native_x_post_metadata"]=summarize_x_native_posts(db)
         return result
 
 
@@ -138,7 +141,9 @@ def main():
         record(args.db,args.run_id,args.provider,args.status,report)
         print("SOURCE_RECEIPT_OK",args.provider,args.status)
     else:
-        atomic(args.output,export(args.db))
+        report=export(args.db)
+        atomic(args.output,report)
+        print("NATIVE_X_POST_METADATA",json.dumps(report["native_x_post_metadata"],sort_keys=True))
         print("SOURCE_INGESTION_HEALTH_OK")
 
 if __name__=="__main__":
