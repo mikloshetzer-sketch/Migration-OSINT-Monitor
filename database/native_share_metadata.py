@@ -1,10 +1,11 @@
 """Native sharing metadata already supplied by X and Telegram.
 
-Keep the existing per-run aggregate. For X only, retain positive native
+Keep the existing per-run aggregate. For X and Telegram, retain native
 content references and public counters in the existing source database.
 No additional API requests, author identifiers, URLs or text in these tables.
 """
 import re
+from database.telegram_native_metadata import create_schema as create_telegram_schema, store as store_telegram_native_post, summary as summarize_telegram_native_posts
 SCHEMA_SQL = '''CREATE TABLE IF NOT EXISTS native_share_run_v1 (
     run_id INTEGER NOT NULL,
     platform TEXT NOT NULL CHECK(platform IN ('X','TELEGRAM')),
@@ -61,6 +62,7 @@ def create_native_share_schema(execute):
     execute(SCHEMA_SQL)
     execute(X_POST_DDL)
     execute(X_LINK_DDL)
+    create_telegram_schema(execute)
     execute("CREATE INDEX IF NOT EXISTS idx_native_x_reference_target_v1 ON native_x_reference_v1(referenced_post_id,relation_type)")
 
 def native_post_id(value):
@@ -151,5 +153,6 @@ def store_native_share_observation(execute, post, source, run_id):
         if type(run_id) is not int or run_id<=0:raise ValueError('invalid monitor run')
         execute(UPSERT_SQL,(run_id,source,*values))
         if source=="X":store_x_native_post(execute,post,run_id)
+        if source=="TELEGRAM":store_telegram_native_post(execute,post,run_id)
 
 
