@@ -1,8 +1,10 @@
-"""Aggregate native sharing metadata already supplied by X and Telegram.
+"""Native sharing metadata already supplied by X and Telegram.
 
-No profile, post, source URL, original-post reference or text is stored here.
-A unit is a collected observation in one monitor run, not a unique lifetime post.
+Keep the existing per-run aggregate. For X only, retain positive native
+content references and public counters in the existing source database.
+No additional API requests, author identifiers, URLs or text in these tables.
 """
+import re
 SCHEMA_SQL = '''CREATE TABLE IF NOT EXISTS native_share_run_v1 (
     run_id INTEGER NOT NULL,
     platform TEXT NOT NULL CHECK(platform IN ('X','TELEGRAM')),
@@ -32,8 +34,94 @@ ON CONFLICT(run_id,platform) DO UPDATE SET
  forwards_sum=forwards_sum+excluded.forwards_sum'''
 
 
+X_POST_TABLE = "native_x_post_v1"
+X_LINK_TABLE = "native_x_reference_v1"
+X_METRICS = ("retweet_count","quote_count","reply_count","like_count","bookmark_count","impression_count")
+X_RELATIONS = ("retweeted","quoted","replied_to")
+
+X_POST_DDL = """CREATE TABLE IF NOT EXISTS native_x_post_v1 (
+    source_post_id TEXT PRIMARY KEY NOT NULL,
+    first_observed_run INTEGER NOT NULL,
+    last_observed_run INTEGER NOT NULL,
+    metrics_observed_run INTEGER,
+    retweet_count INTEGER, quote_count INTEGER, reply_count INTEGER, like_count INTEGER,
+    bookmark_count INTEGER, impression_count INTEGER
+)"""
+X_LINK_DDL = """CREATE TABLE IF NOT EXISTS native_x_reference_v1 (
+    source_post_id TEXT NOT NULL,
+    relation_type TEXT NOT NULL CHECK(relation_type IN ('retweeted','quoted','replied_to')),
+    referenced_post_id TEXT NOT NULL,
+    first_observed_run INTEGER NOT NULL,
+    last_observed_run INTEGER NOT NULL,
+    PRIMARY KEY (source_post_id,relation_type,referenced_post_id),
+    CHECK(source_post_id<>referenced_post_id)
+)"""
+
 def create_native_share_schema(execute):
     execute(SCHEMA_SQL)
+    execute(X_POST_DDL)
+    execute(X_LINK_DDL)
+    execute("CREATE INDEX IF NOT EXISTS idx_native_x_reference_target_v1 ON native_x_reference_v1(referenced_post_id,relation_type)")
+
+def native_post_id(value):
+    # X collector emits native ID as string; never accept URL, fallback ID or author ID.
+    if type(value) is int and value>0: value=str(value)
+    return value if isinstance(value,str) and re.fullmatch(r"[1-9][0-9]{0,19}",value) else None
+
+def metric(value):
+    return value if type(value) is int and 0<=value<=2**63-1 else None
+
+def store_x_native_post(execute, post, run_id):
+    ident=native_post_id(post.get("post_id"))
+    if ident is None: return
+    m=post.get("public_metrics")
+    values=tuple(metric(m.get(k)) for k in X_METRICS) if isinstance(m,dict) else (None,)*len(X_METRICS)
+    mr=run_id if any(v is not None for v in values) else None
+    # Keep one latest actual metric snapshot. Unknown counters are NULL, never zero.
+    cols=",".join(X_METRICS)
+    update=",".join(f"{k}=CASE WHEN excluded.metrics_observed_run IS NOT NULL AND (metrics_observed_run IS NULL OR excluded.metrics_observed_run>=metrics_observed_run) THEN excluded.{k} ELSE {k} END" for k in X_METRICS)
+    execute(f"""INSERT INTO {X_POST_TABLE}(source_post_id,first_observed_run,last_observed_run,metrics_observed_run,{cols})
+        VALUES(?,?,?,?,?,?,?,?,?,?) ON CONFLICT(source_post_id) DO UPDATE SET
+        first_observed_run=min(first_observed_run,excluded.first_observed_run),
+        last_observed_run=max(last_observed_run,excluded.last_observed_run),
+        {update},
+        metrics_observed_run=CASE WHEN excluded.metrics_observed_run IS NOT NULL AND (metrics_observed_run IS NULL OR excluded.metrics_observed_run>=metrics_observed_run) THEN excluded.metrics_observed_run ELSE metrics_observed_run END""",
+        (ident,run_id,run_id,mr,*values))
+    refs=post.get("referenced_tweets")
+    if not isinstance(refs,list): return
+    good=set()
+    for ref in refs:
+        if not isinstance(ref,dict):continue
+        kind=ref.get("type")
+        target=native_post_id(ref.get("id"))
+        if kind in X_RELATIONS and target is not None and ident!=target:
+            good.add((kind,target))
+    for kind,target in sorted(good):
+        execute(f"""INSERT INTO {X_LINK_TABLE} VALUES(?,?,?,?,?)
+            ON CONFLICT(source_post_id,relation_type,referenced_post_id) DO UPDATE SET
+            first_observed_run=min(first_observed_run,excluded.first_observed_run),
+            last_observed_run=max(last_observed_run,excluded.last_observed_run)""",
+            (ident,kind,target,run_id,run_id))
+
+def summarize_x_native_posts(db):
+    """Read-only aggregate. Never return native IDs, texts, paths or per-post counters."""
+    tables={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if not {X_POST_TABLE,X_LINK_TABLE}<=tables:return None
+    total=db.execute("SELECT count(*) FROM collected_posts WHERE source='X'").fetchone()[0]
+    p=db.execute(f"""SELECT count(*),sum(m.metrics_observed_run IS NOT NULL),min(m.first_observed_run),max(m.last_observed_run)
+        FROM {X_POST_TABLE} m WHERE EXISTS(SELECT 1 FROM collected_posts p WHERE p.source='X' AND p.source_post_id=m.source_post_id)""").fetchone()
+    result={"method":"native_x_content_reference_v1","stored_x_records":total,"native_metadata_records":p[0],
+            "public_metric_records":p[1] or 0,"first_monitor_run":p[2],"last_monitor_run":p[3],
+            "relationships":{},"historical_backfill":False,"independent_verification":False}
+    for kind in X_RELATIONS:
+        r=db.execute(f"""SELECT count(*),count(DISTINCT r.source_post_id),
+            coalesce(sum(EXISTS(SELECT 1 FROM collected_posts p WHERE p.source='X' AND p.source_post_id=r.referenced_post_id)),0)
+            FROM {X_LINK_TABLE} r WHERE r.relation_type=? AND EXISTS(
+              SELECT 1 FROM collected_posts p WHERE p.source='X' AND p.source_post_id=r.source_post_id)""",(kind,)).fetchone()
+        result["relationships"][kind]={"links":r[0],"observed_posts":r[1],"target_in_corpus_links":r[2]}
+    result["posts_with_native_reference"]=db.execute(f"""SELECT count(DISTINCT r.source_post_id) FROM {X_LINK_TABLE} r
+        WHERE EXISTS(SELECT 1 FROM collected_posts p WHERE p.source='X' AND p.source_post_id=r.source_post_id)""").fetchone()[0]
+    return result
 
 
 def native_share_values(post, source):
@@ -62,3 +150,6 @@ def store_native_share_observation(execute, post, source, run_id):
     if values is not None:
         if type(run_id) is not int or run_id<=0:raise ValueError('invalid monitor run')
         execute(UPSERT_SQL,(run_id,source,*values))
+        if source=="X":store_x_native_post(execute,post,run_id)
+
+
