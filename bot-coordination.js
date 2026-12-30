@@ -1,4 +1,3 @@
-
 "use strict";
 
 /* =====================================================
@@ -2489,7 +2488,7 @@ let data=null,page=0,selected=null,busy=false; const charts={};
 const counts=(r,k)=>r.label.counts[k]||{};
 const topicNames={migration_routes:['Migrációs útvonalak','Migration routes'],migration_policy:['Migrációs politika','Migration policy'],human_smuggling:['Embercsempészet','Human smuggling'],human_trafficking:['Emberkereskedelem','Human trafficking'],border_security:['Határbiztonság','Border security'],humanitarian_situation:['Humanitárius helyzet','Humanitarian situation'],security_related:['Biztonsági kérdések','Security issues'],pro_migration_messaging:['Migrációt támogató üzenetek','Pro-migration messaging'],anti_migration_messaging:['Migrációellenes üzenetek','Anti-migration messaging'],verification_related:['Információellenőrzés','Information verification'],uncategorized:['Besorolatlan','Uncategorized']};
 const names={migration_routes:'Migrációs útvonalak',migration_policy:'Migrációs politika',human_smuggling:'Embercsempészet',human_trafficking:'Emberkereskedelem',border_security:'Határbiztonság',humanitarian_situation:'Humanitárius helyzet',uncategorized:'Besorolatlan',UNKNOWN:'Ismeretlen',unknown:'Ismeretlen',MIDDLE_EAST:'Közel-Kelet',WESTERN_MED:'Nyugat-Mediterráneum',NORTH_AFRICA:'Észak-Afrika',SOUTH_ASIA:'Dél-Ázsia',ENGLISH_CHANNEL:'La Manche',HORN_OF_AFRICA:'Afrika szarva',WEST_AFRICAN:'Nyugat-Afrika',GLOBAL:'Globális'};
-const oldName=k=>topicNames[k]?topicNames[k][hu()?0:1]:({x:'X',reddit:'Reddit',telegram:'Telegram',mastodon:'Mastodon'}[k]||(hu()&&names[k])||String(k).replaceAll('_',' '));
+const oldName=k=>topicNames[k]?topicNames[k][hu()?0:1]:({x:'X',reddit:'Reddit',telegram:'Telegram',mastodon:'Mastodon',facebook:'Facebook'}[k]||(hu()&&names[k])||String(k).replaceAll('_',' '));
 const unknown=k=>['unknown','und','qme','zxx','mul',''].includes(String(k).toLowerCase());
 const langName=k=>{if(unknown(k))return t('Ismeretlen','Unknown');try{return new Intl.DisplayNames([hu()?'hu':'en'],{type:'language',fallback:'none'}).of(k)||t('Ismeretlen','Unknown');}catch{return t('Ismeretlen','Unknown');}};
 const name=k=>/^[a-z]{2,3}$/.test(k)&&k!=='x'?langName(k):oldName(k);
@@ -2541,6 +2540,75 @@ function renderDailyHealth(){
   ];
   for(const [label,value] of cards){const k=el('div',null,g);k.className='dh-kpi';el('strong',dhCount(value),k);el('span',label,k);}
   const note=el('p',t('Az új első észlelés az előző sikeres forráspillanatkép idővízjele utáni rekordokat számolja; az első mérésnél —. Az összehasonlított rekordok új és módosult rekordokat is tartalmazhatnak. A hiányzó vektor nem igazolt feldolgozási hiba. A panel az utolsó közzétett eredményt mutatja, nem a legutolsó futási kísérlet állapotát.','New first-seen records are counted after the prior successful source watermark; — on the first measurement. Compared records may include new and changed records. A missing vector is not a confirmed processing failure. This panel shows the last published result, not the latest attempt.'),root);note.className='dh-note';
+}
+// Aggregates derived from the same published narrative snapshot, not a second engine.
+function platformNarrativeSummary(snapshot){
+  const platforms=['x','reddit','mastodon','telegram','facebook'];
+  const source=snapshot?.daily_health?.source?.platform_records;
+  if(!source || !Array.isArray(snapshot?.timelines))return null;
+  if(platforms.some(p=>!Number.isSafeInteger(source[p])||source[p]<0))return null;
+  const rows=Object.fromEntries(platforms.map(p=>[p,{platform:p,stored:source[p],members:0,groups:0,cross:0}]));
+  const co=Object.fromEntries(platforms.filter(p=>p!=='facebook').map(p=>[p,0]));
+  for(const g of snapshot.timelines){
+    const c=g?.label?.counts?.platforms;
+    if(!c||typeof c!=='object'||Array.isArray(c)||Object.values(c).some(n=>!Number.isSafeInteger(n)||n<0))return null;
+    const present=Object.keys(c).filter(p=>c[p]>0);
+    for(const p of platforms){
+      if(!(c[p]>0))continue;
+      rows[p].members+=c[p]; rows[p].groups++;
+      if(present.length>1)rows[p].cross++;
+    }
+    if(c.facebook>0)for(const p of Object.keys(co))if(c[p]>0)co[p]++;
+  }
+  if(Object.values(rows).some(r=>r.members>r.stored))return null;
+  return {rows,co};
+}
+function renderPlatformNarratives(){
+  const root=$('PlatformNarrativesMount');if(!root)return;
+  root.replaceChildren();
+  const summary=platformNarrativeSummary(data);
+  if(!summary){el('p',t('A platformonkénti narratívabontás még nem elérhető.','Platform narrative breakdown is not available yet.'),root);return;}
+  const {rows,co}=summary, fb=rows.facebook;
+  const labels={x:'X',reddit:'Reddit',mastodon:'Mastodon',telegram:'Telegram',facebook:'Facebook (Inoreader)'};
+  const cards=el('div',null,root);cards.className='dh-grid';
+  for(const [label,value] of [
+    [t('Facebook-rekord az elemzett adatbázisban','Facebook records in analyzed database'),fb.stored],
+    [t('Facebook-rekord narratívacsoportban','Facebook records in narrative groups'),fb.members],
+    [t('Facebookot tartalmazó csoport','Groups containing Facebook'),fb.groups],
+    [t('Ebből többplatformos','Cross-platform groups among these'),fb.cross],
+    [t('Ebből kizárólag Facebook','Facebook-only groups'),fb.groups-fb.cross]
+  ]){
+    const card=el('div',null,cards);card.className='dh-kpi';el('strong',dhCount(value),card);el('span',label,card);
+  }
+  const action=el('button',t('Facebook-narratívák megnyitása','Open Facebook narratives'),root);action.type='button';action.className='secondary-btn';action.disabled=fb.groups===0;
+  action.addEventListener('click',()=>{
+    for(const f of fields)$(f).value=f==='Platform'?'facebook':'all';
+    for(const f of ['From','To','Search'])$(f).value='';
+    selected=null;page=0;render();$('Catalogue').scrollIntoView({block:'start'});
+  });
+  const graph=el('button',t('Facebook-kapcsolati háló megnyitása','Open Facebook narrative network'),root);graph.type='button';graph.className='secondary-btn';graph.style.marginInlineStart='8px';graph.disabled=fb.groups===0;
+  graph.addEventListener('click',()=>document.dispatchEvent(new CustomEvent('narrative:show-network',{detail:{topic:'all',scope:fb.cross>0?'facebook_multi':'facebook_all'}})));
+  const title=el('h4',t('Facebookot is tartalmazó csoportok: közös platformok','Groups containing Facebook: other platforms'),root);
+  const max=Math.max(1,...Object.values(co));
+  for(const [p,n] of Object.entries(co).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))){
+    const row=el('div',null,root);row.className='pn-bar-row';
+    el('span',labels[p],row);const track=el('div',null,row);track.className='pn-bar-track';
+    const bar=el('span',null,track);bar.style.width=(100*n/max)+'%';el('strong',dhCount(n),row);
+  }
+  const note=el('p',t('Egy csoport több másik platformot is tartalmazhat, ezért a sávok összege eltérhet a többplatformos csoportok számától. A közös csoporttagság szemantikai összefüggés, nem igazolt újraközlés.','A group may include multiple other platforms, so bars need not sum to the cross-platform group count. Shared membership is semantic similarity, not a verified repost.'),root);note.className='dh-note';
+  el('h4',t('Az öt platform narratívafedettsége','Narrative coverage across five platforms'),root);
+  const wrap=el('div',null,root);wrap.className='table-wrap';
+  const tbl=el('table',null,wrap),head=el('thead',null,tbl),hr=el('tr',null,head);
+  for(const h of [t('Platform','Platform'),t('Tárolt rekordok','Stored records'),t('Csoportba sorolt rekordok','Grouped records'),t('Csoportok','Groups'),t('Többplatformos csoportok','Cross-platform groups'),t('Csoporttagság aránya','Grouped share')])el('th',h,hr);
+  const body=el('tbody',null,tbl);
+  for(const r of Object.values(rows)){
+    const tr=el('tr',null,body);if(r.platform==='facebook')tr.className='pn-facebook';
+    for(const val of [labels[r.platform],dhCount(r.stored),dhCount(r.members),dhCount(r.groups),dhCount(r.cross)])el('td',val,tr);
+    const td=el('td',null,tr), part=r.stored?r.members/r.stored:null;
+    el('span',part===null?'—':(100*part).toLocaleString(hu()?'hu-HU':'en-GB',{maximumFractionDigits:1})+'%',td);
+    if(part!==null){const track=el('div',null,td);track.className='pn-bar-track';const bar=el('span',null,track);bar.style.width=(100*part)+'%';}
+  }
+  const scope=el('p',t('Forrás: utolsó közzétett teljes narratívapillanatkép, ','Source: latest published full narrative snapshot, ')+dhDate(data.generated_at)+t('. A táblázat nem követi a lenti szűrőket. A csoporttagsági arány nem a feldolgozás sikerességének mérőszáma; a csoport nélküli rekordokat is elemezhette a rendszer.','. This table is independent of the filters below. Grouped share is not processing success; ungrouped records may also have been analyzed.'),root);scope.className='dh-note';
 }
 function renderDailyCollectors(){
   const root=$('CollectorMount');if(!root)return;root.replaceChildren();
@@ -2684,7 +2752,7 @@ function aiTitle(r){const a=r?.ai_context;if(!['aggregate_narrative_ai_v1','aggr
 function aiReview(r){const a=r?.ai_context;if(!['aggregate_narrative_ai_v1','aggregate_narrative_ai_v2','aggregate_narrative_ai_v3'].includes(a?.method))return ['aggregate_narrative_ai_v2','aggregate_narrative_ai_v3'].includes(data?.ai_context_summary?.method)?t('AI-vizsgálatra vár','Awaiting AI review'):'';return a.assessment==='consistent'?t('Szemantikai összhang a meglévő témával','Semantic alignment with existing topic'):a.assessment==='review'?t('Ellenőrzendő témabetartozás','Topic requires review'):a.assessment==='insufficient'?t('Nincs egyértelmű tematikus fókusz','No clear thematic focus'):'';}
 function renderAI(r,root){const title=aiTitle(r),review=aiReview(r);if(!title&&!review)return;const box=el('div',null,root);box.className='narrative-ai-context';el('strong',t('AI-támogatott értelmezés · jelölt','AI-assisted interpretation · candidate'),box);el('p',title||review,box);if(r.ai_context?.assessment==='candidate')el('p',t('Ellenőrzendő alternatív tematikus fókusz; az eredeti besorolás változatlan.','Alternative thematic focus for review; original classification unchanged.'),box);const basis=r.ai_context?.evidence_basis;if(basis)el('p',({semantic_focus:t('Több csoporttag szemantikai fókuszjelzése','Semantic focus signal across group members'),semantic_and_keyword:t('Szemantikai fókusz és kulcsszójelzés','Semantic focus and keyword signal'),semantic_theme_and_keyword:t('Szemantikai témakörnyezeti és kulcsszójelzés','Semantic theme and keyword signal')})[basis]||'',box);if(title&&Number.isSafeInteger(r.ai_context.cue_records))el('p',t('Tematikus kulcsszójelzés: ','Thematic keyword signal: ')+fmt(r.ai_context.cue_records)+' / '+fmt(r.posts),box);el('p',t('Összesített tematikus és szemantikai jelzések alapján, nem teljes szövegű AI-vizsgálat. Nem igazolt esemény vagy újraközlés.','Based on aggregate thematic and semantic signals, not full-text AI review. Not a verified event or repost.'),box);}
 function renderAISummary(){let root=document.getElementById('narrativeAISummary');if(!root)return;root.replaceChildren();let a=data.ai_context_summary;if(!['aggregate_narrative_ai_v1','aggregate_narrative_ai_v2','aggregate_narrative_ai_v3'].includes(a?.method)){el('p',t('AI-értelmezés: az első futás még nem készült el.','AI interpretation: first run not yet available.'),root);return;}el('h4',t('AI-támogatott narratívaértelmezés','AI-assisted narrative interpretation'),root);if(['aggregate_narrative_ai_v2','aggregate_narrative_ai_v3'].includes(a.method)){let reviewed=a.reviewed_groups||0,all=a.groups||0,pct=all?Math.round(1000*reviewed/all)/10:0;el('strong',t('AI-lefedettség: ','AI coverage: ')+fmt(reviewed)+' / '+fmt(all)+' ('+pct+'%)',root);let track=el('div',null,root);track.className='nc-bar';let bar=el('span',null,track);bar.style.width=Math.max(0,Math.min(100,pct))+'%';el('p',[[t('Tematikus alcím','Topic subtitle'),a.supported],...(a.method==='aggregate_narrative_ai_v3'?[[t('Javasolt, ellenőrzendő fókusz','Suggested focus for review'),a.candidate]]:[]),[t('Szemantikai összhang','Semantic alignment'),a.consistent],[t('Ellenőrzendő','Review'),a.review],[t('Nem elegendő jelzés','Insufficient evidence'),a.insufficient],[t('Várakozik','Pending'),a.pending]].map(([k,v])=>k+': '+fmt(v)).join(' · '),root);el('p',t('AI által értékelt összesített profilok: ','Aggregate profiles reviewed by AI: ')+fmt(a.profiles_reviewed)+' / '+fmt(a.profiles_total)+' · '+t('Értékelt csoportokban szereplő rekordok: ','Records in reviewed groups: ')+fmt(a.reviewed_group_member_records)+' / '+fmt(a.group_member_records),root);if(a.method==='aggregate_narrative_ai_v3'){el('p',t('Szemantikai fókuszkonszenzus: ','Semantic focus consensus: ')+fmt(a.focus_consensus_groups)+' · '+t('Szemantikus fókuszon alapuló AI-alcímek és jelöltek: ','AI subtitles and candidates based on semantic focus: ')+fmt(a.semantic_focus_titles),root);const q=a.focus_audit;if(q?.method==='focus_probe_synthetic_v1'&&!q.error){el('p',t('Szintetikus minőségkapu: ','Synthetic quality gate: ')+(q.passed?t('megfelelt','passed'):t('nem felelt meg – fókuszpróba kikapcsolva','failed – focus probe disabled'))+' · '+t('Pozitív próba: ','Positive probe: ')+fmt(q.positive_correct)+'/'+fmt(q.positive_total)+' · '+t('Téves pozitív kontroll: ','False-positive controls: ')+fmt(q.negative_false_positive)+'/'+fmt(q.negative_total)+'. '+t('Nem valós adatbázis-validáció.','Not real-corpus validation.'),root);}else el('p',t('A fókuszpróba eredménye nem elérhető.','Focus probe result unavailable.'),root);el('p',t('API-hibák: ','API failures: ')+fmt(a.api_errors)+' · '+t('Érvénytelen válaszok: ','Invalid responses: ')+fmt(a.invalid_responses),root);}el('p',t('Azonos összesített profilok közös értelmezést kapnak. A teljes állomány szemantikai besorolása ettől külön mérőszám. Nem teljes posztonkénti AI-olvasás.','Identical aggregate profiles share one interpretation. Full corpus semantic classification is a separate metric. Not individual full-text AI review.'),root);const b=el('button',t('Minden narratíva megjelenítése','Show all narratives'),root);b.type='button';b.className='secondary-btn';b.onclick=()=>{$('Topic').value='all';page=0;render();$('Catalogue')?.scrollIntoView({block:'start'});};}else{el('p',[[t('Tematikus alcím','Topic subtitle'),a.supported],[t('Ellenőrzendő','Review'),a.review],[t('Nem egyértelmű','Unclear'),a.insufficient],[t('Várakozik','Pending'),a.pending],[t('Vizsgálati körön kívül','Outside review scope'),a.outside_scope]].map(([k,v])=>k+': '+fmt(v)).join(' · '),root);}if(a.api_available===false)el('p',t('AI-kulcs nem elérhető a futásban; a korábbi érvényes értelmezések megmaradnak.','AI key unavailable in this run; valid previous interpretations are retained.'),root);if(a.errors>0)el('p',t('Az AI-hívás hibát jelzett; a feldolgozatlan csoportok várakoznak.','An AI call failed; unprocessed groups remain pending.'),root);el('p',t('A meglévő kategóriák és csoporttagságok változatlanok.','Existing topics and group memberships are unchanged.'),root);}
-function render(){if(!data)return;renderDailyHealth();renderDailyCollectors();renderSourceIngestion();renderCorpus();renderAISummary();const from=$('From').value,to=$('To').value,q=$('Search').value.toLowerCase().trim();const rows=data.timelines.filter(r=>{const d=r.first_published_at.slice(0,10);return (!from||d>=from)&&(!to||d<=to)&&fields.every(f=>{const v=$(f).value;return v==='all'||(f==='Topic'&&v==='classified'?r.label.topic!=='uncategorized':f==='Platform'?v in counts(r,'platforms'):f==='Language'?v in counts(r,'languages'):r.label[f.toLowerCase()]===v);})&&(!q||[r.label.topic,r.label.region,name(r.label.topic),name(r.label.region),aiTitle(r),...Object.keys(counts(r,'keywords'))].join(' ').toLowerCase().includes(q));});
+function render(){if(!data)return;renderDailyHealth();renderPlatformNarratives();renderDailyCollectors();renderSourceIngestion();renderCorpus();renderAISummary();const from=$('From').value,to=$('To').value,q=$('Search').value.toLowerCase().trim();const rows=data.timelines.filter(r=>{const d=r.first_published_at.slice(0,10);return (!from||d>=from)&&(!to||d<=to)&&fields.every(f=>{const v=$(f).value;return v==='all'||(f==='Topic'&&v==='classified'?r.label.topic!=='uncategorized':f==='Platform'?v in counts(r,'platforms'):f==='Language'?v in counts(r,'languages'):r.label[f.toLowerCase()]===v);})&&(!q||[r.label.topic,r.label.region,name(r.label.topic),name(r.label.region),aiTitle(r),...Object.keys(counts(r,'keywords'))].join(' ').toLowerCase().includes(q));});
 $('FilterNote').textContent=from&&to&&from>to?t('A kezdődátum későbbi a záródátumnál.','Start date is after end date.'):t('Teljes csoportok, első közzététel dátuma (UTC).','Whole groups, first publication date (UTC).');
 const cross=rows.filter(r=>r.first_cross_platform_seconds!=null),lang=rows.filter(r=>r.first_cross_language_seconds!=null),posts=rows.reduce((s,r)=>s+r.posts,0);const metrics=[['first_repeat_seconds',t('Első ismétlődés mediánja','Median first repeat')],['first_cross_platform_seconds',t('Másik platformon','Another platform')],['first_cross_language_seconds',t('Másik ismert nyelven','Another known language')],['observed_lifespan_seconds',t('Megfigyelt élettartam','Observed lifespan')]];
 const root=$('Kpis');root.replaceChildren();for(const [k,v] of [[t('Narratívajelöltek','Candidate groups'),fmt(rows.length)],[t('Kapcsolódó posztok','Grouped posts'),fmt(posts)],[t('Többplatformos','Cross-platform'),fmt(cross.length)],...metrics.map(([k,l])=>[l,duration(med(rows.map(r=>r[k])))])]){const a=el('article',null,root);a.className='kpi-card';el('span',k,a);el('strong',v,a);}
@@ -2710,6 +2778,3 @@ async function load(){if(busy)return;busy=true;loadDailyCollectors();try{const r
 function init(){if(!$('Status'))return;for(const f of [...fields,'From','To','Search'])$(f).addEventListener(f==='Search'?'input':'change',()=>{page=0;render();});$('Reset').onclick=()=>{for(const f of fields)$(f).value=f==='Topic'?'classified':'all';for(const f of ['From','To','Search'])$(f).value='';page=0;render();};document.getElementById('refreshButton')?.addEventListener('click',load);for(const id of ['langHu','langEn'])document.getElementById(id)?.addEventListener('click',()=>setTimeout(()=>{if(data){options();render();}else {renderDailyCollectors();renderSourceIngestion();}},0));load();setInterval(load,300000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
-
-
-
