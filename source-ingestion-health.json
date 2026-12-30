@@ -1,49 +1,70 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T16:42:34.321109+00:00",
+  "generated_at": "2026-12-30T17:20:45.337937+00:00",
   "providers": {
     "inoreader": {
       "latest_attempt": {
-        "at": "2026-12-30T16:42:34.265612+00:00",
+        "at": "2026-12-30T17:20:45.288407+00:00",
         "status": "SUCCESS",
         "sample": {
-          "arabic_script_sample_texts": 40,
-          "canonical_http_link_present": 60,
-          "ingestion_timestamp_present": 60,
+          "arabic_script_sample_texts": 32,
+          "canonical_http_link_present": 46,
+          "ingestion_timestamp_present": 46,
           "invalid_items": 0,
-          "items_returned": 60,
-          "nonempty_summary_text": 60,
-          "nonempty_title": 60,
-          "published_field_present": 60,
+          "items_returned": 46,
+          "nonempty_summary_text": 46,
+          "nonempty_title": 46,
+          "published_field_present": 46,
           "sample_limit_per_source": 10,
           "sources_available": 6,
           "sources_tested": 6,
           "sources_with_records": 6,
           "sources_with_text": 6,
-          "summary_at_least_100_chars": 59
+          "summary_at_least_100_chars": 46
         }
       },
       "last_saved_sample": {
-        "at": "2026-12-30T16:42:34.265612+00:00",
+        "at": "2026-12-30T17:20:45.288407+00:00",
         "status": "SUCCESS",
         "sample": {
-          "arabic_script_sample_texts": 40,
-          "canonical_http_link_present": 60,
-          "ingestion_timestamp_present": 60,
+          "arabic_script_sample_texts": 32,
+          "canonical_http_link_present": 46,
+          "ingestion_timestamp_present": 46,
           "invalid_items": 0,
-          "items_returned": 60,
-          "nonempty_summary_text": 60,
-          "nonempty_title": 60,
-          "published_field_present": 60,
+          "items_returned": 46,
+          "nonempty_summary_text": 46,
+          "nonempty_title": 46,
+          "published_field_present": 46,
           "sample_limit_per_source": 10,
           "sources_available": 6,
           "sources_tested": 6,
           "sources_with_records": 6,
           "sources_with_text": 6,
-          "summary_at_least_100_chars": 59
+          "summary_at_least_100_chars": 46
         }
       },
-      "individual_records_ingested": false
+      "individual_records_ingested": true,
+      "stored_editorial_records": 167,
+      "live_ingestion": {
+        "at": "2026-12-30T17:20:42.623757+00:00",
+        "inserted": 167,
+        "updated": 0,
+        "existing": 0,
+        "duplicate_in_run": 0,
+        "invalid": 0,
+        "short": 0,
+        "noise": 0,
+        "operational": 15,
+        "contact": 0,
+        "pages": 6,
+        "items_received": 182,
+        "feeds_complete": 6,
+        "feeds_pending": 0,
+        "feeds_failed": 0,
+        "feeds_selected": 6,
+        "feeds_available": 6,
+        "coverage_complete": true
+      }
     },
     "facebook_apify": {
       "latest_attempt": null,
@@ -61,13 +82,13 @@
   "stored_field_coverage": [
     {
       "platform": "X",
-      "records": 41766,
-      "source_id_present": 41766,
-      "text_present": 41766,
-      "http_link_present": 41766,
-      "publication_time_present": 41766,
-      "collection_time_present": 41766,
-      "language_present": 41616
+      "records": 41938,
+      "source_id_present": 41938,
+      "text_present": 41938,
+      "http_link_present": 41938,
+      "publication_time_present": 41938,
+      "collection_time_present": 41938,
+      "language_present": 41787
     },
     {
       "platform": "REDDIT",
@@ -81,12 +102,12 @@
     },
     {
       "platform": "MASTODON",
-      "records": 10726,
-      "source_id_present": 10726,
-      "text_present": 10726,
-      "http_link_present": 10726,
-      "publication_time_present": 10726,
-      "collection_time_present": 10726,
+      "records": 10748,
+      "source_id_present": 10748,
+      "text_present": 10748,
+      "http_link_present": 10748,
+      "publication_time_present": 10748,
+      "collection_time_present": 10748,
       "language_present": 0
     },
     {
@@ -101,41 +122,41 @@
     },
     {
       "platform": "FACEBOOK",
-      "records": 0,
-      "source_id_present": 0,
-      "text_present": 0,
-      "http_link_present": 0,
-      "publication_time_present": 0,
-      "collection_time_present": 0,
+      "records": 167,
+      "source_id_present": 167,
+      "text_present": 167,
+      "http_link_present": 167,
+      "publication_time_present": 167,
+      "collection_time_present": 167,
       "language_present": 0
     }
   ],
   "native_share_latest_run": [
     {
-      "run_id": 603,
+      "run_id": 604,
       "platform": "X",
-      "observations": 267,
-      "native_original": 93,
+      "observations": 266,
+      "native_original": 92,
       "native_repost": 1,
-      "native_quote": 26,
-      "native_reply": 145,
+      "native_quote": 20,
+      "native_reply": 151,
       "native_type_unknown": 2,
       "forwards_known": 0,
       "forwards_positive": 0,
       "forwards_sum": 0
     },
     {
-      "run_id": 603,
+      "run_id": 604,
       "platform": "TELEGRAM",
-      "observations": 53,
+      "observations": 52,
       "native_original": 0,
       "native_repost": 0,
       "native_quote": 0,
       "native_reply": 0,
       "native_type_unknown": 0,
-      "forwards_known": 53,
+      "forwards_known": 52,
       "forwards_positive": 42,
-      "forwards_sum": 383
+      "forwards_sum": 326
     }
   ],
   "individual_reposts_verified": false

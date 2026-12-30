@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2026-12-30T16:45:36.505683+00:00",
+  "generated_at": "2026-12-30T17:22:22.708023+00:00",
   "source": "dashboard-data.json / signal_timeline.items",
   "date_basis": "UTC source publication date; dashboard uses browser local dates",
   "selection": "daily dominant hotspot, matching matrixResolvedHotspot",
@@ -1911,7 +1911,7 @@
         "longitude": -5.3213,
         "precision": "configured_location"
       },
-      "total_timeline_items": 35
+      "total_timeline_items": 34
     },
     {
       "date": "2026-11-13",
@@ -2358,29 +2358,34 @@
     {
       "date": "2026-12-15",
       "region": "WESTERN_MEDITERRANEAN",
-      "location": "El Hierro",
-      "records": 2,
+      "location": "Canary Islands",
+      "records": 4,
       "sources": {
+        "X": 2,
         "MASTODON": 2
       },
       "marker": {
-        "latitude": 27.7255,
-        "longitude": -18.0243,
+        "latitude": 28.2916,
+        "longitude": -16.6291,
         "precision": "configured_location"
       },
-      "total_timeline_items": 89
+      "total_timeline_items": 91
     },
     {
       "date": "2026-12-16",
-      "region": "AMERICAS",
-      "location": null,
-      "records": 5,
+      "region": "WESTERN_MEDITERRANEAN",
+      "location": "Canary Islands",
+      "records": 3,
       "sources": {
-        "MASTODON": 4,
-        "X": 1
+        "X": 2,
+        "MASTODON": 1
       },
-      "marker": null,
-      "total_timeline_items": 99
+      "marker": {
+        "latitude": 28.2916,
+        "longitude": -16.6291,
+        "precision": "configured_location"
+      },
+      "total_timeline_items": 96
     },
     {
       "date": "2026-12-17",
@@ -2582,16 +2587,16 @@
       "date": "2026-12-30",
       "region": "WESTERN_MEDITERRANEAN",
       "location": "Canary Islands",
-      "records": 4,
+      "records": 5,
       "sources": {
-        "X": 4
+        "X": 5
       },
       "marker": {
         "latitude": 28.2916,
         "longitude": -16.6291,
         "precision": "configured_location"
       },
-      "total_timeline_items": 90
+      "total_timeline_items": 108
     }
   ],
   "seven_day_windows": [
@@ -9910,15 +9915,15 @@
         },
         {
           "region": "WESTERN_MEDITERRANEAN",
-          "location": "El Hierro",
-          "records": 2,
+          "location": "Canary Islands",
+          "records": 4,
           "active_days": 1,
           "dates": [
             "2026-12-15"
           ],
           "marker": {
-            "latitude": 27.7255,
-            "longitude": -18.0243,
+            "latitude": 28.2916,
+            "longitude": -16.6291,
             "precision": "configured_location"
           }
         },
@@ -9982,14 +9987,19 @@
       "end_date": "2026-12-16",
       "hotspots": [
         {
-          "region": "AMERICAS",
-          "location": null,
-          "records": 5,
-          "active_days": 1,
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Canary Islands",
+          "records": 7,
+          "active_days": 2,
           "dates": [
+            "2026-12-15",
             "2026-12-16"
           ],
-          "marker": null
+          "marker": {
+            "latitude": 28.2916,
+            "longitude": -16.6291,
+            "precision": "configured_location"
+          }
         },
         {
           "region": "ASIA_PACIFIC",
@@ -10000,20 +10010,6 @@
             "2026-12-12"
           ],
           "marker": null
-        },
-        {
-          "region": "WESTERN_MEDITERRANEAN",
-          "location": "El Hierro",
-          "records": 2,
-          "active_days": 1,
-          "dates": [
-            "2026-12-15"
-          ],
-          "marker": {
-            "latitude": 27.7255,
-            "longitude": -18.0243,
-            "precision": "configured_location"
-          }
         },
         {
           "region": "CENTRAL_MEDITERRANEAN",
@@ -10065,21 +10061,13 @@
       "end_date": "2026-12-17",
       "hotspots": [
         {
-          "region": "AMERICAS",
-          "location": null,
-          "records": 5,
-          "active_days": 1,
-          "dates": [
-            "2026-12-16"
-          ],
-          "marker": null
-        },
-        {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 5,
-          "active_days": 1,
+          "records": 12,
+          "active_days": 3,
           "dates": [
+            "2026-12-15",
+            "2026-12-16",
             "2026-12-17"
           ],
           "marker": {
@@ -10097,20 +10085,6 @@
             "2026-12-12"
           ],
           "marker": null
-        },
-        {
-          "region": "WESTERN_MEDITERRANEAN",
-          "location": "El Hierro",
-          "records": 2,
-          "active_days": 1,
-          "dates": [
-            "2026-12-15"
-          ],
-          "marker": {
-            "latitude": 27.7255,
-            "longitude": -18.0243,
-            "precision": "configured_location"
-          }
         },
         {
           "region": "EASTERN_EU_BORDER",
@@ -10162,21 +10136,13 @@
           }
         },
         {
-          "region": "AMERICAS",
-          "location": null,
-          "records": 5,
-          "active_days": 1,
-          "dates": [
-            "2026-12-16"
-          ],
-          "marker": null
-        },
-        {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 5,
-          "active_days": 1,
+          "records": 12,
+          "active_days": 3,
           "dates": [
+            "2026-12-15",
+            "2026-12-16",
             "2026-12-17"
           ],
           "marker": {
@@ -10194,20 +10160,6 @@
             "2026-12-12"
           ],
           "marker": null
-        },
-        {
-          "region": "WESTERN_MEDITERRANEAN",
-          "location": "El Hierro",
-          "records": 2,
-          "active_days": 1,
-          "dates": [
-            "2026-12-15"
-          ],
-          "marker": {
-            "latitude": 27.7255,
-            "longitude": -18.0243,
-            "precision": "configured_location"
-          }
         },
         {
           "region": "EASTERN_EU_BORDER",
@@ -10260,40 +10212,18 @@
           }
         },
         {
-          "region": "AMERICAS",
-          "location": null,
-          "records": 5,
-          "active_days": 1,
-          "dates": [
-            "2026-12-16"
-          ],
-          "marker": null
-        },
-        {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 5,
-          "active_days": 1,
+          "records": 12,
+          "active_days": 3,
           "dates": [
+            "2026-12-15",
+            "2026-12-16",
             "2026-12-17"
           ],
           "marker": {
             "latitude": 28.2916,
             "longitude": -16.6291,
-            "precision": "configured_location"
-          }
-        },
-        {
-          "region": "WESTERN_MEDITERRANEAN",
-          "location": "El Hierro",
-          "records": 2,
-          "active_days": 1,
-          "dates": [
-            "2026-12-15"
-          ],
-          "marker": {
-            "latitude": 27.7255,
-            "longitude": -18.0243,
             "precision": "configured_location"
           }
         },
@@ -10349,40 +10279,18 @@
           }
         },
         {
-          "region": "AMERICAS",
-          "location": null,
-          "records": 5,
-          "active_days": 1,
-          "dates": [
-            "2026-12-16"
-          ],
-          "marker": null
-        },
-        {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 5,
-          "active_days": 1,
+          "records": 12,
+          "active_days": 3,
           "dates": [
+            "2026-12-15",
+            "2026-12-16",
             "2026-12-17"
           ],
           "marker": {
             "latitude": 28.2916,
             "longitude": -16.6291,
-            "precision": "configured_location"
-          }
-        },
-        {
-          "region": "WESTERN_MEDITERRANEAN",
-          "location": "El Hierro",
-          "records": 2,
-          "active_days": 1,
-          "dates": [
-            "2026-12-15"
-          ],
-          "marker": {
-            "latitude": 27.7255,
-            "longitude": -18.0243,
             "precision": "configured_location"
           }
         },
@@ -10434,40 +10342,18 @@
           "marker": null
         },
         {
-          "region": "AMERICAS",
-          "location": null,
-          "records": 5,
-          "active_days": 1,
-          "dates": [
-            "2026-12-16"
-          ],
-          "marker": null
-        },
-        {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 5,
-          "active_days": 1,
+          "records": 12,
+          "active_days": 3,
           "dates": [
+            "2026-12-15",
+            "2026-12-16",
             "2026-12-17"
           ],
           "marker": {
             "latitude": 28.2916,
             "longitude": -16.6291,
-            "precision": "configured_location"
-          }
-        },
-        {
-          "region": "WESTERN_MEDITERRANEAN",
-          "location": "El Hierro",
-          "records": 2,
-          "active_days": 1,
-          "dates": [
-            "2026-12-15"
-          ],
-          "marker": {
-            "latitude": 27.7255,
-            "longitude": -18.0243,
             "precision": "configured_location"
           }
         }
@@ -10506,21 +10392,12 @@
           "marker": null
         },
         {
-          "region": "AMERICAS",
-          "location": null,
-          "records": 5,
-          "active_days": 1,
-          "dates": [
-            "2026-12-16"
-          ],
-          "marker": null
-        },
-        {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 5,
-          "active_days": 1,
+          "records": 8,
+          "active_days": 2,
           "dates": [
+            "2026-12-16",
             "2026-12-17"
           ],
           "marker": {
@@ -10898,7 +10775,7 @@
         {
           "region": "WESTERN_MEDITERRANEAN",
           "location": "Canary Islands",
-          "records": 11,
+          "records": 12,
           "active_days": 2,
           "dates": [
             "2026-12-29",
@@ -10961,7 +10838,7 @@
       {
         "region": "WESTERN_MEDITERRANEAN",
         "location": "Canary Islands",
-        "records": 11,
+        "records": 12,
         "active_days": 2,
         "dates": [
           "2026-12-29",
