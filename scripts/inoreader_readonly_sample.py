@@ -88,7 +88,7 @@ def request_json(path, token=None, form=None, stage="API"):
         raise ProbeError("Érvénytelen API-válasz.")
     return data
 
-def authenticate(client_id, client_secret):
+def authenticate(client_id, client_secret, *, return_tokens=False):
     expected = secrets.token_urlsafe(32)
     result = {}
     class Callback(BaseHTTPRequestHandler):
@@ -141,7 +141,7 @@ def authenticate(client_id, client_secret):
     if not isinstance(access,str) or not access or token.get("scope") != "read":
         raise ProbeError("Nem igazolt az olvasási jogosultság.")
     print("1/3 OAuth tokenváltás: OK (csak olvasás).")
-    return access
+    return token if return_tokens else access
 
 def choose_feeds(data):
     subscriptions = data.get("subscriptions")
@@ -311,3 +311,5 @@ if __name__=="__main__":
     except Exception:
         print("TESZT MEGÁLLT: váratlan hiba; nyers válasz vagy hitelesítő adat nem jelenik meg.")
         sys.exit(1)
+
+
