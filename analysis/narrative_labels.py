@@ -325,22 +325,30 @@ def source_texts(path, normalize):
     return texts,eligible
 
 
-def ai_semantic_profiles(store, algorithm, eligible, memo):
+def ai_semantic_profiles(store, algorithm, eligible, memo, focus_model=None, model_key=None):
     """Temporary aggregate-only profile for AI; do not change production labels."""
-    from analysis.narrative_ai_context import semantic_profile
+    from analysis.narrative_ai_context import semantic_profile, group_focus
+    focus_memo={}
     scope = digest(['anchor-v1', algorithm])
     result = {}
     groups = store.db.execute('SELECT cluster_id FROM narrative_clusters WHERE scope=? ORDER BY cluster_id',(scope,)).fetchall()
     for (cid,) in groups:
         rows = store.db.execute('SELECT p.post_key,p.fingerprint FROM narrative_members m JOIN processed_posts p ON p.post_key=m.post_key WHERE m.scope=? AND m.cluster_id=?',(scope,cid)).fetchall()
         votes = []
+        focus_votes = []
         for key,fp in rows:
             if eligible.get(key)!=fp:
                 continue
             valid,topic,basis,_ = memo.get(fp,(False,None,None,None))
             if valid:
                 votes.append((topic,basis))
+                if focus_model is not None:
+                    if fp not in focus_memo:
+                        focus_memo[fp]=focus_model.decide(store.get_embedding(fp,model_key))
+                    focus_votes.append(focus_memo[fp])
         result[cid] = semantic_profile(len(rows),votes)
+        if focus_model is not None:
+            result[cid].update(group_focus(len(rows),focus_votes))
     return result
 
 
@@ -399,13 +407,23 @@ def main():
         print('[INFO] Full corpus summary: '+json.dumps(summary,ensure_ascii=False),flush=True)
         a.clusters_log.write_text(json.dumps(clusters)+'\n',encoding='utf-8')
         if a.ai_profile_output:
-            profiles=ai_semantic_profiles(s,a.algorithm_key,eligible,memo)
-            a.ai_profile_output.write_text(json.dumps(profiles,ensure_ascii=False),encoding='utf-8')
+            from analysis.narrative_ai_context import build_focus_model
+            try:
+                focus_model,focus_audit=build_focus_model(model,normalize)
+                profiles=ai_semantic_profiles(s,a.algorithm_key,eligible,memo,focus_model,expected)
+            except Exception:
+                # The optional naming probe must never prevent the original narrative analysis.
+                focus_audit={'method':'focus_probe_synthetic_v1','passed':False,'error':True,'real_world_validated':False}
+                profiles=ai_semantic_profiles(s,a.algorithm_key,eligible,memo)
+            print('[INFO] AI focus quality: '+json.dumps(focus_audit),flush=True)
+            a.ai_profile_output.write_text(json.dumps({'profiles':profiles,'focus_audit':focus_audit},ensure_ascii=False),encoding='utf-8')
         print(json.dumps(label(s,a.algorithm_key,texts,classify,key,lexical_key=lexical_key,
             eligible=eligible,model_key=expected,topic_model=topic_model,corpus_memo=memo)),flush=True)
     finally:s.close()
 
 if __name__=='__main__':main()
+
+
 
 
 
