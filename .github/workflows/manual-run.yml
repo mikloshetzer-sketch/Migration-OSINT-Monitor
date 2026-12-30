@@ -9,7 +9,7 @@ on:
         default: false
         required: false
       inoreader_collect:
-        description: "Optional authorized Inoreader read-only sample"
+        description: "Import authorized Inoreader editorial records into the existing corpus"
         type: boolean
         default: false
         required: false
@@ -100,7 +100,7 @@ jobs:
           if [ "$FB_RESULT" = success ]; then status=SUCCESS; fi
           python -m analysis.source_ingestion_health record --provider facebook_apify --run-id "$GITHUB_RUN_ID" --status "$status"
 
-      - name: Scheduled Inoreader collection and OAuth renewal
+      - name: Scheduled Inoreader live corpus import and OAuth renewal
         id: inoreader
         if: >-
           github.ref == 'refs/heads/main' &&
@@ -115,6 +115,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m unittest discover -s tests -p test_source_ingestion_daily.py -v
+          python -m unittest discover -s tests -p test_inoreader_live.py -v
           if [ "$GITHUB_RUN_ATTEMPT" != "1" ]; then
             echo "Inoreader API collection disabled on retries."
             python -m analysis.source_ingestion_health record --provider inoreader --run-id "$GITHUB_RUN_ID" --status SKIPPED_RETRY
@@ -123,7 +124,7 @@ jobs:
           sample="$RUNNER_TEMP/inoreader-daily-sample.json"
           rm -f "$sample"
           rc=0
-          python scripts/inoreader_daily.py --output "$sample" || rc=$?
+          python scripts/inoreader_daily.py --output "$sample" --db database/migration_osint_monitor.db --run-id "$GITHUB_RUN_ID" || rc=$?
           if [ "$rc" = 2 ]; then
             python -m analysis.source_ingestion_health record --provider inoreader --run-id "$GITHUB_RUN_ID" --status NOT_CONFIGURED
             exit 0
@@ -349,27 +350,3 @@ jobs:
         with:
           path: database/migration_osint_monitor.db
           key: migration-osint-db-${{ github.run_id }}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
