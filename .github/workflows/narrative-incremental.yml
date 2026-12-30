@@ -86,6 +86,7 @@ jobs:
           python -m unittest discover -s tests -p test_narrative_language_summary.py -v
           python -m unittest discover -s tests -p test_narrative_labels_hybrid.py -v
           python -m unittest discover -s tests -p test_narrative_ai_context.py -v
+          python -m unittest discover -s tests -p test_narrative_engagement_network.py -v
       - name: Prepare embeddings and compare incrementally
         if: steps.gate.outputs.allowed == 'true'
         run: |
@@ -195,6 +196,12 @@ jobs:
           if ! timeout 900 python -m analysis.narrative_ai_context --timeline "$RUNNER_TEMP/narrative-timelines.json" --previous narrative-timelines.json --semantic-profiles "$RUNNER_TEMP/narrative-ai-profiles.json" --max-calls "$budget"; then
             echo "::warning::AI interpretation unavailable; existing validated timeline remains usable."
           fi
+      - name: Attach topic-level engagement network
+        if: steps.gate.outputs.allowed == 'true'
+        run: |
+          if ! timeout 180 python -m analysis.narrative_engagement_network --state "$RUNNER_TEMP/narrative-state/narrative_intelligence.db" --algorithm-key "$(cat "$RUNNER_TEMP/algorithm-key.txt")" --timeline "$RUNNER_TEMP/narrative-timelines.json"; then
+            echo "::warning::Engagement overlay unavailable; validated historical narrative view is preserved."
+          fi
       - name: Verify source unchanged
         if: always() && steps.gate.outputs.allowed == 'true'
         run: sha256sum -c "$RUNNER_TEMP/source.sha256"
@@ -273,6 +280,10 @@ jobs:
               echo "Run did not complete successfully. Check individual steps; dashboard retains its last published snapshot."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+
+
+
 
 
 
