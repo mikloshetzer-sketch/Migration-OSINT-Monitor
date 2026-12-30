@@ -62,6 +62,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 from telethon import functions, types
+from database.telegram_native_metadata import extract as extract_telegram_native_metadata
 from telethon.errors import FloodWaitError
 from telethon.sessions import StringSession
 from telethon.sync import TelegramClient
@@ -2062,6 +2063,8 @@ class TelegramCollector:
                 title,
             "telegram_search_query":
                 search_query,
+            "native_telegram_metadata":
+                extract_telegram_native_metadata(message, channel_id, types.PeerChannel),
         }
 
     # ======================================================
