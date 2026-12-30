@@ -10,7 +10,7 @@
 <script defer="" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
 <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
 <script defer="" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer="" src="bot-coordination.js?v=20.14"></script>
+<script defer="" src="bot-coordination.js?v=20.15"></script>
 <link rel="stylesheet" href="./facebook-aggregate.css">
 </head>
 <body>
@@ -766,9 +766,9 @@ function E(tag,attrs={},txt){const el=document.createElementNS(ns,tag);for(const
 function D(tag,cls='',txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el}
 const active=()=>list[idx];
 const title=n=>display('topics',n.label?.topic||'uncategorized');
-const aiTitle=n=>{const a=n?.ai_context;if(!['aggregate_narrative_ai_v1','aggregate_narrative_ai_v2'].includes(a?.method)||a.assessment!=='supported')return '';const v=t(a.title_hu,a.title_en);return typeof v==='string'&&v.length<=120?v:'';};
+const aiTitle=n=>{const a=n?.ai_context;if(!['aggregate_narrative_ai_v1','aggregate_narrative_ai_v2','aggregate_narrative_ai_v3'].includes(a?.method)||!['supported','candidate'].includes(a.assessment))return '';const v=t(a.title_hu,a.title_en);return typeof v==='string'&&v.length<=120?(a.assessment==='candidate'?t('Javasolt fókusz: ','Suggested focus: '):'')+v:'';};
 const titleWithAI=n=>title(n)+(aiTitle(n)?' · '+aiTitle(n):'');
-const aiStatus=n=>{const a=n?.ai_context;if(aiTitle(n))return t('AI-jelölt, összesített tematikus adatokból.','AI candidate from aggregate thematic data.');if(a?.assessment==='consistent')return t('AI: szemantikai összhang a meglévő témával.','AI: semantic alignment with existing topic.');if(a?.assessment==='review')return t('AI: ellenőrzendő témabetartozás.','AI: topic requires review.');if(a?.assessment==='insufficient')return t('AI: nem elegendő tartalmi jelzés.','AI: insufficient content signal.');return '';};
+const aiStatus=n=>{const a=n?.ai_context;if(a?.assessment==='candidate')return t('AI-javaslat, ellenőrzendő; eredeti besorolás változatlan.','AI suggestion for review; original topic unchanged.');if(aiTitle(n))return t('AI-jelölt, összesített tematikus és szemantikai adatokból.','AI candidate from aggregate thematic and semantic data.');if(a?.assessment==='consistent')return t('AI: szemantikai összhang a meglévő témával.','AI: semantic alignment with existing topic.');if(a?.assessment==='review')return t('AI: ellenőrzendő témabetartozás.','AI: topic requires review.');if(a?.assessment==='insufficient')return t('AI: nem elegendő tartalmi jelzés.','AI: insufficient content signal.');return '';};
 
 
 const region=n=>display('regions',n.label?.region||'UNKNOWN');
@@ -944,6 +944,30 @@ fetch('./narrative-timelines.json',{cache:'no-cache',signal:controller.signal}).
 <script defer src="./publisher-content-compare.js?v=2.0"></script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
