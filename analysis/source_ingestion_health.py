@@ -10,6 +10,8 @@ from pathlib import Path
 
 from database.native_share_metadata import summarize_x_native_posts, summarize_telegram_native_posts
 from analysis.mastodon_native_metadata import summary as mastodon_native_summary
+from scripts.inoreader_metadata_audit import safe_report as safe_facebook_metadata_audit
+from scripts.inoreader_native_metadata import summary as inoreader_metadata_summary
 
 DB=Path("database/migration_osint_monitor.db")
 TABLE="source_ingestion_attempt_v1"
@@ -91,11 +93,13 @@ def export(path, now=None):
             provider=result["providers"]["inoreader"]
             provider["individual_records_ingested"]=n>0
             provider["stored_editorial_records"]=n
+            provider["post_metadata"]=inoreader_metadata_summary(db)
             if row:
                 report=json.loads(row["report_json"])
                 fields=("inserted","updated","existing","duplicate_in_run","invalid","short","noise","operational","contact","pages","items_received","feeds_complete","feeds_pending","feeds_failed","feeds_selected","feeds_available")
                 provider["live_ingestion"]={"at":row["completed_at"],**{k:report[k] for k in fields if type(report.get(k)) is int and report[k]>=0},
                     "coverage_complete":report.get("coverage_complete") is True}
+                provider["facebook_metadata_field_audit"]=safe_facebook_metadata_audit(report.get("facebook_metadata_field_audit"))
         cols={r[1] for r in db.execute("PRAGMA table_info(collected_posts)")}
         required={"source","source_post_id","text","url","published_at","first_collected_at","language"}
         if not required<=cols:raise ValueError("Source schema missing")
