@@ -58,6 +58,90 @@ class LiveTest(unittest.TestCase):
             self.assertEqual(cx.execute("SELECT count(*) FROM collected_posts WHERE source='FACEBOOK' AND author IS NULL AND first_query_group='inoreader_editorial'").fetchone()[0],15)
             self.assertEqual(cx.execute("SELECT min(collection_count),max(collection_count) FROM collected_posts WHERE source='FACEBOOK'").fetchone(),(2,2))
             self.assertEqual(cx.execute("SELECT text FROM collected_posts WHERE source='X'").fetchone()[0],"Original record")
+    def test_facebook_metadata_inventory(self):
+        from scripts.inoreader_metadata_audit import Audit, safe_report
+        a=Audit()
+        x=item(1)
+        x.update(shares={"count":0},reactions={"summary":{"total_count":8}},
+                 shared_post={"id":"not-exported-id","author":"not-exported-name"},
+                 categories=["user/-/state/com.google/like"],arbitrary_private_key=123)
+        y=item(2)
+        y.update(share_count=True,reactions={"count":"9"},original_post_id=None)
+        z=item(3)
+        z.update(summary={"content":"<p>Some public editorial content which is sufficiently long for a source record.</p>",
+                          "shares":{"count":5}})
+        def request(path,**kw):
+            if path.endswith("subscription/list"):return feeds()
+            return {"items":[x,y,z,x,{"id":"invalid","shares":999}]}
+        _,stats=daily.collect_live("fake",NOW,self.db,"100",request,lambda t:None)
+        report=stats["facebook_metadata_field_audit"]
+        self.assertEqual(report["inspected_items"],3)
+        self.assertEqual(report["items_with_candidate_shape"],{"share_count":1,"reaction_count":1,"repost_reference":1})
+        self.assertEqual(report["fields"]["shares.count"],{"present":1,"plausible_shape":1})
+        self.assertEqual(report["fields"]["share_count"],{"present":1,"plausible_shape":0})
+        self.assertEqual(report["fields"]["reactions.count"],{"present":1,"plausible_shape":0})
+        self.assertNotIn("categories",json.dumps(report))
+        self.assertNotIn("arbitrary_private_key",json.dumps(report))
+        self.assertNotIn("not-exported",json.dumps(report))
+        self.assertNotIn("summary.shares.count",report["fields"])
+        self.assertFalse(report["native_fields_verified"])
+        self.assertFalse(report["individual_values_saved"])
+        before=self.db.read_bytes()
+        self.assertEqual(export(self.db,NOW)["providers"]["inoreader"]["facebook_metadata_field_audit"],report)
+        self.assertEqual(before,self.db.read_bytes())
+        self.assertIsNone(safe_report({**report,"fields":{"private":{"present":1,"plausible_shape":1}}}))
+        self.assertIsNone(safe_report({**report,"inspected_items":True}))
+        self.assertIsNone(safe_report({**report,"items_with_candidate_shape":{"share_count":3,"reaction_count":1,"repost_reference":1}}))
+        self.assertEqual(safe_report(a.report())["inspected_items"],0)
+
+    def test_optional_metadata_preserves_existing_analysis_inputs(self):
+        from scripts import inoreader_native_metadata as native
+        from inoreader_live_store import key
+        a,b,c=item(1),item(2),item(3)
+        a["canonical"]=[{"href":"https://www.facebook.com/editorialPage/posts/123"}]
+        b["canonical"]=[{"href":"https://www.facebook.com/editorialPage/posts/456"}]
+        a.update(shares={"count":0},reactions={"summary":{"total_count":9}},
+                 shared_post={"url":b["canonical"][0]["href"]})
+        c.update(share_count=6,shares={"count":7},likes=99,shared_post={"url":"https://www.facebook.com/groups/123/posts/999"})
+        def request(path,**kw):
+            return feeds() if path.endswith("subscription/list") else {"items":[a,b,c]}
+        _,stats=daily.collect_live("fake",NOW,self.db,"100",request,lambda t:None)
+        self.assertEqual(stats["inserted"],3)
+        with sqlite3.connect(self.db) as cx:
+            first=native.context(cx,"inoreader:"+key(a["id"]))
+            target=native.context(cx,"inoreader:"+key(b["id"]))
+            conflict=native.context(cx,"inoreader:"+key(c["id"]))
+            self.assertEqual(first["reported_share_count"],0)
+            self.assertEqual(first["reported_reaction_count"],9)
+            self.assertEqual(first["reported_original_post_id"],target["source_post_id"])
+            self.assertFalse(first["native_fields_verified"])
+            self.assertEqual(first["source_post_id"],"inoreader:"+key(a["id"]))
+            self.assertTrue(first["feed_key"])
+            self.assertEqual(first["url"],a["canonical"][0]["href"])
+            self.assertTrue(first["published_at"])
+            self.assertTrue(first["first_collected_at"])
+            self.assertTrue(first["provider_ingested_at"])
+            self.assertEqual(first["content_kind"],"summary")
+            self.assertGreater(first["original_length"],45)
+            for record in (target,conflict):
+                self.assertIsNone(record["reported_share_count"])
+                self.assertIsNone(record["reported_reaction_count"])
+                self.assertIsNone(record["reported_original_post_id"])
+            self.assertEqual(cx.execute("SELECT count(*) FROM collected_posts WHERE source='FACEBOOK'").fetchone()[0],3)
+        health=export(self.db,NOW)["providers"]["inoreader"]["post_metadata"]
+        self.assertEqual(health["optional_field_coverage"],{"reported_share_count":1,"reported_reaction_count":1,"reported_original_post_id":1})
+        self.assertEqual(health["base_field_coverage"]["original_length"],3)
+        self.assertNotIn("editorialPage",json.dumps(health))
+        # Next observation without metrics: still analyzed as a normal post,
+        # retain previous actual snapshot and its timestamp, not a fictitious zero.
+        for k in ("shares","reactions","shared_post"): del a[k]
+        _,stats=daily.collect_live("fake",NOW+timedelta(hours=1),self.db,"101",request,lambda t:None)
+        self.assertEqual(stats["existing"],3)
+        with sqlite3.connect(self.db) as cx:
+            after=native.context(cx,first["source_post_id"])
+            self.assertEqual(after["reported_reaction_count"],9)
+            self.assertEqual(after["reaction_count_observed_at"],first["reaction_count_observed_at"])
+
     def test_partial_resume_and_source_failure(self):
         calls=[]
         def endless(path,**kw):
@@ -79,3 +163,4 @@ class LiveTest(unittest.TestCase):
         self.assertEqual(r["feeds_failed"],1)
         self.assertEqual(export(self.db,NOW)["providers"]["inoreader"]["stored_editorial_records"],12)
 if __name__=="__main__":unittest.main()
+
