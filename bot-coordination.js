@@ -2569,7 +2569,7 @@ function renderDailyCollectors(){
 }
 function renderSourceIngestion(){
   const root=$('SourceIngestionMount');if(!root)return;root.replaceChildren();
-  el('h4',t('Facebook és Inoreader – napi forrásminták','Facebook and Inoreader – daily source samples'),root);
+  el('h4',t('Facebook és Inoreader – napi gyűjtés','Facebook and Inoreader – daily ingestion'),root);
   if(!sourceIngestion){const p=el('p',sourceIngestionError?t('A közös forrásjelentés még nem érhető el.','Unified source report unavailable.'):t('Betöltés…','Loading…'),root);p.className='dh-warn';return;}
   const d=sourceIngestion;
   el('p',t('Jelentés ideje: ','Report time: ')+dhDate(d.generated_at),root);
@@ -2584,7 +2584,15 @@ function renderSourceIngestion(){
   ].map(([label,p])=>{const a=p?.latest_attempt,v=p?.last_saved_sample;return [label,statuses[a?.status]||t('Nincs futási nyugta','No run receipt'),dhDate(a?.at),dhDate(v?.at),dhCount(v?.sample?.items_returned),v?.sample?.sources_tested!=null?dhCount(v.sample.sources_tested)+' / '+dhCount(v.sample.sources_available):'—'];}),root);
   const ar=d.providers?.inoreader?.last_saved_sample?.sample?.arabic_script_sample_texts;
   if(Number.isSafeInteger(ar)&&ar>=0)el('p',t('Inoreader: arab írásrendszerű mintaszövegek: ','Inoreader: Arabic-script sample texts: ')+dhCount(ar)+t(' (nem igazolt arab nyelv)',' (not verified Arabic language)'),root);
-  const n=el('p',t('A két forrás jelenleg mintaszintű, anonimizált adatokat ad. Ezek nem egyedi posztok, nem növelik a narratívaelemző posztszámát és nem igazolják az újraközlést.','These two sources currently supply anonymous sample-level data. These are not individual posts, do not increase narrative post counts, and do not verify reposting.'),root);n.className='dh-note';
+  const ip=d.providers?.inoreader, live=ip?.live_ingestion;
+  if(live){
+    el('h5',t('Inoreader – éles adatbázis-import','Inoreader – live database import'),root);
+    simpleTable([t('Tárolt összes','Stored total'),t('Új','New'),t('Frissült','Updated'),t('Már tárolt','Already stored'),t('Lekért','Fetched'),t('Teljes / elérhető feed','Complete / available feeds')],[[dhCount(ip.stored_editorial_records),dhCount(live.inserted),dhCount(live.updated),dhCount(live.existing),dhCount(live.items_received),dhCount(live.feeds_complete)+' / '+dhCount(live.feeds_available)]],root);
+    el('p',t('Import ideje: ','Import time: ')+dhDate(live.at),root);
+    if(!live.coverage_complete){const w=el('p',t('Részleges lefedettség: lapozási korlát, elmaradt vagy hibás feed. A mentett tételek megmaradnak.','Partial coverage: pagination limit, deferred or failed feed. Saved records remain.'),root);w.className='dh-warn';}
+    el('p',t('Kihagyott tételek (rövid, érvénytelen, zaj, operatív, elérhetőség): ','Skipped items (short, invalid, noise, operational, contact): ')+dhCount(['short','invalid','noise','operational','contact'].reduce((a,k)=>a+(Number.isInteger(live[k])?live[k]:0),0)),root);
+  }
+  const n=el('p',t('Az Inoreader jóváhagyott kiadói forrásainak szövege a meglévő adatbázisba kerül Facebook-forrásként; a nyilvános mintajelentés továbbra is anonim. Az Apify még összesített mintát ad. Egyik sem igazol natív újraközlést.','Inoreader editorial records enter the existing database as Facebook-source content; the public sample report remains anonymous. Apify still supplies aggregate samples. Neither verifies native reposting.'),root);n.className='dh-note';
   const details=el('details',null,root);details.className='v162-details';
   el('summary',t('Tárolt posztok és natív metaadatok lefedettsége','Stored post and native metadata coverage'),details);
   simpleTable([t('Platform','Platform'),t('Rekord','Records'),t('Azonosító','ID'),t('Szöveg','Text'),t('Linkmező','Link field'),t('Közzétételi idő','Publication time'),t('Begyűjtési idő','Collection time'),t('Nyelvmező','Language field')],(d.stored_field_coverage||[]).map(r=>[r.platform,...['records','source_id_present','text_present','http_link_present','publication_time_present','collection_time_present','language_present'].map(k=>dhCount(r[k]))]),details);
@@ -2702,4 +2710,6 @@ async function load(){if(busy)return;busy=true;loadDailyCollectors();try{const r
 function init(){if(!$('Status'))return;for(const f of [...fields,'From','To','Search'])$(f).addEventListener(f==='Search'?'input':'change',()=>{page=0;render();});$('Reset').onclick=()=>{for(const f of fields)$(f).value=f==='Topic'?'classified':'all';for(const f of ['From','To','Search'])$(f).value='';page=0;render();};document.getElementById('refreshButton')?.addEventListener('click',load);for(const id of ['langHu','langEn'])document.getElementById(id)?.addEventListener('click',()=>setTimeout(()=>{if(data){options();render();}else {renderDailyCollectors();renderSourceIngestion();}},0));load();setInterval(load,300000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+
 
