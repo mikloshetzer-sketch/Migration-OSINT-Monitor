@@ -10,7 +10,7 @@
 <script defer="" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
 <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
 <script defer="" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer="" src="bot-coordination.js?v=20.19"></script>
+<script defer="" src="bot-coordination.js?v=20.21"></script>
 <link rel="stylesheet" href="./facebook-aggregate.css">
 </head>
 <body>
@@ -574,6 +574,20 @@
 </style>
 <h3 data-hu="Napi feldolgozás és gyűjtőállapot" data-en="Daily processing and collector health">Napi feldolgozás és gyűjtőállapot</h3>
 <div id="narrativeDailyMount" role="status">Az utolsó ellenőrzött futás betöltése…</div>
+<style>
+#narrativePlatformNarratives{border-top:1px solid #dce7ed;margin:16px 0;padding-top:12px}
+#narrativePlatformNarratives h4{margin:14px 0 8px}
+#narrativePlatformNarratives .pn-bar-row{display:grid;grid-template-columns:110px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:8px 0}
+#narrativePlatformNarratives .pn-bar-track{height:9px;background:#e6eef1;border-radius:6px;overflow:hidden}
+#narrativePlatformNarratives .pn-bar-track span{height:100%;display:block;background:#1689ad;border-radius:6px}
+#narrativePlatformNarratives .pn-facebook td{background:#e8f4fa;font-weight:600}
+#narrativePlatformNarratives .secondary-btn{width:auto;margin:2px 0 8px}
+#narrativePlatformNarratives td .pn-bar-track{margin-top:5px;min-width:80px}
+</style>
+<section id="narrativePlatformNarratives" aria-labelledby="narrativePlatformNarrativesTitle">
+<h3 id="narrativePlatformNarrativesTitle" data-hu="Facebook-integráció és platformonkénti narratívafedettség" data-en="Facebook integration and narrative coverage by platform">Facebook-integráció és platformonkénti narratívafedettség</h3>
+<div id="narrativePlatformNarrativesMount" aria-live="polite"></div>
+</section>
 <div id="narrativeCollectorMount" aria-live="polite"></div>
 <div id="narrativeSourceIngestionMount" aria-live="polite"></div>
 <p class="dh-note"><a href="https://github.com/mikloshetzer-sketch/Migration-OSINT-Monitor/actions/workflows/narrative-incremental.yml" target="_blank" rel="noopener" data-hu="Elemzési futások és hibák a GitHubon" data-en="Analysis runs and failures on GitHub">Elemzési futások és hibák a GitHubon</a> · <a href="./collector-health.html" data-hu="Részletes gyűjtőállapot" data-en="Detailed collector health">Részletes gyűjtőállapot</a></p>
@@ -694,7 +708,7 @@
 </style>
 <h2 data-hu="13. Narratívák kapcsolati hálója" data-en="13. Narrative network">13. Narratívák kapcsolati hálója</h2>
 <div class="nn-controls" id="nnControls">
-  <select id="nnScope" aria-label="Narratívák köre"><option value="multi">Többplatformos</option><option value="all">Összes</option></select>
+  <select id="nnScope" aria-label="Narratívák köre"><option value="multi">Többplatformos</option><option value="all">Összes</option><option value="facebook_all">Facebook – összes</option><option value="facebook_multi">Facebook – többplatformos</option></select>
   <select id="nnTopic" aria-label="Témakategória"><option value="classified">Besorolt kategóriák</option></select>
   <select id="nnPicker" aria-label="Narratíva"></select>
   <button type="button" id="nnPrev" aria-label="Előző" title="Előző">‹</button>
@@ -735,8 +749,8 @@ const keys=['platforms','languages','regions','topics','countries','keywords'];
 const names={platforms:['Platformok','Platforms'],languages:['Nyelvek','Languages'],regions:['Régiók','Regions'],topics:['Témák','Topics'],countries:['Országok','Countries'],keywords:['Kulcsszavak','Keywords']};
 const topics={human_trafficking:['Emberkereskedelem','Human trafficking'],migration_routes:['Migrációs útvonalak','Migration routes'],migration_policy:['Migrációs politika','Migration policy'],anti_migration_messaging:['Migrációellenes üzenetek','Anti-migration messaging'],pro_migration_messaging:['Migrációpárti üzenetek','Pro-migration messaging'],border_security:['Határbiztonság','Border security'],human_smuggling:['Embercsempészet','Human smuggling'],verification_related:['Ellenőrzés','Verification'],humanitarian_situation:['Humanitárius helyzet','Humanitarian situation'],security_related:['Biztonság','Security'],uncategorized:['Besorolatlan','Uncategorized']};
 const regions={MIDDLE_EAST:['Közel-Kelet','Middle East'],SAHEL:['Száhel','Sahel'],WESTERN_AFRICAN_ROUTE:['Nyugat-afrikai útvonal','Western African route'],ENGLISH_CHANNEL:['La Manche','English Channel'],ASIA_PACIFIC:['Ázsia és Csendes-óceán','Asia Pacific'],SOUTH_ASIA:['Dél-Ázsia','South Asia'],WESTERN_MEDITERRANEAN:['Nyugat-Mediterráneum','Western Mediterranean'],HORN_OF_AFRICA:['Afrika szarva','Horn of Africa'],BLACK_SEA:['Fekete-tenger','Black Sea'],EASTERN_MEDITERRANEAN:['Kelet-Mediterráneum','Eastern Mediterranean'],NORTH_AFRICA:['Észak-Afrika','North Africa'],NORTH_AMERICA:['Észak-Amerika','North America'],CENTRAL_MEDITERRANEAN:['Közép-Mediterráneum','Central Mediterranean'],WESTERN_BALKANS:['Nyugat-Balkán','Western Balkans'],CENTRAL_SOUTH_AMERICA:['Közép- és Dél-Amerika','Central & South America'],GLOBAL:['Globális','Global'],UNKNOWN:['Ismeretlen','Unknown']};
-const pc={x:'#263c4d',reddit:'#c95c21',mastodon:'#7658ce',telegram:'#087fa9'};
-const pn={x:'X',reddit:'Reddit',mastodon:'Mastodon',telegram:'Telegram'};
+const pc={x:'#263c4d',reddit:'#c95c21',mastodon:'#7658ce',telegram:'#087fa9',facebook:'#1877f2'};
+const pn={x:'X',reddit:'Reddit',mastodon:'Mastodon',telegram:'Telegram',facebook:'Facebook'};
 let all=[],list=[],idx=0,playing=true,timer=null,hidden=new Set(),choice=null,scene=null,loaded=false,error='',drag=null,loadTime='',showTime=true;
 let view={z:1,x:0,y:0};
 const hu=()=>document.documentElement.lang!=='en',t=(h,e)=>hu()?h:e,pair=a=>a[hu()?0:1];
@@ -792,7 +806,7 @@ const region=n=>display('regions',n.label?.region||'UNKNOWN');
 const option=n=>titleWithAI(n)+' · '+region(n)+' · '+num(n.posts)+' · '+String(n.narrative_id).slice(0,8);
 function picker(){const s=$('nnPicker');s.replaceChildren(...list.map((n,i)=>new Option(option(n),String(i))));s.value=String(idx)}
 function localize(){
-  $('nnScope').options[0].textContent=t('Többplatformos','Cross-platform');$('nnScope').options[1].textContent=t('Összes','All');
+  $('nnScope').options[0].textContent=t('Többplatformos','Cross-platform');$('nnScope').options[1].textContent=t('Összes','All');$('nnScope').options[2].textContent=t('Facebook – összes','Facebook – all');$('nnScope').options[3].textContent=t('Facebook – többplatformos','Facebook – cross-platform');
   topicOptions();
   const labels={nnTopic:t('Témakategória','Topic category'),nnScope:t('Narratívák köre','Narrative scope'),nnPicker:t('Narratíva','Narrative'),nnSpeed:t('Váltási idő','Interval'),nnPrev:t('Előző','Previous'),nnNext:t('Következő','Next'),nnZoomOut:t('Kicsinyítés','Zoom out'),nnZoomIn:t('Nagyítás','Zoom in'),nnFit:t('Teljes ábra illesztése','Fit entire graph'),nnGraph:t('Interaktív narratívaháló','Interactive narrative network')};
   Object.entries(labels).forEach(([id,label])=>{$(id).setAttribute('aria-label',label);if(id!=='nnGraph')$(id).title=label});
@@ -806,7 +820,13 @@ function pause(){playing=false;schedule()}
 function step(d,manual=true){if(manual)pause();if(!list.length)return;idx=(idx+d+list.length)%list.length;choice=null;render(true)}
 let requestedNarrative=null;
 function topicOptions(){const s=$('nnTopic'),old=s.value||'classified';const keys=Object.keys(topics).filter(k=>k!=='uncategorized').sort((a,b)=>display('topics',a).localeCompare(display('topics',b),hu()?'hu':'en'));s.replaceChildren(...[['classified',t('Besorolt kategóriák','Classified topics')],['all',t('Minden kategória','All topics')],...keys.map(k=>[k,display('topics',k)]),['uncategorized',display('topics','uncategorized')]].map(([k,label])=>new Option(label,k)));s.value=[...s.options].some(o=>o.value===old)?old:'classified'}
-function populate(){const topic=$('nnTopic').value,prior=requestedNarrative||active()?.narrative_id;list=all.filter(n=>($('nnScope').value==='all'||counts(n,'platforms').length>1)&&(topic==='all'||(topic==='classified'?(n.label?.topic||'uncategorized')!=='uncategorized':(n.label?.topic||'uncategorized')===topic)));idx=Math.max(0,list.findIndex(n=>n.narrative_id===prior));if(loaded)requestedNarrative=null;choice=null;picker();render(true);schedule()}
+function matchesNetworkScope(n,scope){
+ const p=counts(n,'platforms'),fb=p.some(([k])=>k==='facebook');
+ if(scope==='facebook_all')return fb;
+ if(scope==='facebook_multi')return fb&&p.length>1;
+ return scope==='all'||p.length>1;
+}
+function populate(){const topic=$('nnTopic').value,prior=requestedNarrative||active()?.narrative_id;list=all.filter(n=>matchesNetworkScope(n,$('nnScope').value)&&(topic==='all'||(topic==='classified'?(n.label?.topic||'uncategorized')!=='uncategorized':(n.label?.topic||'uncategorized')===topic)));idx=Math.max(0,list.findIndex(n=>n.narrative_id===prior));if(loaded)requestedNarrative=null;choice=null;picker();render(true);schedule()}
 function stat(label,value){const s=D('div','nn-stat');s.append(D('small','',label),D('strong','',value));return s}
 function drawStats(n){$('nnStats').replaceChildren(stat(t('Bejegyzések','Posts'),num(n.posts)),stat(t('Megfigyelt platformok','Observed platforms'),num(counts(n,'platforms').length)),stat(t('Élettartam','Lifespan'),duration(n.observed_lifespan_seconds)),stat(t('Első platformközi eltérés','First cross-platform lag'),duration(n.first_cross_platform_seconds)))}
 function drawLegend(n){const l=$('nnLegend');l.replaceChildren();if(!n)return;for(const k of keys){const a=counts(n,k);const b=D('button','nn-legend');b.type='button';b.setAttribute('aria-pressed',String(!hidden.has(k)));b.disabled=!a.length;b.title=t('Kategória ki-/bekapcsolása','Toggle category');const dot=D('span','nn-dot');dot.style.background=colors[k];b.append(dot,document.createTextNode(category(k)+' · '+a.length));b.onclick=()=>{pause();if(hidden.has(k))hidden.delete(k);else hidden.add(k);if(choice?.k===k)choice=null;render(false)};l.append(b)}l.append(D('span','nn-hint',t('Méret és vonalvastagság: előfordulás · Gyűrű: platformmegoszlás · T+: eltérés az első megjelenéstől (UTC) · Húzás: mozgatás','Size and edge width: occurrences · Ring: platform share · T+: lag from first appearance (UTC) · Drag to pan')))}
@@ -903,9 +923,9 @@ function draw(n,animate){
 function render(animate=false){const n=active();$('nnPosition').textContent=list.length?(idx+1)+' / '+list.length:'0 / 0';$('nnPrev').disabled=$('nnNext').disabled=list.length<2;$('nnPlay').disabled=list.length<2;$('nnPicker').disabled=!list.length;drawLegend(n);if(!n){$('nnStats').replaceChildren();$('nnTitle').textContent=t('Kapcsolati háló','Narrative network');$('nnSub').textContent='';$('nnDetail').replaceChildren();$('nnFullDetail').replaceChildren();$('nnOrder').replaceChildren();$('nnStatus').textContent=error?t('Adatbetöltési hiba: ','Data load error: ')+error:loaded?t('Nincs adat.','No data.'):t('Adatok betöltése…','Loading data…');draw(null,false);return}
  $('nnPicker').value=String(idx);$('nnTitle').textContent=titleWithAI(n)+' · '+region(n);$('nnSub').textContent=t('Megfigyelt időszak: ','Observed period: ')+date(n.first_published_at)+' – '+date(n.last_published_at);$('nnStatus').textContent=t('Forrás: narrative-timelines.json · Adatfrissítés: ','Source: narrative-timelines.json · Data updated: ')+date(loadTime);drawStats(n);draw(n,animate);drawOrder(n);updateDetails(n)
 }
-$('nnScope').onchange=()=>{pause();populate()};
+$('nnScope').onchange=()=>{pause();if($('nnScope').value.startsWith('facebook_'))$('nnTopic').value='all';populate()};
 $('nnTopic').onchange=()=>{pause();populate()};
-document.addEventListener('narrative:show-network',e=>{const d=e.detail||{};if(!['classified','all',...Object.keys(topics)].includes(d.topic))return;pause();$('nnScope').value='all';$('nnTopic').value=d.topic;requestedNarrative=typeof d.id==='string'?d.id:null;populate();root.scrollIntoView({block:'start'});});
+document.addEventListener('narrative:show-network',e=>{const d=e.detail||{};if(!['classified','all',...Object.keys(topics)].includes(d.topic))return;pause();$('nnScope').value=['all','multi','facebook_all','facebook_multi'].includes(d.scope)?d.scope:'all';$('nnTopic').value=d.topic;requestedNarrative=typeof d.id==='string'?d.id:null;populate();root.scrollIntoView({block:'start'});});
 $('nnPicker').onchange=()=>{pause();idx=Number($('nnPicker').value);choice=null;render(true)};
 $('nnPrev').onclick=()=>step(-1);$('nnNext').onclick=()=>step(1);$('nnPlay').onclick=()=>{playing=!playing;if(playing)resetSelection();schedule()};$('nnSpeed').onchange=schedule;
 $('nnTime').onclick=()=>{pause();showTime=!showTime;updateTime();render(false)};
@@ -961,5 +981,6 @@ fetch('./narrative-timelines.json',{cache:'no-cache',signal:controller.signal}).
 <script defer src="./publisher-content-compare.js?v=2.0"></script>
 </body>
 </html>
+
 
 
