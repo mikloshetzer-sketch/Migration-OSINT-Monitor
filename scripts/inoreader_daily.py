@@ -13,6 +13,8 @@ from contextlib import closing
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import inoreader_live_store as live
+from scripts.inoreader_metadata_audit import Audit
+from scripts import inoreader_native_metadata as native
 
 from inoreader_readonly_sample import (
     FOLDER, LIMIT, ProbeError, request_json, summarize, body_text, topic_sample, write_summary
@@ -113,6 +115,8 @@ def collect_live(access, now, db_path, run_id, request=request_json, gate=live.c
     reports=[]; texts=[]
     stats=dict.fromkeys(("inserted","updated","existing","duplicate_in_run","invalid","short","noise","operational","contact","pages","items_received","feeds_complete","feeds_pending","feeds_failed"),0)
     stats.update(feeds_selected=len(batch),feeds_available=total_sources)
+    audit=Audit()
+    pending_links=[]
     # No more than 40 stream calls per run; current six feeds receive up to six each.
     page_cap=min(6,40//len(batch))
     with closing(live.open_db(db_path)) as db:
@@ -137,7 +141,10 @@ def collect_live(access, now, db_path, run_id, request=request_json, gate=live.c
                 page_counts=Counter()
                 with db:
                     for item in items:
-                        page_counts[live.store_item(db,item,feed,run_id,now,gate)]+=1
+                        result=live.store_item(db,item,feed,run_id,now,gate,pending_links)
+                        page_counts[result]+=1
+                        if result in ("inserted","updated","existing"):
+                            audit.observe(item)
                     live.save_cursor(db,feed,since,nxt,now)
                 for k,v in page_counts.items(): stats[k]+=v
                 stats["pages"]+=1
@@ -151,7 +158,10 @@ def collect_live(access, now, db_path, run_id, request=request_json, gate=live.c
             reports.append(summarize({"items":sample}))
             texts.extend(body_text(x) for x in sample if isinstance(x,dict))
         stats["coverage_complete"]=stats["feeds_complete"]==total_sources
-        with db: live.finish(db,run_id,now,stats)
+        stats["facebook_metadata_field_audit"]=audit.report()
+        with db:
+            native.resolve_links(db,pending_links,now.isoformat())
+            live.finish(db,run_id,now,stats)
     report=aggregate_sample(reports,texts,total_sources,now)
     return report,stats
 
@@ -174,6 +184,7 @@ def main():
     access=token_refresh(request_json,client,secret,refresh,rotator.persist)
     total,stats=collect_live(access,datetime.now(timezone.utc),args.db,args.run_id)
     print("INOREADER_LIVE_IMPORT",json.dumps(stats,sort_keys=True),flush=True)
+    print("INOREADER_FACEBOOK_METADATA_AUDIT",json.dumps(stats["facebook_metadata_field_audit"],sort_keys=True),flush=True)
     if stats["feeds_failed"]:
         raise ProbeError("LIVE_IMPORT_PARTIAL_API_FAILURE; completed pages preserved")
     write_summary(total,args.output)
