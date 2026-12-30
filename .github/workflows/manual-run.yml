@@ -8,6 +8,11 @@ on:
         type: boolean
         default: false
         required: false
+      inoreader_collect:
+        description: "Optional authorized Inoreader read-only sample"
+        type: boolean
+        default: false
+        required: false
   schedule:
     # Preserve the 12 existing two-hour slots; Facebook runs at 06:00 and 18:00 UTC.
     - cron: "0 0,2,4,8,10,12,14,16,20,22 * * *"
@@ -84,6 +89,63 @@ jobs:
       - name: Report Facebook aggregate failure
         if: steps.facebook-aggregate.outcome == 'failure'
         run: echo "::warning::Optional Facebook collection or storage did not complete; inspect its step before retrying."
+
+      - name: Record Facebook collection attempt
+        if: steps.facebook-aggregate.outcome == 'success' || steps.facebook-aggregate.outcome == 'failure'
+        continue-on-error: true
+        env:
+          FB_RESULT: ${{ steps.facebook-aggregate.outcome }}
+        run: |
+          status=FAILED
+          if [ "$FB_RESULT" = success ]; then status=SUCCESS; fi
+          python -m analysis.source_ingestion_health record --provider facebook_apify --run-id "$GITHUB_RUN_ID" --status "$status"
+
+      - name: Scheduled Inoreader collection and OAuth renewal
+        id: inoreader
+        if: >-
+          github.ref == 'refs/heads/main' &&
+          ((github.event_name == 'schedule' && github.event.schedule == '0 6,18 * * *') ||
+          (github.event_name == 'workflow_dispatch' && inputs.inoreader_collect))
+        continue-on-error: true
+        env:
+          INOREADER_CLIENT_ID: ${{ secrets.INOREADER_CLIENT_ID }}
+          INOREADER_CLIENT_SECRET: ${{ secrets.INOREADER_CLIENT_SECRET }}
+          INOREADER_REFRESH_TOKEN: ${{ secrets.INOREADER_REFRESH_TOKEN }}
+          INOREADER_SECRET_ROTATOR: ${{ secrets.INOREADER_SECRET_ROTATOR }}
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p test_source_ingestion_daily.py -v
+          if [ "$GITHUB_RUN_ATTEMPT" != "1" ]; then
+            echo "Inoreader API collection disabled on retries."
+            python -m analysis.source_ingestion_health record --provider inoreader --run-id "$GITHUB_RUN_ID" --status SKIPPED_RETRY
+            exit 0
+          fi
+          sample="$RUNNER_TEMP/inoreader-daily-sample.json"
+          rm -f "$sample"
+          rc=0
+          python scripts/inoreader_daily.py --output "$sample" || rc=$?
+          if [ "$rc" = 2 ]; then
+            python -m analysis.source_ingestion_health record --provider inoreader --run-id "$GITHUB_RUN_ID" --status NOT_CONFIGURED
+            exit 0
+          fi
+          if [ "$rc" != 0 ]; then
+            python -m analysis.source_ingestion_health record --provider inoreader --run-id "$GITHUB_RUN_ID" --status FAILED
+            exit 1
+          fi
+          if ! node -e 'const fs=require("fs"); const {valid}=require("./inoreader-public-topic-sample.js"); const r=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); if(!valid(r)) process.exit(1);' "$sample"; then
+            python -m analysis.source_ingestion_health record --provider inoreader --run-id "$GITHUB_RUN_ID" --status FAILED
+            exit 1
+          fi
+          status="$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["status"])' "$sample")"
+          if [ "$status" = OK ]; then status=SUCCESS; fi
+          python -m analysis.source_ingestion_health record --provider inoreader --run-id "$GITHUB_RUN_ID" --status "$status" --report "$sample"
+          cp "$sample" inoreader-public-topic-sample.json
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+      - name: Export unified source and metadata health
+        id: source-ingestion-health
+        continue-on-error: true
+        run: python -m analysis.source_ingestion_health export --output source-ingestion-health.json
 
       - name: Export dashboard
         run: python -m dashboard.export_dashboard_data
@@ -225,6 +287,8 @@ jobs:
           HEALTH_OK: ${{ steps.collector-health.outcome == 'success' && steps.collector-health-verify.outcome == 'success' }}
           FACEBOOK_OK: ${{ steps.facebook-dashboard.outcome == 'success' }}
           FACEBOOK_CONTEXT_OK: ${{ steps.facebook-context.outcome == 'success' }}
+          INOREADER_OK: ${{ steps.inoreader.outcome == 'success' && steps.inoreader.outputs.publish == 'true' }}
+          SOURCE_INGESTION_OK: ${{ steps.source-ingestion-health.outcome == 'success' }}
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
@@ -260,6 +324,13 @@ jobs:
             echo "::warning::Facebook topic context not exported; previous version retained."
           fi
 
+          if [[ "$INOREADER_OK" == "true" ]]; then
+            git add -- inoreader-public-topic-sample.json
+          fi
+          if [[ "$SOURCE_INGESTION_OK" == "true" ]]; then
+            git add -- source-ingestion-health.json
+          fi
+
           git status --short
           if git diff --cached --quiet; then
             echo "No verified export changes to publish."
@@ -278,6 +349,14 @@ jobs:
         with:
           path: database/migration_osint_monitor.db
           key: migration-osint-db-${{ github.run_id }}
+
+
+
+
+
+
+
+
 
 
 
