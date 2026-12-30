@@ -6,6 +6,11 @@ on:
         description: 'Immutable Hugging Face model commit SHA (blank uses saved revision)'
         required: false
         type: string
+  schedule:
+    - cron: "30 7 * * *"
+      timezone: "Europe/Budapest"
+    - cron: "30 13 * * *"
+      timezone: "Europe/Budapest"
   workflow_run:
     workflows: [Social Media Intelligence V16]
     types: [completed]
@@ -18,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   incremental:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'schedule')
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'schedule')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -32,31 +37,13 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Check evening archive
+      - name: Check latest evening archive and recovery window
         id: gate
         env:
           EVENT_NAME: ${{ github.event_name }}
-          UPSTREAM_STARTED: ${{ github.event.workflow_run.run_started_at }}
-        run: |
-          python - <<'PY'
-          import os, json
-          from pathlib import Path
-          from datetime import datetime, timezone
-          from zoneinfo import ZoneInfo
-          manual = os.environ['EVENT_NAME'] == 'workflow_dispatch'
-          started = datetime.fromisoformat(os.environ['UPSTREAM_STARTED'].replace('Z','+00:00')) if not manual else datetime.now(timezone.utc)
-          day = started.astimezone(ZoneInfo('Europe/Budapest')).date().isoformat()
-          archive = Path('bot-coordination-history') / (day + '.json')
-          allowed = manual or archive.is_file()
-          if allowed and not manual:
-              previous = Path('narrative-timelines.json')
-              if previous.exists():
-                  allowed = json.loads(previous.read_text()).get('evening_archive_date') != day
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-              f.write(f'allowed={str(allowed).lower()}\nmanual={str(manual).lower()}\nday={day}\n')
-          print('Evening archive:', day, 'Allowed:', allowed)
-          PY
+        run: python3 -m analysis.narrative_daily_health gate
       - uses: actions/cache/restore@v4
+        id: source
         if: steps.gate.outputs.allowed == 'true'
         with:
           path: database/migration_osint_monitor.db
@@ -75,6 +62,13 @@ jobs:
         if: steps.gate.outputs.allowed == 'true'
         with:
           python-version: '3.11'
+      - name: Validate restored source and record aggregate freshness
+        if: steps.gate.outputs.allowed == 'true'
+        env:
+          SOURCE_CACHE_KEY: ${{ steps.source.outputs.cache-matched-key }}
+        run: |
+          python -m unittest discover -s tests -p test_narrative_daily_health.py -v
+          python -m analysis.narrative_daily_health source
       - name: Install dependencies
         if: steps.gate.outputs.allowed == 'true'
         run: |
@@ -122,7 +116,9 @@ jobs:
                   return SentenceTransformer(MODEL,revision=revision,device='cpu',trust_remote_code=False)
               new=fill(s,texts,key,factory)
               result=compare(s,keys,key)
-              print(json.dumps({'new_embeddings':new,**result}),flush=True)
+              metrics={'new_embeddings':new,'eligible_engine_keys':len(keys),**result}
+              print(json.dumps(metrics),flush=True)
+              (Path(os.environ['RUNNER_TEMP'])/'narrative-comparison-metrics.json').write_text(json.dumps(metrics))
               (Path(os.environ['RUNNER_TEMP'])/'algorithm-key.txt').write_text(result['algorithm_key'])
               (Path(os.environ['RUNNER_TEMP'])/'model-key.txt').write_text(key)
               assert s.db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
@@ -202,6 +198,13 @@ jobs:
       - name: Verify source unchanged
         if: always() && steps.gate.outputs.allowed == 'true'
         run: sha256sum -c "$RUNNER_TEMP/source.sha256"
+      - name: Attach validated daily processing status
+        if: steps.gate.outputs.allowed == 'true'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GATE_REASON: ${{ steps.gate.outputs.reason }}
+          SOURCE_CACHE_KEY: ${{ steps.source.outputs.cache-matched-key }}
+        run: python -m analysis.narrative_daily_health attach
       - name: Save checkpoint cache
         if: success() && steps.gate.outputs.allowed == 'true'
         uses: actions/cache/save@v4
@@ -233,7 +236,7 @@ jobs:
           target=Path('narrative-timelines.json')
           old=json.loads(target.read_text()) if target.exists() else {}
           assert d['generated_at'] >= old.get('generated_at',''), 'Older snapshot'
-          d['evening_archive_date']=os.environ['ARCHIVE_DATE'] if os.environ['MANUAL']=='false' else old.get('evening_archive_date')
+          d['evening_archive_date']=(os.environ['ARCHIVE_DATE'] or old.get('evening_archive_date')) if os.environ['MANUAL']=='false' else old.get('evening_archive_date')
           target.write_text(json.dumps(d,ensure_ascii=False,allow_nan=False),encoding='utf-8')
           PY
           git config user.name 'github-actions[bot]'
@@ -252,13 +255,24 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/${GITHUB_REPOSITORY}/pages/builds"
-
-
-
-
-
-
-
+      - name: Daily processing result
+        if: always()
+        env:
+          ALLOWED: ${{ steps.gate.outputs.allowed }}
+          REASON: ${{ steps.gate.outputs.reason }}
+          RESULT: ${{ job.status }}
+        run: |
+          {
+            echo "## Narrative daily processing"
+            echo "Gate: ${ALLOWED:-unknown}; reason: ${REASON:-unknown}"
+            if [ "$ALLOWED" = false ]; then
+              echo "No analysis performed (gate skipped)."
+            elif [ "$RESULT" = success ] && [ "$ALLOWED" = true ]; then
+              echo "Validated analysis published and Pages build requested."
+            else
+              echo "Run did not complete successfully. Check individual steps; dashboard retains its last published snapshot."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
 
 
