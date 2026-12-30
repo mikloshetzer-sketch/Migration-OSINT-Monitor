@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from database.native_share_metadata import summarize_x_native_posts
+from analysis.mastodon_native_metadata import summary as mastodon_native_summary
 
 DB=Path("database/migration_osint_monitor.db")
 TABLE="source_ingestion_attempt_v1"
@@ -115,6 +116,7 @@ def export(path, now=None):
                 row=db.execute("SELECT "+",".join(fields)+" FROM native_share_run_v1 WHERE platform=? ORDER BY run_id DESC LIMIT 1",(p,)).fetchone()
                 if row:result["native_share_latest_run"].append(dict(row))
         result["native_x_post_metadata"]=summarize_x_native_posts(db)
+        result["native_mastodon_post_metadata"]=mastodon_native_summary(db)
         return result
 
 
@@ -144,8 +146,10 @@ def main():
         report=export(args.db)
         atomic(args.output,report)
         print("NATIVE_X_POST_METADATA",json.dumps(report["native_x_post_metadata"],sort_keys=True))
+        print("NATIVE_MASTODON_POST_METADATA",json.dumps(report["native_mastodon_post_metadata"],sort_keys=True))
         print("SOURCE_INGESTION_HEALTH_OK")
 
 if __name__=="__main__":
     main()
+
 
