@@ -2535,6 +2535,35 @@ function renderCorpus(){
     topics.forEach(r=>row(r));row(rows.find(r=>r.id==='uncategorized'),true);
     const foot=el('p',t('A csoporttagok száma a témába sorolt egyedi rekordok tagságát mutatja, a témacímkés csoportok száma a teljes csoport elsődleges témáját; a két mérőszám eltérhet. A besorolatlan sor külön megnyitható. A besorolás nem validált pontossági mérés és nem bizonyít információátadást.','In-group posts count topic-voted records in groups; topic-labelled groups count the primary topic of whole groups. These metrics may differ. Uncategorized records are separately accessible. Classification is not validated accuracy or proof of transmission.'),root);foot.className='nc-note';
     const excluded=el('p',t('Értékelésre jogosult rekordkulcsok','Eligible source record keys')+': '+fmt(c.source_eligible_keys)+' · '+t('Nem feldolgozott','Not processed')+': '+fmt(c.not_processed)+' · '+t('Változott szöveg','Changed text')+': '+fmt(c.changed_text)+' · '+t('Hiányzó vektor','Missing vector')+': '+fmt(c.missing_vector),root);excluded.className='nc-note';
+    renderCorpusFocus(c,root);
+}
+
+function renderCorpusFocus(c,root){
+    const f=c.semantic_focus_summary;
+    const panel=el('div',null,root);panel.className='narrative-ai-context';
+    el('h4',t('Teljes állomány · szemantikai fókusz','Full corpus · semantic focus'),panel);
+    if(!f||f.method!=='corpus_semantic_focus_v1'||f.status!=='complete'){
+        el('p',t('A teljes állomány fókuszvizsgálata még nem érhető el vagy a minőségkapu nem teljesült. Ez nem nulla találat.','Full-corpus focus review is not yet available or quality gate failed. This is not zero matches.'),panel);return;
+    }
+    const num=n=>Number.isSafeInteger(n)&&n>=0;
+    const keys=['evaluated','with_focus','aligned','new_candidate','alternative','no_focus','grouped','ungrouped','grouped_with_focus','ungrouped_with_focus'];
+    const valid=x=>x&&keys.every(k=>num(x[k]))&&x.evaluated===x.with_focus+x.no_focus&&x.evaluated===x.grouped+x.ungrouped&&x.with_focus===x.aligned+x.new_candidate+x.alternative&&x.with_focus===x.grouped_with_focus+x.ungrouped_with_focus;
+    const cats=f.categories,focuses=f.focuses,old=new Map(c.categories.map(x=>[x.id,x]));
+    if(!valid(f)||f.evaluated!==c.compatible_vector_posts||!Array.isArray(cats)||cats.length!==old.size||new Set(cats.map(x=>x.id)).size!==cats.length||!cats.every(x=>valid(x)&&old.has(x.id)&&x.evaluated===old.get(x.id).records&&x.grouped===old.get(x.id).grouped_records&&x.ungrouped===old.get(x.id).ungrouped_records)||!keys.every(k=>cats.reduce((n,x)=>n+x[k],0)===f[k])||!Array.isArray(focuses)||new Set(focuses.map(x=>x.id)).size!==focuses.length||!focuses.every(x=>typeof x.label_hu==='string'&&typeof x.label_en==='string'&&['records','grouped','ungrouped','aligned','new_candidate','alternative'].every(k=>num(x[k]))&&x.records===x.grouped+x.ungrouped&&x.records===x.aligned+x.new_candidate+x.alternative)||focuses.reduce((n,x)=>n+x.records,0)!==f.with_focus){
+        el('p',t('A fókuszösszesítés nem ellenőrizhető; a korábbi adatok változatlanul elérhetők.','Focus summary is inconsistent; pre-existing data remain available.'),panel);return;
+    }
+    const grid=el('div',null,panel);grid.className='nc-kpis';
+    for(const [label,value] of [[t('Fókuszra megvizsgált rekordok','Records evaluated for focus'),fmt(f.evaluated)],[t('Fókuszjelölttel','With focus candidate'),fmt(f.with_focus)+' ('+share(f.with_focus,f.evaluated)+')'],[t('Csoporton kívüli fókuszjelölt','Focus candidate outside groups'),fmt(f.ungrouped_with_focus)],[t('Besorolatlanból jelölt','Candidate from uncategorized'),fmt(f.new_candidate)],[t('Eltérő fókuszjelölt','Alternative focus candidate'),fmt(f.alternative)],[t('Nem elegendő jelzés','Insufficient signal'),fmt(f.no_focus)]]){
+        const card=el('div',null,grid);card.className='nc-kpi';el('span',label,card);el('strong',value,card);
+    }
+    el('p',t('Tárolt adatbázissorok: ','Stored database rows: ')+(num(f.stored_source_rows)?fmt(f.stored_source_rows):'—')+' · '+t('Értékelésre jogosult rekordkulcs: ','Eligible record keys: ')+fmt(c.source_eligible_keys)+' · '+t('Kompatibilis vektorral: ','With compatible vector: ')+fmt(f.evaluated),panel);
+    el('p',t('A meglévő többnyelvű AI-modell tárolt vektorait vizsgálja valamennyi értékelhető rekordra. A jelöltek nem módosítják a fő kategóriát, és nem jelentenek igazolt állítást vagy újraközlést. A nyers szövegek nem kerülnek új OpenAI-hívásba.','Uses the existing multilingual AI model’s stored vectors for all eligible records. Candidates do not change the main category or prove claims or reposts. No raw texts are sent in new OpenAI calls.'),panel);
+    function makeTable(parent,headers,rows){const wrap=el('div',null,parent);wrap.className='table-wrap';const tbl=el('table',null,wrap),head=el('thead',null,tbl),h=el('tr',null,head),body=el('tbody',null,tbl);headers.forEach(x=>el('th',x,h));for(const r of rows){const tr=el('tr',null,body);r.forEach(x=>el('td',x,tr));}}
+    const details=el('details',null,panel);details.open=true;el('summary',t('Fókuszjelöltek megoszlása','Focus candidate distribution'),details);
+    makeTable(details,[t('Fókusz','Focus'),t('Rekord','Records'),t('Csoporttag','In groups'),t('Csoporton kívül','Outside groups'),t('Meglévő témával egyezik','Matches current topic'),t('Besorolatlanból','From uncategorized'),t('Eltér a témától','Alternative')],focuses.slice().sort((a,b)=>b.records-a.records||a.id.localeCompare(b.id)).map(x=>[t(x.label_hu,x.label_en),...['records','grouped','ungrouped','aligned','new_candidate','alternative'].map(k=>fmt(x[k]))]));
+    const more=el('details',null,panel);el('summary',t('A tíz kategória és a besorolatlan állomány minőségi bontása','Quality breakdown by the ten categories and uncategorized'),more);
+    makeTable(more,[t('Téma','Topic'),t('Értékelt','Evaluated'),t('Fókusszal','With focus'),t('Illeszkedő','Aligned'),t('Új jelölt','New candidate'),t('Eltérő','Alternative'),t('Nincs fókusz','No focus')],cats.map(x=>[name(x.id),...['evaluated','with_focus','aligned','new_candidate','alternative','no_focus'].map(k=>fmt(x[k]))]));
+    el('p',t('A minőségkapu szintetikus kontrollokon alapul, a valós posztokon mért pontosság továbbra sincs validálva.','The quality gate uses synthetic controls; real-post accuracy is not yet validated.'),panel);
 }
 
 const share=(n,d)=>d?`${(100*n/d).toLocaleString(hu()?'hu-HU':'en-GB',{maximumFractionDigits:2})}%`:'—';
@@ -2570,6 +2599,18 @@ async function load(){if(busy)return;busy=true;try{const res=await fetch('./narr
 function init(){if(!$('Status'))return;for(const f of [...fields,'From','To','Search'])$(f).addEventListener(f==='Search'?'input':'change',()=>{page=0;render();});$('Reset').onclick=()=>{for(const f of fields)$(f).value=f==='Topic'?'classified':'all';for(const f of ['From','To','Search'])$(f).value='';page=0;render();};document.getElementById('refreshButton')?.addEventListener('click',load);for(const id of ['langHu','langEn'])document.getElementById(id)?.addEventListener('click',()=>setTimeout(()=>{if(data){options();render();}},0));load();setInterval(load,300000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
