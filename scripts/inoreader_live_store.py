@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
 from inoreader_readonly_sample import body_text
+from scripts import inoreader_native_metadata as native
 
 ITEMS = "inoreader_editorial_items_v1"
 RUNS = "inoreader_editorial_runs_v1"
@@ -64,6 +65,7 @@ def open_db(path):
     return db
 
 def init(db):
+    native.init(db)
     db.execute(f"""CREATE TABLE IF NOT EXISTS {ITEMS} (
         source_post_id TEXT PRIMARY KEY, feed_key TEXT NOT NULL, provider_ingested_at TEXT,
         content_kind TEXT NOT NULL, original_length INTEGER NOT NULL,
@@ -82,7 +84,7 @@ def save_cursor(db, feed, since, continuation, now):
     start=since if continuation else int((now-timedelta(days=2)).timestamp())
     db.execute(f"INSERT INTO {CURSORS} VALUES(?,?,?) ON CONFLICT(feed_key) DO UPDATE SET window_start=excluded.window_start,continuation=excluded.continuation",(key(feed),start,continuation))
 
-def store_item(db, item, feed, run_id, now, gate=classify):
+def store_item(db, item, feed, run_id, now, gate=classify, pending_links=None):
     if not isinstance(item,dict): return "invalid"
     ident=item.get("id")
     published=time_value(item.get("published"),1,now)
@@ -119,7 +121,15 @@ def store_item(db, item, feed, run_id, now, gate=classify):
         provider_ingested_at=COALESCE(excluded.provider_ingested_at,provider_ingested_at),
         content_kind=excluded.content_kind,original_length=excluded.original_length,last_workflow_run=excluded.last_workflow_run""",
         (post_id,key(feed),ingested.isoformat() if ingested else None,"summary" if body else "title",len(text),run_id))
+    native.save_counters(db,post_id,item,now.isoformat())
+    candidate=native.target_candidate(item)
+    if candidate:
+        if pending_links is None:
+            native.resolve_links(db,[(post_id,candidate)],now.isoformat())
+        else:
+            pending_links.append((post_id,candidate))
     return result
 
 def finish(db, run_id, now, stats):
     db.execute(f"INSERT OR REPLACE INTO {RUNS} VALUES(?,?,?)",(run_id,now.isoformat(),json.dumps(stats,sort_keys=True)))
+
