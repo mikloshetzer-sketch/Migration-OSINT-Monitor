@@ -77,6 +77,63 @@ class Metadata(unittest.TestCase):
    before=db.read_bytes(); r=export(db);self.assertEqual(before,db.read_bytes())
    self.assertEqual(r["native_x_post_metadata"]["relationships"]["retweeted"]["links"],1)
    self.assertNotIn('"123"',json.dumps(r));self.assertNotIn('"456"',json.dumps(r))
-if __name__=='__main__':unittest.main()
+class TelegramMetadata(unittest.TestCase):
+ def test_extract_native_headers(self):
+  from types import SimpleNamespace as N
+  from database.telegram_native_metadata import extract
+  class PeerChannel:
+   def __init__(self,id): self.channel_id=id
+  class PeerUser:
+   def __init__(self,id): self.user_id=id
+  msg=N(fwd_from=N(from_id=PeerChannel(22),channel_post=8),reply_to=N(reply_to_msg_id=7))
+  out=extract(msg,11,PeerChannel)
+  self.assertEqual(out,{"observed":True,"forward_header":True,"references":[{"type":"forward","target":"22:8"},{"type":"reply","target":"11:7"}]})
+  msg.fwd_from=N(from_id=PeerUser(99),from_name="private",channel_post=8)
+  msg.reply_to=N(reply_to_peer_id=PeerChannel(22),reply_to_msg_id=7)
+  self.assertEqual(extract(msg,11,PeerChannel)["references"],[])
+  self.assertNotIn("private",json.dumps(extract(msg,11,PeerChannel)))
+  msg.fwd_from=N(imported=True,from_id=PeerChannel(22),channel_post=8)
+  self.assertFalse(extract(msg,11,PeerChannel)["forward_header"])
+  self.assertIsNone(extract(N(),11,PeerChannel)["forward_header"])
 
+ def test_telegram_storage_and_health(self):
+  from database.telegram_native_metadata import summary
+  from analysis.source_ingestion_health import export
+  with tempfile.TemporaryDirectory() as td:
+   db=Path(td)/'source.db'
+   with sqlite3.connect(db) as c:
+    c.execute("CREATE TABLE collected_posts(source,source_post_id,text,url,published_at,first_collected_at,language)")
+    for ident,url in [("11:9","https://t.me/newsone/9"),("22:8","https://t.me/newstwo/8"),("11:7","https://t.me/newsone/7"),("33:6","https://t.me/c/33/6"),("44:5","https://t.me/joinchat/5")]:
+     c.execute("INSERT INTO collected_posts VALUES('TELEGRAM',?,?,?,'2026-12-30','2026-12-30','en')",(ident,"unexported text",url))
+    self.assertIsNone(summary(c))
+    create_native_share_schema(c.execute);create_native_share_schema(c.execute)
+    post={"post_id":"11:9","telegram_channel_id":"11","public_metrics":{"views":250,"forwards":4},
+          "native_telegram_metadata":{"observed":True,"forward_header":True,"references":[
+          {"type":"forward","target":"22:8"},{"type":"forward","target":"22:8"},
+          {"type":"forward","target":"33:6"},{"type":"forward","target":"44:5"},
+          {"type":"forward","target":"55:5"},{"type":"reply","target":"11:7"},
+          {"type":"reply","target":"22:8"},{"type":"forward","target":"11:9"}]}}
+    store_native_share_observation(c.execute,post,"TELEGRAM",1)
+    store_native_share_observation(c.execute,post,"TELEGRAM",2)
+    self.assertEqual(c.execute("SELECT COUNT(*) FROM native_telegram_reference_v1").fetchone()[0],2)
+    self.assertEqual(c.execute("SELECT first_observed_run,last_observed_run,views,forwards FROM native_telegram_post_v1").fetchone(),(1,2,250,4))
+    store_native_share_observation(c.execute,{**post,"public_metrics":{}},"TELEGRAM",3)
+    self.assertEqual(c.execute("SELECT metrics_observed_run,views,forwards FROM native_telegram_post_v1").fetchone(),(2,250,4))
+    store_native_share_observation(c.execute,{**post,"public_metrics":{"forwards":0,"views":True}},"TELEGRAM",4)
+    self.assertEqual(c.execute("SELECT metrics_observed_run,views,forwards FROM native_telegram_post_v1").fetchone(),(4,None,0))
+    store_native_share_observation(c.execute,{**post,"public_metrics":{"views":99}},"TELEGRAM",2)
+    self.assertEqual(c.execute("SELECT metrics_observed_run,views,forwards FROM native_telegram_post_v1").fetchone(),(4,None,0))
+    store_native_share_observation(c.execute,{**post,"telegram_channel_id":"99"},"TELEGRAM",5)
+    self.assertEqual(c.execute("SELECT last_observed_run FROM native_telegram_post_v1").fetchone(),(4,))
+   before=db.read_bytes()
+   data=export(db)["native_telegram_post_metadata"]
+   self.assertEqual(data["native_metadata_records"],1)
+   self.assertEqual(data["forward_header_present_records"],1)
+   self.assertEqual(data["relationships"]["forward"],{"links":1,"observed_posts":1,"target_in_corpus_links":1})
+   self.assertEqual(data["relationships"]["reply"]["links"],1)
+   self.assertEqual(audit(db)["native_telegram_post_metadata"],data)
+   self.assertNotIn("11:9",json.dumps(data));self.assertNotIn("unexported",json.dumps(data))
+   self.assertEqual(before,db.read_bytes())
+
+if __name__=='__main__':unittest.main()
 
