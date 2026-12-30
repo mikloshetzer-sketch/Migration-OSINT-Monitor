@@ -72,6 +72,47 @@ class ContextTests(unittest.TestCase):
             self.assertEqual(profiles["a"],semantic())
             self.assertEqual(profiles["b"],{"state":"weak","topic":"none","focus_state":"weak","focus_topic":"none"})
         finally:db.close()
+    def test_full_corpus_focus_includes_ungrouped_and_preserves_labels(self):
+        from analysis.narrative_store import digest
+        from analysis.narrative_labels import corpus_semantic_focus, PROTOTYPES, ai_semantic_profiles
+        db=sqlite3.connect(":memory:")
+        try:
+            db.executescript("CREATE TABLE narrative_clusters(scope,cluster_id);CREATE TABLE narrative_members(scope,cluster_id,post_key);CREATE TABLE processed_posts(post_key,fingerprint);")
+            scope=digest(["anchor-v1","test"])
+            db.execute("INSERT INTO narrative_clusters VALUES(?,?)",(scope,"a"))
+            db.executemany("INSERT INTO narrative_members VALUES(?,?,?)",[(scope,"a","p1"),(scope,"a","p2")])
+            db.executemany("INSERT INTO processed_posts VALUES(?,?)",
+                [("p1","f1"),("p2","f1"),("p3","f2"),("p4","f3"),("p5","f4"),("p6","stale"),("p7","f5")])
+            eligible={"p1":"f1","p2":"f1","p3":"f2","p4":"f3","p5":"f4","p6":"changed"}
+            memo={"f1":(True,"migration_policy","semantic_only",None),"f2":(True,None,"uncertain",None),
+                  "f3":(True,"border_security","rule_only",None),"f4":(True,None,"uncertain",None),
+                  "f5":(True,"migration_policy","semantic_only",None),"stale":(True,None,"uncertain",None)}
+            called=[]
+            def decide(v):
+                called.append(v)
+                return {"f1":"return_policy","f2":"asylum","f3":"asylum","f4":None}[v]
+            fm=SimpleNamespace(decide=decide)
+            store=SimpleNamespace(db=db,get_embedding=lambda fp,key:fp)
+            cats=[{"id":k,"records":0,"grouped_records":0,"ungrouped_records":0} for k in sorted(PROTOTYPES)+["uncategorized"]]
+            for c in cats:
+                if c["id"]=="migration_policy":c.update(records=2,grouped_records=2)
+                if c["id"]=="border_security":c.update(records=1,ungrouped_records=1)
+                if c["id"]=="uncategorized":c.update(records=2,ungrouped_records=2)
+            corpus={"compatible_vector_posts":5,"source_eligible_keys":6,"categories":cats}
+            snapshot=copy.deepcopy(corpus)
+            summary,cache=corpus_semantic_focus(store,"test",eligible,memo,"model",fm,corpus,7)
+            self.assertEqual((summary["evaluated"],summary["with_focus"],summary["aligned"],summary["new_candidate"],summary["alternative"],summary["no_focus"]),(5,4,2,1,1,1))
+            self.assertEqual((summary["grouped"],summary["ungrouped"],summary["ungrouped_with_focus"]),(2,3,2))
+            self.assertEqual(len(called),4)
+            self.assertEqual(corpus,snapshot)
+            profiles=ai_semantic_profiles(store,"test",eligible,memo,fm,"model",cache)
+            self.assertEqual(profiles["a"]["focus_topic"],"return_policy")
+            self.assertEqual(len(called),4)
+            self.assertNotIn("evaluated",corpus_semantic_focus(store,"test",eligible,memo,"model",None,corpus)[0])
+            invalid={**corpus,"compatible_vector_posts":6}
+            with self.assertRaises(ValueError):corpus_semantic_focus(store,"test",eligible,memo,"model",fm,invalid)
+        finally:db.close()
+
     def test_allowed_decisions(self):
         self.assertFalse(validate(evidence(row()),"supported","return_policy"))
         self.assertTrue(validate(evidence(row(keywords={},posts=2),semantic()),"supported","return_policy"))
@@ -121,3 +162,4 @@ class ContextTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
