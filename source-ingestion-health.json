@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-30T18:21:04.278087+00:00",
+  "generated_at": "2026-12-30T18:45:16.037896+00:00",
   "providers": {
     "inoreader": {
       "latest_attempt": {
@@ -82,13 +82,13 @@
   "stored_field_coverage": [
     {
       "platform": "X",
-      "records": 42213,
-      "source_id_present": 42213,
-      "text_present": 42213,
-      "http_link_present": 42213,
-      "publication_time_present": 42213,
-      "collection_time_present": 42213,
-      "language_present": 42060
+      "records": 42358,
+      "source_id_present": 42358,
+      "text_present": 42358,
+      "http_link_present": 42358,
+      "publication_time_present": 42358,
+      "collection_time_present": 42358,
+      "language_present": 42205
     },
     {
       "platform": "REDDIT",
@@ -102,12 +102,12 @@
     },
     {
       "platform": "MASTODON",
-      "records": 10782,
-      "source_id_present": 10782,
-      "text_present": 10782,
-      "http_link_present": 10782,
-      "publication_time_present": 10782,
-      "collection_time_present": 10782,
+      "records": 10790,
+      "source_id_present": 10790,
+      "text_present": 10790,
+      "http_link_present": 10790,
+      "publication_time_present": 10790,
+      "collection_time_present": 10790,
       "language_present": 0
     },
     {
@@ -133,20 +133,20 @@
   ],
   "native_share_latest_run": [
     {
-      "run_id": 606,
+      "run_id": 607,
       "platform": "X",
-      "observations": 260,
-      "native_original": 88,
+      "observations": 268,
+      "native_original": 91,
       "native_repost": 1,
-      "native_quote": 25,
-      "native_reply": 144,
-      "native_type_unknown": 2,
+      "native_quote": 22,
+      "native_reply": 154,
+      "native_type_unknown": 0,
       "forwards_known": 0,
       "forwards_positive": 0,
       "forwards_sum": 0
     },
     {
-      "run_id": 606,
+      "run_id": 607,
       "platform": "TELEGRAM",
       "observations": 53,
       "native_original": 0,
@@ -156,17 +156,17 @@
       "native_type_unknown": 0,
       "forwards_known": 53,
       "forwards_positive": 43,
-      "forwards_sum": 332
+      "forwards_sum": 335
     }
   ],
   "individual_reposts_verified": false,
   "native_x_post_metadata": {
     "method": "native_x_content_reference_v1",
-    "stored_x_records": 42213,
-    "native_metadata_records": 260,
-    "public_metric_records": 260,
+    "stored_x_records": 42358,
+    "native_metadata_records": 405,
+    "public_metric_records": 405,
     "first_monitor_run": 606,
-    "last_monitor_run": 606,
+    "last_monitor_run": 607,
     "relationships": {
       "retweeted": {
         "links": 1,
@@ -174,18 +174,61 @@
         "target_in_corpus_links": 0
       },
       "quoted": {
-        "links": 25,
-        "observed_posts": 25,
-        "target_in_corpus_links": 2
+        "links": 38,
+        "observed_posts": 38,
+        "target_in_corpus_links": 3
       },
       "replied_to": {
-        "links": 147,
-        "observed_posts": 147,
-        "target_in_corpus_links": 6
+        "links": 236,
+        "observed_posts": 236,
+        "target_in_corpus_links": 9
       }
     },
     "historical_backfill": false,
     "independent_verification": false,
-    "posts_with_native_reference": 170
+    "posts_with_native_reference": 272
+  },
+  "native_mastodon_post_metadata": {
+    "method": "mastodon_public_status_metadata_v1",
+    "stored_mastodon_records": 10790,
+    "supported_host_identity_records": 3695,
+    "native_metadata_records": 26,
+    "public_metric_records": 26,
+    "metric_field_coverage": {
+      "reblogs_count": 26,
+      "replies_count": 26,
+      "favourites_count": 26,
+      "quotes_count": 26
+    },
+    "posts_with_native_reference": 1,
+    "relationships": {
+      "boost": {
+        "links": 0,
+        "observed_posts": 0,
+        "target_in_corpus_links": 0
+      },
+      "reply": {
+        "links": 1,
+        "observed_posts": 1,
+        "target_in_corpus_links": 0
+      }
+    },
+    "last_run": {
+      "at": "2026-12-30T18:44:44.723589+00:00",
+      "deferred": 1178,
+      "due_before_run": 1205,
+      "eligible_source_records": 1205,
+      "invalid": 0,
+      "network_error": 1,
+      "rate_limited": 0,
+      "recent_scope": 2947,
+      "requests": 27,
+      "success": 26,
+      "unavailable": 0,
+      "unsupported_source_or_id": 1742
+    },
+    "historical_backfill": false,
+    "independent_verification": false,
+    "scope": "public status endpoints on two existing RSS instances; target matches only verified same-instance IDs"
   }
 }
