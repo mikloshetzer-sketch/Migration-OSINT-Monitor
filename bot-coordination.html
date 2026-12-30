@@ -10,7 +10,7 @@
 <script defer="" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
 <link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet"/>
 <script defer="" src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script defer="" src="bot-coordination.js?v=20.16"></script>
+<script defer="" src="bot-coordination.js?v=20.17"></script>
 <link rel="stylesheet" href="./facebook-aggregate.css">
 </head>
 <body>
@@ -561,6 +561,22 @@
   <a href="#narrativeNetwork13" data-hu="Kapcsolati háló" data-en="Narrative network">Kapcsolati háló</a>
   <a href="#narrativeDataQuality" data-hu="Kiadói kontextus és adatminőség" data-en="Publisher context and data quality">Kiadói kontextus és adatminőség</a>
 </nav>
+<article class="panel" id="narrativeDailyHealth">
+<style>
+#narrativeDailyHealth .dh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}
+#narrativeDailyHealth .dh-kpi{padding:10px;border:1px solid #dce7ed;border-top:3px solid #1689ad;border-radius:8px;background:#f7fafb}
+#narrativeDailyHealth .dh-kpi strong{display:block;font-size:22px;color:#11465f;font-variant-numeric:tabular-nums}
+#narrativeDailyHealth .dh-kpi span{font-size:12px;color:#526c7c}
+#narrativeDailyHealth .dh-good{color:#176b4a;font-weight:700}
+#narrativeDailyHealth .dh-warn{color:#9a5500;font-weight:700}
+#narrativeDailyHealth .dh-bad{color:#b0202c;font-weight:700}
+#narrativeDailyHealth .dh-note{font-size:12px;color:#536c7c;line-height:1.55}
+</style>
+<h3 data-hu="Napi feldolgozás és gyűjtőállapot" data-en="Daily processing and collector health">Napi feldolgozás és gyűjtőállapot</h3>
+<div id="narrativeDailyMount" role="status">Az utolsó ellenőrzött futás betöltése…</div>
+<div id="narrativeCollectorMount" aria-live="polite"></div>
+<p class="dh-note"><a href="https://github.com/mikloshetzer-sketch/Migration-OSINT-Monitor/actions/workflows/narrative-incremental.yml" target="_blank" rel="noopener" data-hu="Elemzési futások és hibák a GitHubon" data-en="Analysis runs and failures on GitHub">Elemzési futások és hibák a GitHubon</a> · <a href="./collector-health.html" data-hu="Részletes gyűjtőállapot" data-en="Detailed collector health">Részletes gyűjtőállapot</a></p>
+</article>
 <article class="panel" id="narrativeCorpus" aria-labelledby="narrativeCorpusTitle">
 <style>
 #narrativeCorpus .nc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
@@ -944,26 +960,3 @@ fetch('./narrative-timelines.json',{cache:'no-cache',signal:controller.signal}).
 <script defer src="./publisher-content-compare.js?v=2.0"></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
