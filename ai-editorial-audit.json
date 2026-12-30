@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-30T17:22:21.281466+00:00",
+  "generated_at": "2026-12-30T17:38:09.771950+00:00",
   "version": "3.0",
-  "candidates": 1317,
-  "new_ai_calls": 12,
+  "candidates": 1319,
+  "new_ai_calls": 5,
   "conflicting_identity_ids": [
     "group:1086",
     "group:1088",
@@ -16,17 +16,9 @@
       "decision": "EXCLUDE",
       "reason": "The post contains a hostile opinion about immigration and deportation but does not describe a concrete, contemporary migration-related event such as an actual deportation or policy action."
     },
-    "post:1490": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a specific and contemporary migration-related event: a raid at a dormitory housing approximately 2,000 Uzbek nationals in Moscow, resulting in the detention of 67 foreigners, including 16 Uzbeks, who were all released after no migration violations were found. This is a concrete operational migration event involving migration enforc"
-    },
     "post:1491": {
       "decision": "PUBLISH",
       "reason": "The post reports a concrete and contemporary migration event involving a migrant boat from Africa reaching Spain's Canary Islands. The event type BORDER_CROSSING is appropriate. The included details and reference to official Interior Ministry data support its relevance for publication as a migration event."
-    },
-    "post:1492": {
-      "decision": "EXCLUDE",
-      "reason": "The event is dated in the future (2026), which is beyond the knowledge cutoff and likely an error. Also, the post is a general question or narrative about detention center events, without reporting a specific, concrete contemporary migration event."
     },
     "post:1493": {
       "decision": "EXCLUDE",
@@ -92,9 +84,13 @@
       "decision": "REVIEW",
       "reason": "The post contains statements about border closures and expulsions claimed by Afghanistan against Pakistan, mentioning border crossings being closed and refugees expelled; however, no concrete, independently verifiable migration event is clearly detailed or confirmed. The statements are political accusations without specific operational migration ev"
     },
-    "signal:2299": {
+    "post:1509": {
       "decision": "REVIEW",
-      "reason": "Inconsistent approval: The post provides a concrete, upcoming enforcement-related policy change regarding migrant families in Russia, effective from January 1, 2027, which constitutes a migration-specific early warning regarding deportation rules."
+      "reason": "The post includes statements about planned deportations of Cuban migrants and potential alternative destinations, but does not report a concrete, current deportation event or policy implementation. It reflects a policy stance or potential future action, thus does not fully meet the criteria for PUBLISH under DEPORTATION event type."
+    },
+    "post:1510": {
+      "decision": "REVIEW",
+      "reason": "The post claims an imminent deportation of a refugee to Syria and describes unsafe conditions, but no detailed or verifiable event information is provided. The location is unspecified, and the event date is not confirmed. Further corroboration is needed to confirm an actual deportation event rather than a personal or general statement."
     },
     "signal:2300": {
       "decision": "EXCLUDE",
@@ -111,10 +107,6 @@
     "signal:2305": {
       "decision": "EXCLUDE",
       "reason": "The post presents an unverified claim based on belief and opinion, without concrete evidence of a specific migration event or early warning. It also includes a political/general commentary linking migration with criminality, which is not a verified movement warning."
-    },
-    "signal:2307": {
-      "decision": "REVIEW",
-      "reason": "The report describes a protest against illegal migration but does not confirm a specific migration event such as a movement, entry, or shift of migrants. The event is described as happening 'right now' but lacks credible verification and contextual details. The narrative reflects a protest rather than a migration event or early warning of movement "
     },
     "signal:2308": {
       "decision": "EXCLUDE",
@@ -172,13 +164,21 @@
       "decision": "EXCLUDE",
       "reason": "The record discusses demographic trends of Christian populations over decades without reporting a specific, concrete, contemporary migration-related event or early warning. It provides general analysis and summaries rather than a distinct migration operational event or actionable early warning signal."
     },
+    "signal:2322": {
+      "decision": "EXCLUDE",
+      "reason": "The content is a general political commentary with offensive language and does not report a concrete, contemporary migration-related event or early warning of facilitation activity."
+    },
+    "signal:2323": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete, recent migration enforcement event — the deportation of nearly 1,500 Afghan migrants by Tajik authorities during 2026, citing the UNHCR. It qualifies as a migration-related enforcement signal occurring within the stated timeframe, supporting its classification as ENFORCEMENT_EARLY_WARNING."
+    },
+    "group:1048": {
+      "decision": "EXCLUDE",
+      "reason": "The text discusses the impact of border policies on smugglers and mentions deportations in a general context but does not report a specific, concrete, contemporary migration-related deportation event or operation. It is a narrative commentary rather than an event report."
+    },
     "group:1079": {
       "decision": "PUBLISH",
       "reason": "The record reports a concrete and contemporary migration-related event of border patrol agents rescuing migrants who fell in a border mountain area, consistent with the assigned event type RESCUE_OPERATION."
-    },
-    "group:1082": {
-      "decision": "EXCLUDE",
-      "reason": "The post relates to historical migration of Huguenot refugees in the 17th century, not a contemporary migration event. No current migration-specific event or early warning is reported."
     },
     "group:1083": {
       "decision": "EXCLUDE",
@@ -5268,6 +5268,10 @@
       "decision": "REVIEW",
       "reason": "The post contains a political and diplomatic statement from the Afghan Foreign Minister regarding relations, security, refugees, and regional policies, including comments on refugee returns and border security. However, it does not specify a concrete, immediate migration event, such as a new migration route opening, closure, or an early warning abo"
     },
+    "signal:2299": {
+      "decision": "REVIEW",
+      "reason": "Inconsistent approval: The post provides a concrete, upcoming enforcement-related policy change regarding migrant families in Russia, effective from January 1, 2027, which constitutes a migration-specific early warning regarding deportation rules."
+    },
     "signal:2301": {
       "decision": "REVIEW",
       "reason": "The post describes a future government contract related to surveillance and rescue in the Channel and mentions expectations about migration continuing for another decade. However, it references a future date (2026-12-30) which is beyond the knowledge cutoff and describes plans rather than a concrete, completed or ongoing migration event or early wa"
@@ -5279,6 +5283,10 @@
     "signal:2306": {
       "decision": "REVIEW",
       "reason": "The report concerns an honor killing and a possible subsequent migration attempt by the suspect. However, the core event is a violent domestic crime, not a migration-specific event or early warning. The migration aspect is speculative about the cousin's flight attempt to Europe, which is not verified or concrete. Thus, it does not constitute a clea"
+    },
+    "signal:2307": {
+      "decision": "REVIEW",
+      "reason": "The report describes a protest against illegal migration but does not confirm a specific migration event such as a movement, entry, or shift of migrants. The event is described as happening 'right now' but lacks credible verification and contextual details. The narrative reflects a protest rather than a migration event or early warning of movement "
     }
   }
 }
