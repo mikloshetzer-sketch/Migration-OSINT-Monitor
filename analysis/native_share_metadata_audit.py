@@ -4,6 +4,7 @@ import json
 import sqlite3
 from contextlib import closing
 from pathlib import Path
+from database.native_share_metadata import summarize_x_native_posts
 
 PLATFORMS=('X','REDDIT','MASTODON','TELEGRAM','FACEBOOK')
 CANDIDATES={'referenced_tweets','reposted_post_ids','quoted_post_ids','post_type','is_repost','is_quote','is_reply','crosspost_parent','reblog','forwards','forward_count','forward_from','public_metrics','raw_json','raw_data','raw_payload','metadata_json'}
@@ -30,10 +31,12 @@ def audit(path):
             for row in db.execute(q):
                 if row[0] in ('X','TELEGRAM'):
                     aggregates[row[0]]={'run_platform_rows':row[1],**dict(zip(COLS,row[2:]))}
-        return {'schema_version':1,'scope':'stored_metadata_inventory_aggregate_only','database_records':sum(totals.values()),'platform_records':{p:totals.get(p,0) for p in PLATFORMS},'known_candidate_columns':found,'aggregate_share_table_present':'native_share_run_v1' in tables,'share_observation_totals':aggregates,'historic_native_relationships_reconstructed':False,'verified_individual_reposts':False,'limitations':['Presence of columns is not proof of available original API responses or valid metadata.','Aggregate observations may repeat across monitor runs; they are not unique posts or actual share chains.','Telegram forward count sums are snapshots, not unique forwards.','No additional collection or database update.']}
+        return {'schema_version':1,'scope':'stored_metadata_inventory_public_aggregate','database_records':sum(totals.values()),'platform_records':{p:totals.get(p,0) for p in PLATFORMS},'known_candidate_columns':found,'aggregate_share_table_present':'native_share_run_v1' in tables,'share_observation_totals':aggregates,'native_x_post_metadata':summarize_x_native_posts(db),'historic_native_relationships_reconstructed':False,'verified_individual_reposts':False,'limitations':['Presence of columns is not proof of available original API responses or valid metadata.','Aggregate observations may repeat across monitor runs; they are not unique posts or actual share chains.','Telegram forward count sums are snapshots, not unique forwards.','No additional collection or database update.']}
 
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--db',default='database/migration_osint_monitor.db');p.add_argument('--output',required=True,type=Path);a=p.parse_args()
     result=audit(a.db);a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8');print(json.dumps(result,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()
+
+
