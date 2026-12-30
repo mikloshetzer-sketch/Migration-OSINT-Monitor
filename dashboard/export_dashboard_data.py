@@ -41,7 +41,7 @@ from difflib import SequenceMatcher
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, or_
 
 from database.database import get_session
 from database.models import (
@@ -3384,6 +3384,8 @@ def _select_daily_information(session, cutoff, end):
         CollectedPost.is_noise == False,  # noqa: E712
         CollectedPost.is_operational == False,  # noqa: E712
         CollectedPost.influence_detected == False,  # noqa: E712
+        # Inoreader editorial records enter narrative aggregates, not raw public timeline.
+        or_(CollectedPost.first_query_group.is_(None), CollectedPost.first_query_group != "inoreader_editorial"),
     )
     populated_days = session.execute(
         select(func.date(CollectedPost.published_at)).where(*eligible).distinct()
@@ -4701,5 +4703,7 @@ def export_dashboard_data():
 
 if __name__ == "__main__":
     export_dashboard_data()
+
+
 
 
