@@ -1,30 +1,18 @@
 {
-  "generated_at": "2026-12-30T20:03:55.072117+00:00",
+  "generated_at": "2026-12-30T23:11:59.295191+00:00",
   "version": "3.0",
-  "candidates": 1330,
-  "new_ai_calls": 10,
+  "candidates": 1339,
+  "new_ai_calls": 13,
   "conflicting_identity_ids": [
     "group:1090",
-    "group:1091",
-    "group:887",
+    "group:1095",
+    "group:899",
     "signal:1063"
   ],
   "decisions": {
-    "post:1494": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a concrete, contemporary migration-related event involving a rescue operation of migrants who fell in the mountains near Nogales. The event type RESCUE_OPERATION is supported by the content of the post. Although the location is vaguely indicated as '-', the details about the Nogales area are sufficient to consider this related to m"
-    },
-    "post:1497": {
-      "decision": "EXCLUDE",
-      "reason": "The post discusses historical migration of Huguenot refugees in the late 17th century, which is not a contemporary migration-related event. The event type 'BORDER_CROSSING' is incorrectly applied to a historical migration narrative. No current or recent operational migration event or early warning is presented."
-    },
     "post:1498": {
       "decision": "EXCLUDE",
       "reason": "The post is a general allegation about Palestinian refugees settling in Egypt, without reporting a concrete, contemporary migration event, border crossing, or specific early warning. The event type BORDER_CROSSING does not match the content, which lacks a report of an actual border crossing event."
-    },
-    "post:1502": {
-      "decision": "REVIEW",
-      "reason": "The post claims an imminent deportation of a refugee to Syria and describes unsafe conditions, but lacks verifiable details such as location, organizations involved, or date confirmation. The event appears migration-related but cannot be confirmed as concrete and contemporary without more specific information."
     },
     "post:1503": {
       "decision": "EXCLUDE",
@@ -90,41 +78,17 @@
       "decision": "PUBLISH",
       "reason": "The post reports a concrete and contemporary migration-related event involving the supervised deportation of 208 migrants by the anti-illegal immigration branch through specific border and transit centers, consistent with the BORDER_CROSSING event type."
     },
-    "signal:2308": {
+    "post:1519": {
       "decision": "EXCLUDE",
-      "reason": "The post is a general, anecdotal narrative about Cuban refugees and does not report a concrete, contemporary migration-specific facilitation early warning or policy action. It lacks a clear event or signal related to current migration."
+      "reason": "The post contains general political commentary and hostile sentiment toward migrants but does not report a concrete, contemporary migration-related event such as an interception operation or policy action."
     },
-    "signal:2312": {
-      "decision": "EXCLUDE",
-      "reason": "The post is a commentary on migration policy and general migration routes without reporting a specific, concrete, and contemporary migration event or early warning. It does not support the claimed event type 'LEGAL_MIGRATION_SIGNAL'."
-    },
-    "signal:2317": {
-      "decision": "EXCLUDE",
-      "reason": "The text is a political commentary and allegation-filled narrative without a concrete, contemporary migration-specific event or policy action reported. It discusses broad accusations related to political figures, terrorism, and corruption, none of which constitute a specific, verified migration event or signal. The event_type 'POLICY_SIGNAL' is not"
-    },
-    "signal:2318": {
+    "post:1520": {
       "decision": "REVIEW",
-      "reason": "Inconsistent approval: The record reports a current and concrete migration-specific facilitation event involving the Pentagon's approved support for ICE deportation flights in 2027, which falls under the 'FACILITATION_EARLY_WARNING' type as it signals planned operational logistics for migration enforcement. The event is future but confirmed by an i"
+      "reason": "The report describes a maritime incident involving migrants with rescue operations underway and fatalities feared. However, the event date is unspecified, and the publication date is in the future (2026), raising concerns about contemporaneity and data reliability. Further verification is needed to confirm this is a current, concrete migration even"
     },
-    "signal:2319": {
-      "decision": "PUBLISH",
-      "reason": "The post reports a concrete, recent migration-related enforcement event involving a suspected human-smuggling operation uncovered by authorities on December 21, 2026. The details provided, including charges and evidence seized, clearly pertain to a migration-specific criminal facilitation case, which fits the FACILITATION_EARLY_WARNING category."
-    },
-    "signal:2320": {
-      "decision": "PUBLISH",
-      "reason": "The message reports a concrete migration-related early warning regarding the number of migrant minors relocated from Canary Islands, Ceuta, and Melilla to other autonomous communities between 2025 and 2026, which aligns with the MOVEMENT_EARLY_WARNING event type assigned."
-    },
-    "signal:2321": {
-      "decision": "EXCLUDE",
-      "reason": "The record discusses demographic trends of Christian populations over decades without reporting a specific, concrete, contemporary migration-related event or early warning. It provides general analysis and summaries rather than a distinct migration operational event or actionable early warning signal."
-    },
-    "signal:2322": {
-      "decision": "EXCLUDE",
-      "reason": "The content is a general political commentary with offensive language and does not report a concrete, contemporary migration-related event or early warning of facilitation activity."
-    },
-    "signal:2323": {
-      "decision": "PUBLISH",
-      "reason": "The record reports a concrete, recent migration enforcement event — the deportation of nearly 1,500 Afghan migrants by Tajik authorities during 2026, citing the UNHCR. It qualifies as a migration-related enforcement signal occurring within the stated timeframe, supporting its classification as ENFORCEMENT_EARLY_WARNING."
+    "post:1521": {
+      "decision": "REVIEW",
+      "reason": "The post describes a recent maritime incident involving migrants with potential casualties, but it purports to report a future or speculative event (date 2026) or has inconsistencies in timing. The location is vague ('-'), and there is no external corroboration. Verification and clearer dating of the event are needed before publishing."
     },
     "signal:2324": {
       "decision": "EXCLUDE",
@@ -170,9 +134,41 @@
       "decision": "EXCLUDE",
       "reason": "The reported incident is an attack on a bus near a Palestinian refugee camp, which is a security event rather than a migration-specific event involving crossing facilitation or migration route access. The event type 'CROSSING_FACILITATION' is not supported by the content of the report, which describes an attack rather than facilitation of migration"
     },
-    "group:1048": {
+    "signal:2335": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete, contemporary migration-specific early warning event regarding a migrant boat accident off Tunisia with fatalities and rescues. The event type ROUTE_EARLY_WARNING is appropriate given the maritime migrant incident and death toll as an early warning for the dangerous central Mediterranean route. The information is timely "
+    },
+    "signal:2336": {
+      "decision": "PUBLISH",
+      "reason": "The report details a contemporary maritime migration-related event involving migrant casualties and rescue operations in the central Mediterranean, which constitutes a concrete migration-specific early warning signal about the dangers of this route."
+    },
+    "signal:2337": {
+      "decision": "PUBLISH",
+      "reason": "The report details a concrete and recent migration-specific early warning event where US Border Patrol agents provided timely intelligence to Mexican officials, enabling the disruption of a smuggling operation involving migrants in Sonora. This fits the FACILITATION_EARLY_WARNING event type as the action precedes potential cross-border migration an"
+    },
+    "signal:2338": {
+      "decision": "REVIEW",
+      "reason": "The post claims a large scale disappearance of migrant children related to trafficking and policy changes, but provides no verifiable evidence or specific contemporary event details. The content is a strong allegation without corroborated verification or concrete early warning on migration facilitation routes or policies."
+    },
+    "signal:2339": {
+      "decision": "PUBLISH",
+      "reason": "The report provides a concrete, contemporary migration-specific early warning about the high and increasing numbers of migrant deaths and disappearances in major sea migration routes during 2026, with detailed statistics from the UN High Commissioner for Refugees. This fits the PRESSURE_EARLY_WARNING event type and concerns ongoing risks faced by m"
+    },
+    "signal:2340": {
+      "decision": "REVIEW",
+      "reason": "The claim alleges covert transportation of illegal migrants using multiple airports, but provides no verifiable evidence or external corroboration. The event is presented as an early warning of facilitation activity, but lacks concrete details and confirmation to support publication. The statement is also partly speculative and political in nature."
+    },
+    "signal:2341": {
       "decision": "EXCLUDE",
-      "reason": "The text discusses the impact of border policies on smugglers and mentions deportations in a general context but does not report a specific, concrete, contemporary migration-related deportation event or operation. It is a narrative commentary rather than an event report."
+      "reason": "The post discusses difficulties with repatriation policies and government cooperation, which is a commentary on migration policy challenges rather than reporting a specific, concrete migration event or early warning. The event_type 'RECRUITMENT_COORDINATION' is not supported by the content, which lacks any coordination or operational recruitment si"
+    },
+    "signal:2342": {
+      "decision": "REVIEW",
+      "reason": "The report claims a specific number for a past event (July's mass migrant invasion), which is not a current or future early warning. The large figure and characterization as an 'invasion' suggest a retrospective assessment rather than a contemporaneous early warning. The source is unverified and no corroboration is provided."
+    },
+    "signal:2343": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete migration-specific early warning about a sharp increase in migrant deaths on the Gambian route to Spain in 2026, indicating a significant emerging humanitarian crisis linked to migration routes and enforcement changes. The event type 'PRESSURE_EARLY_WARNING' is appropriate given the nature of the information as a warning"
     },
     "group:1052": {
       "decision": "EXCLUDE",
@@ -183,10 +179,6 @@
       "reason": "The post refers to an event at a detention center for migrants in Libya, but the details and timing of the event are unclear and there is no corroboration or specific information on the event's occurrence or its date. The location is not clearly defined, and no source is provided to verify the event."
     },
     "group:1090": {
-      "decision": "REVIEW",
-      "reason": "Conflicting content for the same ID across dashboard sections"
-    },
-    "group:1091": {
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
@@ -202,11 +194,19 @@
       "decision": "REVIEW",
       "reason": "The claim reports a future event (2026) which is not yet verified and lacks source corroboration; the date indicates the event is not current or past but projected, requiring further verification."
     },
+    "group:1095": {
+      "decision": "REVIEW",
+      "reason": "Conflicting content for the same ID across dashboard sections"
+    },
+    "group:1096": {
+      "decision": "REVIEW",
+      "reason": "Inconsistent approval: The post reports a specific contemporary migration-related event involving a boat sinking off the Tunisian coast, feared deaths of more than 25 migrants including children, and a rescue operation by Sea-Watch. This constitutes a concrete migration event of the type RESCUE_OPERATION as reported."
+    },
     "group:844": {
       "decision": "EXCLUDE",
       "reason": "The content is a religious-political commentary unrelated to any migration event. No migration movement, border crossing, or early warning is reported or indicated."
     },
-    "group:887": {
+    "group:899": {
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
@@ -5302,6 +5302,10 @@
       "decision": "REVIEW",
       "reason": "The report describes a protest against illegal migration but does not confirm a specific migration event such as a movement, entry, or shift of migrants. The event is described as happening 'right now' but lacks credible verification and contextual details. The narrative reflects a protest rather than a migration event or early warning of movement "
     },
+    "signal:2308": {
+      "decision": "EXCLUDE",
+      "reason": "The post is a general, anecdotal narrative about Cuban refugees and does not report a concrete, contemporary migration-specific facilitation early warning or policy action. It lacks a clear event or signal related to current migration."
+    },
     "signal:2309": {
       "decision": "REVIEW",
       "reason": "The record describes a planned protest event scheduled for January 30, 2027, related to asylum seeker demands and criticisms of IND policies. This is a future event and counts as a mobilization coordination signal. However, the event is not yet current or completed, so the signal is of a future warning type and should be reviewed for later publicat"
@@ -5313,6 +5317,10 @@
     "signal:2311": {
       "decision": "PUBLISH",
       "reason": "The report describes a concrete and contemporary migration-related event involving the interception of a smuggling boat with illegal migrants by the Coast Guard near San Diego, which constitutes a migration-specific early warning signal about maritime routes being tightened. The event type FACILITATION_EARLY_WARNING is supported by the account."
+    },
+    "signal:2312": {
+      "decision": "EXCLUDE",
+      "reason": "The post is a commentary on migration policy and general migration routes without reporting a specific, concrete, and contemporary migration event or early warning. It does not support the claimed event type 'LEGAL_MIGRATION_SIGNAL'."
     },
     "signal:2313": {
       "decision": "EXCLUDE",
@@ -5329,6 +5337,34 @@
     "signal:2316": {
       "decision": "PUBLISH",
       "reason": "The text reports a concrete, contemporary migration-specific early warning about a significant change in irregular migration routes from the Libyan coast, including statistics on migrant returns to Libya and shifts in arrival destinations, which fits the MOVEMENT_EARLY_WARNING event type."
+    },
+    "signal:2317": {
+      "decision": "EXCLUDE",
+      "reason": "The text is a political commentary and allegation-filled narrative without a concrete, contemporary migration-specific event or policy action reported. It discusses broad accusations related to political figures, terrorism, and corruption, none of which constitute a specific, verified migration event or signal. The event_type 'POLICY_SIGNAL' is not"
+    },
+    "signal:2318": {
+      "decision": "REVIEW",
+      "reason": "Inconsistent approval: The record reports a current and concrete migration-specific facilitation event involving the Pentagon's approved support for ICE deportation flights in 2027, which falls under the 'FACILITATION_EARLY_WARNING' type as it signals planned operational logistics for migration enforcement. The event is future but confirmed by an i"
+    },
+    "signal:2319": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a concrete, recent migration-related enforcement event involving a suspected human-smuggling operation uncovered by authorities on December 21, 2026. The details provided, including charges and evidence seized, clearly pertain to a migration-specific criminal facilitation case, which fits the FACILITATION_EARLY_WARNING category."
+    },
+    "signal:2320": {
+      "decision": "PUBLISH",
+      "reason": "The message reports a concrete migration-related early warning regarding the number of migrant minors relocated from Canary Islands, Ceuta, and Melilla to other autonomous communities between 2025 and 2026, which aligns with the MOVEMENT_EARLY_WARNING event type assigned."
+    },
+    "signal:2321": {
+      "decision": "EXCLUDE",
+      "reason": "The record discusses demographic trends of Christian populations over decades without reporting a specific, concrete, contemporary migration-related event or early warning. It provides general analysis and summaries rather than a distinct migration operational event or actionable early warning signal."
+    },
+    "signal:2322": {
+      "decision": "EXCLUDE",
+      "reason": "The content is a general political commentary with offensive language and does not report a concrete, contemporary migration-related event or early warning of facilitation activity."
+    },
+    "signal:2323": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete, recent migration enforcement event — the deportation of nearly 1,500 Afghan migrants by Tajik authorities during 2026, citing the UNHCR. It qualifies as a migration-related enforcement signal occurring within the stated timeframe, supporting its classification as ENFORCEMENT_EARLY_WARNING."
     }
   }
 }
