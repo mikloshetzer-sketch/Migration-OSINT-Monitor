@@ -957,10 +957,17 @@ fetch('./narrative-timelines.json',{cache:'no-cache',signal:controller.signal}).
     <label style="flex:2;min-width:250px"><span data-hu="Narratíva" data-en="Narrative">Narratíva</span><select id="flowNarrative" style="width:100%" disabled></select></label>
     <a class="primary-btn" id="flowOpen" target="_blank" rel="noopener" hidden data-hu="Bejegyzésháló megnyitása" data-en="Open post network">Bejegyzésháló megnyitása</a>
   </div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:12px">
+    <label><span data-hu="Kezdő dátum (UTC)" data-en="From (UTC)">Kezdő dátum (UTC)</span><input type="date" id="flowFrom"></label>
+    <label><span data-hu="Záró dátum (UTC)" data-en="To (UTC)">Záró dátum (UTC)</span><input type="date" id="flowTo"></label>
+    <label><span data-hu="Rendezés" data-en="Order">Rendezés</span><select id="flowSort"><option value="recent" data-hu="Legfrissebb elöl" data-en="Newest first">Legfrissebb elöl</option><option value="size" data-hu="Legnagyobb elöl" data-en="Largest first">Legnagyobb elöl</option></select></label>
+    <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="flowCross"><span data-hu="Csak többplatformos" data-en="Cross-platform only">Csak többplatformos</span></label>
+  </div>
+  <p id="flowFreshness" class="muted"></p>
   <p id="flowStatus" role="status">Betöltés…</p>
   <p data-hu="A meglévő 13. ábra változatlan. Az új háló csak tárolt forráskapcsolatokat és már kiszámított egyezéseket jelenít meg." data-en="Section 13 remains unchanged. The new network shows stored references and previously computed matches only.">A meglévő 13. ábra változatlan. Az új háló csak tárolt forráskapcsolatokat és már kiszámított egyezéseket jelenít meg.</p>
 </section>
-<script src="./narrative-engagement-network.js?v=2.0" defer></script>
+<script src="./narrative-engagement-network.js?v=3.0" defer></script>
 
 <!-- BOTTOM NAVIGATION -->
 <div class="bottom-actions">
