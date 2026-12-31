@@ -2,6 +2,7 @@ import sqlite3,tempfile,unittest
 from pathlib import Path
 from analysis.narrative_store import digest
 from analysis.narrative_post_graph import build,public_source
+from analysis.narrative_post_quality import review, REVIEW_PROMPT
 
 class PostGraph(unittest.TestCase):
     def test_graph_evidence_and_missing_metadata(self):
@@ -29,13 +30,19 @@ class PostGraph(unittest.TestCase):
                 db.execute('CREATE TABLE matched_pairs(left_key,right_key,kind,score,algorithm_key)')
                 db.executemany('INSERT INTO matched_pairs VALUES(?,?,?,?,?)',[pair(0,1,'exact_text',1),pair(0,1,'semantic',.95),pair(1,2,'semantic',.9),pair(2,3,'semantic',.9,'old'),pair(0,4,'semantic',.9)])
             before=(source.read_bytes(),state.read_bytes())
-            g=build(source,state,members,'ok',lambda x:x)
+            def model(prompt,items,max_output):
+                if prompt==REVIEW_PROMPT:return {'groups':[{'claim_hu':'Azonos konkrét esemény állítása','members':['P01','P02','P03']}]}
+                return {'translations':[{'id':i['id'],'hu':'tesztfordítás'} for i in items]}
+            g=build(source,state,members,'ok',lambda x:x,quality_review=lambda n,e:review(n,e,call=model))
             self.assertEqual(g['eligible'],4)
             self.assertEqual(g['connected'],3)
             self.assertEqual(len(g['nodes']),4)
             self.assertEqual(g['nodes'][0]['source_label'],'@a')
             self.assertEqual(g['latest_collected_at'],'2026-12-30T12:00:00+00:00')
             self.assertEqual(g['metadata_eligible'],2)
+            self.assertEqual(g['quality']['translations'],4)
+            self.assertEqual(g['quality']['semantic_accepted'],1)
+            self.assertEqual(g['nodes'][0]['translation_hu'],'tesztfordítás')
             self.assertEqual(g['edge_totals'],{'share':1,'exact':1,'semantic':1})
             self.assertEqual(g['edges'][0]['from'],'P01')
             self.assertEqual(g['edges'][0]['to'],'P02')
