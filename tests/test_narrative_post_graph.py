@@ -31,7 +31,7 @@ class PostGraph(unittest.TestCase):
                 db.executemany('INSERT INTO matched_pairs VALUES(?,?,?,?,?)',[pair(0,1,'exact_text',1),pair(0,1,'semantic',.95),pair(1,2,'semantic',.9),pair(2,3,'semantic',.9,'old'),pair(0,4,'semantic',.9)])
             before=(source.read_bytes(),state.read_bytes())
             def model(prompt,items,max_output):
-                if prompt==REVIEW_PROMPT:return {'groups':[{'claim_hu':'Azonos konkrét esemény állítása','members':['P01','P02','P03']}]}
+                if prompt==REVIEW_PROMPT:return {'groups':[{'claim_hu':'Azonos konkrét esemény állítása','members':[{'id':'P01','role':'report'},{'id':'P02','role':'report'},{'id':'P03','role':'report'}]}]}
                 return {'translations':[{'id':i['id'],'hu':'tesztfordítás'} for i in items]}
             g=build(source,state,members,'ok',lambda x:x,quality_review=lambda n,e:review(n,e,call=model))
             self.assertEqual(g['eligible'],4)
