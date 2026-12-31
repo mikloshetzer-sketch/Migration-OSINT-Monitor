@@ -1,7 +1,7 @@
 import sqlite3,tempfile,unittest
 from pathlib import Path
 from analysis.narrative_store import digest
-from analysis.narrative_post_graph import build
+from analysis.narrative_post_graph import build,public_source
 
 class PostGraph(unittest.TestCase):
     def test_graph_evidence_and_missing_metadata(self):
@@ -15,6 +15,8 @@ class PostGraph(unittest.TestCase):
             with sqlite3.connect(source) as db:
                 db.execute('CREATE TABLE collected_posts(source,source_post_id,text,url,published_at,is_noise,is_operational)')
                 db.executemany('INSERT INTO collected_posts VALUES(?,?,?,?,?,?,?)',rows)
+                db.execute('ALTER TABLE collected_posts ADD COLUMN last_collected_at')
+                db.execute("UPDATE collected_posts SET last_collected_at='2026-12-30T12:00:00Z'")
                 db.execute('CREATE TABLE native_x_post_v1(source_post_id,retweet_count,quote_count,reply_count,like_count,impression_count)')
                 db.execute("INSERT INTO native_x_post_v1 VALUES('1',3,0,NULL,5,NULL)")
                 db.execute('CREATE TABLE native_x_reference_v1(source_post_id,relation_type,referenced_post_id)')
@@ -30,6 +32,10 @@ class PostGraph(unittest.TestCase):
             g=build(source,state,members,'ok',lambda x:x)
             self.assertEqual(g['eligible'],4)
             self.assertEqual(g['connected'],3)
+            self.assertEqual(len(g['nodes']),4)
+            self.assertEqual(g['nodes'][0]['source_label'],'@a')
+            self.assertEqual(g['latest_collected_at'],'2026-12-30T12:00:00+00:00')
+            self.assertEqual(g['metadata_eligible'],2)
             self.assertEqual(g['edge_totals'],{'share':1,'exact':1,'semantic':1})
             self.assertEqual(g['edges'][0]['from'],'P01')
             self.assertEqual(g['edges'][0]['to'],'P02')
@@ -38,4 +44,9 @@ class PostGraph(unittest.TestCase):
             self.assertNotIn('@account',str(g))
             self.assertNotIn('https://',str(g))
             self.assertEqual(before,(source.read_bytes(),state.read_bytes()))
+    def test_public_sources(self):
+        self.assertIsNone(public_source('telegram','https://t.me/c/123/4',''))
+        self.assertIsNone(public_source('x','https://x.com/account/status/1','other'))
+        self.assertIsNone(public_source('facebook','https://facebook.com/groups/123','private'))
 if __name__=='__main__':unittest.main()
+
