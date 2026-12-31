@@ -719,6 +719,12 @@ def selected_narrative_context(payload,source,state):
                       themes=[{'theme':l,'count':masked(by_theme[l])} for l in labels],
                       months=[{'month':m,'count':v} for m,v in sorted(by_month.items()) if v>=5])
     result['examples']=sorted(examples,key=lambda r:(r['day'],r['url']),reverse=True)[:20]
+    try:
+        from analysis.narrative_post_graph import build as build_post_graph
+        result['post_graph']=build_post_graph(source,state,members,digest(['exact-semantic-v1',mk,72,.85]),normalize)
+    except Exception as exc:
+        diagnostic('narrative post graph',exc)
+        result['post_graph']={'status':'unavailable'}
     return result
 
 
@@ -798,7 +804,6 @@ def main():
             except Exception as notify_exc:diagnostic('notify Cloudflare of failure',notify_exc)
         raise SystemExit(1) from None
 if __name__=='__main__':main()
-
 
 
 
