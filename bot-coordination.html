@@ -950,42 +950,17 @@ fetch('./narrative-timelines.json',{cache:'no-cache',signal:controller.signal}).
 </section>
 
 <section class="panel" id="narrativeEngagement14">
-  <style>
-    #narrativeEngagement14{margin:24px 0;color:#123b51}
-    #narrativeEngagement14 .en-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
-    #narrativeEngagement14 .en-controls label{display:flex;flex-direction:column;gap:5px;font-weight:650;font-size:12px;flex:1;min-width:190px}
-    #narrativeEngagement14 select{font:inherit;padding:9px 10px;border:1px solid #d5e5ea;border-radius:8px;color:#123b51;background:white;max-width:100%}
-    #narrativeEngagement14 .en-frame{border:1px solid #d5e5ea;border-radius:12px;overflow:auto;background:radial-gradient(circle,#dce8ee 1px,transparent 1px) 0 0/18px 18px,#fff}
-    #narrativeEngagement14 svg{display:block;width:100%;min-width:720px}
-    #narrativeEngagement14 .en-sub{font-size:12px;color:#5d7788;margin:6px 0 10px}
-    #narrativeEngagement14 .en-table{overflow:auto;margin:14px 0}
-    #narrativeEngagement14 table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}
-    #narrativeEngagement14 th:first-child{text-align:left}
-    #narrativeEngagement14 th,#narrativeEngagement14 td{padding:9px;border-bottom:1px solid #dce7ed}
-    #narrativeEngagement14 #enTimeline{display:flex;gap:4px;overflow-x:auto;background:#fff;border:1px solid #dce7ed;border-radius:8px;padding:12px;min-height:180px}
-    #narrativeEngagement14 .en-day{flex:0 0 30px}
-    #narrativeEngagement14 .en-day-plot{height:142px;display:flex;align-items:flex-end;justify-content:center}
-    #narrativeEngagement14 .en-bar{width:18px;background:#a5cfe3;border-radius:3px 3px 0 0;position:relative}
-    #narrativeEngagement14 .en-bar-meta{position:absolute;bottom:0;left:0;right:0;background:#12658a;border-radius:3px 3px 0 0}
-    #narrativeEngagement14 .en-date{font-size:10px;color:#5d7788;text-align:center;padding-top:5px}
-    #narrativeEngagement14 [hidden]{display:none!important}
-  </style>
-  <h2 id="enHeading">14. Témák terjedése és interakciói</h2>
-  <div class="en-controls">
-    <label><span id="enTopicLabel">Téma</span><select id="enTopic" disabled></select></label>
-    <label><span id="enMeasureLabel">Mutató</span><select id="enMeasure" disabled></select></label>
+  <h2 data-hu="14. Bejegyzések terjedési hálója" data-en="14. Post-level propagation network">14. Bejegyzések terjedési hálója</h2>
+  <p data-hu="Válassz témát és narratívát. A konkrét bejegyzéseket és kapcsolataikat a védett Case Intelligence mutatja." data-en="Choose a topic and narrative. The protected Case Intelligence shows individual posts and their links.">Válassz témát és narratívát. A konkrét bejegyzéseket és kapcsolataikat a védett Case Intelligence mutatja.</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end">
+    <label style="flex:1;min-width:180px"><span data-hu="Téma" data-en="Topic">Téma</span><select id="flowTopic" style="width:100%" disabled></select></label>
+    <label style="flex:2;min-width:250px"><span data-hu="Narratíva" data-en="Narrative">Narratíva</span><select id="flowNarrative" style="width:100%" disabled></select></label>
+    <a class="primary-btn" id="flowOpen" target="_blank" rel="noopener" hidden data-hu="Bejegyzésháló megnyitása" data-en="Open post network">Bejegyzésháló megnyitása</a>
   </div>
-  <p id="enStatus" class="en-sub" role="status">A terjedési adatok betöltése…</p>
-  <div id="enContent" hidden>
-    <h3 id="enSelected"></h3><p class="en-sub" id="enGroups"></p>
-    <div class="en-frame"><svg id="enGraph" viewBox="0 0 920 410" role="img" aria-label="Theme and platform engagement network"></svg></div>
-    <div class="en-table"><table id="enTable"></table></div>
-    <h3 id="enTimelineTitle">Közzétételi idővonal (UTC)</h3>
-    <div id="enTimeline"></div><p class="en-sub" id="enLegend"></p>
-  </div>
-  <p class="en-sub" id="enMethod"></p>
+  <p id="flowStatus" role="status">Betöltés…</p>
+  <p data-hu="A meglévő 13. ábra változatlan. Az új háló csak tárolt forráskapcsolatokat és már kiszámított egyezéseket jelenít meg." data-en="Section 13 remains unchanged. The new network shows stored references and previously computed matches only.">A meglévő 13. ábra változatlan. Az új háló csak tárolt forráskapcsolatokat és már kiszámított egyezéseket jelenít meg.</p>
 </section>
-<script src="./narrative-engagement-network.js?v=1.0" defer></script>
+<script src="./narrative-engagement-network.js?v=2.0" defer></script>
 
 <!-- BOTTOM NAVIGATION -->
 <div class="bottom-actions">
@@ -1020,6 +995,7 @@ fetch('./narrative-timelines.json',{cache:'no-cache',signal:controller.signal}).
 <script defer src="./publisher-content-compare.js?v=2.0"></script>
 </body>
 </html>
+
 
 
 
