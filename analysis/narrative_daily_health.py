@@ -40,7 +40,7 @@ def latest_archive(directory, now):
     return max(candidates, default=(None, ""))
 
 
-def decision(event, previous, archive, now):
+def decision(event, previous, archive, now, collection_time=None):
     """No duplicate processing solely due to a delayed/noon upstream run."""
     archive_time, day = archive
     last = utc(previous.get("generated_at"))
@@ -51,6 +51,8 @@ def decision(event, previous, archive, now):
     archive_pending = archive_time is not None and (watermark is None or archive_time > watermark)
     if event == "workflow_dispatch":
         return True, "manual", day
+    if collection_time and collection_time <= now and (watermark is None or collection_time > watermark):
+        return True, "new_collection", day
     if archive_pending:
         return True, "new_archive", day
     if event == "schedule" and (last is None or now - last >= RECOVERY_AGE):
@@ -142,7 +144,7 @@ def main():
     if args.command == "gate":
         now = datetime.now(timezone.utc)
         event = os.environ["EVENT_NAME"]
-        allowed, reason, day = decision(event, previous, latest_archive(Path("bot-coordination-history"), now), now)
+        allowed, reason, day = decision(event, previous, latest_archive(Path("bot-coordination-history"), now), now, utc(load(Path("collector-health.json")).get("generated_at")))
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
             out.write(f"allowed={str(allowed).lower()}\nmanual={str(event == 'workflow_dispatch').lower()}\nday={day}\nreason={reason}\n")
         print(f"Allowed: {allowed}; reason: {reason}; latest archive: {day or 'none'}")
@@ -150,6 +152,8 @@ def main():
         key = os.environ.get("SOURCE_CACHE_KEY", "")
         if not key.startswith("migration-osint-db-"):
             raise ValueError("No matching migration database cache restored")
+        if os.environ.get("GATE_REASON") == "new_collection" and key == previous.get("daily_health", {}).get("source_cache_key"):
+            raise ValueError("New collection signalled but latest database cache is unchanged; retry after collector completes")
         summary = source_summary(Path("database/migration_osint_monitor.db"), previous)
         old_last = utc(previous.get("daily_health", {}).get("source", {}).get("latest_collected_at"))
         new_last = utc(summary.get("latest_collected_at"))
