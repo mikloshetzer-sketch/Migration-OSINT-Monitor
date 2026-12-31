@@ -6,10 +6,11 @@ import math
 import re
 from urllib.parse import urlsplit, unquote
 from analysis.narrative_store import digest
+from analysis.narrative_post_quality import review
 from analysis.narrative_engagement_network import dbopen, source_data, attach_metadata
 
 MAX_NODES=60
-MAX_EDGES=180
+MAX_EDGES=4000
 KINDS=('share','quote','reply','reported_reference','exact','semantic')
 PRIORITY={k:i for i,k in enumerate(KINDS)}
 
@@ -52,7 +53,7 @@ def public_source(platform,url,author):
     except (ValueError,TypeError):pass
     return None
 
-def build(source,state,members,algorithm,normalize):
+def build(source,state,members,algorithm,normalize,quality_review=review):
     with closing(dbopen(source)) as db:
         posts,mast=source_data(db)
         attach_metadata(db,posts,mast)
@@ -87,19 +88,21 @@ def build(source,state,members,algorithm,normalize):
     # Exact evidence supersedes semantic on the same pair.
     for a,b,kind in list(edges):
         if kind=='semantic' and (a,b,'exact') in edges:del edges[a,b,kind]
+    # Prioritize actual references, then recently published eligible records.
+    selected=set()
     ordered=sorted(edges,key=lambda e:(PRIORITY[e[2]],candidates[e[0]]['time'],candidates[e[1]]['time'],e))
-    selected=set(); shown=[]
     for a,b,kind in ordered:
-        if len(shown)>=MAX_EDGES:break
-        if len(selected|{a,b})>MAX_NODES:continue
-        selected.update((a,b));shown.append((a,b,kind))
-    # Include eligible isolated records as selectable nodes, without creating edges.
+        if kind=='semantic':continue
+        if len(selected|{a,b})<=MAX_NODES:selected.update((a,b))
     for k in sorted(keys-selected,key=lambda k:(candidates[k]['time'],k),reverse=True):
         if len(selected)>=MAX_NODES:break
         selected.add(k)
     nodes=sorted(selected,key=lambda k:(candidates[k]['time'],k))
     ids={k:'P'+str(i+1).zfill(2) for i,k in enumerate(nodes)}
-    return {'status':'ok','eligible':len(keys),'group_size':len(members),'connected':len({k for a,b,_ in edges for k in (a,b)}),
-            'latest_collected_at':latest,'metadata_eligible':sum(bool(candidates[k]['meta']) for k in keys),'edge_totals':dict(Counter(e[2] for e in edges)), 'edges_available':len(edges),
-            'nodes':[{'id':ids[k],'platform':candidates[k]['platform'],'time':candidates[k]['time'],'excerpt':candidates[k]['excerpt'],'source_label':candidates[k]['source_label'],'collected_at':candidates[k]['collected_at'],'truncated':candidates[k]['truncated'],'metrics':candidates[k]['metrics'],'meta':candidates[k]['meta']} for k in nodes],
-            'edges':[{'from':ids[a],'to':ids[b],'kind':kind,'score':edges[a,b,kind]} for a,b,kind in shown]}
+    out_nodes=[{'id':ids[k],'platform':candidates[k]['platform'],'time':candidates[k]['time'],'excerpt':candidates[k]['excerpt'],'source_label':candidates[k]['source_label'],'collected_at':candidates[k]['collected_at'],'truncated':candidates[k]['truncated'],'metrics':candidates[k]['metrics'],'meta':candidates[k]['meta']} for k in nodes]
+    out_edges=[{'from':ids[a],'to':ids[b],'kind':kind,'score':edges[a,b,kind]} for a,b,kind in ordered if a in selected and b in selected]
+    # All selected pairs, not the old global first-180 truncation.
+    out_edges,quality=quality_review(out_nodes,out_edges)
+    return {'status':'ok','eligible':len(keys),'group_size':len(members),'connected':len({k for e in out_edges for k in (e['from'],e['to'])}),
+            'latest_collected_at':latest,'metadata_eligible':sum(bool(candidates[k]['meta']) for k in keys),'edge_totals':dict(Counter(e['kind'] for e in out_edges)), 'edges_available':len(out_edges),
+            'quality':quality,'nodes':out_nodes,'edges':out_edges[:MAX_EDGES]}
