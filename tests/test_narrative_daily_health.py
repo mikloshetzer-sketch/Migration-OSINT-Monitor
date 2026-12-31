@@ -32,6 +32,12 @@ class DailyHealthTest(unittest.TestCase):
         previous = {"generated_at": ago(1).isoformat(),"daily_health":{"source":{"checked_at":ago(3).isoformat()}}}
         self.assertTrue(decision("workflow_run",previous,(ago(2),"2026-12-31"),NOW)[0])
 
+    def test_new_collection_after_analysis(self):
+        previous = {"generated_at":ago(5).isoformat(),"daily_health":{"source":{"checked_at":ago(6).isoformat()}}}
+        self.assertEqual(decision("workflow_run",previous,(ago(8),"2026-12-31"),NOW,ago(1))[:2],(True,"new_collection"))
+        self.assertFalse(decision("schedule",previous,(ago(8),"2026-12-31"),NOW,ago(7))[0])
+        self.assertFalse(decision("schedule",previous,(ago(8),"2026-12-31"),NOW,NOW+timedelta(days=1))[0])
+
     def test_archive_choice(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
