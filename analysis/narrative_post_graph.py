@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from contextlib import closing
 import math
 import re
+from urllib.parse import urlsplit, unquote
 from analysis.narrative_store import digest
 from analysis.narrative_engagement_network import dbopen, source_data, attach_metadata
 
@@ -22,19 +23,53 @@ def timestamp(value):
 def excerpt(text):
     # Content only: avoid explicit user handles, contact details and embedded URLs.
     text=re.sub(r'https?://\S+|www\.\S+|[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}|(?<!\w)@[\w.\-]+(?:@[\w.\-]+)?|(?<!\w)\+?\d[\d ()\-]{7,}\d', '[…]',text)
-    return ' '.join(text.split())[:240]
+    return ' '.join(text.split())[:1200]
+
+def public_source(platform,url,author):
+    """Use only the public account shown by a stored post URL or a stored
+    Reddit account label on a public post. No identity resolution or profile lookup."""
+    try:
+        u=urlsplit(str(url or ''))
+        if u.scheme!='https' or not u.hostname or u.username or u.password:return None
+        host=u.hostname.lower()
+        path=unquote(u.path)
+        a=str(author or '').strip().lstrip('@')
+        if platform=='x' and host in ('x.com','www.x.com','twitter.com','www.twitter.com','mobile.twitter.com'):
+            m=re.fullmatch(r'/([A-Za-z0-9_]{1,15})/status/[0-9]+/?',path)
+            if m and m[1].lower() not in ('i','web') and (not a or a.casefold()==m[1].casefold()):return '@'+m[1]
+        if platform=='telegram' and host in ('t.me','www.t.me','telegram.me'):
+            m=re.fullmatch(r'/(?:s/)?([A-Za-z0-9_]{3,64})/[0-9]+/?',path)
+            if m and m[1].lower() not in ('joinchat','c','s','share','proxy') and (not a or a.casefold()==m[1].casefold()):return '@'+m[1]
+        if platform=='mastodon':
+            m=re.fullmatch(r'/@([A-Za-z0-9_]+(?:@[A-Za-z0-9.\-]+)?)/[0-9]+/?|/users/([A-Za-z0-9_]+)/statuses/[0-9]+/?',path)
+            if m:
+                name=m[1] or m[2]
+                f=name if '@' in name else name+'@'+host
+                if not a or a.casefold() in (name.casefold(),f.casefold()):return '@'+f
+        if platform=='reddit' and host in ('reddit.com','www.reddit.com','old.reddit.com') and re.match(r'^/r/[^/]+/comments/[A-Za-z0-9]+',path):
+            a=re.sub(r'^/?u/','',a,flags=re.I)
+            if re.fullmatch(r'[A-Za-z0-9_-]{2,32}',a) and a.lower() not in ('deleted','removed','unknown','none','null','anonymous') and not a.isdigit():return 'u/'+a
+    except (ValueError,TypeError):pass
+    return None
 
 def build(source,state,members,algorithm,normalize):
     with closing(dbopen(source)) as db:
         posts,mast=source_data(db)
         attach_metadata(db,posts,mast)
         candidates={}
-        for platform,ident,raw,published in db.execute('SELECT lower(trim(source)),source_post_id,text,published_at FROM collected_posts WHERE is_noise=0 AND is_operational=0'):
+        cols={r[1] for r in db.execute('PRAGMA table_info(collected_posts)')}
+        author_col='author' if 'author' in cols else 'NULL'
+        collected_col=next((c for c in ('last_collected_at','collected_at','first_collected_at') if c in cols),'NULL')
+        latest=None
+        if collected_col!='NULL':
+            row=db.execute('SELECT '+collected_col+' FROM collected_posts WHERE julianday('+collected_col+') IS NOT NULL ORDER BY julianday('+collected_col+') DESC LIMIT 1').fetchone()
+            latest=timestamp(row[0]) if row else None
+        for platform,ident,raw,published,url,author,collected in db.execute('SELECT lower(trim(source)),source_post_id,text,published_at,url,'+author_col+','+collected_col+' FROM collected_posts WHERE is_noise=0 AND is_operational=0'):
             if not ident or not isinstance(raw,str):continue
             k=digest([platform,str(ident)])
             if k not in members or k not in posts or digest(normalize(raw))!=members[k]:continue
             ts=timestamp(published)
-            if ts:candidates[k]={**posts[k],'time':ts,'excerpt':excerpt(raw)}
+            if ts:candidates[k]={**posts[k],'time':ts,'excerpt':excerpt(raw),'source_label':public_source(platform,url,author),'collected_at':timestamp(collected),'truncated':len(' '.join(raw.split()))>1200}
     keys=set(candidates)
     edges={}
     for k,p in candidates.items():
@@ -58,10 +93,13 @@ def build(source,state,members,algorithm,normalize):
         if len(shown)>=MAX_EDGES:break
         if len(selected|{a,b})>MAX_NODES:continue
         selected.update((a,b));shown.append((a,b,kind))
-    # No connected edge: explicitly display no network, not an invented relationship.
+    # Include eligible isolated records as selectable nodes, without creating edges.
+    for k in sorted(keys-selected,key=lambda k:(candidates[k]['time'],k),reverse=True):
+        if len(selected)>=MAX_NODES:break
+        selected.add(k)
     nodes=sorted(selected,key=lambda k:(candidates[k]['time'],k))
     ids={k:'P'+str(i+1).zfill(2) for i,k in enumerate(nodes)}
     return {'status':'ok','eligible':len(keys),'group_size':len(members),'connected':len({k for a,b,_ in edges for k in (a,b)}),
-            'edge_totals':dict(Counter(e[2] for e in edges)), 'edges_available':len(edges),
-            'nodes':[{'id':ids[k],'platform':candidates[k]['platform'],'time':candidates[k]['time'],'excerpt':candidates[k]['excerpt'],'metrics':candidates[k]['metrics'],'meta':candidates[k]['meta']} for k in nodes],
+            'latest_collected_at':latest,'metadata_eligible':sum(bool(candidates[k]['meta']) for k in keys),'edge_totals':dict(Counter(e[2] for e in edges)), 'edges_available':len(edges),
+            'nodes':[{'id':ids[k],'platform':candidates[k]['platform'],'time':candidates[k]['time'],'excerpt':candidates[k]['excerpt'],'source_label':candidates[k]['source_label'],'collected_at':candidates[k]['collected_at'],'truncated':candidates[k]['truncated'],'metrics':candidates[k]['metrics'],'meta':candidates[k]['meta']} for k in nodes],
             'edges':[{'from':ids[a],'to':ids[b],'kind':kind,'score':edges[a,b,kind]} for a,b,kind in shown]}
