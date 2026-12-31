@@ -8,7 +8,7 @@ class Quality(unittest.TestCase):
     def test_strict_gate_and_translation(self):
         def fake(prompt,items,limit):
             self.assertTrue(all(set(i)=={'id','text'} for i in items))
-            if prompt==REVIEW_PROMPT:return {'groups':[{'claim_hu':'Húsz ember mentése A kikötőnél hétfőn','members':['P01','P02']}]}
+            if prompt==REVIEW_PROMPT:return {'groups':[{'claim_hu':'Húsz ember mentése A kikötőnél hétfőn','members':[{'id':'P01','role':'report'},{'id':'P02','role':'report'}]}]}
             return {'translations':[{'id':n['id'],'hu':'fordítás'} for n in items]}
         e,q=review(self.nodes,self.edges,fake)
         self.assertEqual(len(e),2)
@@ -16,7 +16,16 @@ class Quality(unittest.TestCase):
         self.assertEqual(q['semantic_not_accepted'],2)
         self.assertEqual(q['translations'],4)
         self.assertTrue(e[0]['reviewed'])
+        self.assertEqual(e[0]['relation'],'same_claim')
         self.assertEqual(e[1]['kind'],'reply')
+    def test_commentary_is_distinct_from_same_claim(self):
+        def fake(prompt,items,limit):
+            if prompt==REVIEW_PROMPT:return {'groups':[{'claim_hu':'Azonos konkrét mentési esemény','members':[{'id':'P01','role':'report'},{'id':'P02','role':'commentary'}]}]}
+            return {}
+        e,q=review(self.nodes,self.edges,fake)
+        self.assertEqual(e[0]['relation'],'event_commentary')
+        self.assertEqual(q['event_commentary'],1)
+        self.assertEqual(q['same_claim'],0)
     def test_fail_closed(self):
         e,q=review(self.nodes,self.edges,lambda *args:None)
         self.assertEqual([x['kind'] for x in e],['reply'])
@@ -24,8 +33,9 @@ class Quality(unittest.TestCase):
         self.assertEqual(q['translations'],0)
     def test_overlap_or_bad_ids_rejected(self):
         def fake(prompt,*args):
-            return {'groups':[{'claim_hu':'Konkrét állítás A','members':['P01','P02']},{'claim_hu':'Konkrét állítás B','members':['P02','P03']},{'claim_hu':'Konkrét állítás C','members':['P01','UNKNOWN']}]} if prompt==REVIEW_PROMPT else {}
+            return {'groups':[{'claim_hu':'Konkrét állítás A','members':[{'id':'P01','role':'report'},{'id':'P02','role':'report'}]},{'claim_hu':'Konkrét állítás B','members':[{'id':'P02','role':'report'},{'id':'P03','role':'report'}]},{'claim_hu':'Konkrét állítás C','members':[{'id':'P01','role':'report'},{'id':'UNKNOWN','role':'report'}]}]} if prompt==REVIEW_PROMPT else {}
         e,q=review(self.nodes,self.edges,fake)
         self.assertEqual(q['semantic_accepted'],0)
         self.assertEqual(len(e),1)
 if __name__=='__main__':unittest.main()
+
