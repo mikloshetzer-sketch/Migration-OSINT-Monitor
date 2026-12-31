@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   incremental:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'schedule')
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || (github.event.workflow_run.conclusion == 'success' && contains(fromJSON('["schedule","workflow_dispatch"]'), github.event.workflow_run.event))
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -37,7 +37,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Check latest evening archive and recovery window
+      - name: Check latest collection, archive and recovery window
         id: gate
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -66,6 +66,7 @@ jobs:
         if: steps.gate.outputs.allowed == 'true'
         env:
           SOURCE_CACHE_KEY: ${{ steps.source.outputs.cache-matched-key }}
+          GATE_REASON: ${{ steps.gate.outputs.reason }}
         run: |
           python -m unittest discover -s tests -p test_narrative_daily_health.py -v
           python -m analysis.narrative_daily_health source
@@ -280,6 +281,14 @@ jobs:
               echo "Run did not complete successfully. Check individual steps; dashboard retains its last published snapshot."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+
+
+
+
+
+
+
 
 
 
