@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-31T23:00:24.094255+00:00",
+  "generated_at": "2027-01-01T01:16:16.464657+00:00",
   "providers": {
     "inoreader": {
       "latest_attempt": {
@@ -119,13 +119,13 @@
   "stored_field_coverage": [
     {
       "platform": "X",
-      "records": 43939,
-      "source_id_present": 43939,
-      "text_present": 43939,
-      "http_link_present": 43939,
-      "publication_time_present": 43939,
-      "collection_time_present": 43939,
-      "language_present": 43776
+      "records": 44105,
+      "source_id_present": 44105,
+      "text_present": 44105,
+      "http_link_present": 44105,
+      "publication_time_present": 44105,
+      "collection_time_present": 44105,
+      "language_present": 43940
     },
     {
       "platform": "REDDIT",
@@ -139,12 +139,12 @@
     },
     {
       "platform": "MASTODON",
-      "records": 11181,
-      "source_id_present": 11181,
-      "text_present": 11181,
-      "http_link_present": 11181,
-      "publication_time_present": 11181,
-      "collection_time_present": 11181,
+      "records": 11202,
+      "source_id_present": 11202,
+      "text_present": 11202,
+      "http_link_present": 11202,
+      "publication_time_present": 11202,
+      "collection_time_present": 11202,
       "language_present": 0
     },
     {
@@ -170,40 +170,40 @@
   ],
   "native_share_latest_run": [
     {
-      "run_id": 616,
+      "run_id": 617,
       "platform": "X",
-      "observations": 275,
+      "observations": 265,
       "native_original": 79,
       "native_repost": 0,
-      "native_quote": 27,
-      "native_reply": 168,
-      "native_type_unknown": 1,
+      "native_quote": 24,
+      "native_reply": 162,
+      "native_type_unknown": 0,
       "forwards_known": 0,
       "forwards_positive": 0,
       "forwards_sum": 0
     },
     {
-      "run_id": 616,
+      "run_id": 617,
       "platform": "TELEGRAM",
-      "observations": 55,
+      "observations": 54,
       "native_original": 0,
       "native_repost": 0,
       "native_quote": 0,
       "native_reply": 0,
       "native_type_unknown": 0,
-      "forwards_known": 55,
+      "forwards_known": 54,
       "forwards_positive": 43,
-      "forwards_sum": 314
+      "forwards_sum": 316
     }
   ],
   "individual_reposts_verified": false,
   "native_x_post_metadata": {
     "method": "native_x_content_reference_v1",
-    "stored_x_records": 43939,
-    "native_metadata_records": 1987,
-    "public_metric_records": 1987,
+    "stored_x_records": 44105,
+    "native_metadata_records": 2153,
+    "public_metric_records": 2153,
     "first_monitor_run": 606,
-    "last_monitor_run": 616,
+    "last_monitor_run": 617,
     "relationships": {
       "retweeted": {
         "links": 1,
@@ -211,31 +211,31 @@
         "target_in_corpus_links": 0
       },
       "quoted": {
-        "links": 182,
-        "observed_posts": 182,
+        "links": 195,
+        "observed_posts": 195,
         "target_in_corpus_links": 17
       },
       "replied_to": {
-        "links": 1162,
-        "observed_posts": 1162,
-        "target_in_corpus_links": 37
+        "links": 1278,
+        "observed_posts": 1278,
+        "target_in_corpus_links": 41
       }
     },
     "historical_backfill": false,
     "independent_verification": false,
-    "posts_with_native_reference": 1334
+    "posts_with_native_reference": 1461
   },
   "native_mastodon_post_metadata": {
     "method": "mastodon_public_status_metadata_v1",
-    "stored_mastodon_records": 11181,
-    "supported_host_identity_records": 3859,
-    "native_metadata_records": 168,
-    "public_metric_records": 168,
+    "stored_mastodon_records": 11202,
+    "supported_host_identity_records": 3870,
+    "native_metadata_records": 188,
+    "public_metric_records": 188,
     "metric_field_coverage": {
-      "reblogs_count": 168,
-      "replies_count": 168,
-      "favourites_count": 168,
-      "quotes_count": 168
+      "reblogs_count": 188,
+      "replies_count": 188,
+      "favourites_count": 188,
+      "quotes_count": 188
     },
     "posts_with_native_reference": 4,
     "relationships": {
@@ -251,18 +251,18 @@
       }
     },
     "last_run": {
-      "at": "2026-12-31T22:59:30.323283+00:00",
-      "deferred": 1161,
-      "due_before_run": 1201,
-      "eligible_source_records": 1204,
+      "at": "2027-01-01T01:15:53.647324+00:00",
+      "deferred": 1144,
+      "due_before_run": 1172,
+      "eligible_source_records": 1215,
       "invalid": 0,
       "network_error": 0,
       "rate_limited": 0,
-      "recent_scope": 2899,
-      "requests": 40,
-      "success": 39,
-      "unavailable": 1,
-      "unsupported_source_or_id": 1695
+      "recent_scope": 2920,
+      "requests": 28,
+      "success": 28,
+      "unavailable": 0,
+      "unsupported_source_or_id": 1705
     },
     "historical_backfill": false,
     "independent_verification": false,
@@ -281,7 +281,7 @@
     "forward_header_known_records": 77,
     "forward_header_present_records": 0,
     "first_monitor_run": 608,
-    "last_monitor_run": 616,
+    "last_monitor_run": 617,
     "relationships": {
       "forward": {
         "links": 0,
