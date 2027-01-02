@@ -1,20 +1,16 @@
 {
-  "generated_at": "2027-01-01T23:06:58.763304+00:00",
+  "generated_at": "2027-01-02T01:10:13.798925+00:00",
   "version": "3.0",
-  "candidates": 1421,
-  "new_ai_calls": 12,
+  "candidates": 1427,
+  "new_ai_calls": 9,
   "conflicting_identity_ids": [
     "group:1125",
     "group:1128",
-    "group:891",
+    "group:1132",
     "group:899",
     "signal:1063"
   ],
   "decisions": {
-    "post:1553": {
-      "decision": "REVIEW",
-      "reason": "The event describes a rescue operation of 240 people off the coast of Thailand, including Bangladeshi nationals, amid fears of human trafficking. While it indicates potential migrant smuggling and a rescue event, the exact timing, completeness, and direct migration specifics are insufficiently clear from the given data alone for straightforward pub"
-    },
     "post:1554": {
       "decision": "PUBLISH",
       "reason": "The post reports a concrete and contemporary migration-related event: a significant decrease (38%) in migrants arriving via small boats in the UK in the past year, accompanied by new policy actions (enhanced prevention measures and the creation of a French unit supported by UK government). This fits the BORDER_CROSSING event type as it relates to m"
@@ -22,10 +18,6 @@
     "post:1555": {
       "decision": "PUBLISH",
       "reason": "The post reports a concrete, contemporary migration event involving the rescue of 196 migrants adrift in the Atlantic by the Mauritanian Coast Guard. This matches the assigned event type 'RESCUE_OPERATION' and is directly relevant to migration-specific operational activity."
-    },
-    "post:1556": {
-      "decision": "EXCLUDE",
-      "reason": "The post is a personal opinion and retrospective narrative about past migration conditions near Calais, not reporting a concrete, contemporary migration-related event or recent border crossing."
     },
     "post:1557": {
       "decision": "EXCLUDE",
@@ -91,25 +83,13 @@
       "decision": "PUBLISH",
       "reason": "The post reports a concrete, contemporary migration-related event involving the rescue of Sudanese migrants following a drowning incident in the Mediterranean Sea off the Libyan coast, which included casualties. The event type 'CASUALTY' is appropriate as it involves fatalities and injuries among migrants."
     },
-    "signal:2402": {
-      "decision": "REVIEW",
-      "reason": "The post mentions a surge in migrant arrivals after an immigration amnesty in Spain, suggesting a migration-related early warning signal. However, it lacks concrete data or sources to verify the claim of increased arrivals or the direct impact of the amnesty. The event is described as current but without specific timing or corroboration."
-    },
-    "signal:2403": {
-      "decision": "PUBLISH",
-      "reason": "The report provides a contemporary migration-specific early warning signal indicating a significant drop in attempted irregular crossings from Belarus into Poland in 2026 compared to 2025, supported by data from the Polish Border Guard. It describes ongoing attempts and Polish border control measures, which qualifies as a facilitation early warning"
-    },
-    "signal:2406": {
-      "decision": "PUBLISH",
-      "reason": "The submission reports a concrete, contemporary migration-specific early warning: the establishment of a new maritime police unit by France to intercept people-smuggling boats in the English Channel. This is a clear migration-related operational development and corresponds with the event type FACILITATION_EARLY_WARNING."
-    },
-    "signal:2407": {
-      "decision": "REVIEW",
-      "reason": "The post describes a protest about illegal migration in Dover but provides no concrete details about a migration-related operational event or verified early warning. The claim is unverified and lacks corroboration, and the event date is unclear."
-    },
-    "signal:2410": {
+    "post:1573": {
       "decision": "EXCLUDE",
-      "reason": "The post contains a general geopolitical and security commentary with no concrete, contemporary migration-related event or specific operational early warning about migration. It does not report an actionable migration access signal or policy change but rather general statements about border security and political claims. The event type 'MOBILIZATIO"
+      "reason": "The post discusses opinions regarding territorial changes and refugees but does not report a concrete migration-related event or rescue operation. The assigned event_type 'RESCUE_OPERATION' is unsupported by the content, which is narrative and historical in nature rather than reporting a current event."
+    },
+    "post:1574": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains general negative commentary about migrants but does not report a concrete, contemporary migration-related detention event or any specific operational migration event; it is primarily an opinion statement with inflammatory language, not an event report."
     },
     "signal:2411": {
       "decision": "PUBLISH",
@@ -122,10 +102,6 @@
     "signal:2413": {
       "decision": "REVIEW",
       "reason": "The record describes multiple geopolitical and military developments, some involving border security and drone warfare, but does not clearly present a specific, concrete, contemporary migration-related early warning or migration event. The 'event_type' as ROUTE_EARLY_WARNING is not clearly supported by the content provided, which is focused on mili"
-    },
-    "signal:2414": {
-      "decision": "REVIEW",
-      "reason": "Inconsistent approval: A concrete contemporary migration event is reported: the East Libyan Coast Guard rescued 103 migrants. This fits the migration-specific operational event category rather than an early warning, but it is suitable for publication as a migration event signal."
     },
     "signal:2415": {
       "decision": "EXCLUDE",
@@ -171,6 +147,30 @@
       "decision": "EXCLUDE",
       "reason": "The record describes a detailed historical narrative of military and occupation-related actions primarily from 2013-2014, with no concrete or contemporary migration-specific event or early warning. It combines multiple unrelated incidents and does not focus on migration-specific mobilization or policy actions."
     },
+    "signal:2426": {
+      "decision": "EXCLUDE",
+      "reason": "The reported event date is in the future (2026), making it not a contemporary or completed event. This is a future projection or erroneous date, so it cannot be published as a real current event or early warning."
+    },
+    "signal:2427": {
+      "decision": "PUBLISH",
+      "reason": "The post reports a current policy-related action by the Texas Attorney General involving migration-specific measures: withdrawal of the state's motion on DACA and dismissal of an appeal relating to transportation restrictions for migrants. This constitutes a migration-specific early warning or policy action, supporting the FACILITATION_EARLY_WARNIN"
+    },
+    "signal:2428": {
+      "decision": "PUBLISH",
+      "reason": "The record contains a concrete, contemporary migration-related early warning signal in the form of an increased travel advisory for Jordan due to terrorism and armed conflict risks, including restrictions that affect movement in areas with refugee camps and heightened security concerns. This advisory directly impacts potential migration movements a"
+    },
+    "signal:2429": {
+      "decision": "PUBLISH",
+      "reason": "The record reports a concrete, contemporary migration-specific early warning and policy action regarding Poland's migration control measures and asylum claim restrictions in 2027. This fits the 'signal' kind and 'PRESSURE_EARLY_WARNING' event_type correctly, describing specific migration management changes and border security status. The event is c"
+    },
+    "signal:2430": {
+      "decision": "REVIEW",
+      "reason": "The report suggests migrants from Iran/Afghanistan tried to enter Europe from Poland and were shot, implying an early warning of increased refugee creation. However, the event details are vague, location is unspecified, and the claim lacks corroboration or specificity to confirm a concrete, contemporary migration-related early warning event."
+    },
+    "signal:2431": {
+      "decision": "REVIEW",
+      "reason": "The claim reports a protest linked to migration issues, but provides no verifiable details about a migration-specific early warning or official policy action. The event's nature and scale are not corroborated, and the date is in the future, making it unsuitable for publication without further confirmation."
+    },
     "group:1124": {
       "decision": "EXCLUDE",
       "reason": "The post contains a general commentary about immigration status without reporting a specific, concrete migration event. There is no evidence of a current border crossing event or detailed migration incident."
@@ -199,11 +199,11 @@
       "decision": "EXCLUDE",
       "reason": "The post is a historical commentary on 18th century events and does not describe a contemporary migration event or early warning relevant to migration."
     },
-    "group:865": {
-      "decision": "REVIEW",
-      "reason": "The post discusses a broad, retrospective summary of events in Spain in 2026, including a migration-related event of 72,000 irregular entries into Ceuta. However, the event is described in a historical and summarizing context rather than as a current, concrete migration-specific event. Also, the location is set to Canary Islands, which does not cor"
+    "group:1131": {
+      "decision": "EXCLUDE",
+      "reason": "The post discusses political sentiments about territory and population desires before a war and mentions refugees only in a general context; it does not describe or report a specific, concrete migration-related event or rescue operation."
     },
-    "group:891": {
+    "group:1132": {
       "decision": "REVIEW",
       "reason": "Conflicting content for the same ID across dashboard sections"
     },
@@ -5679,6 +5679,14 @@
       "decision": "EXCLUDE",
       "reason": "The record announces the opening of a news office in Manhattan to serve the migrant community but does not report a concrete, contemporary migration-specific event such as actual migration movements, policy changes, or early warnings. It is a general communication and community engagement initiative, not a migration operational event or early warni"
     },
+    "signal:2402": {
+      "decision": "REVIEW",
+      "reason": "The post mentions a surge in migrant arrivals after an immigration amnesty in Spain, suggesting a migration-related early warning signal. However, it lacks concrete data or sources to verify the claim of increased arrivals or the direct impact of the amnesty. The event is described as current but without specific timing or corroboration."
+    },
+    "signal:2403": {
+      "decision": "PUBLISH",
+      "reason": "The report provides a contemporary migration-specific early warning signal indicating a significant drop in attempted irregular crossings from Belarus into Poland in 2026 compared to 2025, supported by data from the Polish Border Guard. It describes ongoing attempts and Polish border control measures, which qualifies as a facilitation early warning"
+    },
     "signal:2404": {
       "decision": "EXCLUDE",
       "reason": "The post describes a past or ongoing maritime migrant casualty event rather than an early warning or signal about a migration route or access change. The 'ROUTE_EARLY_WARNING' event type is not supported by the content, which narrates a mortality event after rescue. The event is described as occurring 'Domani' (tomorrow), but without exact dates or"
@@ -5687,6 +5695,14 @@
       "decision": "PUBLISH",
       "reason": "The post provides a concrete, contemporary migration-specific early warning/signal about updated permanent residency pathways for multiple countries effective in 2027. This is relevant as a policy-related migration signal aimed at informing potential migrants about PR requirements and timelines, supporting the 'POLICY_SIGNAL' event type."
     },
+    "signal:2406": {
+      "decision": "PUBLISH",
+      "reason": "The submission reports a concrete, contemporary migration-specific early warning: the establishment of a new maritime police unit by France to intercept people-smuggling boats in the English Channel. This is a clear migration-related operational development and corresponds with the event type FACILITATION_EARLY_WARNING."
+    },
+    "signal:2407": {
+      "decision": "REVIEW",
+      "reason": "The post describes a protest about illegal migration in Dover but provides no concrete details about a migration-related operational event or verified early warning. The claim is unverified and lacks corroboration, and the event date is unclear."
+    },
     "signal:2408": {
       "decision": "REVIEW",
       "reason": "The post describes an ongoing protest linked to migration issues but lacks clear, verifiable details about a specific migration-related operational event or early warning, including precise location and direct impact on migration routes or policy. The group and event are ambiguously described, and the source is social media with no external verific"
@@ -5694,6 +5710,14 @@
     "signal:2409": {
       "decision": "EXCLUDE",
       "reason": "The post contains an unverified claim about an individual living in Mexico City and does not report a concrete migration-related event or a verifiable early warning. It lacks sufficient detail and corroboration to be considered a legal migration signal."
+    },
+    "signal:2410": {
+      "decision": "EXCLUDE",
+      "reason": "The post contains a general geopolitical and security commentary with no concrete, contemporary migration-related event or specific operational early warning about migration. It does not report an actionable migration access signal or policy change but rather general statements about border security and political claims. The event type 'MOBILIZATIO"
+    },
+    "signal:2414": {
+      "decision": "REVIEW",
+      "reason": "Inconsistent approval: A concrete contemporary migration event is reported: the East Libyan Coast Guard rescued 103 migrants. This fits the migration-specific operational event category rather than an early warning, but it is suitable for publication as a migration event signal."
     }
   }
 }

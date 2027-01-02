@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "generated_at": "2027-01-01T23:07:00.356333+00:00",
+  "generated_at": "2027-01-02T01:10:15.171135+00:00",
   "source": "dashboard-data.json / signal_timeline.items",
   "date_basis": "UTC source publication date; dashboard uses browser local dates",
   "selection": "daily dominant hotspot, matching matrixResolvedHotspot",
@@ -1915,7 +1915,7 @@
         "longitude": -5.3213,
         "precision": "configured_location"
       },
-      "total_timeline_items": 33
+      "total_timeline_items": 34
     },
     {
       "date": "2026-11-13",
@@ -2402,7 +2402,7 @@
         "longitude": -16.6291,
         "precision": "configured_location"
       },
-      "total_timeline_items": 139
+      "total_timeline_items": 138
     },
     {
       "date": "2026-12-18",
@@ -2629,7 +2629,18 @@
         "longitude": 37.6173,
         "precision": "configured_location"
       },
-      "total_timeline_items": 103
+      "total_timeline_items": 111
+    },
+    {
+      "date": "2027-01-02",
+      "region": "MIDDLE_EAST",
+      "location": null,
+      "records": 1,
+      "sources": {
+        "X": 1
+      },
+      "marker": null,
+      "total_timeline_items": 15
     }
   ],
   "seven_day_windows": [
@@ -11029,19 +11040,93 @@
         }
       ],
       "unresolved_records": 0
+    },
+    {
+      "start_date": "2026-12-27",
+      "end_date": "2027-01-02",
+      "hotspots": [
+        {
+          "region": "CENTRAL_MEDITERRANEAN",
+          "location": null,
+          "records": 20,
+          "active_days": 2,
+          "dates": [
+            "2026-12-30",
+            "2026-12-31"
+          ],
+          "marker": {
+            "latitude": 35.7,
+            "longitude": 13.0,
+            "precision": "illustrative_region"
+          }
+        },
+        {
+          "region": "EASTERN_MEDITERRANEAN",
+          "location": "Crete",
+          "records": 10,
+          "active_days": 2,
+          "dates": [
+            "2026-12-27",
+            "2026-12-28"
+          ],
+          "marker": {
+            "latitude": 35.2401,
+            "longitude": 24.8093,
+            "precision": "configured_location"
+          }
+        },
+        {
+          "region": "WESTERN_MEDITERRANEAN",
+          "location": "Canary Islands",
+          "records": 7,
+          "active_days": 1,
+          "dates": [
+            "2026-12-29"
+          ],
+          "marker": {
+            "latitude": 28.2916,
+            "longitude": -16.6291,
+            "precision": "configured_location"
+          }
+        },
+        {
+          "region": "EASTERN_EU_BORDER",
+          "location": "Moscow",
+          "records": 4,
+          "active_days": 1,
+          "dates": [
+            "2027-01-01"
+          ],
+          "marker": {
+            "latitude": 55.7558,
+            "longitude": 37.6173,
+            "precision": "configured_location"
+          }
+        },
+        {
+          "region": "MIDDLE_EAST",
+          "location": null,
+          "records": 1,
+          "active_days": 1,
+          "dates": [
+            "2027-01-02"
+          ],
+          "marker": null
+        }
+      ],
+      "unresolved_records": 0
     }
   ],
   "latest_window": {
-    "start_date": "2026-12-26",
-    "end_date": "2027-01-01",
+    "start_date": "2026-12-27",
+    "end_date": "2027-01-02",
     "hotspots": [
       {
         "region": "CENTRAL_MEDITERRANEAN",
         "location": null,
-        "records": 28,
-        "active_days": 3,
+        "records": 20,
+        "active_days": 2,
         "dates": [
-          "2026-12-26",
           "2026-12-30",
           "2026-12-31"
         ],
@@ -11093,12 +11178,22 @@
           "longitude": 37.6173,
           "precision": "configured_location"
         }
+      },
+      {
+        "region": "MIDDLE_EAST",
+        "location": null,
+        "records": 1,
+        "active_days": 1,
+        "dates": [
+          "2027-01-02"
+        ],
+        "marker": null
       }
     ],
     "unresolved_records": 0
   },
   "summary": {
-    "days_with_data": 195,
-    "available_windows": 195
+    "days_with_data": 196,
+    "available_windows": 196
   }
 }
