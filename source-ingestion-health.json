@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-02T01:08:50.069671+00:00",
+  "generated_at": "2027-01-02T08:51:44.437404+00:00",
   "providers": {
     "inoreader": {
       "latest_attempt": {
@@ -119,13 +119,13 @@
   "stored_field_coverage": [
     {
       "platform": "X",
-      "records": 45185,
-      "source_id_present": 45185,
-      "text_present": 45185,
-      "http_link_present": 45185,
-      "publication_time_present": 45185,
-      "collection_time_present": 45185,
-      "language_present": 45006
+      "records": 45410,
+      "source_id_present": 45410,
+      "text_present": 45410,
+      "http_link_present": 45410,
+      "publication_time_present": 45410,
+      "collection_time_present": 45410,
+      "language_present": 45229
     },
     {
       "platform": "REDDIT",
@@ -139,22 +139,22 @@
     },
     {
       "platform": "MASTODON",
-      "records": 11526,
-      "source_id_present": 11526,
-      "text_present": 11526,
-      "http_link_present": 11526,
-      "publication_time_present": 11526,
-      "collection_time_present": 11526,
+      "records": 11596,
+      "source_id_present": 11596,
+      "text_present": 11596,
+      "http_link_present": 11596,
+      "publication_time_present": 11596,
+      "collection_time_present": 11596,
       "language_present": 0
     },
     {
       "platform": "TELEGRAM",
-      "records": 1812,
-      "source_id_present": 1812,
-      "text_present": 1812,
-      "http_link_present": 1812,
-      "publication_time_present": 1812,
-      "collection_time_present": 1812,
+      "records": 1813,
+      "source_id_present": 1813,
+      "text_present": 1813,
+      "http_link_present": 1813,
+      "publication_time_present": 1813,
+      "collection_time_present": 1813,
       "language_present": 0
     },
     {
@@ -170,72 +170,72 @@
   ],
   "native_share_latest_run": [
     {
-      "run_id": 622,
+      "run_id": 623,
       "platform": "X",
-      "observations": 270,
-      "native_original": 77,
+      "observations": 273,
+      "native_original": 89,
       "native_repost": 10,
       "native_quote": 25,
-      "native_reply": 158,
+      "native_reply": 149,
       "native_type_unknown": 0,
       "forwards_known": 0,
       "forwards_positive": 0,
       "forwards_sum": 0
     },
     {
-      "run_id": 622,
+      "run_id": 623,
       "platform": "TELEGRAM",
-      "observations": 47,
+      "observations": 45,
       "native_original": 0,
       "native_repost": 0,
       "native_quote": 0,
       "native_reply": 0,
       "native_type_unknown": 0,
-      "forwards_known": 47,
-      "forwards_positive": 34,
-      "forwards_sum": 406
+      "forwards_known": 45,
+      "forwards_positive": 32,
+      "forwards_sum": 397
     }
   ],
   "individual_reposts_verified": false,
   "native_x_post_metadata": {
     "method": "native_x_content_reference_v1",
-    "stored_x_records": 45185,
-    "native_metadata_records": 3233,
-    "public_metric_records": 3233,
+    "stored_x_records": 45410,
+    "native_metadata_records": 3458,
+    "public_metric_records": 3458,
     "first_monitor_run": 606,
-    "last_monitor_run": 622,
+    "last_monitor_run": 623,
     "relationships": {
       "retweeted": {
-        "links": 40,
-        "observed_posts": 40,
+        "links": 50,
+        "observed_posts": 50,
         "target_in_corpus_links": 0
       },
       "quoted": {
-        "links": 272,
-        "observed_posts": 272,
-        "target_in_corpus_links": 24
+        "links": 286,
+        "observed_posts": 286,
+        "target_in_corpus_links": 25
       },
       "replied_to": {
-        "links": 1918,
-        "observed_posts": 1918,
-        "target_in_corpus_links": 57
+        "links": 2046,
+        "observed_posts": 2046,
+        "target_in_corpus_links": 59
       }
     },
     "historical_backfill": false,
     "independent_verification": false,
-    "posts_with_native_reference": 2213
+    "posts_with_native_reference": 2363
   },
   "native_mastodon_post_metadata": {
     "method": "mastodon_public_status_metadata_v1",
-    "stored_mastodon_records": 11526,
-    "supported_host_identity_records": 4009,
-    "native_metadata_records": 294,
-    "public_metric_records": 294,
+    "stored_mastodon_records": 11596,
+    "supported_host_identity_records": 4047,
+    "native_metadata_records": 314,
+    "public_metric_records": 314,
     "metric_field_coverage": {
-      "reblogs_count": 294,
-      "replies_count": 294,
-      "favourites_count": 294,
-      "quotes_count": 294
+      "reblogs_count": 314,
+      "replies_count": 314,
+      "favourites_count": 314,
+      "quotes_count": 314
     },
     "posts_with_native_reference": 11,
     "relationships": {
@@ -251,18 +251,18 @@
       }
     },
     "last_run": {
-      "at": "2027-01-02T01:08:31.778268+00:00",
+      "at": "2027-01-02T08:51:23.146987+00:00",
       "deferred": 1141,
-      "due_before_run": 1162,
+      "due_before_run": 1169,
       "eligible_source_records": 1196,
       "invalid": 0,
       "network_error": 0,
       "rate_limited": 0,
-      "recent_scope": 2895,
-      "requests": 21,
-      "success": 21,
+      "recent_scope": 2843,
+      "requests": 28,
+      "success": 28,
       "unavailable": 0,
-      "unsupported_source_or_id": 1699
+      "unsupported_source_or_id": 1647
     },
     "historical_backfill": false,
     "independent_verification": false,
@@ -270,18 +270,18 @@
   },
   "native_telegram_post_metadata": {
     "method": "native_telegram_content_metadata_v1",
-    "stored_telegram_records": 1812,
-    "native_metadata_records": 87,
-    "public_metric_records": 87,
+    "stored_telegram_records": 1813,
+    "native_metadata_records": 88,
+    "public_metric_records": 88,
     "metric_field_coverage": {
-      "views": 87,
-      "forwards": 87
+      "views": 88,
+      "forwards": 88
     },
-    "posts_with_positive_forward_count": 64,
-    "forward_header_known_records": 87,
+    "posts_with_positive_forward_count": 65,
+    "forward_header_known_records": 88,
     "forward_header_present_records": 0,
     "first_monitor_run": 608,
-    "last_monitor_run": 622,
+    "last_monitor_run": 623,
     "relationships": {
       "forward": {
         "links": 0,
